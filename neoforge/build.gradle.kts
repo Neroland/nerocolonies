@@ -1,3 +1,5 @@
+import dev.kikugie.stonecutter.build.StonecutterBuildExtension
+
 // neoforge: full NeoForge userdev via ModDevGradle. Shares the common module's
 // source directly (single copy -> no drift).
 //
@@ -6,56 +8,62 @@
 // the version it prints — mavenLocal() below resolves it.
 
 plugins {
-    id 'net.neoforged.moddev'
-    id 'maven-publish'
+    id("net.neoforged.moddev")
+    id("maven-publish")
 }
 
+val stonecutter = extensions.getByType<StonecutterBuildExtension>()
+fun rootProp(name: String): String = rootProject.property(name).toString()
+// Groovy-truth lookup: a missing or empty property is null.
+fun prop(name: String): String? = findProperty(name)?.toString()?.takeIf { it.isNotEmpty() }
+fun rootFindProp(name: String): String? = rootProject.findProperty(name)?.toString()?.takeIf { it.isNotEmpty() }
+
 // MC version comes from the Stonecutter node (e.g. :neoforge:26.1.2), not a global property.
-def mc = stonecutter.current.version
-def neoVersion = project.findProperty("neo_version_${mc}")
-def jeiMc = mc == '1.20.5' ? '1.20.6' : mc == '1.20.3' ? '1.20.4' : mc
+val mc: String = stonecutter.current.version
+val neoVersion = prop("neo_version_$mc")
+val jeiMc = if (mc == "1.20.5") "1.20.6" else if (mc == "1.20.3") "1.20.4" else mc
 // NeoForge 20.2 / 20.3 have no JEI build to compile against; the JEI plugin is left out there.
-def jeiVersion = stonecutter.eval(mc, '<1.20.4') ? null : project.findProperty("jei_version_${jeiMc}")
-def emiFile = project.findProperty("emi_file_neoforge_${mc}")
-def nerolandcoreVersion = rootProject.property('nerolandcore_version')
-def neroeconomyVersion = rootProject.property('neroeconomy_version')
+val jeiVersion = if (stonecutter.eval(mc, "<1.20.4")) null else prop("jei_version_$jeiMc")
+val emiFile = prop("emi_file_neoforge_$mc")
+val nerolandcoreVersion = rootProp("nerolandcore_version")
+val neroeconomyVersion = rootProp("neroeconomy_version")
 // A cell NeroEconomy has no build for compiles against a neighbouring line (neroeconomy_mc_* in gradle.properties).
-def neroeconomyMc = (rootProject.findProperty("neroeconomy_mc_neoforge_${mc}") ?: rootProject.findProperty("neroeconomy_mc_${mc}") ?: mc).toString()
+val neroeconomyMc = rootFindProp("neroeconomy_mc_neoforge_$mc") ?: rootFindProp("neroeconomy_mc_$mc") ?: mc
 // Minecraft range: 1.21.x cells are bounded to their API line (gradle.properties); 26.x keep [mc,).
-def mcCeiling = project.findProperty("mc_ceiling_${mc}")
-def mcFloor = project.findProperty("mc_floor_${mc}") ?: mc
+val mcCeiling = prop("mc_ceiling_$mc")
+val mcFloor = prop("mc_floor_$mc") ?: mc
 
 // This node's projectDir is <loader>/versions/<v>; the authoritative loader source +
 // templates live in the BRANCH root (neoforge/). Resolve branch-root paths via the parent.
-def branchDir = project.parent.projectDir
+val branchDir = project.parent!!.projectDir
 
 // --- Optional Nerospace (compat facade) -----------------------------------------------------------------------
 // Nerospace is compileOnly behind compat/NerospaceCompat: only compat/nerospace/ imports it, found through a
 // META-INF/services seam after isModLoaded("nerospace"). `nerospace_compat=false` (gradle.properties or -P) drops
 // the dependency and excludes that package and its services line, so the mod builds with no Nerospace artifact
 // at all. A per-Minecraft-version flag (`nerospace_compat_<mc>`) overrides the global one for this cell only.
-def compatOn = { String flag -> (rootProject.findProperty("${flag}_${mc}") ?: rootProject.findProperty(flag) ?: 'true').toString().trim() == 'true' }
+fun compatOn(flag: String): Boolean = (rootFindProp("${flag}_$mc") ?: rootFindProp(flag) ?: "true").trim() == "true"
 // `nerospace_compat_neoforge_<mc>=false` does the same for this loader only.
-def nerospaceOn = compatOn('nerospace_compat') && compatOn('nerospace_compat_neoforge')
+val nerospaceOn = compatOn("nerospace_compat") && compatOn("nerospace_compat_neoforge")
 if (!nerospaceOn) {
-    sourceSets.main.java.exclude 'za/co/neroland/nerocolonies/compat/nerospace/**'
-    sourceSets.main.resources.exclude 'META-INF/services/za.co.neroland.nerocolonies.compat.NerospaceCompat'
+    sourceSets.main.get().java.exclude("za/co/neroland/nerocolonies/compat/nerospace/**")
+    sourceSets.main.get().resources.exclude("META-INF/services/za.co.neroland.nerocolonies.compat.NerospaceCompat")
 }
 
 // Distinct, descriptive jar name per cell (the node project is named after the MC version, so the
 // default jar would be "<mc>-<version>.jar" and COLLIDE with the fabric cell of the same version).
-base { archivesName = "nerocolonies-neoforge-${mc}" }
+base { archivesName = "nerocolonies-neoforge-$mc" }
 
 // Publish this cell's jar as a Maven artifact so other Nero mods can declare NeroColonies a dependency:
 // `za.co.neroland.nerocolonies:nerocolonies-neoforge-<mc>:<version>`. Mirrors Neroland Core's publishing setup.
 // `./gradlew publishToMavenLocal` installs all nine cells locally for dev. Dependency-free POM on purpose.
 publishing {
     publications {
-        register('mod', MavenPublication) {
-            groupId = rootProject.mod_group_id
-            artifactId = "nerocolonies-neoforge-${mc}"
-            version = rootProject.mod_version
-            artifact tasks.named('jar')
+        register<MavenPublication>("mod") {
+            groupId = rootProp("mod_group_id")
+            artifactId = "nerocolonies-neoforge-$mc"
+            version = rootProp("mod_version")
+            artifact(tasks.named("jar"))
         }
     }
     // Remote target so a fresh CI runner / clone (empty ~/.m2) can resolve NeroColonies — GitHub Packages
@@ -66,11 +74,11 @@ publishing {
     // Privacy (POPIA/GDPR): publishes only build artifacts + version strings, no personal data.
     repositories {
         maven {
-            name = 'GitHubPackages'
-            url = 'https://maven.pkg.github.com/Neroland/nerocolonies'
+            name = "GitHubPackages"
+            url = uri("https://maven.pkg.github.com/Neroland/nerocolonies")
             credentials {
-                username = providers.gradleProperty('gpr.user').orElse(providers.environmentVariable('GITHUB_ACTOR')).getOrNull()
-                password = providers.gradleProperty('gpr.key').orElse(providers.environmentVariable('GITHUB_TOKEN')).getOrNull()
+                username = providers.gradleProperty("gpr.user").orElse(providers.environmentVariable("GITHUB_ACTOR")).orNull
+                password = providers.gradleProperty("gpr.key").orElse(providers.environmentVariable("GITHUB_TOKEN")).orNull
             }
         }
     }
@@ -81,59 +89,59 @@ repositories {
 }
 
 // Pull in the shared common source + resources.
-sourceSets.main.java.srcDir rootProject.ext.commonJava
+sourceSets.main.get().java.srcDir(rootProject.extra["commonJava"]!!)
 // EMI has no build for most 1.21.x lines (the pinned EMI port is 26.x-only), so a cell without an EMI
 // file leaves the EMI plugin out entirely (and, on Fabric, its entrypoint).
-if (!emiFile) {
-    sourceSets.main.java.exclude '**/compat/emi/**'
+if (emiFile == null) {
+    sourceSets.main.get().java.exclude("**/compat/emi/**")
 }
 // No JEI build is pinned for this Minecraft line (jei_version_<mc>), so the JEI plugin is left out of the jar.
-if (!jeiVersion) {
-    sourceSets.main.java.exclude '**/compat/jei/**'
+if (jeiVersion == null) {
+    sourceSets.main.get().java.exclude("**/compat/jei/**")
 }
-sourceSets.main.resources.srcDir rootProject.ext.commonResources
+sourceSets.main.get().resources.srcDir(rootProject.extra["commonResources"]!!)
 
 dependencies {
     // Neroland Core — REQUIRED shared foundation (registration seam, config, creative tab, data
     // erasure, machine base, side config, energy/gas, progression gates). Core ships as its own mod
     // and loads BEFORE NeroColonies (see neoforge.mods.toml, ordering = AFTER); it is never bundled.
-    implementation "za.co.neroland.nerolandcore:nerolandcore-neoforge-${mc}:${nerolandcoreVersion}"
+    implementation("za.co.neroland.nerolandcore:nerolandcore-neoforge-$mc:$nerolandcoreVersion")
 
     // NeroEconomy — OPTIONAL. Its public api package on the compile classpath only, for the one bridge
     // class compat/neroeconomy/NeroEconomyBridge (loaded only after isModLoaded("neroeconomy")). Never
     // implementation/include/jarJar: absent at runtime, NeroColonies runs unchanged.
-    compileOnly "za.co.neroland.neroeconomy:neroeconomy-neoforge-${neroeconomyMc}:${neroeconomyVersion}"
+    compileOnly("za.co.neroland.neroeconomy:neroeconomy-neoforge-$neroeconomyMc:$neroeconomyVersion")
 
     // Nerospace — OPTIONAL. compileOnly, never bundled, never required (see the compat block above). Dev clients
     // load it only with -PwithNerospace, so the default run proves NeroColonies stays optional-clean.
     if (nerospaceOn) {
-        def nerospaceCoord = "za.co.neroland.nerospace:nerospace-neoforge-${mc}:${rootProject.property('nerospace_version')}"
-        compileOnly nerospaceCoord
-        if (project.hasProperty('withNerospace')) {
-            runtimeOnly nerospaceCoord
+        val nerospaceCoord = "za.co.neroland.nerospace:nerospace-neoforge-$mc:${rootProp("nerospace_version")}"
+        compileOnly(nerospaceCoord)
+        if (project.hasProperty("withNerospace")) {
+            runtimeOnly(nerospaceCoord)
         }
     }
 
     // Sentry SDK embedded via NeoForge JarJar so players need no extra download (JarJar dedupes if
     // another mod also ships Sentry). Adds it to the compile classpath AND the mod jar.
-    jarJar(implementation('io.sentry:sentry:8.64.0'))
+    "jarJar"(implementation("io.sentry:sentry:8.64.0")!!)
 
     // JEI (optional recipe-viewer compat; the compat/jei plugin loads only when JEI is present). The API
     // is compile-time; the full NeoForge artifact is runtime-only (dev/test) so it is never published as a
     // hard dependency. Per-MC-version via jei_version_<mc> (BlameJared maven, inherited from the root).
-    if (jeiVersion) {
-        compileOnly "mezz.jei:jei-${jeiMc}-common-api:${jeiVersion}"
-        compileOnly "mezz.jei:jei-${jeiMc}-neoforge-api:${jeiVersion}"
-        if (mc != '1.20.5') runtimeOnly "mezz.jei:jei-${jeiMc}-neoforge:${jeiVersion}"
+    if (jeiVersion != null) {
+        compileOnly("mezz.jei:jei-$jeiMc-common-api:$jeiVersion")
+        compileOnly("mezz.jei:jei-$jeiMc-neoforge-api:$jeiVersion")
+        if (mc != "1.20.5") runtimeOnly("mezz.jei:jei-$jeiMc-neoforge:$jeiVersion")
     }
 
     // EMI (optional recipe-viewer compat). EMI ships one jar per loader with its API inside, so compile
     // against the whole jar; it is never published as a dependency. The dev client loads it only with
     // -PwithEmi, so default runs keep the plain JEI setup.
-    if (emiFile) {
-        compileOnly "curse.maven:emi-unofficial-port-unstable-1544558:${emiFile}"
-        if (project.hasProperty('withEmi')) {
-            runtimeOnly "curse.maven:emi-unofficial-port-unstable-1544558:${emiFile}"
+    if (emiFile != null) {
+        compileOnly("curse.maven:emi-unofficial-port-unstable-1544558:$emiFile")
+        if (project.hasProperty("withEmi")) {
+            runtimeOnly("curse.maven:emi-unofficial-port-unstable-1544558:$emiFile")
         }
     }
 }
@@ -142,30 +150,30 @@ dependencies {
 // maths). `common` is source-only and spliced into each loader node, so it cannot run tests itself;
 // the NeoForge nodes own execution (`:neoforge:<mc>:test`, also part of `build`). Model tests only:
 // no server or client is started.
-sourceSets.test.java.srcDir "${rootProject.projectDir}/common/src/test/java"
+sourceSets.test.get().java.srcDir("${rootProject.projectDir}/common/src/test/java")
 
 dependencies {
-    testImplementation platform('org.junit:junit-bom:6.1.3')
-    testImplementation 'org.junit.jupiter:junit-jupiter'
-    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    testImplementation(platform("org.junit:junit-bom:6.1.3"))
+    testImplementation("org.junit.jupiter:junit-jupiter")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
-tasks.named('test', Test) {
+tasks.named<Test>("test") {
     useJUnitPlatform()
     // Minecraft 1.20.2's registries refuse to initialise without a game bootstrap, which these plain-JVM tests
     // do not run. The suites that build registry keys or blocks run on every other cell.
-    if (mc == '1.20.2') {
+    if (mc == "1.20.2") {
         filter {
-            excludeTestsMatching 'za.co.neroland.nerocolonies.colony.ColonyCodecCompatTest'
-            excludeTestsMatching 'za.co.neroland.nerocolonies.colony.ColonyStorageCapacityTest'
-            excludeTestsMatching 'za.co.neroland.nerocolonies.colony.ConstructionFaceBeaconTest'
-            excludeTestsMatching 'za.co.neroland.nerocolonies.data.LenientCodecsTest'
-            excludeTestsMatching 'za.co.neroland.nerocolonies.map.ColonyMapLayersTest'
-            excludeTestsMatching 'za.co.neroland.nerocolonies.map.ColonyMapParityTest'
+            excludeTestsMatching("za.co.neroland.nerocolonies.colony.ColonyCodecCompatTest")
+            excludeTestsMatching("za.co.neroland.nerocolonies.colony.ColonyStorageCapacityTest")
+            excludeTestsMatching("za.co.neroland.nerocolonies.colony.ConstructionFaceBeaconTest")
+            excludeTestsMatching("za.co.neroland.nerocolonies.data.LenientCodecsTest")
+            excludeTestsMatching("za.co.neroland.nerocolonies.map.ColonyMapLayersTest")
+            excludeTestsMatching("za.co.neroland.nerocolonies.map.ColonyMapParityTest")
         }
     }
     // Minecraft's logging writes logs/latest.log into the working directory; keep it under build/.
-    def runDir = layout.buildDirectory.dir('test-run').get().asFile
+    val runDir = layout.buildDirectory.dir("test-run").get().asFile
     workingDir = runDir
     doFirst { runDir.mkdirs() }
 }
@@ -175,61 +183,62 @@ tasks.named('test', Test) {
 // so the IDE never copies a RAW (token-laden) mods.toml into bin/main;
 // neoForge.ideSyncTask runs this on IDE sync so bin/main gets the EXPANDED manifest
 // and Run & Debug works — values stay dynamic (from gradle.properties).
-def generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {
-    def legacyMixins = stonecutter.eval(mc, '<1.20.4')
-    def props = [
-        mod_id                 : rootProject.mod_id,
-        mod_version            : rootProject.mod_version,
-        mod_name               : rootProject.mod_name,
-        mod_authors            : rootProject.mod_authors,
-        mod_license            : rootProject.mod_license,
-        minecraft_version_range: mcCeiling ? "[${mcFloor},${mcCeiling})" : "[${mc},)",
+val generateModMetadata = tasks.register<ProcessResources>("generateModMetadata") {
+    val legacyMixins = stonecutter.eval(mc, "<1.20.4")
+    val props = mapOf(
+        "mod_id" to rootProp("mod_id"),
+        "mod_version" to rootProp("mod_version"),
+        "mod_name" to rootProp("mod_name"),
+        "mod_authors" to rootProp("mod_authors"),
+        "mod_license" to rootProp("mod_license"),
+        "minecraft_version_range" to (if (mcCeiling != null) "[$mcFloor,$mcCeiling)" else "[$mc,)"),
         // Floor at the compiled Core version: a too-old Core would be missing APIs NeroColonies
         // links against, which surfaces as a NoSuchMethodError deep in gameplay instead of a clean
         // "update Neroland Core" loader message.
-        nerolandcore_version_range: "[${nerolandcoreVersion},2.0)",
-    ]
+        "nerolandcore_version_range" to "[$nerolandcoreVersion,2.0)",
+    )
     inputs.properties(props)
     expand(props)
-    from "${branchDir}/src/main/templates"
-    if (stonecutter.eval(mc, '<1.20.5')) {
-        filesMatching('META-INF/neoforge.mods.toml') {
-            name = 'mods.toml'
-            filter { line -> line.replace('type = "required"', 'mandatory = true')
-                                 .replace('type = "optional"', 'mandatory = false') }
+    from("$branchDir/src/main/templates")
+    if (stonecutter.eval(mc, "<1.20.5")) {
+        filesMatching("META-INF/neoforge.mods.toml") {
+            name = "mods.toml"
+            filter { line: String -> line.replace("type = \"required\"", "mandatory = true")
+                                 .replace("type = \"optional\"", "mandatory = false") }
             // NeoForge before 20.4 has no [[mixins]] table: the config is declared in the jar manifest instead.
             if (legacyMixins) {
-                filter { line -> line == '[[mixins]]' || line == 'config = "nerocolonies-common.mixins.json"' ? '' : line }
+                filter { line: String -> if (line == "[[mixins]]" || line == "config = \"nerocolonies-common.mixins.json\"") "" else line }
             }
         }
     }
-    into layout.buildDirectory.dir('generated/sources/modMetadata')
+    into(layout.buildDirectory.dir("generated/sources/modMetadata"))
 }
-sourceSets.main.resources.srcDir generateModMetadata
+sourceSets.main.get().resources.srcDir(generateModMetadata)
 
-if (stonecutter.eval(mc, '<1.20.4')) {
-    tasks.named('jar', Jar) {
-        manifest.attributes('MixinConfigs': 'nerocolonies-common.mixins.json')
+if (stonecutter.eval(mc, "<1.20.4")) {
+    tasks.named<Jar>("jar") {
+        manifest.attributes(mapOf("MixinConfigs" to "nerocolonies-common.mixins.json"))
     }
 }
 
 // These NeoForge POMs (20.2, 20.3, 20.5) predate the ModDevGradle variants. The original userdev jar supplies
 // the game patches and the original POM supplies dependencies for the compile and test classpaths.
-if (mc in ['1.20.2', '1.20.3', '1.20.5']) {
-    dependencies.components.withModule('net.neoforged:neoforge') { details ->
+if (mc in listOf("1.20.2", "1.20.3", "1.20.5")) {
+    dependencies.components.withModule("net.neoforged:neoforge") {
+        val details = this
         if (details.id.version == neoVersion) {
-            details.withVariant('sources') {
+            details.withVariant("sources") {
                 withDependencies { clear() }
             }
-            details.addVariant('legacyModDevBundle') {
-                withCapabilities { addCapability('net.neoforged', 'neoforge-moddev-bundle', neoVersion) }
-                withFiles { addFile("neoforge-${neoVersion}-userdev.jar") }
+            details.addVariant("legacyModDevBundle") {
+                withCapabilities { addCapability("net.neoforged", "neoforge-moddev-bundle", neoVersion!!) }
+                withFiles { addFile("neoforge-$neoVersion-userdev.jar") }
             }
-            ['compile', 'runtime'].each { pomVariant ->
-                details.addVariant("legacyModDev-${pomVariant}", pomVariant) {
+            listOf("compile", "runtime").forEach { pomVariant ->
+                details.addVariant("legacyModDev-$pomVariant", pomVariant) {
                     withCapabilities {
-                        removeCapability('net.neoforged', 'neoforge')
-                        addCapability('net.neoforged', 'neoforge-dependencies', neoVersion)
+                        removeCapability("net.neoforged", "neoforge")
+                        addCapability("net.neoforged", "neoforge-dependencies", neoVersion!!)
                     }
                     withFiles { removeAllFiles() }
                 }
@@ -239,22 +248,23 @@ if (mc in ['1.20.2', '1.20.3', '1.20.5']) {
 }
 
 neoForge {
-    version = neoVersion
-    ideSyncTask generateModMetadata
+    // setVersion (NOT `version =`, which would set the Gradle project's version in Kotlin).
+    setVersion(neoVersion)
+    ideSyncTask(generateModMetadata)
 
-    def at = rootProject.file('common/src/main/resources/META-INF/accesstransformer.cfg')
+    val at = rootProject.file("common/src/main/resources/META-INF/accesstransformer.cfg")
     if (at.exists()) {
         accessTransformers.from(at.absolutePath)
     }
 
     runs {
-        client {
+        register("client") {
             client()
-            gameDirectory = file('runs/client')
+            gameDirectory.set(file("runs/client"))
         }
-        server {
+        register("server") {
             server()
-            gameDirectory = file('runs/server')
+            gameDirectory.set(file("runs/server"))
         }
 
         // Stop ModDevGradle from (re)generating absolute, machine-specific
@@ -268,19 +278,19 @@ neoForge {
             // can't attach. Opt-in JDWP agent instead: the 'ML: Debug NeoForge ...' tasks pass
             // `-PnerocoloniesDebug`, which makes the game JVM suspend listening on :5005 so the matching
             // 'Debug: NeoForge ...' attach config can connect. No effect on normal runs/builds.
-            if (project.hasProperty('nerocoloniesDebug')) {
-                jvmArguments.add('-agentlib:jdwp=transport=dt_socket,server=y,suspend=y,address=*:5005')
+            if (project.hasProperty("nerocoloniesDebug")) {
+                jvmArguments.add("-agentlib:jdwp=transport=dt_socket,server=y,suspend=y,address=*:5005")
             }
         }
     }
 
     // The tests touch BlockPos/Identifier/codecs, so the test source set needs the same
     // de-obfuscated Minecraft classes the main source set compiles against.
-    addModdingDependenciesTo sourceSets.test
+    addModdingDependenciesTo(sourceSets.test.get())
 
     mods {
-        "${rootProject.mod_id}" {
-            sourceSet sourceSets.main
+        register(rootProp("mod_id")) {
+            sourceSet(sourceSets.main.get())
         }
     }
 }
@@ -292,40 +302,40 @@ neoForge {
 // FAILS on real errors. The NeoForge module is analysed because its compile classpath resolves the full
 // vanilla + NeoForge API (common alone is raw vanilla and won't resolve loader-facing references), and
 // its main sourceSet already includes the common sources (srcDir above). Mirrors the repo-root ecjCheck.
-configurations {
-    ecj
-}
+val ecj by configurations.creating
 dependencies {
-    ecj 'org.eclipse.jdt:ecj:+'
+    ecj("org.eclipse.jdt:ecj:+")
 }
-tasks.register('ecjCheck', JavaExec) {
-    group = 'verification'
-    description = 'Run the Eclipse (IDE) analyzer over common + neoforge main sources and report its diagnostics.'
-    notCompatibleWithConfigurationCache('assembles the analysis classpath at execution time')
-    dependsOn tasks.named('compileJava')
-    classpath = configurations.ecj
-    mainClass = 'org.eclipse.jdt.internal.compiler.batch.Main'
+tasks.register<JavaExec>("ecjCheck") {
+    group = "verification"
+    description = "Run the Eclipse (IDE) analyzer over common + neoforge main sources and report its diagnostics."
+    notCompatibleWithConfigurationCache("assembles the analysis classpath at execution time")
+    dependsOn(tasks.named("compileJava"))
+    classpath = ecj
+    mainClass = "org.eclipse.jdt.internal.compiler.batch.Main"
+    val exec = this
     doFirst {
-        def analysisCp = (sourceSets.main.compileClasspath.files + sourceSets.main.output.files)
-                .findAll { it.exists() }
-                .join(File.pathSeparator)
+        val main = sourceSets.main.get()
+        val analysisCp = (main.compileClasspath.files + main.output.files)
+                .filter { it.exists() }
+                .joinToString(File.pathSeparator)
         // The source FILES, not the source dirs, so the `nerospace_compat=false` and EMI excludes apply here
         // exactly as in compileJava. Passed through an @argfile (forward slashes) to keep the command line short.
-        def ecjSources = project.layout.buildDirectory.file('tmp/ecjCheck/sources.txt').get().asFile
+        val ecjSources = project.layout.buildDirectory.file("tmp/ecjCheck/sources.txt").get().asFile
         ecjSources.parentFile.mkdirs()
-        ecjSources.text = sourceSets.main.java.files.collect { it.absolutePath.replace('\\', '/') }.join('\n') + '\n'
-        def srcDirs = ['@' + ecjSources.absolutePath.replace('\\', '/')]
-        args = [
-                '--release', "${project.javaRelease}",
-                '-proc:none',
-                '-d', 'none',
-                '-properties', rootProject.file('tools/ecj.prefs').absolutePath,
+        ecjSources.writeText(main.java.files.joinToString("\n") { it.absolutePath.replace('\\', '/') } + "\n")
+        val srcDirs = listOf("@" + ecjSources.absolutePath.replace('\\', '/'))
+        exec.args = listOf(
+                "--release", "${project.extra["javaRelease"]}",
+                "-proc:none",
+                "-d", "none",
+                "-properties", rootProject.file("tools/ecj.prefs").absolutePath,
                 // No '-warn:' override — tools/ecj.prefs is the single source of truth for severities.
                 // A CLI -warn:+token forces a category ON regardless of the prefs `ignore`, so the
                 // framework-interop nullness categories would re-appear. nullanalysis=enabled in the
                 // prefs already turns annotation-based analysis on for the genuine categories.
-                '-annotationpath', 'CLASSPATH',
-                '-classpath', analysisCp,
-        ] + srcDirs
+                "-annotationpath", "CLASSPATH",
+                "-classpath", analysisCp,
+        ) + srcDirs
     }
 }
