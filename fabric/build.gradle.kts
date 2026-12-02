@@ -1,303 +1,48 @@
-import dev.kikugie.stonecutter.build.StonecutterBuildExtension
-import net.fabricmc.loom.api.LoomGradleExtensionAPI
+import za.co.neroland.gradle.nerolandNode
 
-// fabric: Fabric Loom. De-obfuscated 26.x: NO `mappings` line. Shares the common
-// module's source directly (single copy -> no drift).
-
+// A Fabric node (:fabric:<mc>). Everything shared - Loom (loom-remap on obfuscated lines), common/ source, Maven
+// publishing, Neroland Core, Sentry, JEI/EMI, fabric.mod.json tokens, the access widener, runs, ecjCheck - is
+// za.co.neroland.fabric; this file holds what NeroColonies does differently.
 plugins {
-    // Two Loom flavours from the same plugin jar: `fabric-loom` for de-obfuscated 26.x (no mappings, no
-    // remap) and `fabric-loom-remap` for obfuscated 1.21.x (Mojang mappings + remapJar to intermediary).
-    // Neither is applied here; the node picks one below from its Minecraft version.
-    id("net.fabricmc.fabric-loom") apply false
-    id("net.fabricmc.fabric-loom-remap") apply false
-    id("eclipse")   // for eclipse.synchronizationTasks (VS Code / Buildship import hook)
-    id("maven-publish")
+    id("za.co.neroland.fabric")
 }
 
-val stonecutter = extensions.getByType<StonecutterBuildExtension>()
-fun rootProp(name: String): String = rootProject.property(name).toString()
-// Groovy-truth lookup: a missing or empty property is null.
-fun prop(name: String): String? = findProperty(name)?.toString()?.takeIf { it.isNotEmpty() }
-fun rootFindProp(name: String): String? = rootProject.findProperty(name)?.toString()?.takeIf { it.isNotEmpty() }
+val node = nerolandNode
+val mc = node.mc
 
-// MC version comes from the Stonecutter node (e.g. :fabric:26.1.2), not a global property.
-val mc: String = stonecutter.current.version
-// Minecraft before 26.1 ships obfuscated, so those cells need mappings and a remapped jar.
-val obfuscated = mc.startsWith("1.")
-apply(plugin = if (obfuscated) "net.fabricmc.fabric-loom-remap" else "net.fabricmc.fabric-loom")
-// Loom is applied above (not in the plugins block), so it has no generated accessors: reach it by type.
-val loom = extensions.getByType<LoomGradleExtensionAPI>()
-// Minecraft range: 1.21.x cells are bounded to their API line (gradle.properties); 26.x keep >=mc.
-val mcCeiling = prop("mc_ceiling_$mc")
-val mcFloor = prop("mc_floor_$mc") ?: mc
-val minecraftRequirement = if (mcCeiling != null) ">=$mcFloor <$mcCeiling" else ">=$mc"
-val fabricApi = prop("fabric_api_version_$mc")
+// JEI: 1.20.3 and 1.20.5 compile against the neighbouring line's API. Obfuscated lines use the common API only
+// (jei_fabric_<mc>=false in gradle.properties); 1.20.5 has no runtime JEI.
 val jeiMc = if (mc == "1.20.5") "1.20.6" else if (mc == "1.20.3") "1.20.4" else mc
-val jeiVersion = prop("jei_version_$jeiMc")
-val emiFile = prop("emi_file_fabric_$mc")
-val nerolandcoreVersion = rootProp("nerolandcore_version")
-val neroeconomyVersion = rootProp("neroeconomy_version")
-// A cell NeroEconomy has no build for compiles against a neighbouring line (neroeconomy_mc_* in gradle.properties).
-val neroeconomyMc = rootFindProp("neroeconomy_mc_fabric_$mc") ?: rootFindProp("neroeconomy_mc_$mc") ?: mc
-
-// This node's projectDir is <loader>/versions/<v>; the authoritative loader source +
-// resources live in the BRANCH root (fabric/). Resolve branch-root paths via the parent.
-val branchDir = project.parent!!.projectDir
-
-// --- Optional Nerospace (compat facade) -----------------------------------------------------------------------
-// Nerospace is compileOnly behind compat/NerospaceCompat: only compat/nerospace/ imports it, found through a
-// META-INF/services seam after isModLoaded("nerospace"). `nerospace_compat=false` (gradle.properties or -P) drops
-// the dependency and excludes that package and its services line, so the mod builds with no Nerospace artifact
-// at all. A per-Minecraft-version flag (`nerospace_compat_<mc>`) overrides the global one for this cell only.
-fun compatOn(flag: String): Boolean = (rootFindProp("${flag}_$mc") ?: rootFindProp(flag) ?: "true").trim() == "true"
-// `nerospace_compat_fabric_<mc>=false` does the same for this loader only.
-val nerospaceOn = compatOn("nerospace_compat") && compatOn("nerospace_compat_fabric")
-if (!nerospaceOn) {
-    sourceSets.main.get().java.exclude("za/co/neroland/nerocolonies/compat/nerospace/**")
-    sourceSets.main.get().resources.exclude("META-INF/services/za.co.neroland.nerocolonies.compat.NerospaceCompat")
-}
-
-// Distinct, descriptive jar name per cell (the node project is named after the MC version, so the
-// default jar would be "<mc>-<version>.jar" and COLLIDE with the neoforge cell of the same version).
-base { archivesName = "nerocolonies-fabric-$mc" }
-
-// Publish this cell's jar as a Maven artifact so other Nero mods can declare NeroColonies a dependency:
-// `za.co.neroland.nerocolonies:nerocolonies-fabric-<mc>:<version>`. Mirrors Neroland Core's publishing setup.
-// `./gradlew publishToMavenLocal` installs all nine cells locally for dev. Dependency-free POM on purpose.
-publishing {
-    publications {
-        register<MavenPublication>("mod") {
-            groupId = rootProp("mod_group_id")
-            artifactId = "nerocolonies-fabric-$mc"
-            version = rootProp("mod_version")
-            // 1.21.x consumers remap this mod with modImplementation, so they need the intermediary jar.
-            artifact(tasks.named(if (obfuscated) "remapJar" else "jar"))
-        }
-    }
-    // Remote target so a fresh CI runner / clone (empty ~/.m2) can resolve NeroColonies — GitHub Packages
-    // Maven for the NeroColonies repo. `publishToMavenLocal` still works for local dev; `publish` (or
-    // publishModPublicationToGitHubPackagesRepository) pushes here. Auth: gradle props gpr.user/gpr.key,
-    // else env GITHUB_ACTOR/GITHUB_TOKEN (both present in GitHub Actions). Lazy getOrNull() means a
-    // build that doesn't touch this repo (e.g. a contributor with no token) won't fail at configuration.
-    // Privacy (POPIA/GDPR): publishes only build artifacts + version strings, no personal data.
-    repositories {
-        maven {
-            name = "GitHubPackages"
-            url = uri("https://maven.pkg.github.com/Neroland/nerocolonies")
-            credentials {
-                username = providers.gradleProperty("gpr.user").orElse(providers.environmentVariable("GITHUB_ACTOR")).orNull
-                password = providers.gradleProperty("gpr.key").orElse(providers.environmentVariable("GITHUB_TOKEN")).orNull
-            }
-        }
+val jeiVersion = node.prop("jei_version_$jeiMc")
+if (jeiVersion != null && jeiMc != mc) {
+    dependencies {
+        compileOnly("mezz.jei:jei-$jeiMc-common-api:$jeiVersion")
     }
 }
-
-// Pull in the shared common source + resources.
-sourceSets.main.get().java.srcDir(rootProject.extra["commonJava"]!!)
-// EMI has no build for most 1.21.x lines (the pinned EMI port is 26.x-only), so a cell without an EMI
-// file leaves the EMI plugin out entirely (and, on Fabric, its entrypoint).
-if (emiFile == null) {
-    sourceSets.main.get().java.exclude("**/compat/emi/**")
-}
-// No JEI build is pinned for this Minecraft line (jei_version_<mc>), so the JEI plugin is left out of the jar.
 if (jeiVersion == null) {
     sourceSets.main.get().java.exclude("**/compat/jei/**")
 }
-sourceSets.main.get().resources.srcDir(rootProject.extra["commonResources"]!!)
+val emi = node.prop("emi_file_fabric_$mc") != null
+if (!emi) {
+    sourceSets.main.get().java.exclude("**/compat/emi/**")
+}
+node.tokens["emi_entrypoint"] = if (emi) ",\n    \"emi\": [\"za.co.neroland.nerocolonies.compat.emi.NeroColoniesEmiPlugin\"]" else ""
 
+// Optional siblings, compileOnly; never shipped or required.
 dependencies {
-    "minecraft"("com.mojang:minecraft:$mc")
-    if (obfuscated) {
-        // Obfuscated 1.21.x: Mojang's official names, remapped to intermediary on jar. Mod dependencies
-        // (loader, Fabric API, Core) go through modImplementation so Loom remaps them.
-        "mappings"(loom.officialMojangMappings())
-        "modImplementation"("net.fabricmc:fabric-loader:${rootProp("fabric_loader_version")}")
-        if (fabricApi != null) {
-            "modImplementation"("net.fabricmc.fabric-api:fabric-api:$fabricApi")
-        }
-        "modImplementation"("za.co.neroland.nerolandcore:nerolandcore-fabric-$mc:$nerolandcoreVersion")
-    } else {
-    // NOTE: no `mappings` — de-obfuscated 26.x needs none (Fabric Loom 1.17+).
-    implementation("net.fabricmc:fabric-loader:${rootProp("fabric_loader_version")}")
-    if (fabricApi != null) {
-        implementation("net.fabricmc.fabric-api:fabric-api:$fabricApi")
-    }
-
-    // Neroland Core — REQUIRED shared foundation (registration seam, config, creative tab, data
-    // erasure, machine base, side config, energy/gas, progression gates). Plain `implementation`
-    // (NOT `include`) — this de-obf 26.x Loom setup omits `mappings`, so there is no
-    // intermediary→named remap and `modImplementation` isn't available. Core ships as its own mod
-    // and loads BEFORE NeroColonies (see fabric.mod.json depends).
-    implementation("za.co.neroland.nerolandcore:nerolandcore-fabric-$mc:$nerolandcoreVersion")
-    }
-
-    // NeroEconomy — OPTIONAL. Its public api package on the compile classpath only, for the one bridge
-    // class compat/neroeconomy/NeroEconomyBridge (loaded only after isModLoaded("neroeconomy")). Never
-    // implementation/include/jarJar: absent at runtime, NeroColonies runs unchanged.
-    if (obfuscated) {
-        // 1.21.x: NeroEconomy is an intermediary-named mod jar there, so Loom must remap it.
-        "modCompileOnly"("za.co.neroland.neroeconomy:neroeconomy-fabric-$neroeconomyMc:$neroeconomyVersion")
-    } else {
-        compileOnly("za.co.neroland.neroeconomy:neroeconomy-fabric-$neroeconomyMc:$neroeconomyVersion")
-    }
-
-    // Nerospace — OPTIONAL. compileOnly, never bundled, never required (see the compat block above). On 1.21.x
-    // the sibling Nero mods are intermediary-named mod jars, so Loom must remap them (mod*). Dev clients load
-    // it only with -PwithNerospace.
-    if (nerospaceOn) {
-        val nerospaceCoord = "za.co.neroland.nerospace:nerospace-fabric-$mc:${rootProp("nerospace_version")}"
-        if (obfuscated) {
-            "modCompileOnly"(nerospaceCoord)
-        } else {
-            compileOnly(nerospaceCoord)
-        }
+    node.siblingCompileOnly("neroeconomy", rootProject.property("neroeconomy_version").toString())
+}
+// Nerospace: compat/nerospace and its services line only where nerospace_compat is on (-PwithNerospace runs it).
+fun compatOn(flag: String): Boolean = (node.prop("${flag}_$mc") ?: node.prop(flag) ?: "true").trim() == "true"
+if (compatOn("nerospace_compat") && compatOn("nerospace_compat_fabric")) {
+    val nerospace = node.siblingNotation("nerospace", rootProject.property("nerospace_version").toString())
+    dependencies {
+        add(if (node.obfuscated) "modCompileOnly" else "compileOnly", nerospace)
         if (project.hasProperty("withNerospace")) {
-            if (obfuscated) {
-                "modRuntimeOnly"(nerospaceCoord)
-            } else {
-                runtimeOnly(nerospaceCoord)
-            }
+            add(if (node.obfuscated) "modRuntimeOnly" else "runtimeOnly", nerospace)
         }
     }
-
-    // Sentry SDK (telemetry/NeroColoniesTelemetry): compile against it + embed it as a jar-in-jar so the
-    // shipped Fabric jar carries it. Counterpart to the NeoForge JarJar bundling.
-    implementation("io.sentry:sentry:8.64.0")
-    "include"("io.sentry:sentry:8.64.0")
-
-    // JEI (optional recipe-viewer compat). The shared compat/jei plugin lives in `common` and uses ONLY
-    // the loader-agnostic JEI common API; on Fabric it compiles against the common + fabric APIs and loads
-    // against the Fabric JEI mod at dev runtime. JEI is a soft dependency (compile-time API only; the mod
-    // is runtime-only). Same per-MC version as NeoForge (jei_version_<mc>, BlameJared maven from the root).
-    if (jeiVersion != null) {
-        compileOnly("mezz.jei:jei-$jeiMc-common-api:$jeiVersion")
-        // 1.21.x: the Mojang-named common API is enough to compile the shared plugin; the Fabric JEI jars
-        // are intermediary-named there, so they are only wired on de-obfuscated 26.x.
-        if (!obfuscated) {
-            compileOnly("mezz.jei:jei-$jeiMc-fabric-api:$jeiVersion")
-            if (mc != "1.20.5") runtimeOnly("mezz.jei:jei-$jeiMc-fabric:$jeiVersion")
-        }
-    }
-
-    // EMI (optional recipe-viewer compat). EMI ships one jar per loader with its API inside, so compile
-    // against the whole jar; it is never published as a dependency. The dev client loads it only with
-    // -PwithEmi, so default runs keep the plain JEI setup.
-    if (emiFile != null) {
-        compileOnly("curse.maven:emi-unofficial-port-unstable-1544558:$emiFile")
-        if (project.hasProperty("withEmi")) {
-            runtimeOnly("curse.maven:emi-unofficial-port-unstable-1544558:$emiFile")
-        }
-    }
-}
-
-// Expand fabric.mod.json from src/main/templates into a generated resources dir.
-// The template is NOT under src/main/resources, so the IDE never copies a RAW
-// (token-laden) fabric.mod.json into bin/main. eclipse.synchronizationTasks runs
-// this on VS Code/Buildship import, so bin/main gets the EXPANDED manifest and
-// Run & Debug works — while values stay dynamic (sourced from gradle.properties).
-val generateModMetadata = tasks.register<ProcessResources>("generateModMetadata") {
-    val props = mapOf(
-        "java_version" to project.extra["javaRelease"],
-        "mod_id" to rootProp("mod_id"),
-        "mod_version" to rootProp("mod_version"),
-        "mod_name" to rootProp("mod_name"),
-        "mod_authors" to rootProp("mod_authors"),
-        "mod_license" to rootProp("mod_license"),
-        "fabric_loader_version" to rootProp("fabric_loader_version"),
-        "minecraft_version" to mc,
-        "minecraft_requirement" to minecraftRequirement,
-        "emi_entrypoint" to (if (emiFile != null) ",\n    \"emi\": [\"za.co.neroland.nerocolonies.compat.emi.NeroColoniesEmiPlugin\"]" else ""),
-        "nerolandcore_version" to nerolandcoreVersion,
-    )
-    inputs.properties(props)
-    expand(props)
-    from("$branchDir/src/main/templates")
-    into(layout.buildDirectory.dir("generated/sources/modMetadata"))
-}
-sourceSets.main.get().resources.srcDir(generateModMetadata)
-eclipse.synchronizationTasks(generateModMetadata)
-
-// The access widener's namespace differs by era: 26.x is `official` (de-obfuscated), 1.21.x is `named`
-// (Mojang mappings, remapped in remapJar). The 1.21.x file is swapped into the jar under the same name.
-val awFile = if (obfuscated) file("$branchDir/src/main/accesswidener/legacy.accesswidener")
-        else file("$branchDir/src/main/resources/nerocolonies.accesswidener")
-if (obfuscated) {
-    tasks.named<ProcessResources>("processResources") {
-        exclude("nerocolonies.accesswidener")
-        from(awFile) { rename { "nerocolonies.accesswidener" } }
-    }
-}
-
-loom.apply {
-    accessWidenerPath.set(awFile)
-
-    runs {
-        maybeCreate("client").apply {
-            client()
-            // Do NOT let Loom write Eclipse *.launch files — they embed absolute machine
-            // paths. The committed .vscode/launch.json (relative ${workspaceFolder}) is the
-            // single source of truth for run/debug.
-            ideConfigGenerated(false)
-            runDir("runs/client")
-        }
-        maybeCreate("server").apply {
-            server()
-            ideConfigGenerated(false)
-            runDir("runs/server")
-        }
-    }
-}
-
-// Loom creates each run's `runDir` lazily on first launch, but VS Code opens the
-// debug terminal in that cwd BEFORE the program starts — so a never-yet-run config
-// fails with "Starting directory (cwd) ... does not exist". Pre-create the dirs so
-// the cwd always exists. Wired into (a) the Fabric preLaunchTask `configureLaunch`
-// (runs before each launch) and (b) eclipse.synchronizationTasks (fresh IDE import).
-val createFabricRunDirs = tasks.register("createFabricRunDirs") {
-    description = "Pre-create Loom run directories so the IDE debug-terminal cwd exists before first launch."
-    doLast {
-        file("runs/client").mkdirs()
-        file("runs/server").mkdirs()
-    }
-}
-eclipse.synchronizationTasks(createFabricRunDirs)
-tasks.matching { it.name == "configureLaunch" }.configureEach { dependsOn(createFabricRunDirs) }
-
-// ecjCheck: run the Eclipse compiler over common + fabric main sources, with the same prefs as VS Code.
-val ecj by configurations.creating
-dependencies {
-    ecj("org.eclipse.jdt:ecj:+")
-}
-tasks.register<JavaExec>("ecjCheck") {
-    group = "verification"
-    description = "Run the Eclipse (IDE) analyzer over common + fabric main sources and report its diagnostics."
-    notCompatibleWithConfigurationCache("assembles the analysis classpath at execution time")
-    dependsOn(tasks.named("compileJava"))
-    classpath = ecj
-    mainClass = "org.eclipse.jdt.internal.compiler.batch.Main"
-    val exec = this
-    doFirst {
-        val main = sourceSets.main.get()
-        val analysisCp = (main.compileClasspath.files + main.output.files)
-                .filter { it.exists() }
-                .joinToString(File.pathSeparator)
-        // The source FILES, not the source dirs, so the `nerospace_compat=false` and EMI excludes apply here
-        // exactly as in compileJava. Passed through an @argfile (forward slashes) to keep the command line short.
-        val ecjSources = project.layout.buildDirectory.file("tmp/ecjCheck/sources.txt").get().asFile
-        ecjSources.parentFile.mkdirs()
-        ecjSources.writeText(main.java.files.joinToString("\n") { it.absolutePath.replace('\\', '/') } + "\n")
-        val srcDirs = listOf("@" + ecjSources.absolutePath.replace('\\', '/'))
-        exec.args = listOf(
-                "--release", "${project.extra["javaRelease"]}",
-                "-proc:none",
-                "-d", "none",
-                "-properties", rootProject.file("tools/ecj.prefs").absolutePath,
-                // No '-warn:' override — tools/ecj.prefs is the single source of truth for severities.
-                // A CLI -warn:+token forces a category ON regardless of the prefs `ignore`, so the
-                // framework-interop nullness categories would re-appear. nullanalysis=enabled in the
-                // prefs already turns annotation-based analysis on for the genuine categories.
-                "-annotationpath", "CLASSPATH",
-                "-classpath", analysisCp,
-        ) + srcDirs
-    }
+} else {
+    sourceSets.main.get().java.exclude("za/co/neroland/nerocolonies/compat/nerospace/**")
+    sourceSets.main.get().resources.exclude("META-INF/services/za.co.neroland.nerocolonies.compat.NerospaceCompat")
 }
