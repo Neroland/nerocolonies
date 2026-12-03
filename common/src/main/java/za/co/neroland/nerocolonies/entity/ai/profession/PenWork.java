@@ -116,8 +116,7 @@ public final class PenWork {
         }
         WorkSiteWork.refresh(level, colony, site, owner);
         BlockPos gate = WorkSiteWork.penGate(level, colony, site, owner);
-        boolean whole = gate != null && WorkSiteWork.ringWhole(level, colony, site);
-        if (!whole) {
+        if (gate == null || !WorkSiteWork.ringWhole(level, colony, site)) {
             release(level, neran, colony);
             if (SiteDressing.dress(level, neran, colony, site, owner)) {
                 return true;
