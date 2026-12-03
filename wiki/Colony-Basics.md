@@ -195,7 +195,7 @@ A server-wide ceiling, `maxLoadedColonists` (default 300), bounds the total acro
 New arrivals appear within six blocks of the beacon on solid, dry ground that is not inside the
 structure being built, preferring a spot that can walk to the beacon; if there is nowhere to stand,
 the colony simply tries again next cycle. New colonies are named `Colony N`. The owner renames
-one with the **Rename** button next to the name at the top of the beacon screen (type the new name,
+one with the **Rename** button beside the stage at the top of the beacon screen (type the new name,
 then press **Save** or Enter; Esc cancels), or with `/nerocolonies colony rename`.
 
 The beacon's People tab says why nobody is arriving when nobody is. The lines it can show are listed
