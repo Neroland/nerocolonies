@@ -27,6 +27,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The saved construction and life records gain an optional style id. Worlds from earlier versions
   load unchanged, in the standard look.
+- The GitHub wiki copy of each page now opens with a link to the same page on nerolandmc.net (wiki publish workflow only; the mod is unchanged).
 
 ## [0.10.3] - 2026-12-02
 
