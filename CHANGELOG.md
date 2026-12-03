@@ -166,6 +166,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A Builder with no build cell to work on now lays path cells instead of idling.
 
 
+## [0.12.0] - 2026-12-03
+
 ### Added
 
 - Tiered buildings with a reserved plot. A building whose upgrade chain grows is sited on a plot as
@@ -181,8 +183,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   around itself when its upgrade grows, if the ground allows; otherwise it stays at its level.
 - The Colony Planner reserves the plot for a hand-placed building when it fits, and otherwise accepts
   the building on its own footprint.
+- Storage Crates and Colony Depots reopen on the page of colony storage you last looked at in that
+  colony, instead of page 1. Held in memory only and forgotten when you leave the server.
+- A storage fill bar under the slots (`48 / 108 slots used`), amber at 90% and red when full, with a
+  tooltip giving the unlocked slots and how many more crates and depots could add.
+- The owner can rename the colony from the beacon screen: a Rename button beside the name opens a
+  text field (Save or Enter keeps it, Esc cancels).
+- "Show colony needs" on the beacon's Needs tab keeps the colony's top six needs in a small panel on
+  screen while you play, refreshed every two seconds. Members only; it lasts for the session. New
+  payloads `nerocolonies:needs_watch` (serverbound) and `nerocolonies:needs_hud` (clientbound).
 
 ### Changed
+
+- The storage screen's page buttons moved into the title bar, and its "Unlocked: N / 270" line was
+  replaced by the fill bar.
+- PRIVACY: the storage page and the needs overlay watch list are memory-only per-player state.
+- Wiki: Colony basics (renaming), Construction (needs overlay, storage screen) and Data storage
+  (kept in memory only).
 
 - An `upgrade_to` successor may now be bigger than the level before it. One that is narrower or
   shallower is reported as IGNORED and is never upgraded to.
