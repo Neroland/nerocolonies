@@ -115,6 +115,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A Builder with no build cell to work on now lays path cells instead of idling.
 
 
+## [0.12.0] - 2026-12-03
+
 ### Added
 
 - Tiered buildings with a reserved plot. A building whose upgrade chain grows is sited on a plot as
