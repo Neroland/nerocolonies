@@ -303,7 +303,7 @@ A blueprint is one building a colony can put up. An example that uses every fiel
 | `priority` | integer | `100` | Lower is built first. 0–10,000 |
 | `max` | integer | `4` | How many of this structure one colony may build. 0–64; `0` disables the blueprint |
 | `level` | integer | `1` | 1–9. A blueprint above level 1 is never chosen or planned on its own; it is reached only as an upgrade |
-| `upgrade_to` | blueprint id | none | The blueprint this one is upgraded into. It must have the same width and depth |
+| `upgrade_to` | blueprint id | none | The blueprint this one is upgraded into. It may be the same size or bigger, never narrower or shallower |
 | `unlocks` | list of profession ids | `[]` | Trades this building opens places in |
 | `roles` | list of strings | `[]` | What the building is for. See below |
 | `capacity` | object | all `0` | `housing`, `storage` and `jobs`: what the building is meant to offer. Descriptive only — see below |
@@ -381,10 +381,18 @@ with it using the game's own rotation, so stairs, doors and logs stay correct. S
   colony becomes Settled when each has been built once. A pack with no `founding` blueprints has no
   such gate. See [Progression](Progression.md).
 - To make an upgrade chain, give the first building `"level": 1` and `"upgrade_to"` its successor,
-  and give the successor `"level": 2` and the **same width and depth**. The successor's own `stage`
-  and `research` decide when the upgrade may happen. A successor with a different footprint is never
-  upgraded to.
-- `max` counts the first level only; an upgrade does not use up any of it.
+  and give the successor `"level": 2`. The successor's own `stage` and `research` decide when the
+  upgrade may happen. A successor may keep the footprint or grow; one that is narrower or shallower
+  than the level before it is never upgraded to.
+- A chain that grows reserves a plot as wide and as deep as its biggest level where the ground
+  allows; otherwise the first level is built on its own footprint and grows later only if there is
+  room around it. Levels are placed centred on the plot's width and flush with its front (the side
+  the door faces, `+Z` before turning), so design each level with its front row at the front and keep
+  working blocks on the same plot cell in every level. The walk along `upgrade_to` stops after nine
+  levels, at a repeat, or at a level past `maxBlueprintFootprint` or `maxBlueprintHeight`. See
+  [Plots](Buildings.md#plots).
+- `max` counts every building of the chain, whichever level it has reached, so an upgrade never lets
+  the colony build another first level.
 
 ### Roles, unlocks and capacity
 
@@ -522,6 +530,7 @@ ids and codec messages only, and never a filesystem path.
 | Blueprint | `research` names a node that did not load | IGNORED — the blueprint stays and can never be built |
 | Blueprint | A material is not present in this launch | IGNORED — the blueprint can never be supplied, so it always builds from scrap. A Starter Work in that state cannot be built by a Founding colony at all |
 | Blueprint | `upgrade_to` names a blueprint that did not load | IGNORED — it simply has no upgrade |
+| Blueprint | `upgrade_to` names a blueprint that is narrower or shallower | IGNORED — it simply has no upgrade |
 | Blueprint | `unlocks` names a profession that did not load | IGNORED |
 | Profession | The tool is not a registered item | IGNORED — Nerans of that trade work empty-handed |
 | Profession | An output is not a registered item | IGNORED — that output is skipped |

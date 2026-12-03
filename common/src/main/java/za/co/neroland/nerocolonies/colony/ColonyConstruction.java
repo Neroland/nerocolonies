@@ -1,6 +1,7 @@
 package za.co.neroland.nerocolonies.colony;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -22,6 +23,7 @@ import org.jetbrains.annotations.Nullable;
 
 import za.co.neroland.nerolandcore.data.SavedDataCompat;
 import za.co.neroland.nerocolonies.NeroColoniesCommon;
+import za.co.neroland.nerocolonies.content.Blueprint;
 import za.co.neroland.nerocolonies.data.LenientCodecs;
 import za.co.neroland.nerolandcore.data.SavedDataRecovery;
 
@@ -37,7 +39,8 @@ import za.co.neroland.nerolandcore.data.SavedDataRecovery;
  *       and whether it is an upgrade of a standing structure.</li>
  *   <li><b>Structures</b> — every finished building: blueprint, corner, rotation, level. This is
  *       what makes upgrades, land-clearing protection, building anchors (where Nerans eat, meet and
- *       work) and the link module's building list possible.</li>
+ *       work) and the link module's building list possible. A building whose later levels are
+ *       bigger also carries its <b>plot</b>, the ground set aside for them.</li>
  *   <li><b>Plans</b> — buildings placed by hand with the Colony Planner. They jump the autonomous
  *       queue, oldest first.</li>
  * </ul>
@@ -110,18 +113,46 @@ public final class ColonyConstruction extends SavedData {
     // --- records ------------------------------------------------------------
 
     /**
+     * A rectangle of ground in world axes (already turned): its minimum corner and its size on X and Z.
+     * The corner's Y is the base of the building it belongs to.
+     */
+    public record PlotRect(BlockPos origin, int sizeX, int sizeZ) {
+
+        static final Codec<PlotRect> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                BlockPos.CODEC.fieldOf("origin").forGetter(PlotRect::origin),
+                Codec.INT.fieldOf("size_x").forGetter(PlotRect::sizeX),
+                Codec.INT.fieldOf("size_z").forGetter(PlotRect::sizeZ)
+        ).apply(instance, PlotRect::new));
+
+        public PlotRect {
+            origin = origin.immutable();
+            sizeX = Math.max(1, sizeX);
+            sizeZ = Math.max(1, sizeZ);
+        }
+
+        /** Whether the column at {@code (x, z)} lies inside the rectangle widened by {@code margin}. */
+        public boolean containsColumn(int x, int z, int margin) {
+            return x >= this.origin.getX() - margin && x < this.origin.getX() + this.sizeX + margin
+                    && z >= this.origin.getZ() - margin && z < this.origin.getZ() + this.sizeZ + margin;
+        }
+    }
+
+    /**
      * A finished building. {@code style} is the building style it was built in (absent for the standard
      * look), so the colony keeps reading the layout that is actually standing after its style changes.
+     * {@code plot} is the ground set aside for its bigger levels (absent when it has none, and in saves
+     * from before plots existed).
      */
     public record Structure(Identifier blueprint, BlockPos origin, Rotation rotation, int level,
-            Optional<Identifier> style) {
+            Optional<Identifier> style, Optional<PlotRect> plot) {
 
         static final Codec<Structure> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Identifier.CODEC.fieldOf("blueprint").forGetter(Structure::blueprint),
                 BlockPos.CODEC.fieldOf("origin").forGetter(Structure::origin),
                 Rotation.CODEC.optionalFieldOf("rotation", Rotation.NONE).forGetter(Structure::rotation),
                 Codec.INT.optionalFieldOf("level", 1).forGetter(Structure::level),
-                Identifier.CODEC.optionalFieldOf("style").forGetter(Structure::style)
+                Identifier.CODEC.optionalFieldOf("style").forGetter(Structure::style),
+                PlotRect.CODEC.optionalFieldOf("plot").forGetter(Structure::plot)
         ).apply(instance, Structure::new));
 
         public Structure {
@@ -129,17 +160,44 @@ public final class ColonyConstruction extends SavedData {
             rotation = rotation == null ? Rotation.NONE : rotation;
             level = Math.max(1, level);
             style = style == null ? Optional.empty() : style;
+            plot = plot == null ? Optional.empty() : plot;
+        }
+
+        /** A building with no plot. */
+        public Structure(Identifier blueprint, BlockPos origin, Rotation rotation, int level,
+                Optional<Identifier> style) {
+            this(blueprint, origin, rotation, level, style, Optional.empty());
         }
 
         /** A building in the standard look. */
         public Structure(Identifier blueprint, BlockPos origin, Rotation rotation, int level) {
-            this(blueprint, origin, rotation, level, Optional.empty());
+            this(blueprint, origin, rotation, level, Optional.empty(), Optional.empty());
         }
 
         /** The style id, or {@code null} for the standard look. */
         @Nullable
         public Identifier styleOrNull() {
             return this.style.orElse(null);
+        }
+
+        /** The plot, or {@code null} when the building has none. */
+        @Nullable
+        public PlotRect plotOrNull() {
+            return this.plot.orElse(null);
+        }
+
+        /** The same building with {@code newPlot} set aside for it. */
+        public Structure withPlot(@Nullable PlotRect newPlot) {
+            return new Structure(this.blueprint, this.origin, this.rotation, this.level, this.style,
+                    Optional.ofNullable(newPlot));
+        }
+
+        /**
+         * The ground the building occupies for spacing: its plot when it has one, otherwise the
+         * {@code width × depth} (already turned) footprint at its corner.
+         */
+        public PlotRect area(int width, int depth) {
+            return this.plot.orElseGet(() -> new PlotRect(this.origin, width, depth));
         }
     }
 
@@ -177,6 +235,10 @@ public final class ColonyConstruction extends SavedData {
         /** The style the active build is being built in, or null for the standard look. */
         @Nullable
         private Identifier activeStyle;
+
+        /** The plot the active build stands in, or null when it has none. */
+        @Nullable
+        private PlotRect activePlot;
         private int cursor;
         private int total;
         private double credit;
@@ -187,6 +249,24 @@ public final class ColonyConstruction extends SavedData {
 
         public int builtCount(Identifier blueprint) {
             return this.built.getOrDefault(blueprint, 0);
+        }
+
+        /**
+         * How many of this building stand, counting the ones since upgraded to a later level of its chain
+         * (an upgrade replaces the building's record, so the first level's own count drops). This is what a
+         * blueprint's {@code max} is measured against.
+         */
+        public int builtCountWithUpgrades(Blueprint blueprint, Map<Identifier, Blueprint> all) {
+            int count = builtCount(blueprint.id());
+            Set<Identifier> seen = new HashSet<>();
+            seen.add(blueprint.id());
+            Identifier next = blueprint.upgradeTo().orElse(null);
+            for (int levels = 1; next != null && levels < Plots.MAX_CHAIN && seen.add(next); levels++) {
+                count += builtCount(next);
+                Blueprint upgraded = all.get(next);
+                next = upgraded == null ? null : upgraded.upgradeTo().orElse(null);
+            }
+            return count;
         }
 
         public int totalBuilt() {
@@ -215,6 +295,12 @@ public final class ColonyConstruction extends SavedData {
 
         public Rotation rotation() {
             return this.rotation;
+        }
+
+        /** The plot the active build stands in, or {@code null} when it has none. */
+        @Nullable
+        public PlotRect activePlot() {
+            return this.activePlot;
         }
 
         public int cursor() {
@@ -264,9 +350,11 @@ public final class ColonyConstruction extends SavedData {
 
         // --- mutation (construction and planner only) -----------------------
 
-        void begin(Identifier blueprint, @Nullable Identifier style, BlockPos corner, Rotation turn, int cells) {
+        void begin(Identifier blueprint, @Nullable Identifier style, BlockPos corner, Rotation turn, int cells,
+                @Nullable PlotRect plot) {
             this.active = blueprint;
             this.activeStyle = style;
+            this.activePlot = plot;
             this.origin = corner.immutable();
             this.rotation = turn == null ? Rotation.NONE : turn;
             this.cursor = 0;
@@ -275,11 +363,23 @@ public final class ColonyConstruction extends SavedData {
             this.upgrading = -1;
         }
 
-        void beginUpgrade(int structureIndex, Identifier blueprint, int cells) {
+        /**
+         * Starts upgrading structure {@code structureIndex} to {@code blueprint}, whose minimum corner is
+         * {@code corner} (the same corner for a same-size level; inside the plot for a bigger one). The
+         * building keeps its style, facing and plot.
+         */
+        void beginUpgrade(int structureIndex, Identifier blueprint, BlockPos corner, int cells) {
             Structure target = this.structures.get(structureIndex);
             // An upgrade keeps the building's own style, whatever the colony builds in now.
-            begin(blueprint, target.styleOrNull(), target.origin(), target.rotation(), cells);
+            begin(blueprint, target.styleOrNull(), corner, target.rotation(), cells, target.plotOrNull());
             this.upgrading = structureIndex;
+        }
+
+        /** Sets aside a plot for a standing structure (one built before its bigger levels existed). */
+        void setPlot(int structureIndex, PlotRect plot) {
+            if (structureIndex >= 0 && structureIndex < this.structures.size()) {
+                this.structures.set(structureIndex, this.structures.get(structureIndex).withPlot(plot));
+            }
         }
 
         /**
@@ -290,7 +390,7 @@ public final class ColonyConstruction extends SavedData {
             if (this.active != null && this.origin != null) {
                 this.built.merge(this.active, 1, Integer::sum);
                 Structure done = new Structure(this.active, this.origin, this.rotation, level,
-                        Optional.ofNullable(this.activeStyle));
+                        Optional.ofNullable(this.activeStyle), Optional.ofNullable(this.activePlot));
                 if (this.upgrading >= 0 && this.upgrading < this.structures.size()) {
                     Structure old = this.structures.get(this.upgrading);
                     this.built.computeIfPresent(old.blueprint(), (k, v) -> v > 1 ? v - 1 : null);
@@ -305,6 +405,7 @@ public final class ColonyConstruction extends SavedData {
         void abandon() {
             this.active = null;
             this.activeStyle = null;
+            this.activePlot = null;
             this.origin = null;
             this.rotation = Rotation.NONE;
             this.cursor = 0;
@@ -369,7 +470,7 @@ public final class ColonyConstruction extends SavedData {
 
     // --- persistence --------------------------------------------------------
 
-    private record Tally(Identifier blueprint, int count) {
+    record Tally(Identifier blueprint, int count) {
 
         static final Codec<Tally> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Identifier.CODEC.fieldOf("blueprint").forGetter(Tally::blueprint),
@@ -377,10 +478,11 @@ public final class ColonyConstruction extends SavedData {
         ).apply(instance, Tally::new));
     }
 
-    private record Row(UUID colony, List<Tally> built, Optional<Identifier> active,
+    /** One colony's plan as saved. Fourteen fields; DFU allows sixteen in one group. */
+    record Row(UUID colony, List<Tally> built, Optional<Identifier> active,
             Optional<BlockPos> origin, int cursor, int total, double credit, boolean supplied,
             Rotation rotation, int upgrading, List<Structure> structures, List<Planned> queue,
-            Optional<Identifier> activeStyle) {
+            Optional<Identifier> activeStyle, Optional<PlotRect> activePlot) {
 
         static final Codec<Row> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Colony.UUID_CODEC.fieldOf("colony").forGetter(Row::colony),
@@ -398,7 +500,8 @@ public final class ColonyConstruction extends SavedData {
                         .forGetter(Row::structures),
                 LenientCodecs.list(Planned.CODEC, "planned build").optionalFieldOf("queue", List.of())
                         .forGetter(Row::queue),
-                Identifier.CODEC.optionalFieldOf("active_style").forGetter(Row::activeStyle)
+                Identifier.CODEC.optionalFieldOf("active_style").forGetter(Row::activeStyle),
+                PlotRect.CODEC.optionalFieldOf("active_plot").forGetter(Row::activePlot)
         ).apply(instance, Row::new));
     }
 
@@ -420,7 +523,8 @@ public final class ColonyConstruction extends SavedData {
             out.add(new Row(colony, tallies, Optional.ofNullable(plan.active),
                     Optional.ofNullable(plan.origin), plan.cursor, plan.total, plan.credit,
                     plan.supplied, plan.rotation, plan.upgrading, List.copyOf(plan.structures),
-                    List.copyOf(plan.queue), Optional.ofNullable(plan.activeStyle)));
+                    List.copyOf(plan.queue), Optional.ofNullable(plan.activeStyle),
+                    Optional.ofNullable(plan.activePlot)));
         });
         return out;
     }
@@ -449,6 +553,7 @@ public final class ColonyConstruction extends SavedData {
             if (row.active().isPresent() && row.origin().isPresent() && row.total() > 0) {
                 plan.active = row.active().get();
                 plan.activeStyle = row.activeStyle().orElse(null);
+                plan.activePlot = row.activePlot().orElse(null);
                 plan.origin = row.origin().get().immutable();
                 plan.rotation = row.rotation();
                 plan.total = row.total();

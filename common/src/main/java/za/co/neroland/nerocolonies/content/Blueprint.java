@@ -514,6 +514,22 @@ public record Blueprint(
         };
     }
 
+    /**
+     * The inverse of {@link #rotate(BlockPos, int, int, Rotation)}: the unrotated cell that lands at
+     * {@code offset} inside a {@code width × depth} footprint (its unrotated size) turned by
+     * {@code rotation}. Y is unchanged. Pure; unit-tested.
+     */
+    public static BlockPos unrotate(BlockPos offset, int width, int depth, Rotation rotation) {
+        int x = offset.getX();
+        int z = offset.getZ();
+        return switch (rotation) {
+            case CLOCKWISE_90 -> new BlockPos(z, offset.getY(), depth - 1 - x);
+            case CLOCKWISE_180 -> new BlockPos(width - 1 - x, offset.getY(), depth - 1 - z);
+            case COUNTERCLOCKWISE_90 -> new BlockPos(width - 1 - z, offset.getY(), x);
+            default -> offset;
+        };
+    }
+
     /** {@link #rotate(BlockPos, int, int, Rotation)} for this blueprint's own size. */
     public BlockPos rotate(BlockPos cell, Rotation rotation) {
         return rotate(cell, this.width, this.depth, rotation);

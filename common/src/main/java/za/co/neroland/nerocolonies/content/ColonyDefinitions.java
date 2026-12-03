@@ -682,9 +682,14 @@ public final class ColonyDefinitions {
         }
         for (Blueprint blueprint : accepted.values()) {
             blueprint.upgradeTo().ifPresent(next -> {
-                if (!accepted.containsKey(next)) {
+                Blueprint successor = accepted.get(next);
+                if (successor == null) {
                     warn(collected, blueprint.id(), "upgrades to unknown blueprint " + next
                             + " (it simply has no upgrade)", false);
+                } else if (za.co.neroland.nerocolonies.colony.Plots.shrinks(blueprint, successor)) {
+                    warn(collected, blueprint.id(), "upgrades to " + next + ", which is narrower or shallower ("
+                            + successor.width() + " x " + successor.depth() + " against " + blueprint.width()
+                            + " x " + blueprint.depth() + "; it simply has no upgrade)", false);
                 }
             });
         }

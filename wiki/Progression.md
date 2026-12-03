@@ -51,6 +51,11 @@ Four buildings stand between Founding and Settled. They are the blueprints whose
 
 An entry starting with `#` is an item tag: any planks, any logs.
 
+The Lumber Yard and the Mine Head grow when they are upgraded later on, so the colony reserves a plot
+big enough for the last level where the ground allows: 17 × 17 for the Lumber Yard and 15 × 15 for the
+Mine Head. Where it does not, they are built on their own footprint and grow later only if the ground
+around them is free. See [Plots](Buildings.md#plots).
+
 Before any of them, place a **Storage Crate** (or Colony Depot) inside the claim: what you hand the
 colony is kept there, and the Starter Works wait until there is somewhere to keep it. The materials
 stay in the crate until the blocks that use them go up, so you can take them back out; a Starter Work

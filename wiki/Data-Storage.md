@@ -60,9 +60,11 @@ What each colony has built and is building:
 
 - a count per blueprint id;
 - every **finished building**: its blueprint, the position of its corner, which way it faces and its
-  level, and the building style it was built in. Up to 512 per colony;
+  level, the building style it was built in and, for a building whose upgrades grow, the corner and
+  size of its plot. Up to 512 per colony;
 - the **building under way**: blueprint, corner, facing, how far down the build order it has got,
-  banked fabrication credit, whether its materials were paid for and whether it is an upgrade;
+  banked fabrication credit, whether its materials were paid for, whether it is an upgrade and its
+  plot, if it has one;
 - the **queue of hand-placed plans**: blueprint, corner and facing for each. Up to 16 per colony.
 
 Enough to resume a half-built structure after a restart, to know where the colony's buildings stand,

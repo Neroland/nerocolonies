@@ -105,7 +105,7 @@ public final class ColonyPlanner {
                 planned++;
             }
         }
-        int built = plan == null ? 0 : plan.builtCount(blueprint.id());
+        int built = plan == null ? 0 : plan.builtCountWithUpgrades(blueprint, ColonyDefinitions.blueprints());
         return built + planned < blueprint.max();
     }
 

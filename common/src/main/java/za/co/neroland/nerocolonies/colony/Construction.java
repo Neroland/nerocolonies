@@ -544,7 +544,15 @@ public final class Construction {
             return false;
         }
         Blueprint blueprint = ColonyStyles.look(server, plan.active(), plan.activeStyle());
-        return blueprint != null && inside(pos, plan.origin(), blueprint, plan.rotation(), 1);
+        if (blueprint == null) {
+            return false;
+        }
+        ColonyConstruction.PlotRect plot = plan.activePlot();
+        if (plot != null) {
+            // The ground set aside for the building's bigger levels is part of the site.
+            return plot.containsColumn(pos.getX(), pos.getZ(), 1) && insideHeight(pos, plan.origin(), blueprint, 1);
+        }
+        return inside(pos, plan.origin(), blueprint, plan.rotation(), 1);
     }
 
     /** How far a boxed-in Neran may be moved by {@link #rescue}. */
@@ -605,11 +613,25 @@ public final class Construction {
         }
         for (ColonyConstruction.Structure structure : plan.structures()) {
             Blueprint blueprint = ColonyStyles.look(server, structure.blueprint(), structure.styleOrNull());
-            if (blueprint != null && inside(pos, structure.origin(), blueprint, structure.rotation(), margin)) {
+            if (blueprint == null) {
+                continue;
+            }
+            ColonyConstruction.PlotRect plot = structure.plotOrNull();
+            if (plot != null) {
+                // A reserved plot counts as built up across its whole area, so nobody digs in it.
+                if (plot.containsColumn(pos.getX(), pos.getZ(), margin)
+                        && insideHeight(pos, structure.origin(), blueprint, margin)) {
+                    return true;
+                }
+            } else if (inside(pos, structure.origin(), blueprint, structure.rotation(), margin)) {
                 return true;
             }
         }
         return false;
+    }
+
+    private static boolean insideHeight(BlockPos pos, BlockPos origin, Blueprint blueprint, int margin) {
+        return pos.getY() >= origin.getY() - margin && pos.getY() < origin.getY() + blueprint.height() + margin;
     }
 
     private static boolean inside(BlockPos pos, BlockPos origin, Blueprint blueprint, Rotation rotation,
@@ -683,31 +705,40 @@ public final class Construction {
             if (blueprint == null || !blueprint.hasGrid()) {
                 continue;
             }
-            if (evaluateAt(server, level, colony, blueprint, planned.origin(), planned.rotation()) != null) {
-                plan.begin(blueprint.id(), style, planned.origin(), planned.rotation(),
-                        blueprint.buildOrder().size());
+            Site site = evaluateSiteAt(server, level, colony, blueprint, planned.origin(), planned.rotation());
+            if (site != null) {
+                plan.begin(blueprint.id(), style, site.corner(), planned.rotation(),
+                        blueprint.buildOrder().size(), site.plot());
                 state.status = IdleReason.BUILDING;
                 return blueprint;
             }
         }
 
-        // 2. Upgrades of standing buildings.
+        // 2. Upgrades of standing buildings. A bigger level grows into the building's plot.
+        java.util.Map<Identifier, Blueprint> standard = ColonyDefinitions.blueprintsForServer(server);
         List<ColonyConstruction.Structure> structures = plan.structures();
         for (int i = 0; i < structures.size(); i++) {
             ColonyConstruction.Structure structure = structures.get(i);
-            Blueprint current = ColonyDefinitions.blueprintsForServer(server).get(structure.blueprint());
+            Blueprint current = standard.get(structure.blueprint());
             if (current == null || current.upgradeTo().isEmpty()) {
                 continue;
             }
+            Blueprint nextBase = standard.get(current.upgradeTo().get());
+            if (nextBase == null || !current.hasGrid() || !nextBase.hasGrid() || Plots.shrinks(current, nextBase)) {
+                continue; // a level that shrinks is no upgrade at all
+            }
             // The next level in the building's own style (its standard look where the style has none).
-            Blueprint next = ColonyStyles.look(server, current.upgradeTo().get(), structure.styleOrNull());
+            Blueprint next = ColonyStyles.look(server, nextBase.id(), structure.styleOrNull());
             if (next == null || !next.hasGrid() || !stage.atLeast(next.stage())
                     || !next.availableTo(colony.colonyType())
-                    || next.width() != current.width() || next.depth() != current.depth()
                     || !researched(colony, next)) {
                 continue;
             }
-            plan.beginUpgrade(i, next.id(), next.buildOrder().size());
+            BlockPos corner = upgradeCorner(server, level, colony, plan, i, structure, current, next);
+            if (corner == null) {
+                continue; // no room to grow; the building stays as it is
+            }
+            plan.beginUpgrade(i, next.id(), corner, next.buildOrder().size());
             index.touch();
             state.status = IdleReason.BUILDING;
             return next;
@@ -755,7 +786,8 @@ public final class Construction {
             state.sweptOut = false;
             Site site = findSite(server, level, colony, state, blueprint);
             if (site != null) {
-                plan.begin(blueprint.id(), style, site.corner(), site.rotation(), blueprint.buildOrder().size());
+                plan.begin(blueprint.id(), style, site.corner(), site.rotation(), blueprint.buildOrder().size(),
+                        site.plot());
                 index.touch();
                 state.candidateCursor = 1;
                 state.blueprintOffset = 0;
@@ -803,7 +835,8 @@ public final class Construction {
     /** Whether the colony may start this blueprint on its own right now. */
     static boolean eligible(Colony colony, ColonyStage stage, ColonyConstruction.Plan plan,
             Blueprint blueprint) {
-        if (!blueprint.hasGrid() || blueprint.max() <= 0 || plan.builtCount(blueprint.id()) >= blueprint.max()) {
+        if (!blueprint.hasGrid() || blueprint.max() <= 0
+                || plan.builtCountWithUpgrades(blueprint, ColonyDefinitions.blueprints()) >= blueprint.max()) {
             return false;
         }
         if (!blueprint.availableTo(colony.colonyType())) {
@@ -829,14 +862,30 @@ public final class Construction {
         return true;
     }
 
-    /** A chosen site: minimum corner (with its Y) and rotation. */
-    public record Site(BlockPos corner, Rotation rotation) {
+    /**
+     * A chosen site: the building's minimum corner (with its Y), its rotation, and the plot set aside for
+     * its bigger levels ({@code null} when its upgrade chain never grows).
+     */
+    public record Site(BlockPos corner, Rotation rotation, ColonyConstruction.PlotRect plot) {
+    }
+
+    /**
+     * The ground {@code blueprint}'s upgrade chain needs, unrotated, under the server's size limits. The
+     * chain is read from the standard blueprints: a style keeps every building's width and depth.
+     */
+    public static Plots.Reserve reserveFor(MinecraftServer server, Blueprint blueprint) {
+        java.util.Map<Identifier, Blueprint> standard = ColonyDefinitions.blueprintsForServer(server);
+        Blueprint base = standard.get(blueprint.id());
+        return Plots.reserve(standard, base == null ? blueprint : base,
+                NeroColoniesConfig.MAX_BLUEPRINT_FOOTPRINT.get(), NeroColoniesConfig.MAX_BLUEPRINT_HEIGHT.get());
     }
 
     @Nullable
     private static Site findSite(MinecraftServer server, ServerLevel level, Colony colony, State state,
             Blueprint blueprint) {
-        int stride = Math.max(blueprint.width(), blueprint.depth()) + SITE_GAP;
+        Plots.Reserve reserve = reserveFor(server, blueprint);
+        Plots.Reserve own = Plots.grows(reserve, blueprint) ? footprintOf(blueprint) : null;
+        int stride = Math.max(reserve.width(), reserve.depth()) + SITE_GAP;
         int rings = Math.max(1, colony.claimRadius() / stride);
         int limit = (2 * rings + 1) * (2 * rings + 1);
         BlockPos beacon = colony.beaconPos();
@@ -849,12 +898,19 @@ public final class Construction {
             int centreX = beacon.getX() + cell[0] * stride;
             int centreZ = beacon.getZ() + cell[1] * stride;
             Rotation rotation = blueprint.rotate() ? faceBeacon(cell[0], cell[1]) : Rotation.NONE;
-            int w = blueprint.width(rotation);
-            int d = blueprint.depth(rotation);
-            BlockPos corner = evaluate(server, level, colony, blueprint, rotation, centreX - w / 2,
-                    centreZ - d / 2);
-            if (corner != null) {
-                return new Site(corner, rotation);
+            int w = Plots.turnedWidth(reserve.width(), reserve.depth(), rotation);
+            int d = Plots.turnedDepth(reserve.width(), reserve.depth(), rotation);
+            Site site = evaluate(server, level, colony, blueprint, rotation, centreX - w / 2, centreZ - d / 2,
+                    reserve);
+            if (site == null && own != null) {
+                // No room for the whole plot here: build on the footprint alone. It can still grow later
+                // if the ground around it is free.
+                int ow = blueprint.width(rotation);
+                int od = blueprint.depth(rotation);
+                site = evaluate(server, level, colony, blueprint, rotation, centreX - ow / 2, centreZ - od / 2, own);
+            }
+            if (site != null) {
+                return site;
             }
         }
         if (state.candidateCursor >= limit) {
@@ -876,28 +932,59 @@ public final class Construction {
 
     /**
      * Checks a hand-picked corner (from a plan or the planner preview) and returns it with its
-     * resolved Y, or null if the building will not fit there now.
+     * resolved Y, or null if the building will not fit there now. {@code corner} is the building's own
+     * minimum corner; when its upgrade chain grows, the plot around it is reserved if the ground allows,
+     * and otherwise the building is placed on its own footprint.
      */
     @Nullable
     public static BlockPos evaluateAt(MinecraftServer server, ServerLevel level, Colony colony,
             Blueprint blueprint, BlockPos corner, Rotation rotation) {
-        return evaluate(server, level, colony, blueprint, rotation, corner.getX(), corner.getZ());
+        Site site = evaluateSiteAt(server, level, colony, blueprint, corner, rotation);
+        return site == null ? null : site.corner();
     }
 
-    /** Whether a turned footprint fits with its minimum corner at {@code (originX, originZ)}. */
+    /** {@link #evaluateAt}, returning the plot as well. */
     @Nullable
-    private static BlockPos evaluate(MinecraftServer server, ServerLevel level, Colony colony,
-            Blueprint blueprint, Rotation rotation, int originX, int originZ) {
+    static Site evaluateSiteAt(MinecraftServer server, ServerLevel level, Colony colony, Blueprint blueprint,
+            BlockPos corner, Rotation rotation) {
+        Plots.Reserve reserve = reserveFor(server, blueprint);
+        BlockPos plotCorner = Plots.plotCorner(corner, reserve.width(), reserve.depth(), blueprint.width(),
+                blueprint.depth(), rotation);
+        Site site = evaluate(server, level, colony, blueprint, rotation, plotCorner.getX(), plotCorner.getZ(),
+                reserve);
+        if (site == null && Plots.grows(reserve, blueprint)) {
+            // The whole plot does not fit: a hand plan is never refused over it.
+            site = evaluate(server, level, colony, blueprint, rotation, corner.getX(), corner.getZ(),
+                    footprintOf(blueprint));
+        }
+        return site;
+    }
+
+    /** A building's own unrotated footprint as a reserve: no plot beyond it. */
+    private static Plots.Reserve footprintOf(Blueprint blueprint) {
+        return new Plots.Reserve(blueprint.width(), blueprint.depth());
+    }
+
+    /**
+     * Whether a turned building fits with its plot's minimum corner at {@code (plotX, plotZ)}. When the
+     * reserve is no bigger than the blueprint, the plot is the building's own footprint and no plot is
+     * recorded. The ground checks (claim, loaded, level, near the beacon, the street) run over the whole
+     * plot; the per-block checks run over the building's own cells.
+     */
+    @Nullable
+    private static Site evaluate(MinecraftServer server, ServerLevel level, Colony colony,
+            Blueprint blueprint, Rotation rotation, int plotX, int plotZ, Plots.Reserve reserve) {
+        boolean plotted = Plots.grows(reserve, blueprint);
         int beaconY = colony.beaconPos().getY();
-        int width = blueprint.width(rotation);
-        int depth = blueprint.depth(rotation);
+        int areaX = Plots.turnedWidth(reserve.width(), reserve.depth(), rotation);
+        int areaZ = Plots.turnedDepth(reserve.width(), reserve.depth(), rotation);
         int lowest = Integer.MAX_VALUE;
         int highest = Integer.MIN_VALUE;
 
-        for (int dx = 0; dx < width; dx++) {
-            for (int dz = 0; dz < depth; dz++) {
-                int x = originX + dx;
-                int z = originZ + dz;
+        for (int dx = 0; dx < areaX; dx++) {
+            for (int dz = 0; dz < areaZ; dz++) {
+                int x = plotX + dx;
+                int z = plotZ + dz;
                 if (!colony.contains(new BlockPos(x, beaconY, z)) || !level.hasChunk(x >> 4, z >> 4)) {
                     return null;
                 }
@@ -913,10 +1000,23 @@ public final class Construction {
         if (baseY < beaconY - SITE_DROP || baseY > beaconY + SITE_LIFT) {
             return null;
         }
-        BlockPos origin = new BlockPos(originX, baseY, originZ);
-        if (overlapsStructure(server, colony, origin, width, depth, blueprint.height())) {
+        if (plotted) {
+            // The bigger levels will stand on the whole plot: solid ground under every column of it.
+            for (int dx = 0; dx < areaX; dx++) {
+                for (int dz = 0; dz < areaZ; dz++) {
+                    if (level.getBlockState(new BlockPos(plotX + dx, baseY - 1, plotZ + dz)).canBeReplaced()) {
+                        return null;
+                    }
+                }
+            }
+        }
+        if (overlapsStructure(server, colony, plotX, plotZ, areaX, areaZ, -1)) {
             return null;
         }
+        BlockPos offset = plotted
+                ? Plots.tierOffset(reserve.width(), reserve.depth(), blueprint.width(), blueprint.depth(), rotation)
+                : BlockPos.ZERO;
+        BlockPos origin = new BlockPos(plotX + offset.getX(), baseY, plotZ + offset.getZ());
         boolean clearing = NeroColoniesConfig.LAND_CLEARING_ENABLED.get();
         for (BlockPos cell : blueprint.buildOrder()) {
             BlockPos pos = origin.offset(blueprint.rotate(cell, rotation));
@@ -928,7 +1028,112 @@ public final class Construction {
                 return null; // no floating structures
             }
         }
-        return origin;
+        ColonyConstruction.PlotRect plot = plotted
+                ? new ColonyConstruction.PlotRect(new BlockPos(plotX, baseY, plotZ), areaX, areaZ) : null;
+        return new Site(origin, rotation, plot);
+    }
+
+    /**
+     * Where the next level of a standing building goes, or {@code null} when it cannot be built now.
+     * Inside the building's plot when it has one. Without a plot, a level of the same size goes on the
+     * same corner, and a bigger one first sets aside a plot around the standing building
+     * ({@link #adoptPlot}); when the ground for it is not free the upgrade simply waits.
+     */
+    @Nullable
+    private static BlockPos upgradeCorner(MinecraftServer server, ServerLevel level, Colony colony,
+            ColonyConstruction.Plan plan, int structureIndex, ColonyConstruction.Structure structure,
+            Blueprint current, Blueprint next) {
+        Rotation rotation = structure.rotation();
+        ColonyConstruction.PlotRect plot = structure.plotOrNull();
+        if (plot == null) {
+            if (next.width() == current.width() && next.depth() == current.depth()) {
+                return structure.origin();
+            }
+            plot = adoptPlot(server, level, colony, plan, structureIndex, structure, current, next);
+            if (plot == null) {
+                return null;
+            }
+            plan.setPlot(structureIndex, plot);
+        }
+        Plots.Reserve size = Plots.unturned(plot.sizeX(), plot.sizeZ(), rotation);
+        if (!size.fits(next.width(), next.depth())) {
+            return null;
+        }
+        BlockPos corner = Plots.tierCorner(plot.origin(), size.width(), size.depth(), next.width(), next.depth(),
+                rotation);
+        return new BlockPos(corner.getX(), structure.origin().getY(), corner.getZ());
+    }
+
+    /**
+     * Sets aside a plot around a standing building that has none (built before its bigger levels
+     * existed). Conservative: every column in the claim and loaded, the ground around the building
+     * within {@value #FLATNESS} of its base, clear of every other building's ground, and every cell of
+     * the next level outside the standing footprint free or clearable. Cheap checks first.
+     */
+    @Nullable
+    private static ColonyConstruction.PlotRect adoptPlot(MinecraftServer server, ServerLevel level, Colony colony,
+            ColonyConstruction.Plan plan, int structureIndex, ColonyConstruction.Structure structure,
+            Blueprint current, Blueprint next) {
+        Plots.Reserve reserve = reserveFor(server, current);
+        if (!reserve.fits(next.width(), next.depth())) {
+            return null; // the next level is over the server's limits
+        }
+        Rotation rotation = structure.rotation();
+        BlockPos standing = structure.origin();
+        int baseY = standing.getY();
+        BlockPos corner = Plots.plotCorner(standing, reserve.width(), reserve.depth(), current.width(),
+                current.depth(), rotation);
+        int areaX = Plots.turnedWidth(reserve.width(), reserve.depth(), rotation);
+        int areaZ = Plots.turnedDepth(reserve.width(), reserve.depth(), rotation);
+        for (int dx = 0; dx < areaX; dx++) {
+            for (int dz = 0; dz < areaZ; dz++) {
+                int x = corner.getX() + dx;
+                int z = corner.getZ() + dz;
+                if (!colony.contains(new BlockPos(x, baseY, z)) || !level.hasChunk(x >> 4, z >> 4)) {
+                    return null;
+                }
+            }
+        }
+        if (overlapsStructure(server, colony, corner.getX(), corner.getZ(), areaX, areaZ, structureIndex)) {
+            return null;
+        }
+        int oldX = current.width(rotation);
+        int oldZ = current.depth(rotation);
+        for (int dx = 0; dx < areaX; dx++) {
+            for (int dz = 0; dz < areaZ; dz++) {
+                int x = corner.getX() + dx;
+                int z = corner.getZ() + dz;
+                if (insideColumn(x, z, standing, oldX, oldZ)) {
+                    continue; // the standing building: its roof is not the ground
+                }
+                if (Math.abs(groundAt(level, x, z) - baseY) > FLATNESS) {
+                    return null;
+                }
+            }
+        }
+        BlockPos nextCorner = Plots.tierCorner(corner, reserve.width(), reserve.depth(), next.width(), next.depth(),
+                rotation);
+        BlockPos origin = new BlockPos(nextCorner.getX(), baseY, nextCorner.getZ());
+        boolean clearing = NeroColoniesConfig.LAND_CLEARING_ENABLED.get();
+        for (BlockPos cell : next.buildOrder()) {
+            BlockPos pos = origin.offset(next.rotate(cell, rotation));
+            if (insideColumn(pos.getX(), pos.getZ(), standing, oldX, oldZ)) {
+                continue;
+            }
+            BlockState existing = level.getBlockState(pos);
+            if (!existing.canBeReplaced() && !(clearing && clearable(level, pos, existing))) {
+                return null;
+            }
+            if (cell.getY() == 0 && level.getBlockState(pos.below()).canBeReplaced()) {
+                return null; // no floating structures
+            }
+        }
+        return new ColonyConstruction.PlotRect(new BlockPos(corner.getX(), baseY, corner.getZ()), areaX, areaZ);
+    }
+
+    /** Whether the column {@code (x, z)} lies in the {@code sizeX × sizeZ} rectangle at {@code corner}. */
+    private static boolean insideColumn(int x, int z, BlockPos corner, int sizeX, int sizeZ) {
+        return x >= corner.getX() && x < corner.getX() + sizeX && z >= corner.getZ() && z < corner.getZ() + sizeZ;
     }
 
     /** The ground surface at a column, ignoring vegetation (trees, plants, snow). */
@@ -946,23 +1151,29 @@ public final class Construction {
         return cursor.getY() + 1;
     }
 
-    /** Whether a turned footprint, widened by the street gap, touches another finished structure. */
-    private static boolean overlapsStructure(MinecraftServer server, Colony colony, BlockPos origin, int width,
-            int depth, int height) {
+    /**
+     * Whether a rectangle of ground (minimum corner {@code (x, z)}, turned size), widened by the street
+     * gap, touches another finished structure's ground: its plot when it has one, else its footprint.
+     * The structure at index {@code skip} is left out (-1 for none).
+     */
+    private static boolean overlapsStructure(MinecraftServer server, Colony colony, int x, int z, int sizeX,
+            int sizeZ, int skip) {
         ColonyConstruction.Plan plan = planOf(server, colony.colonyId());
         if (plan == null) {
             return false;
         }
-        for (ColonyConstruction.Structure structure : plan.structures()) {
+        List<ColonyConstruction.Structure> structures = plan.structures();
+        for (int i = 0; i < structures.size(); i++) {
+            if (i == skip) {
+                continue;
+            }
+            ColonyConstruction.Structure structure = structures.get(i);
             Blueprint other = ColonyStyles.look(server, structure.blueprint(), structure.styleOrNull());
-            int ow = other == null ? 1 : other.width(structure.rotation());
-            int od = other == null ? 1 : other.depth(structure.rotation());
-            BlockPos o = structure.origin();
-            boolean apartX = origin.getX() + width + SITE_GAP <= o.getX()
-                    || o.getX() + ow + SITE_GAP <= origin.getX();
-            boolean apartZ = origin.getZ() + depth + SITE_GAP <= o.getZ()
-                    || o.getZ() + od + SITE_GAP <= origin.getZ();
-            if (!apartX && !apartZ) {
+            ColonyConstruction.PlotRect area = structure.area(
+                    other == null ? 1 : other.width(structure.rotation()),
+                    other == null ? 1 : other.depth(structure.rotation()));
+            if (!Plots.apart(x, z, sizeX, sizeZ, area.origin().getX(), area.origin().getZ(), area.sizeX(),
+                    area.sizeZ(), SITE_GAP)) {
                 return true;
             }
         }
@@ -998,10 +1209,16 @@ public final class Construction {
 
     // --- clearing and building ------------------------------------------------
 
-    /** Clears natural blocks from the blueprint's clear cells, top down. Returns budget used. */
+    /**
+     * Clears natural blocks from the blueprint's clear cells, top down. During an upgrade it also takes
+     * down what the old level itself placed in a cell the new level wants empty (an old wall inside a
+     * bigger building); anything else there stays. Returns budget used.
+     */
     private static int clearSite(ServerLevel level, Colony colony, Blueprint blueprint,
             ColonyConstruction.Plan plan, State state, int budget) {
-        if (!NeroColoniesConfig.LAND_CLEARING_ENABLED.get() || plan.origin() == null || budget <= 0) {
+        boolean clearing = NeroColoniesConfig.LAND_CLEARING_ENABLED.get();
+        OldLevel old = OldLevel.of(level.getServer(), plan);
+        if ((!clearing && old == null) || plan.origin() == null || budget <= 0) {
             return 0;
         }
         List<BlockPos> cells = blueprint.clearCells();
@@ -1020,12 +1237,59 @@ public final class Construction {
                 continue;
             }
             BlockState existing = level.getBlockState(pos);
-            if (!existing.isAir() && !existing.canBeReplaced() && clearable(level, pos, existing)) {
+            if (existing.isAir() || existing.canBeReplaced()) {
+                continue;
+            }
+            if ((clearing && clearable(level, pos, existing))
+                    || (old != null && old.placed(level, pos, existing))) {
                 breakToStorage(level, colony, pos, existing);
                 used++;
             }
         }
         return used;
+    }
+
+    /**
+     * The level a build is upgrading, as it stands: its look (in the building's style), corner and
+     * facing. Only ever read during an upgrade.
+     */
+    private record OldLevel(Blueprint look, BlockPos origin, Rotation rotation) {
+
+        @Nullable
+        static OldLevel of(@Nullable MinecraftServer server, ColonyConstruction.Plan plan) {
+            ColonyConstruction.Structure target = plan.upgradeTarget();
+            if (server == null || target == null) {
+                return null;
+            }
+            Blueprint look = ColonyStyles.look(server, target.blueprint(), target.styleOrNull());
+            return look == null || !look.hasGrid() ? null : new OldLevel(look, target.origin(), target.rotation());
+        }
+
+        /** Whether the column {@code (x, z)} lies inside the old level's footprint. */
+        boolean coversColumn(int x, int z) {
+            return insideColumn(x, z, this.origin, this.look.width(this.rotation), this.look.depth(this.rotation));
+        }
+
+        /**
+         * Whether {@code existing} at {@code pos} is the block the old level placed there, and the colony
+         * may take it down (not protected, no block entity).
+         */
+        boolean placed(ServerLevel level, BlockPos pos, BlockState existing) {
+            int rx = pos.getX() - this.origin.getX();
+            int ry = pos.getY() - this.origin.getY();
+            int rz = pos.getZ() - this.origin.getZ();
+            if (rx < 0 || rz < 0 || ry < 0 || rx >= this.look.width(this.rotation)
+                    || rz >= this.look.depth(this.rotation) || ry >= this.look.height()) {
+                return false;
+            }
+            if (existing.is(PROTECTED) || existing.hasBlockEntity() || level.getBlockEntity(pos) != null) {
+                return false;
+            }
+            BlockPos cell = Blueprint.unrotate(new BlockPos(rx, ry, rz), this.look.width(), this.look.depth(),
+                    this.rotation);
+            BlockState was = this.look.stateAt(cell.getX(), cell.getY(), cell.getZ(), this.rotation);
+            return was != null && existing.is(was.getBlock());
+        }
     }
 
     private static int place(ServerLevel level, Colony colony, Blueprint blueprint,
@@ -1035,6 +1299,9 @@ public final class Construction {
             return 0;
         }
         boolean clearing = NeroColoniesConfig.LAND_CLEARING_ENABLED.get();
+        // An upgrade may swap what stands inside the old building's footprint; past it, in the plot,
+        // only what the colony may clear makes way.
+        OldLevel old = plan.isUpgrade() ? OldLevel.of(level.getServer(), plan) : null;
         boolean upgrade = plan.isUpgrade();
         int placed = 0;
         int examined = 0;
@@ -1062,7 +1329,8 @@ public final class Construction {
             }
             if (!existing.canBeReplaced()) {
                 boolean mayClear = clearing && clearable(level, pos, existing);
-                boolean mayReplace = upgrade && !existing.is(PROTECTED) && !existing.hasBlockEntity()
+                boolean mayReplace = upgrade && (old == null || old.coversColumn(pos.getX(), pos.getZ()))
+                        && !existing.is(PROTECTED) && !existing.hasBlockEntity()
                         && level.getBlockEntity(pos) == null;
                 if (!mayClear && !mayReplace) {
                     continue; // somebody built here; the player wins

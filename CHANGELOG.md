@@ -7,6 +7,37 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-03
+
+### Added
+
+- Tiered buildings with a reserved plot. A building whose upgrade chain grows is sited on a plot as
+  wide and as deep as its biggest level when the ground allows it; otherwise it is built on its own
+  footprint and grows later only if the ground around it is free. Each bigger level fills more of the
+  plot, the old level's unused blocks are taken down into colony storage, and working blocks stay
+  where they were.
+- Three growing chains: Farm Plot (5 × 5) → Farm Plot II (9 × 9, Growing) → Farm Plot III
+  (13 × 13, Thriving); Lumber Yard (9 × 9) → II (13 × 13, Growing) → III (17 × 17, Thriving); and
+  Mine Head (7 × 7) → II (11 × 11, Growing) → III (15 × 15, Thriving). The first level of each is
+  unchanged.
+- A building without a plot (built where none fitted, or finished before plots existed) claims one
+  around itself when its upgrade grows, if the ground allows; otherwise it stays at its level.
+- The Colony Planner reserves the plot for a hand-placed building when it fits, and otherwise accepts
+  the building on its own footprint.
+
+### Changed
+
+- An `upgrade_to` successor may now be bigger than the level before it. One that is narrower or
+  shallower is reported as IGNORED and is never upgraded to.
+- A blueprint's `max` counts every building of its chain, whichever level it has reached, so an
+  upgraded building no longer frees a place for another first level. This also applies to the
+  Neran Cottage and Watchtower chains.
+- The save gains two optional fields in `nerocolonies:construction`: a finished building's `plot`
+  and the building under way's `active_plot`. Worlds saved by 0.11 load with no plots.
+- `tools/check_blueprints.py` accepts growing chains and checks that each chain's plot fits the
+  default footprint limit.
+- Wiki: Buildings (Plots, the new levels), Content format, Progression and Data storage.
+
 ## [0.11.0] - 2026-12-03
 
 ### Added

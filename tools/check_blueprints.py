@@ -137,9 +137,22 @@ def main(argv=None):
             target = up.split(":", 1)[1]
             if target not in docs:
                 errors.append("upgrade_to %s does not exist" % up)
-            elif docs[target][1][:2] != dims[:2]:
-                errors.append("upgrade_to %s footprint %dx%d differs from %dx%d"
+            elif docs[target][1][0] < dims[0] or docs[target][1][1] < dims[1]:
+                errors.append("upgrade_to %s footprint %dx%d is smaller than %dx%d"
                               % (up, docs[target][1][0], docs[target][1][1], dims[0], dims[1]))
+    # a growing chain's plot (its widest and deepest level) must fit the default footprint limit
+    for bid, (doc, dims, errors) in docs.items():
+        W, D = dims[0], dims[1]
+        seen, cur = {bid}, doc
+        while cur.get("upgrade_to"):
+            nxt = cur["upgrade_to"].split(":", 1)[1]
+            if nxt in seen or nxt not in docs:
+                break
+            seen.add(nxt)
+            W, D = max(W, docs[nxt][1][0]), max(D, docs[nxt][1][1])
+            cur = docs[nxt][0]
+        if W > MAX_W or D > MAX_D:
+            errors.append("upgrade chain needs a %dx%d plot, over %dx%d" % (W, D, MAX_W, MAX_D))
     order = ["founding", "settled", "growing", "thriving", "metropolis"]
     rows.sort(key=lambda r: (order.index(r[1]) if r[1] in order else 9, r[0]))
     print("%-26s %-11s %-10s %6s %4s" % ("id", "stage", "WxDxH", "blocks", "pods"))
