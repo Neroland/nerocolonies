@@ -73,6 +73,15 @@ Builder laid a block — nobody is nearby, or the colony has no Builder yet — 
 
 A colony queues at most 4096 path cells at a time; a route waits until there is room for all of it.
 
+Since 0.17.0 Builders [repair](Repairs.md) damaged buildings before they lay paths.
+
+### Upkeep
+
+With `selfRepairEnabled` on, the colony checks a few of the path cells it laid every cycle. A cell that
+was dug up or turned back into plain ground, and is still ground a path may go on, is queued again and
+laid the normal way. Anything else (a block built on it, a pit, a building sited over it) and the colony
+forgets the cell. See [Repairs](Repairs.md#paths-and-lights).
+
 ## Lighting
 
 A colony with a **Lamplighter** (a trade opened by the Planning Hall) lights its paths. The Lamplighter
@@ -89,7 +98,7 @@ colony set is within 8 blocks, so the lights end up roughly every eighth cell:
 - the usual land rules hold: inside the claim, never a block in `nerocolonies:protected` or one with a
   block entity, never where somebody stands, and plants in the way go to colony storage first.
 
-A light that is knocked down is set again. Paths you lay yourself are not lit; only cells the colony
+A light that is knocked down is set again (see [Repairs](Repairs.md#paths-and-lights)). Paths you lay yourself are not lit; only cells the colony
 laid count. Lighting is not counted as productive work, so a Lamplighter also rolls its small fallback
 output (a torch now and then). `lamplighterEnabled` turns it off; with `pathsEnabled` off there is
 nothing to light.

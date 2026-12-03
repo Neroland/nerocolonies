@@ -54,4 +54,28 @@ class GalleryWorksTest {
         assertEquals(GalleryWorks.lampX(), GalleryWorks.east());
         assertEquals(java.util.List.of(0, PathLights.SPACING), GalleryWorks.lampRows());
     }
+
+    @Test
+    @DisplayName("the repairs exhibit stands south of the path strips, inside the row, two walls apart")
+    void repairs() {
+        assertTrue(GalleryWorks.repairZ() > GalleryWorks.PATH_LENGTH, "clear of the path strips");
+        assertTrue(GalleryWorks.repairZ() < GalleryWorks.depth(), "inside the row");
+        assertEquals(GalleryWorks.troddenX(), GalleryWorks.wholeX());
+        assertEquals(GalleryWorks.wholeX() + GalleryWorks.REPAIR_WALL + GalleryWorks.GAP, GalleryWorks.damagedX());
+        assertTrue(GalleryWorks.damagedX() + GalleryWorks.REPAIR_WALL - 1 <= GalleryWorks.east(), "inside the row");
+        assertTrue(GalleryWorks.wholeX() > GalleryWorks.penX() + GalleryWorks.reserve(WorkSites.PEN) - 1,
+                "east of the pen");
+    }
+
+    @Test
+    @DisplayName("the damaged wall misses a few cells, all inside the wall, none twice, and not all of it")
+    void damagedCells() {
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        for (int[] cell : GalleryWorks.damagedCells()) {
+            assertTrue(cell[0] >= 0 && cell[0] < GalleryWorks.REPAIR_WALL);
+            assertTrue(cell[1] >= 0 && cell[1] < GalleryWorks.REPAIR_HEIGHT);
+            assertTrue(seen.add(cell[0] + "," + cell[1]), "no cell listed twice");
+        }
+        assertTrue(!seen.isEmpty() && seen.size() < GalleryWorks.REPAIR_WALL * GalleryWorks.REPAIR_HEIGHT);
+    }
 }

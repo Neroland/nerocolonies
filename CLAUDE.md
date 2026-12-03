@@ -17,7 +17,7 @@
   stay `*Colonist*`, so existing worlds and configs load. Never rename any of them.
 - Mod id: **`nerocolonies`** (matches the registry namespace + every loader manifest). Package root:
   `za.co.neroland.nerocolonies`. Author: **Neroland**.
-- Version: **0.16.0** (`mod_version`). 0.3 was the living-colony rework (stages, professions, 51 blueprints,
+- Version: **0.17.0** (`mod_version`). 0.3 was the living-colony rework (stages, professions, 51 blueprints,
   roles and defence, the Gratitude Cache, the Colony Planner, link schema 2, the gallery); 0.4 added
   NeroEconomy payouts; 0.5 ships the Colony Chronicle quest chapter, nine record gates, three new
   threshold channels and the two quest-hook rewards; 0.7 adds planetary colony types (`ColonyType`,
@@ -38,7 +38,13 @@
   reserves and caps; Mill, Mason's Yard), the Lamplighter (`LampWork` + `PathLighting` + `PathLights`,
   lights beside laid path cells; Planning Hall) and the Porter (`PorterWork`: loose items and
   `CarryRules.relieve` load takeovers; Hauler's Depot); `ColonyPaths` gains capped `laid` and `lit`
-  lists. Verified by the nine-cell build, `ecjCheck` and the JUnit suite; **not yet run in a game client**, so never write that it was.
+  lists. Up to 0.16 verified by the nine-cell build, `ecjCheck` and the JUnit suite; 0.17 adds
+  self-maintenance (`RepairRules` (pure) + `RepairQueue` + `ColonyRepairs`: a budgeted blueprint survey
+  each colony cycle queues damaged cells (session memory only, capped at 512), Builders and Masons repair
+  them from storage through `RepairWork` and `Construction.layBlock`; dug-up laid path cells are re-queued,
+  fallen path lights forgotten, quarry and field rings re-dressed; `/nerocolonies colony repairs`;
+  the gallery's repairs exhibit) and is written but not yet built: run the nine cells, `ecjCheck` and
+  the JUnit suite before relying on it. **Nothing has been run in a game client**, so never write that it was.
 - Targets **MC 1.20 through 26.3** (`mc_versions`) on **NeoForge (1.20.2+), MinecraftForge/Forge (all but 1.20.5), and
   Fabric** → **54 cells**, the same matrix as Neroland Core (old-version code lives in `//?` blocks and the rename list in
   `stonecutter.gradle.kts`; the source stays in the 26.x state).
@@ -169,7 +175,7 @@
 - Static analysis: `./gradlew :fabric:26.2:ecjCheck` (the VS Code Problems panel, via `tools/ecj.prefs`).
   The task only FAILS on errors.
 - Tests: `./gradlew :neoforge:26.2:test` runs the pure-JVM JUnit suite in `common/src/test/java`
-  (333 tests in 51 classes; also part of every `:neoforge:<mc>:build`). `common` is source-only, so
+  (346 tests in 53 classes; also part of every `:neoforge:<mc>:build`). `common` is source-only, so
   the NeoForge nodes own test execution. Model tests only: no server or client is started. Put the
   pure half of new logic where a test can reach it.
 - A Cowork agent sandbox cannot decompile Minecraft — run builds natively (or via the local gradle MCP)
@@ -216,7 +222,8 @@ za.co.neroland.nerocolonies
 │                                 PathLights (pure) + PathLighting (the Lamplighter's lights),
 │                                 WorkSites + PenRules (pure) + WorkSiteWork + ColonyWorkSites
 │                                 (work sites and animal pens), GalleryWorks (pure, the gallery's
-│                                 path and work-site exhibits)
+│                                 path, work-site and repairs exhibits), RepairRules (pure) +
+│                                 RepairQueue + ColonyRepairs (self-maintenance, session only)
 ├── content/                      ColonyDefinitions + the six datapack record types + effects;
 │                                 Blueprint, BlockStateText, StructureNbt, ProfessionDefinition
 ├── registry/ block/ item/ menu/  registration, blocks and block entities, menus (via MenuOpener)
@@ -228,7 +235,8 @@ za.co.neroland.nerocolonies
 │                                 profession/PenWork (the Beastkeeper's pen), profession/GoodsWork
 │                                 + CarryRules (pure) (goods on foot to a box), profession/
 │                                 FishWork + FishingRules (pure), RanchWork, WorkshopWork (Miller,
-│                                 Mason), LampWork, PorterWork
+│                                 Mason), LampWork, PorterWork, RepairWork (Builder and Mason
+│                                 repairs)
 ├── client/                       client caches, screens, renderers
 ├── command/                      NeroColoniesCommands (the /nerocolonies tree, built once in
 │                                 common) + GalleryCommand

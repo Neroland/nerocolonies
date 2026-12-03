@@ -1,7 +1,7 @@
 # Data storage
 
 Everything NeroColonies saves about a player, where it lives, how long it stays, and how to get rid
-of it. The formal statement is [`../PRIVACY.md`](../PRIVACY.md); this page is the practical version.
+of it. The formal statement is [`PRIVACY.md`](https://github.com/Neroland/nerocolonies/blob/main/PRIVACY.md); this page is the practical version.
 
 > **The short version:** two stores hold player-shaped data — a colony's owner UUID and its access
 > list in one, its Chief and Enemy lists in the other — and neither leaves the server as an id. Five
@@ -199,6 +199,11 @@ logged: which building a member has selected with the Colony Planner, which page
 storage they last looked at, and which colony's needs they asked to see on screen. Each is forgotten
 when they log out, and all of them when the server stops.
 
+Per colony, the [repair](Repairs.md) queue (positions of damaged blocks in the colony's own
+buildings, at most 512), where the repair survey has got to and when each work-site ring was last
+checked are also memory only: nothing about a player, never saved, forgotten when the colony is
+dissolved and when the server stops.
+
 ### What is *not* stored, anywhere
 
 No player names. No IP addresses. No chat. **No player coordinates and no position history** — the
@@ -356,7 +361,7 @@ Crash reporting is a separate thing entirely, contains no player data, and is op
 
 ## See also
 
-- [`../PRIVACY.md`](../PRIVACY.md) — the formal statement
+- [`PRIVACY.md`](https://github.com/Neroland/nerocolonies/blob/main/PRIVACY.md) — the formal statement
 - [Roles and defence](Roles-and-Defence.md) — what the role lists are for
 - [Colony basics](Colony-Basics.md) — the colony record in play
 - [Commands](Commands.md) — `data export`, `data erase`

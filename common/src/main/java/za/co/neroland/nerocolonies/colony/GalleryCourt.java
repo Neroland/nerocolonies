@@ -684,6 +684,31 @@ final class GalleryCourt {
         pathExhibit(site, tally, GalleryWorks.pavedX(), z0, paved.defaultBlockState(),
                 "gallery.nerocolonies.demo.path_paved");
         litPathExhibit(site, tally, GalleryWorks.litX(), z0);
+        repairsExhibit(site, tally, z0);
+    }
+
+    /**
+     * Repairs (0.17.0): a stone-brick wall as built, and beside it the same wall with cells missing, the
+     * damage a colony's survey queues and its Builders and Masons put back from storage. No Neran works it:
+     * the gallery's sandbox colony never surveys or repairs.
+     */
+    private static void repairsExhibit(Site site, Tally tally, int z0) {
+        int z = z0 + GalleryWorks.repairZ();
+        java.util.Set<Long> missing = new java.util.HashSet<>();
+        for (int[] cell : GalleryWorks.damagedCells()) {
+            missing.add(((long) cell[0] << 32) | (cell[1] & 0xFFFFFFFFL));
+        }
+        for (int ox = 0; ox < GalleryWorks.REPAIR_WALL; ox++) {
+            for (int dy = 0; dy < GalleryWorks.REPAIR_HEIGHT; dy++) {
+                GalleryKit.put(site, tally, GalleryWorks.wholeX() + ox, dy, z, "minecraft:stone_bricks");
+                if (!missing.contains(((long) ox << 32) | (dy & 0xFFFFFFFFL))) {
+                    GalleryKit.put(site, tally, GalleryWorks.damagedX() + ox, dy, z, "minecraft:stone_bricks");
+                }
+            }
+        }
+        int middle = (GalleryWorks.wholeX() + GalleryWorks.damagedX() + GalleryWorks.REPAIR_WALL) / 2;
+        GalleryKit.label(site, tally, middle, GalleryWorks.REPAIR_HEIGHT + 1.0D, z,
+                titled("gallery.nerocolonies.demo.repairs"), 0.8F);
     }
 
     /**

@@ -72,7 +72,9 @@ label: its name, its stage, category and level, and the trades it opens.
   its stair), a level-3 field (tilled, watered in the middle, sown, fenced and lit), a level-3
   [animal pen](Work-Sites.md#animal-pens) (a whole fence with its closed gate, lights, and a few cows,
   sheep, pigs and chickens inside), a strip each of trodden and paved [path](Paths.md), and a lit path
-  with a fence-post lantern every eighth cell, as a Lamplighter sets them. They show
+  with a fence-post lantern every eighth cell, as a Lamplighter sets them. South of the path strips,
+  the [repairs](Repairs.md) exhibit: a stone-brick wall as built, beside the same wall with a few
+  blocks missing, the damage a colony's Builders and Masons put back from storage. They show
   how these look; nobody works them. The quarry stands on the floor, so nothing is dug into the ground
   below it.
 
@@ -118,6 +120,7 @@ record, and the beacon is what drives a colony. So the sandbox has none of the f
 | Trade assignment, simulated gathering, job stations | Nobody changes trade and nothing accumulates in storage |
 | Construction, upgrades | The half-built site in the Builder's stall stays half built |
 | Work sites and paths | It records none. The quarry, field, pen and paths on show are placed blocks only, and its Miner, Farmer and Beastkeeper work the old way |
+| Repair survey | Nothing is checked or repaired; the damaged wall on show stays damaged |
 | Food, morale, life support | Nothing decays |
 | Gratitude Cache stocking | The cache holds its opening rolls and no more |
 | Stage advance, progression gates, threshold events | No quest or progression trigger in another mod ever fires for it |

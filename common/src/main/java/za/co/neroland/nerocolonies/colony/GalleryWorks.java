@@ -4,7 +4,8 @@ package za.co.neroland.nerocolonies.colony;
  * Where the gallery's <b>work-site and path exhibits</b> go: one row along the south of the court, west
  * to east, a level-3 quarry, a level-3 field, a level-3 animal pen, then a strip of trodden path, a
  * strip of paved path and a lit path (a Lamplighter's lights on its east side, every
- * {@value PathLights#SPACING} cells, as {@link PathLights} spaces them). Each site exhibit takes its full reserve (the level-3 area plus the fence rim),
+ * {@value PathLights#SPACING} cells, as {@link PathLights} spaces them), and south of the path strips the
+ * repairs exhibit: a whole wall beside the same wall with cells missing (since 0.17.0). Each site exhibit takes its full reserve (the level-3 area plus the fence rim),
  * north edges lined up on the row's front.
  *
  * <p>Pure geometry: no world, no server. Coordinates are offsets from the gallery centre, X east and Z
@@ -105,6 +106,30 @@ final class GalleryWorks {
             }
         }
         return rows;
+    }
+
+    /** The repairs exhibit (0.17.0): each wall's width along X, and its height. */
+    static final int REPAIR_WALL = 5;
+    static final int REPAIR_HEIGHT = 3;
+
+    /** The row (offset from the row's north edge) both repair walls stand in: south of the path strips. */
+    static int repairZ() {
+        return PATH_LENGTH + 2;
+    }
+
+    /** West edge of the whole wall (as built). */
+    static int wholeX() {
+        return troddenX();
+    }
+
+    /** West edge of the damaged wall (the same wall with cells missing, as the survey would queue them). */
+    static int damagedX() {
+        return wholeX() + REPAIR_WALL + GAP;
+    }
+
+    /** The cells (offset along the wall, height) missing from the damaged wall. */
+    static java.util.List<int[]> damagedCells() {
+        return java.util.List.of(new int[] {1, 1}, new int[] {2, 1}, new int[] {2, 2}, new int[] {3, 2});
     }
 
     /** The row's east edge. */

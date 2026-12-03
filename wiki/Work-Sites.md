@@ -90,7 +90,9 @@ storage first), never in a cell where somebody is standing, and never replacing 
 quarry or field grows, its old fence and lights go back to storage and the wider ring is laid in their
 place. When a pen grows, the wider ring, gate included, is laid in full **first**, and only then does the
 old ring go back to storage, so the animals inside never have a gap to leave by. A pen that loses a post
-is walked round again until it is whole. Fencing never counts as productive work.
+is walked round again until it is whole. A working quarry or field that loses a post or a corner light is
+fenced and lit again too, checked at most once a colony cycle (since 0.17.0, see
+[Repairs](Repairs.md#work-site-rings)); a dug-out quarry is not. Fencing never counts as productive work.
 
 ## Animal pens
 
@@ -176,3 +178,4 @@ player: every position is ground inside the colony's own claim. See
 - [Nerans and professions](Nerans-and-Professions.md) — what Miners, Farmers and Beastkeepers do.
 - [Buildings](Buildings.md) — levels, plots and where a colony builds.
 - [Paths](Paths.md) — the walking routes, which go round the sites.
+- [Repairs](Repairs.md) — how missing posts and lights are put back.

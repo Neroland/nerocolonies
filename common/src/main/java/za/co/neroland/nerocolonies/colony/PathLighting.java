@@ -95,7 +95,12 @@ public final class PathLighting {
                 index++;
                 continue;
             }
-            if (!colony.contains(path) || !level.getBlockState(path).is(PathWork.PATHS)) {
+            boolean onPath = level.getBlockState(path).is(PathWork.PATHS);
+            if (!onPath && colony.contains(path) && ColonyRepairs.enabled(level, colony)) {
+                index++; // dug up: the repair check decides whether it is laid again (ColonyRepairs)
+                continue;
+            }
+            if (!colony.contains(path) || !onPath) {
                 laid.remove(index); // paved over by a building, dug up, or the claim moved
                 changed = true;
                 continue;
@@ -177,16 +182,19 @@ public final class PathLighting {
 
     /** Lights recorded that no longer stand leave the list (so the spot is lit again). */
     private static boolean pruneLights(ServerLevel level, ColonyPaths.Network network) {
-        return network.lit().removeIf(cell -> {
-            BlockPos pos = BlockPos.of(cell);
-            if (!level.isLoaded(pos)) {
-                return false;
-            }
-            BlockState state = level.getBlockState(pos);
-            boolean torch = state.is(Blocks.TORCH);
-            boolean lantern = !state.isAir() && WorkSiteWork.isLight(level.getBlockState(pos.above()));
-            return !(torch || lantern);
-        });
+        return network.lit().removeIf(cell -> lightGone(level, cell));
+    }
+
+    /** Whether a recorded light (packed position) is loaded and no longer stands: no torch, no lit post. */
+    static boolean lightGone(ServerLevel level, long cell) {
+        BlockPos pos = BlockPos.of(cell);
+        if (!level.isLoaded(pos)) {
+            return false;
+        }
+        BlockState state = level.getBlockState(pos);
+        boolean torch = state.is(Blocks.TORCH);
+        boolean lantern = !state.isAir() && WorkSiteWork.isLight(level.getBlockState(pos.above()));
+        return !(torch || lantern);
     }
 
     /** Whether colony storage holds what one light takes: a torch, or a fence and a lantern. */

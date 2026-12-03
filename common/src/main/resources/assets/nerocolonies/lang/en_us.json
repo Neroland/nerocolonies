@@ -206,6 +206,8 @@
   "command.nerocolonies.colony.unknown": "No colony of yours has that id.",
   "command.nerocolonies.colony.none_here": "You are not standing in a colony claim.",
   "command.nerocolonies.colony.no_access": "You do not have access to the colony you are standing in.",
+  "command.nerocolonies.repairs.summary": "Repairs: %s block(s) queued, %s waiting for materials.",
+  "command.nerocolonies.repairs.off": "Self-repair is turned off on this server.",
   "command.nerocolonies.player.unknown": "No online player by that name. For somebody offline, give their UUID instead.",
   "command.nerocolonies.list.none": "You do not own or belong to any colony.",
   "command.nerocolonies.list.header": "Your colonies (%s):",
@@ -542,6 +544,8 @@
   "gallery.nerocolonies.demo.path_paved.text": "From the Thriving stage, paths are paved in the colony's style, one block from storage each.\nNerans walk faster on both.",
   "gallery.nerocolonies.demo.path_lit": "Lit path",
   "gallery.nerocolonies.demo.path_lit.text": "A Lamplighter sets a light beside every eighth path cell, from storage:\na fence post with a lantern when there are both, otherwise a torch. Never on the path itself.",
+  "gallery.nerocolonies.demo.repairs": "Repairs",
+  "gallery.nerocolonies.demo.repairs.text": "The colony checks its buildings against their blueprints. A missing block is put back\nby a Builder or Mason, from storage. A block somebody else placed is left alone.",
 
   "gui.nerocolonies.tab.needs": "Needs",
   "gui.nerocolonies.tab.roles": "Roles",

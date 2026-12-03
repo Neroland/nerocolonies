@@ -246,6 +246,15 @@ public final class ColonyTicker {
                     "[NeroColonies] Colony path work failed this cycle; the colony tick continued.", e);
         }
 
+        // 4b''. Self-maintenance (0.17.0): survey the buildings for damage, check laid paths and lights.
+        //       Nerans do the repairs; the cycle only finds them. Never in the gallery sandbox.
+        try {
+            ColonyRepairs.tick(level, updated);
+        } catch (RuntimeException e) {
+            NeroColoniesCommon.LOGGER.warn(
+                    "[NeroColonies] Colony repair survey failed this cycle; the colony tick continued.", e);
+        }
+
         // 4c. The colony tick's half of every trade: gathered goods, tools, meals, the cache, guardians.
         updated = Professions.produce(level, updated);
 

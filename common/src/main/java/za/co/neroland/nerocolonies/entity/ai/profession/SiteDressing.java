@@ -10,6 +10,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
 import za.co.neroland.nerocolonies.colony.Colony;
+import za.co.neroland.nerocolonies.colony.ColonyRepairs;
 import za.co.neroland.nerocolonies.colony.ColonyStorage;
 import za.co.neroland.nerocolonies.colony.ColonyWorkSites;
 import za.co.neroland.nerocolonies.colony.Construction;
@@ -33,6 +34,10 @@ import za.co.neroland.nerocolonies.entity.ColonistEntity;
  * Every block placed takes one matching item from colony storage; with none in store that cell waits.
  * Placement keeps the land rules: in the claim, into air or clearable vegetation only (which goes to
  * storage first), on solid ground, never replacing anything else and never where a living entity stands.
+ *
+ * <p>A ring that loses a post or a corner light is dressed again: a pen at once (it must be whole), a working
+ * quarry or field when its worker's check, at most once a colony cycle, finds a missing post or light that
+ * could be set from store (self-repair, since 0.17.0). A dug-out quarry is never dressed again.
  *
  * <p>A pen that has grown keeps its old ring until the new one is whole; then the old ring (gate and
  * lights included) goes back to storage in one stroke.
@@ -94,6 +99,12 @@ final class SiteDressing {
             // A pen must be whole: a post or the gate went missing (or was passed over), so go round again.
             site.setDressed(0);
             store.touch();
+        } else if (!WorkSites.gated(site.kind()) && !site.exhausted() && site.dressed() >= order.size()
+                && ColonyRepairs.ringCheckDue(level, colony, site.reserve().origin().asLong())
+                && ringDamaged(level, colony, site, order, fence)) {
+            // Self-repair (0.17.0): a post or a corner light of a working quarry or field went missing.
+            site.setDressed(0);
+            store.touch();
         }
         for (int n = 0; n < STEPS_PER_CALL && site.dressed() < order.size(); n++) {
             WorkSiteWork.Dress dress = order.get(site.dressed());
@@ -113,6 +124,39 @@ final class SiteDressing {
         // A grown pen: once the wider ring is whole, the old one goes back to storage.
         if (site.dressed() >= order.size() && site.retiring() > 0) {
             return WorkSiteWork.takeBackRetired(level, colony, site);
+        }
+        return false;
+    }
+
+    /**
+     * Whether a dressed quarry or field ring has lost a post or a corner light that could be set again now
+     * (the cell takes one and its item is in store). Read-only; at most once a colony cycle per site.
+     */
+    private static boolean ringDamaged(ServerLevel level, Colony colony, ColonyWorkSites.Site site,
+            List<WorkSiteWork.Dress> order, Block fence) {
+        MinecraftServer server = level.getServer();
+        ItemTarget fenceItem = WorkSiteWork.itemFor(fence);
+        boolean fences = fenceItem != null && ColonyStorage.count(server, colony.colonyId(), fenceItem) >= 1;
+        boolean lights = WorkSupport.stored(server, colony, "lantern") > 0
+                || WorkSupport.stored(server, colony, "torch") > 0;
+        for (WorkSiteWork.Dress dress : order) {
+            if (dress.gate() || !level.isLoaded(new BlockPos(dress.x(), site.reserve().origin().getY(), dress.z()))) {
+                continue;
+            }
+            BlockPos post = WorkSiteWork.fenceAt(level, site, dress.x(), dress.z(), fence);
+            if (dress.light()) {
+                if (lights && post != null && level.getBlockState(post.above()).isAir()
+                        && WorkSupport.mayPlace(level, colony, post.above())) {
+                    return true;
+                }
+                continue;
+            }
+            if (fences && post == null) {
+                BlockPos spot = WorkSiteWork.fenceSpot(level, colony, site, dress.x(), dress.z());
+                if (spot != null && WorkSupport.mayPlace(level, colony, spot)) {
+                    return true;
+                }
+            }
         }
         return false;
     }

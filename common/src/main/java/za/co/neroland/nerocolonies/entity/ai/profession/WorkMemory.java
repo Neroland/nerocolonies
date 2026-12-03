@@ -113,6 +113,11 @@ public final class WorkMemory {
     /** Lamplighter: where the walk along the laid path cells has got to. */
     int lampCursor;
 
+    /** Builder and Mason: the queued repair cell being walked to, and calls spent without reaching it. */
+    @Nullable
+    BlockPos repairCell;
+    int repairStall;
+
     /** Calls spent walking to the current cell without reaching it (forester, miner). */
     int stall;
 
@@ -174,6 +179,8 @@ public final class WorkMemory {
         this.castWait = 0;
         this.lastMilk = WorkAccounting.NEVER;
         this.lampCursor = 0;
+        this.repairCell = null;
+        this.repairStall = 0;
         this.roundCursor = 0;
         this.stall = 0;
         this.orderOf = null;

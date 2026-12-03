@@ -173,6 +173,9 @@ public final class NeroColoniesCommands {
                         .then(Commands.literal("workers")
                                 .executes(ctx -> runSafely(ctx.getSource(), "colony workers",
                                         () -> workers(ctx.getSource()))))
+                        .then(Commands.literal("repairs")
+                                .executes(ctx -> runSafely(ctx.getSource(), "colony repairs",
+                                        () -> repairs(ctx.getSource()))))
                         .then(Commands.literal("info")
                                 .executes(ctx -> runSafely(ctx.getSource(), "colony info",
                                         () -> info(ctx.getSource(), null)))
@@ -491,6 +494,28 @@ public final class NeroColoniesCommands {
             source.sendSuccess(() -> Component.literal(line), false);
         }
         return nerans.size();
+    }
+
+    /** {@code /nerocolonies colony repairs}: how many cells await repair here, and how many wait for materials. */
+    private static int repairs(CommandSourceStack source) {
+        Colony colony = colonyHere(source);
+        if (colony == null) {
+            source.sendFailure(Component.translatable("command.nerocolonies.colony.none_here"));
+            return 0;
+        }
+        if (!mayView(source, colony)) {
+            source.sendFailure(Component.translatable("command.nerocolonies.colony.no_access"));
+            return 0;
+        }
+        if (!za.co.neroland.nerocolonies.config.NeroColoniesConfig.SELF_REPAIR_ENABLED.get()) {
+            source.sendSuccess(() -> Component.translatable("command.nerocolonies.repairs.off"), false);
+            return 0;
+        }
+        za.co.neroland.nerocolonies.colony.ColonyRepairs.Counts counts =
+                za.co.neroland.nerocolonies.colony.ColonyRepairs.counts(colony.colonyId());
+        source.sendSuccess(() -> Component.translatable("command.nerocolonies.repairs.summary",
+                counts.queued(), counts.waiting()), false);
+        return counts.queued();
     }
 
     private static int info(CommandSourceStack source, @Nullable String rawId) {

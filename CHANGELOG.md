@@ -7,6 +7,51 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.17.0] - 2026-12-03
+
+"The colony maintains itself."
+
+### Added
+
+- **Building repairs.** Each colony cycle the colony checks part of its finished buildings against
+  their blueprints (`repairSurveyBlocksPerCycle` blocks, default 2048), building by building, in
+  loaded chunks only, picking up where it stopped. A block is damaged only when the blueprint expects
+  one and the cell holds air, fire, a plant or other block that gives way, or a fluid. Any other block
+  is somebody's change and is left alone for good. Buildings being upgraded, buildings whose plot is
+  the active site, and every cell of the active site are skipped. Damaged cells wait on a repair
+  queue (at most 512 per colony).
+- **Builders and Masons repair.** A Builder with nothing under construction repairs before it lays
+  paths; a Mason with no workshop batch to make repairs instead of standing at its post. One block per
+  stroke, walked to first, laid the way the build loop lays it. Each repaired block takes one item from
+  colony storage: the building's own blueprint material that the block is, otherwise the block's own
+  item. A repair is productive work.
+- **Repair materials on the Needs list.** A queued block whose material is not in store waits, and the
+  material shows on the Needs list (reason `repair` on the link). No morale effect.
+- **Path and light upkeep.** A laid path cell that was dug up or turned back into ground is laid again
+  through the normal path work; anything else built over it is forgotten. A recorded path light that no
+  longer stands is set again by the Lamplighter.
+- **Work-site rings.** A working quarry or field that loses a fence post or corner light is fenced and
+  lit again by its own worker (checked at most once a colony cycle). A dug-out quarry is never dressed
+  again.
+- A new Neran status, Repairing.
+- `/nerocolonies colony repairs`: how many blocks are queued here and how many wait for materials
+  (counts only, for the colony's members).
+- Config keys `selfRepairEnabled` (default on) and `repairSurveyBlocksPerCycle`.
+- The gallery's works row has a repairs exhibit: a whole wall beside the same wall with blocks
+  missing. `gallery clear` removes it.
+
+### Changed
+
+- With self-repair on, the Lamplighter no longer forgets a laid path cell the moment it is dug up;
+  the repair check decides whether it is laid again.
+
+### Not in this release
+
+- Nothing about repairs is saved: after a restart the survey finds the damage again.
+- No Neran works the gallery's repairs exhibit; the gallery's sandbox colony never surveys or repairs.
+- The colony cycle never repairs on its own: with no Builder or Mason, damage waits.
+- Pen rings were already kept whole; nothing changes for pens.
+
 ## [0.16.0] - 2026-12-03
 
 ### Added

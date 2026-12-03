@@ -24,7 +24,8 @@ import za.co.neroland.nerocolonies.entity.ColonistEntity;
  * themselves are laid by the Nerans working the site, one per stroke from the build's banked credit
  * ({@link Construction#placeByHand}); with nobody on site the colony's construction cycle lays them.
  *
- * <p>With nothing under construction a Builder lays the colony's paths instead, one cell per stroke
+ * <p>With nothing under construction a Builder first repairs damaged blocks of the colony's buildings
+ * ({@link RepairWork}, since 0.17.0), then lays the colony's paths, one cell per stroke
  * ({@link PathWork#layByHand}); the colony cycle lays them only when no Builder did.
  */
 final class SiteWork {
@@ -45,7 +46,10 @@ final class SiteWork {
             BlockPos anchor) {
         BlockPos cell = nextCell(level, colony, neran.workMemory());
         if (cell == null) {
-            // Nothing under construction: lay the colony's paths.
+            // Nothing under construction: repair the colony's buildings, then lay its paths.
+            if (RepairWork.work(level, neran, colony)) {
+                return true;
+            }
             BlockPos path = PathWork.nextCell(level, colony);
             if (path == null) {
                 return WorkSupport.atPost(neran, anchor, profession.workRadius());

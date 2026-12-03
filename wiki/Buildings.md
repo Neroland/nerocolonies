@@ -220,8 +220,10 @@ When the last block is placed the colony records the building: which blueprint, 
 faces and its level. That record is what opens trades, marks meal spots and gathering places, keeps
 other buildings two blocks away and makes upgrades possible. A colony remembers up to 512 of them.
 
-The record is not re-checked against the world. Breaking part of a finished building does not close
-the trade it opened, and the colony does not repair it.
+The record is not re-checked for what it opens: breaking part of a finished building does not close
+the trade it opened. Since 0.17.0 the colony does check its buildings against their blueprints and its
+Builders and Masons put missing blocks back from storage; a block somebody else placed is left alone
+(see [Repairs](Repairs.md)).
 
 Housing is the exception that reads the world: beds are counted by the housing sweep from the
 Habitat Pods actually standing in the claim, so breaking those does cost capacity. See
@@ -326,7 +328,7 @@ Reading the tables:
 | Skyport | Landmark | 27 × 27 × 35 | 1 | — | — |
 | Colossus | Landmark | 15 × 13 × 34 | 1 | — | — |
 
-Every design is original to this mod; see [`../CREDITS.md`](../CREDITS.md). Blueprints are datapack
+Every design is original to this mod; see [`CREDITS.md`](https://github.com/Neroland/nerocolonies/blob/main/CREDITS.md). Blueprints are datapack
 content: the file format is on [Content format](Content-Format.md#blueprints).
 
 ## Configuration
@@ -344,6 +346,7 @@ See [Config](Config.md) for ranges.
 ## See also
 
 - [Construction](Construction.md) — build speed, supply and the needs list
+- [Repairs](Repairs.md) — how damage to a finished building is found and put right
 - [Progression](Progression.md) — the stages that gate these buildings
 - [Nerans and professions](Nerans-and-Professions.md) — the trades buildings open
 - [Roles and defence](Roles-and-Defence.md) — who may plan, and what the defence buildings do

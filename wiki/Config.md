@@ -15,7 +15,7 @@ have not changed, so existing config files carry over.
 
 | Key | Type | Default | Server-authoritative | Purpose |
 | --- | --- | --- | --- | --- |
-| `telemetryEnabled` | boolean | `true` | **no** — client-local | Send anonymous, NeroColonies-only crash reports (Sentry, EU servers): stack trace, mod/MC/loader/OS/Java versions, your other installed mods, this mod's config, an anonymous per-launch session marker. No IP, username, UUID, world data, colony ownership or chat; file paths scrubbed of your account name. **On by default**; set `false` in `config/nerocolonies.properties` to opt out of all of it. See [Telemetry](Telemetry.md) and [`../PRIVACY.md`](../PRIVACY.md). Read once at bootstrap, so a change takes effect on restart. |
+| `telemetryEnabled` | boolean | `true` | **no** — client-local | Send anonymous, NeroColonies-only crash reports (Sentry, EU servers): stack trace, mod/MC/loader/OS/Java versions, your other installed mods, this mod's config, an anonymous per-launch session marker. No IP, username, UUID, world data, colony ownership or chat; file paths scrubbed of your account name. **On by default**; set `false` in `config/nerocolonies.properties` to opt out of all of it. See [Telemetry](Telemetry.md) and [`PRIVACY.md`](https://github.com/Neroland/nerocolonies/blob/main/PRIVACY.md). Read once at bootstrap, so a change takes effect on restart. |
 
 ## Claims and caps
 
@@ -156,6 +156,15 @@ See [Nerans and professions](Nerans-and-Professions.md#goods-on-foot).
 | `carryGoodsOnFoot` | boolean | `true` | — | yes | Whether Miners, Farmers and Foresters carry what they gather to the nearest Storage Crate or Colony Depot on foot. `false` puts every drop straight into colony storage, as before 0.15.0. Fishers, Ranchers and Porters carry the same way. |
 | `porterEnabled` | boolean | `true` | — | yes | Whether Porters pick up loose items in the claim and take over the loads of Miners, Farmers and Foresters carrying 16 items or more. `false` leaves Porters standing at their post. |
 
+## Self-repair
+
+See [Repairs](Repairs.md).
+
+| Key | Type | Default | Range | Server-authoritative | Purpose |
+| --- | --- | --- | --- | --- | --- |
+| `selfRepairEnabled` | boolean | `true` | — | yes | Whether colonies check their finished buildings for damage and their Builders and Masons repair it from colony storage, and whether dug-up path cells, fallen path lights and missing quarry and field fences are put right. `false` stops the checks and the repairs; nothing already queued is repaired. |
+| `repairSurveyBlocksPerCycle` | integer | `2048` | 0–65536 | yes | Blueprint blocks a colony checks against the world per colony cycle, building by building, in loaded chunks only. Lower it on a busy server; `0` stops finding new damage. |
+
 ## Defence, the cache and names
 
 | Key | Type | Default | Range | Server-authoritative | Purpose |
@@ -179,7 +188,7 @@ See [Nerans and professions](Nerans-and-Professions.md#goods-on-foot).
 
 | Key | Type | Default | Range | Server-authoritative | Purpose |
 | --- | --- | --- | --- | --- | --- |
-| `accessLogEnabled` | boolean | `false` | — | yes | **Off by default.** When on, a colony records `{player UUID, action, timestamp}` rows for administrative review — never chat, never IP, never coordinates. Rows expire after `accessLogRetentionDays`. See [`../PRIVACY.md`](../PRIVACY.md). |
+| `accessLogEnabled` | boolean | `false` | — | yes | **Off by default.** When on, a colony records `{player UUID, action, timestamp}` rows for administrative review — never chat, never IP, never coordinates. Rows expire after `accessLogRetentionDays`. See [`PRIVACY.md`](https://github.com/Neroland/nerocolonies/blob/main/PRIVACY.md). |
 | `accessLogRetentionDays` | integer | `7` | 1–365 | yes | How long an access-log row is kept before the retention sweep deletes it. |
 | `erasureOwnedColonyPolicy` | string | `transfer_to_server` | `transfer_to_server` / `dissolve` | yes | What happens to colonies owned by a player who requests erasure: `transfer_to_server` (the colony keeps running, ownerless — a co-op server is not griefed) or `dissolve` (the colony record is deleted). |
 

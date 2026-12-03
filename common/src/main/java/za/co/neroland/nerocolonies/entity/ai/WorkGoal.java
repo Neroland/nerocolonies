@@ -162,7 +162,8 @@ public class WorkGoal extends Goal {
             PenWork.release(level, this.colonist, this.colonist.colony()); // no pen gate is left open
         }
         if (this.colonist.status() == NeranStatus.WORKING || this.colonist.status() == NeranStatus.HAULING
-                || this.colonist.status() == NeranStatus.HERDING || this.colonist.status() == NeranStatus.FISHING) {
+                || this.colonist.status() == NeranStatus.HERDING || this.colonist.status() == NeranStatus.FISHING
+                || this.colonist.status() == NeranStatus.REPAIRING) {
             this.colonist.setStatus(NeranStatus.NONE);
         }
     }

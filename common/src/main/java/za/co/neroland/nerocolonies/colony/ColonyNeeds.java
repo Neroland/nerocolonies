@@ -53,7 +53,9 @@ public final class ColonyNeeds {
 
     /** Why the colony needs something. Lower-case name is the payload value. */
     public enum Reason {
-        STORAGE, STARTER, CONSTRUCTION, FOOD, TOOLS;
+        STORAGE, STARTER, CONSTRUCTION, FOOD, TOOLS,
+        /** Materials for repairing the colony's buildings (since 0.17.0). Never a morale penalty. */
+        REPAIR;
 
         public String key() {
             return name().toLowerCase(java.util.Locale.ROOT);
@@ -163,11 +165,20 @@ public final class ColonyNeeds {
             }
         });
 
+        // 4. Repairs (since 0.17.0): what the repair queue is short of. No morale effect.
+        for (ColonyRepairs.Shortfall shortfall : ColonyRepairs.shortfalls(colony.colonyId())) {
+            ItemTarget target = shortfall.target();
+            int have = ColonyStorage.count(server, colony.colonyId(), target);
+            if (have < shortfall.needed()) {
+                needs.add(need(target, shortfall.needed(), have, Reason.REPAIR, rates, priority, priorityTag));
+            }
+        }
+
         needs.sort(ORDER);
         return needs;
     }
 
-    /** Priority first, then by reason (starter, construction, food, tools), then by most missing. */
+    /** Priority first, then by reason (starter, construction, food, tools, repair), then by most missing. */
     static final Comparator<Need> ORDER = Comparator
             .comparing((Need n) -> !n.priority())
             .thenComparing(Need::reason)

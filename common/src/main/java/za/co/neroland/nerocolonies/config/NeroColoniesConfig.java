@@ -452,6 +452,19 @@ public final class NeroColoniesConfig {
                     + "or Colony Depot, and take loads of 16 or more off Miners, Farmers and Foresters. false "
                     + "keeps them at their post.");
 
+    public static final ConfigValue<Boolean> SELF_REPAIR_ENABLED = SCHEMA.bool(
+            "selfRepairEnabled", true, true,
+            "Whether the colony maintains what it built: a survey finds blocks of its finished buildings that "
+                    + "are gone (air, fire, a plant or a fluid where the blueprint has a block) and Builders and "
+                    + "Masons put them back from colony storage; dug-up path cells are laid again, lights are "
+                    + "set again and broken work-site fences are mended. A cell holding any other block is "
+                    + "left alone. false turns all of it off.");
+
+    public static final ConfigValue<Integer> REPAIR_SURVEY_BLOCKS_PER_CYCLE = SCHEMA.intRange(
+            "repairSurveyBlocksPerCycle", 2048, 0, 65536, true,
+            "Building cells the repair survey looks at per colony per colony tick (loaded chunks only). "
+                    + "0 stops the survey.");
+
     // --- Living colony: defence and gratitude (server-authoritative) -------------
 
     public static final ConfigValue<Boolean> GUARDS_ATTACK_ENEMY_PLAYERS = SCHEMA.bool(

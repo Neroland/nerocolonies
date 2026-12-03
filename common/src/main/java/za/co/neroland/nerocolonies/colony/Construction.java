@@ -660,6 +660,7 @@ public final class Construction {
         WorkSiteWork.closeGates(server, colonyId); // a pen left standing is left shut
         ColonyWorkSites.get(server).forget(colonyId);
         WorkSiteWork.forget(colonyId);
+        ColonyRepairs.forget(colonyId);
         HAND_WORK.remove(colonyId);
     }
 
@@ -1386,12 +1387,23 @@ public final class Construction {
                 if (!mayClear && !mayReplace) {
                     continue; // somebody built here; the player wins
                 }
-                breakToStorage(level, colony, pos, existing);
             }
-            level.setBlock(pos, target, Block.UPDATE_ALL);
+            layBlock(level, colony, pos, existing, target);
             placed++;
         }
         return placed;
+    }
+
+    /**
+     * Lays one blueprint block once the caller has decided the cell gets it: a block that does not give way
+     * goes to colony storage first, then the block is set. The one placement path the build loop and the
+     * Nerans' repairs share ({@link ColonyRepairs}).
+     */
+    static void layBlock(ServerLevel level, Colony colony, BlockPos pos, BlockState existing, BlockState target) {
+        if (!existing.canBeReplaced()) {
+            breakToStorage(level, colony, pos, existing);
+        }
+        level.setBlock(pos, target, Block.UPDATE_ALL);
     }
 
     /** Breaks a block and puts its drops in colony storage; what does not fit is dropped, never voided. */
@@ -1411,7 +1423,7 @@ public final class Construction {
     }
 
     /** Whether any living entity's box overlaps the cell. */
-    private static boolean occupied(ServerLevel level, BlockPos pos) {
+    static boolean occupied(ServerLevel level, BlockPos pos) {
         return !level.getEntitiesOfClass(LivingEntity.class, new AABB(pos), LivingEntity::isAlive).isEmpty();
     }
 

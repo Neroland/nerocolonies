@@ -15,6 +15,7 @@ it is the same on every loader.
 | `/nerocolonies colony list` | anyone | Your colonies: id, name, dimension, morale, population |
 | `/nerocolonies colony info [<colony>]` | member | One colony in detail. With no id, the one you are standing in |
 | `/nerocolonies colony workers` | member | What each loaded Neran of the colony you stand in is working as, and why it might be idle |
+| `/nerocolonies colony repairs` | member | How many blocks of the colony you stand in wait for repair, and how many wait for materials |
 | `/nerocolonies colony rename <colony> <name>` | owner | Renames a colony |
 | `/nerocolonies colony role ally add <colony> <player>` | owner or Chief | Makes a player an Ally |
 | `/nerocolonies colony role ally remove <colony> <player>` | owner or Chief | Removes an Ally. Removing one who is a Chief takes the owner |
@@ -118,6 +119,12 @@ a labourer: builder at a site, the station's trade at a job station, forester ot
 how far it is from its workplace, its part of the day, whether its AI is asleep (no member nearby)
 and its status. Useful when a Neran seems idle: Nerans only work in the `work` part of the day, and
 only while a colony member is near.
+
+### `colony repairs`
+
+Counts for the colony you are standing in: how many damaged blocks are queued for repair and how many
+of them wait for materials in storage. Counts only, never positions. With `selfRepairEnabled` off it
+says so. See [Repairs](Repairs.md).
 
 ### `colony rename`
 

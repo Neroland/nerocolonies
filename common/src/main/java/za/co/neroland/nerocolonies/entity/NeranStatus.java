@@ -16,7 +16,9 @@ public enum NeranStatus {
     /** A Beastkeeper driving an animal into its pen. */
     HERDING("⇉"),
     /** A Fisher with a line in the water (since 0.16.0). */
-    FISHING("≈");
+    FISHING("≈"),
+    /** A Builder or Mason putting back a damaged block of a colony building (since 0.17.0). */
+    REPAIRING("✚");
 
     private final String symbol;
 

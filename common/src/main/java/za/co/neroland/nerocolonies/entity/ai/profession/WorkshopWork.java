@@ -28,7 +28,8 @@ import za.co.neroland.nerocolonies.entity.ColonistEntity;
  *       nothing is made past {@value TradeRecipes#MASON_CAP} of a product.</li>
  * </ul>
  *
- * <p>Each batch counts as productive work. With nothing to make the Neran stands at its post and the
+ * <p>Each batch counts as productive work. With nothing to make a Mason repairs damaged blocks of the
+ * colony's buildings ({@link RepairWork}, since 0.17.0); otherwise the Neran stands at its post and the
  * trade's modest rolled output applies.
  */
 final class WorkshopWork {
@@ -39,7 +40,7 @@ final class WorkshopWork {
     /** The Miller. */
     static boolean mill(ServerLevel level, ColonistEntity neran, Colony colony, ProfessionDefinition profession,
             BlockPos anchor) {
-        return run(level, neran, colony, profession, anchor, TradeRecipes.MILLING);
+        return run(level, neran, colony, profession, anchor, TradeRecipes.MILLING, false);
     }
 
     /** The Mason. */
@@ -54,14 +55,17 @@ final class WorkshopWork {
             batches.add(first);
             batches.addAll(TradeRecipes.MASONRY);
         }
-        return run(level, neran, colony, profession, anchor, batches);
+        return run(level, neran, colony, profession, anchor, batches, true);
     }
 
     private static boolean run(ServerLevel level, ColonistEntity neran, Colony colony,
-            ProfessionDefinition profession, BlockPos anchor, List<TradeRecipes.Batch> batches) {
+            ProfessionDefinition profession, BlockPos anchor, List<TradeRecipes.Batch> batches, boolean repairs) {
         MinecraftServer server = level.getServer();
         TradeRecipes.Batch batch = TradeRecipes.pick(batches, item -> WorkSupport.stored(server, colony, item));
         if (batch == null) {
+            if (repairs && RepairWork.work(level, neran, colony)) {
+                return true; // nothing to make: the Mason repairs the colony's buildings
+            }
             return WorkSupport.atPost(neran, anchor, profession.workRadius());
         }
         if (!WorkSupport.reach(neran, anchor)) {

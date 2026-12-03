@@ -53,6 +53,8 @@ Minecraft 1.20.5 on NeoForge requires loader 20.5.21-beta.
   trodden and paved grades, and the Nerans' speed on them.
 - [Work sites](Work-Sites.md) — the quarries and fields that belong to a building, how they grow with
   it, the ground kept clear for them, and their fences and lights.
+- [Repairs](Repairs.md) — how a colony notices damage to its buildings, paths and work-site rings,
+  and how its Builders and Masons put it right from storage.
 - [Roles and defence](Roles-and-Defence.md) — Owner, Chief, Ally and Enemy, who may do what, guards
   and guardian animals, and the retribution rule.
 - [Gratitude cache](Gratitude-Cache.md) — the colony's gifts to its owner.
@@ -110,9 +112,9 @@ the public query surface answers boolean questions ("is this claimed?", "may thi
 here?"); neither returns an identity. The one place member names are shown is the beacon's Roles
 tab, to somebody who may manage that colony's members. An optional access log is **off by default**.
 Research is colony-local, not personal. See [Data storage](Data-Storage.md) for the practical
-version and [`../PRIVACY.md`](../PRIVACY.md) for the formal statement. Crash reporting is opt-out,
+version and [`PRIVACY.md`](https://github.com/Neroland/nerocolonies/blob/main/PRIVACY.md) for the formal statement. Crash reporting is opt-out,
 PII-free and covers this mod's own crashes only ([Telemetry](Telemetry.md)).
 
 ## See also
 
-- [Changelog](../CHANGELOG.md)
+- [Changelog](https://github.com/Neroland/nerocolonies/blob/main/CHANGELOG.md)

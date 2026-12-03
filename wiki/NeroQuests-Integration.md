@@ -101,7 +101,7 @@ In the shipped chapter, *Beacon Lit* sends a supply drop and *First Harvest* a m
 
 Gate state lives in Neroland Core's progression store, keyed by the player's game UUID and removed by
 Core's erasure hook; NeroColonies stores nothing new for quests. Channels carry a colony id and a
-count. Log lines are counts only. See [`../PRIVACY.md`](../PRIVACY.md), *Progression gates*.
+count. Log lines are counts only. See [`PRIVACY.md`](https://github.com/Neroland/nerocolonies/blob/main/PRIVACY.md), *Progression gates*.
 
 ## See also
 
