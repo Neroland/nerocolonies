@@ -109,20 +109,37 @@ public final class ColonyConstruction extends SavedData {
 
     // --- records ------------------------------------------------------------
 
-    /** A finished building. */
-    public record Structure(Identifier blueprint, BlockPos origin, Rotation rotation, int level) {
+    /**
+     * A finished building. {@code style} is the building style it was built in (absent for the standard
+     * look), so the colony keeps reading the layout that is actually standing after its style changes.
+     */
+    public record Structure(Identifier blueprint, BlockPos origin, Rotation rotation, int level,
+            Optional<Identifier> style) {
 
         static final Codec<Structure> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Identifier.CODEC.fieldOf("blueprint").forGetter(Structure::blueprint),
                 BlockPos.CODEC.fieldOf("origin").forGetter(Structure::origin),
                 Rotation.CODEC.optionalFieldOf("rotation", Rotation.NONE).forGetter(Structure::rotation),
-                Codec.INT.optionalFieldOf("level", 1).forGetter(Structure::level)
+                Codec.INT.optionalFieldOf("level", 1).forGetter(Structure::level),
+                Identifier.CODEC.optionalFieldOf("style").forGetter(Structure::style)
         ).apply(instance, Structure::new));
 
         public Structure {
             origin = origin.immutable();
             rotation = rotation == null ? Rotation.NONE : rotation;
             level = Math.max(1, level);
+            style = style == null ? Optional.empty() : style;
+        }
+
+        /** A building in the standard look. */
+        public Structure(Identifier blueprint, BlockPos origin, Rotation rotation, int level) {
+            this(blueprint, origin, rotation, level, Optional.empty());
+        }
+
+        /** The style id, or {@code null} for the standard look. */
+        @Nullable
+        public Identifier styleOrNull() {
+            return this.style.orElse(null);
         }
     }
 
@@ -156,6 +173,10 @@ public final class ColonyConstruction extends SavedData {
         private BlockPos origin;
 
         private Rotation rotation = Rotation.NONE;
+
+        /** The style the active build is being built in, or null for the standard look. */
+        @Nullable
+        private Identifier activeStyle;
         private int cursor;
         private int total;
         private double credit;
@@ -184,6 +205,12 @@ public final class ColonyConstruction extends SavedData {
         @Nullable
         public BlockPos origin() {
             return this.origin;
+        }
+
+        /** The style the active build is being built in, or {@code null} for the standard look. */
+        @Nullable
+        public Identifier activeStyle() {
+            return this.activeStyle;
         }
 
         public Rotation rotation() {
@@ -237,8 +264,9 @@ public final class ColonyConstruction extends SavedData {
 
         // --- mutation (construction and planner only) -----------------------
 
-        void begin(Identifier blueprint, BlockPos corner, Rotation turn, int cells) {
+        void begin(Identifier blueprint, @Nullable Identifier style, BlockPos corner, Rotation turn, int cells) {
             this.active = blueprint;
+            this.activeStyle = style;
             this.origin = corner.immutable();
             this.rotation = turn == null ? Rotation.NONE : turn;
             this.cursor = 0;
@@ -249,7 +277,8 @@ public final class ColonyConstruction extends SavedData {
 
         void beginUpgrade(int structureIndex, Identifier blueprint, int cells) {
             Structure target = this.structures.get(structureIndex);
-            begin(blueprint, target.origin(), target.rotation(), cells);
+            // An upgrade keeps the building's own style, whatever the colony builds in now.
+            begin(blueprint, target.styleOrNull(), target.origin(), target.rotation(), cells);
             this.upgrading = structureIndex;
         }
 
@@ -260,7 +289,8 @@ public final class ColonyConstruction extends SavedData {
         void complete(int level) {
             if (this.active != null && this.origin != null) {
                 this.built.merge(this.active, 1, Integer::sum);
-                Structure done = new Structure(this.active, this.origin, this.rotation, level);
+                Structure done = new Structure(this.active, this.origin, this.rotation, level,
+                        Optional.ofNullable(this.activeStyle));
                 if (this.upgrading >= 0 && this.upgrading < this.structures.size()) {
                     Structure old = this.structures.get(this.upgrading);
                     this.built.computeIfPresent(old.blueprint(), (k, v) -> v > 1 ? v - 1 : null);
@@ -274,6 +304,7 @@ public final class ColonyConstruction extends SavedData {
 
         void abandon() {
             this.active = null;
+            this.activeStyle = null;
             this.origin = null;
             this.rotation = Rotation.NONE;
             this.cursor = 0;
@@ -348,7 +379,8 @@ public final class ColonyConstruction extends SavedData {
 
     private record Row(UUID colony, List<Tally> built, Optional<Identifier> active,
             Optional<BlockPos> origin, int cursor, int total, double credit, boolean supplied,
-            Rotation rotation, int upgrading, List<Structure> structures, List<Planned> queue) {
+            Rotation rotation, int upgrading, List<Structure> structures, List<Planned> queue,
+            Optional<Identifier> activeStyle) {
 
         static final Codec<Row> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Colony.UUID_CODEC.fieldOf("colony").forGetter(Row::colony),
@@ -365,7 +397,8 @@ public final class ColonyConstruction extends SavedData {
                 LenientCodecs.list(Structure.CODEC, "structure").optionalFieldOf("structures", List.of())
                         .forGetter(Row::structures),
                 LenientCodecs.list(Planned.CODEC, "planned build").optionalFieldOf("queue", List.of())
-                        .forGetter(Row::queue)
+                        .forGetter(Row::queue),
+                Identifier.CODEC.optionalFieldOf("active_style").forGetter(Row::activeStyle)
         ).apply(instance, Row::new));
     }
 
@@ -387,7 +420,7 @@ public final class ColonyConstruction extends SavedData {
             out.add(new Row(colony, tallies, Optional.ofNullable(plan.active),
                     Optional.ofNullable(plan.origin), plan.cursor, plan.total, plan.credit,
                     plan.supplied, plan.rotation, plan.upgrading, List.copyOf(plan.structures),
-                    List.copyOf(plan.queue)));
+                    List.copyOf(plan.queue), Optional.ofNullable(plan.activeStyle)));
         });
         return out;
     }
@@ -415,6 +448,7 @@ public final class ColonyConstruction extends SavedData {
             // decode) is treated as idle rather than as a build with nowhere to put itself.
             if (row.active().isPresent() && row.origin().isPresent() && row.total() > 0) {
                 plan.active = row.active().get();
+                plan.activeStyle = row.activeStyle().orElse(null);
                 plan.origin = row.origin().get().immutable();
                 plan.rotation = row.rotation();
                 plan.total = row.total();

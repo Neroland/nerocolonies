@@ -114,6 +114,8 @@ public final class ColonyLife extends SavedData {
         private int retributions;
         private boolean sandbox;
         private long exportSales;
+        @Nullable
+        private Identifier style;
 
         public ColonyStage stage() {
             return this.stage;
@@ -229,10 +231,24 @@ public final class ColonyLife extends SavedData {
             this.sandbox = value;
         }
 
+        /**
+         * The building style the colony builds new buildings in, or {@code null} for the standard look.
+         * A style no longer loaded is simply not found and the standard look is used.
+         */
+        @Nullable
+        public Identifier style() {
+            return this.style;
+        }
+
+        public void setStyle(@Nullable Identifier value) {
+            this.style = value;
+        }
+
         boolean isEmpty() {
             return !this.stageKnown && this.stuckEvents == 0 && this.births == 0 && this.cache.isEmpty()
                     && this.priorityNeed == null && this.priorityTag == null && !this.sandbox
-                    && !this.cacheShared && this.retributions == 0 && this.exportSales == 0L;
+                    && !this.cacheShared && this.retributions == 0 && this.exportSales == 0L
+                    && this.style == null;
         }
     }
 
@@ -241,7 +257,7 @@ public final class ColonyLife extends SavedData {
     private record Row(UUID colony, int stage, boolean stageKnown, long stuck, int births,
             long lastBirth, List<ItemStack> cache, long cacheStocked, boolean cacheShared,
             Optional<Identifier> priority, int retributions, boolean sandbox,
-            Optional<Identifier> priorityTag, long exportSales) {
+            Optional<Identifier> priorityTag, long exportSales, Optional<Identifier> style) {
 
         static final Codec<Row> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Colony.UUID_CODEC.fieldOf("colony").forGetter(Row::colony),
@@ -258,7 +274,8 @@ public final class ColonyLife extends SavedData {
                 Codec.INT.optionalFieldOf("retributions", 0).forGetter(Row::retributions),
                 Codec.BOOL.optionalFieldOf("sandbox", false).forGetter(Row::sandbox),
                 Identifier.CODEC.optionalFieldOf("priority_tag").forGetter(Row::priorityTag),
-                Codec.LONG.optionalFieldOf("export_sales", 0L).forGetter(Row::exportSales)
+                Codec.LONG.optionalFieldOf("export_sales", 0L).forGetter(Row::exportSales),
+                Identifier.CODEC.optionalFieldOf("style").forGetter(Row::style)
         ).apply(instance, Row::new));
     }
 
@@ -285,7 +302,7 @@ public final class ColonyLife extends SavedData {
                     life.lastBirthTick, cache, life.cacheLastStocked, life.cacheShared,
                     Optional.ofNullable(life.priorityNeed),
                     life.retributions, life.sandbox, Optional.ofNullable(life.priorityTag),
-                    life.exportSales));
+                    life.exportSales, Optional.ofNullable(life.style)));
         });
         return out;
     }
@@ -312,6 +329,7 @@ public final class ColonyLife extends SavedData {
             life.retributions = Math.max(0, row.retributions());
             life.sandbox = row.sandbox();
             life.exportSales = Math.max(0L, row.exportSales());
+            life.style = row.style().orElse(null);
         }
         return store;
     }

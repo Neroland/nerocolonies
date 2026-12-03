@@ -13,6 +13,7 @@ data/<namespace>/nerocolonies/housing/<path>.json
 data/<namespace>/nerocolonies/exports/<path>.json
 data/<namespace>/nerocolonies/blueprints/<path>.json
 data/<namespace>/nerocolonies/professions/<path>.json
+data/<namespace>/nerocolonies/styles/<path>.json
 ```
 
 **The id is the file path.** `data/mypack/nerocolonies/research/mining/drills.json` is the node
@@ -29,6 +30,9 @@ entirely; ordinary datapack precedence decides which pack wins.
 Content is re-read whenever the server's datapacks are reloaded, so `/reload` applies changes
 immediately. Nothing is migrated and nothing needs to be: what a colony stores is a set of *ids*,
 and every number is derived from the currently loaded definitions on demand.
+
+Building styles, which give a colony's buildings a different look, have their own page:
+[Colony styles](Colony-Styles.md).
 
 Three more things a pack can change live in vanilla locations rather than here: the block tags that
 govern land clearing ([Buildings](Buildings.md#land-clearing)), the item tags that define colony

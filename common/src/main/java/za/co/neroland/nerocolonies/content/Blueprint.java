@@ -329,6 +329,13 @@ public record Blueprint(
                 level, unlocks, capacity, roles, structure, rotate, colonyTypes);
     }
 
+    /** A copy with its materials replaced, used when a style supplies its own bill. */
+    public Blueprint withMaterials(List<ItemTarget> newMaterials) {
+        return new Blueprint(id, name, category, priority, max, research, palette, layout,
+                newMaterials, width, depth, height, stage, upgradeTo, level, unlocks, capacity, roles,
+                structure, rotate, colonyTypes);
+    }
+
     /** The same blueprint with a cleaned {@code colony_types} filter. */
     public Blueprint withColonyTypes(List<String> types) {
         return new Blueprint(id, name, category, priority, max, research, palette, layout,

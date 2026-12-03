@@ -1,0 +1,33 @@
+{
+  "name": "style.nerocolonies.void_station",
+  "description": "style.nerocolonies.void_station.desc",
+  "icon": "minecraft:warped_planks",
+  "blocks": {
+    "minecraft:stone_bricks": "minecraft:deepslate_tiles",
+    "minecraft:stone_brick_stairs": "minecraft:deepslate_tile_stairs",
+    "minecraft:stone_brick_slab": "minecraft:deepslate_tile_slab",
+    "minecraft:stone_brick_wall": "minecraft:deepslate_tile_wall",
+    "minecraft:chiseled_stone_bricks": "minecraft:chiseled_deepslate",
+    "minecraft:mossy_stone_bricks": "minecraft:cracked_deepslate_tiles",
+    "minecraft:cobblestone": "minecraft:cobbled_deepslate",
+    "minecraft:cobblestone_stairs": "minecraft:cobbled_deepslate_stairs",
+    "minecraft:cobblestone_wall": "minecraft:cobbled_deepslate_wall",
+    "minecraft:stone": "minecraft:polished_deepslate",
+    "minecraft:smooth_stone": "minecraft:polished_deepslate",
+    "minecraft:smooth_stone_slab": "minecraft:polished_deepslate_slab",
+    "minecraft:andesite": "minecraft:blackstone",
+    "minecraft:polished_andesite": "minecraft:polished_blackstone",
+    "minecraft:spruce_planks": "minecraft:warped_planks",
+    "minecraft:spruce_stairs": "minecraft:warped_stairs",
+    "minecraft:spruce_slab": "minecraft:warped_slab",
+    "minecraft:spruce_fence": "minecraft:warped_fence",
+    "minecraft:spruce_door": "minecraft:warped_door",
+    "minecraft:spruce_log": "minecraft:warped_stem",
+    "minecraft:oak_log": "minecraft:warped_stem",
+    "minecraft:oak_door": "minecraft:warped_door",
+    "minecraft:birch_door": "minecraft:warped_door",
+    "minecraft:lantern": "minecraft:soul_lantern",
+    "minecraft:glass": "minecraft:cyan_stained_glass",
+    "minecraft:glass_pane": "minecraft:cyan_stained_glass_pane"
+  }
+}

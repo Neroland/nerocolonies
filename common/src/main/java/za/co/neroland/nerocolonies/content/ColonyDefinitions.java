@@ -63,6 +63,7 @@ public final class ColonyDefinitions {
     private static final String EXPORT_DIRECTORY = "nerocolonies/exports";
     private static final String BLUEPRINT_DIRECTORY = "nerocolonies/blueprints";
     private static final String PROFESSION_DIRECTORY = "nerocolonies/professions";
+    private static final String STYLE_DIRECTORY = "nerocolonies/styles";
     private static final String EXTENSION = ".json";
 
     /** Stands in for "the whole load", which belongs to no single resource. */
@@ -88,6 +89,7 @@ public final class ColonyDefinitions {
     private static Map<Identifier, ExportEntry> exports = Map.of();
     private static Map<Identifier, Blueprint> blueprints = Map.of();
     private static Map<Identifier, ProfessionDefinition> professions = Map.of();
+    private static Map<Identifier, ColonyStyle> styles = Map.of();
 
     /** Housing lookup by block id — the housing sweep's hot path, rebuilt with the definitions. */
     private static Map<Identifier, HousingTier> housingByBlock = Map.of();
@@ -136,6 +138,12 @@ public final class ColonyDefinitions {
             MinecraftServer server) {
         ensureLoaded(server);
         return professions;
+    }
+
+    /** The building styles this server's datapacks define, in id order. The standard look is not one. */
+    public static synchronized Map<Identifier, ColonyStyle> stylesForServer(MinecraftServer server) {
+        ensureLoaded(server);
+        return styles;
     }
 
     /**
@@ -253,6 +261,10 @@ public final class ColonyDefinitions {
         return blueprints;
     }
 
+    public static Map<Identifier, ColonyStyle> styles() {
+        return styles;
+    }
+
     // --- loading ------------------------------------------------------------
 
     private static void load(MinecraftServer server) {
@@ -268,6 +280,7 @@ public final class ColonyDefinitions {
         Map<Identifier, ExportEntry> loadedExports = Map.of();
         Map<Identifier, Blueprint> loadedBlueprints = Map.of();
         Map<Identifier, ProfessionDefinition> loadedProfessions = Map.of();
+        Map<Identifier, ColonyStyle> loadedStyles = Map.of();
         List<ValidationIssue> collected = new ArrayList<>();
         try {
             ResourceManager resources = server.getResourceManager();
@@ -302,6 +315,10 @@ public final class ColonyDefinitions {
                     read(resources, PROFESSION_DIRECTORY, ProfessionDefinition.CODEC,
                             ProfessionDefinition::withId, "profession", collected),
                     loadedBlueprints, collected);
+            // Styles after blueprints: each look is applied to the blueprint it names.
+            loadedStyles = validateStyles(resources,
+                    read(resources, STYLE_DIRECTORY, ColonyStyle.CODEC, ColonyStyle::withId, "style", collected),
+                    loadedBlueprints, collected);
         } catch (RuntimeException e) {
             NeroColoniesCommon.LOGGER.warn(
                     "[NeroColonies] Colony content load failed; no colony content is active.", e);
@@ -311,6 +328,7 @@ public final class ColonyDefinitions {
             loadedExports = Map.of();
             loadedBlueprints = Map.of();
             loadedProfessions = Map.of();
+            loadedStyles = Map.of();
             collected.clear();
             // The exception's own message can carry a filesystem path, so only its type is kept for
             // the operator-facing report; the full trace stays in the log line above.
@@ -323,14 +341,15 @@ public final class ColonyDefinitions {
         exports = loadedExports;
         blueprints = loadedBlueprints;
         professions = loadedProfessions;
+        styles = loadedStyles;
         housingByBlock = indexHousingByBlock(loadedHousing);
         blueprintsByPriority = orderBlueprints(loadedBlueprints);
         issues = List.copyOf(collected);
         NeroColoniesCommon.LOGGER.info(
                 "[NeroColonies] Loaded {} job(s), {} research node(s), {} housing tier(s), "
-                        + "{} export entr(ies), {} blueprint(s), {} profession(s){}.",
+                        + "{} export entr(ies), {} blueprint(s), {} profession(s), {} style(s){}.",
                 jobs.size(), research.size(), housing.size(), exports.size(), blueprints.size(),
-                professions.size(),
+                professions.size(), styles.size(),
                 issues.isEmpty() ? "" : " with " + issues.size() + " validation issue(s)");
     }
 
@@ -668,6 +687,95 @@ public final class ColonyDefinitions {
                             + " (it simply has no upgrade)", false);
                 }
             });
+        }
+        return Collections.unmodifiableMap(accepted);
+    }
+
+    /**
+     * Resolves every style's looks against the loaded blueprints. A look for an unknown blueprint, one
+     * whose structure cannot be read, one with a different footprint or one that places nothing is
+     * dropped from its style (the building keeps its standard look); the style itself stays. A file
+     * that claims the reserved standard id is dropped. Styles come out in id order, so every server and
+     * the beacon screen cycle them the same way.
+     */
+    private static Map<Identifier, ColonyStyle> validateStyles(ResourceManager resources,
+            Map<Identifier, ColonyStyle> parsed, Map<Identifier, Blueprint> validBlueprints,
+            List<ValidationIssue> collected) {
+        List<Identifier> ids = new ArrayList<>(parsed.keySet());
+        ids.sort(java.util.Comparator.comparing(Identifier::toString));
+        Map<Identifier, ColonyStyle> accepted = new LinkedHashMap<>();
+        for (Identifier styleId : ids) {
+            ColonyStyle style = parsed.get(styleId);
+            if (ColonyStyle.STANDARD.equals(styleId)) {
+                warn(collected, styleId, "uses the reserved id of the standard look", true);
+                continue;
+            }
+            Map<Identifier, Blueprint> variants = new LinkedHashMap<>();
+            for (Map.Entry<Identifier, ColonyStyle.Look> entry : style.looks().entrySet()) {
+                Identifier baseId = entry.getKey();
+                ColonyStyle.Look look = entry.getValue();
+                Blueprint base = validBlueprints.get(baseId);
+                if (base == null) {
+                    warn(collected, styleId, "restyles unknown blueprint " + baseId + " (ignored)", false);
+                    continue;
+                }
+                var grid = look.usesStructure()
+                        ? StructureNbt.load(resources, look.structure().get())
+                        : Blueprint.grid(look.palette(), look.layers());
+                if (grid.result().isEmpty()) {
+                    warn(collected, styleId, "building " + baseId + ": " + grid.error().map(e -> e.message())
+                            .orElse("layout could not be read") + " (it keeps its standard look)", false);
+                    continue;
+                }
+                var applied = ColonyStyle.apply(base, grid.result().get(), look.materials());
+                if (applied.result().isEmpty()) {
+                    warn(collected, styleId, "building " + baseId + " " + applied.error().map(e -> e.message())
+                            .orElse("does not fit") + " (it keeps its standard look)", false);
+                    continue;
+                }
+                Blueprint variant = applied.result().get();
+                for (Identifier missing : variant.missingBlocks()) {
+                    warn(collected, styleId, "building " + baseId + " names unregistered block " + missing
+                            + " (those cells are left empty)", false);
+                }
+                if (variant.blockCount() <= 0) {
+                    warn(collected, styleId, "building " + baseId
+                            + " places no blocks at all (it keeps its standard look)", false);
+                    continue;
+                }
+                for (ItemTarget material : variant.materials()) {
+                    if (!material.present()) {
+                        warn(collected, styleId, "building " + baseId + " material " + material.label()
+                                + " is not present in this launch (it will always build unsupplied)", false);
+                    }
+                }
+                variants.put(baseId, variant);
+            }
+            if (!style.blocks().isEmpty()) {
+                for (Identifier to : style.blocks().values()) {
+                    if (!net.minecraft.core.registries.BuiltInRegistries.BLOCK.containsKey(to)) {
+                        warn(collected, styleId, "swaps to unregistered block " + to
+                                + " (those cells are left empty)", false);
+                    }
+                }
+                List<Identifier> baseIds = new ArrayList<>(validBlueprints.keySet());
+                baseIds.sort(java.util.Comparator.comparing(Identifier::toString));
+                for (Identifier baseId : baseIds) {
+                    if (style.looks().containsKey(baseId)) {
+                        continue;
+                    }
+                    Blueprint base = validBlueprints.get(baseId);
+                    Blueprint swapped = ColonyStyle.swapBlocks(base, style.blocks());
+                    if (swapped != base && swapped.blockCount() > 0) {
+                        variants.put(baseId, swapped);
+                    }
+                }
+            }
+            if (variants.isEmpty()) {
+                warn(collected, styleId, "restyles no building (it is not offered)", true);
+                continue;
+            }
+            accepted.put(styleId, style.withVariants(variants));
         }
         return Collections.unmodifiableMap(accepted);
     }

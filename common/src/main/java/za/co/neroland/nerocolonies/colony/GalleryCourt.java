@@ -432,7 +432,7 @@ final class GalleryCourt {
                 tally.blocks++;
             }
         }
-        plan.begin(blueprint.id(), origin, Rotation.NONE, order.size());
+        plan.begin(blueprint.id(), null, origin, Rotation.NONE, order.size());
         plan.advanceCursor(laid);
         ColonyConstruction.get(server).touch();
         return Construction.accessSpot(site.level(), colony, origin, blueprint, Rotation.NONE);

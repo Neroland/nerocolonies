@@ -118,7 +118,9 @@ public final class ColonyNeeds {
                 : Construction.remainingMaterials(server, colony.colonyId());
         if (building == null && stage == ColonyStage.FOUNDING) {
             List<Blueprint> missing = ColonyProgress.missingStarterWorks(server, colony);
-            building = missing.isEmpty() ? null : missing.get(0);
+            building = missing.isEmpty() ? null : ColonyStyles.look(
+                    za.co.neroland.nerocolonies.content.ColonyDefinitions.stylesForServer(server), missing.get(0),
+                    ColonyStyles.styleOf(server, colony.colonyId()));
             materials = building == null ? List.of() : building.materials();
             supplied = false;
         }

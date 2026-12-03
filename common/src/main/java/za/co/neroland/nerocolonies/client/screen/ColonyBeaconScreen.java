@@ -253,6 +253,11 @@ public class ColonyBeaconScreen extends NeroColoniesScreen<ColonyBeaconMenu> {
     private int giveX;
     private int giveWidth;
 
+    /** Colony tab: the style button, placed each frame (-1 = not drawn). */
+    private int styleButtonX;
+    private int styleButtonY = -1;
+    private int styleButtonWidth;
+
     private final Inventory playerInventory;
 
     @Nullable
@@ -794,8 +799,55 @@ public class ColonyBeaconScreen extends NeroColoniesScreen<ColonyBeaconMenu> {
         y = row(g, y, "gui.nerocolonies.row.generators", number(this.menu.generatorCount()), TITLE);
         y = row(g, y, "gui.nerocolonies.row.claim_radius",
                 Component.translatable("gui.nerocolonies.value.blocks", this.menu.claimRadius()), TITLE);
+        y = drawStyle(g, y);
 
         drawConstruction(g, y + 2);
+    }
+
+    /**
+     * The building style. An owner or Chief gets a button that steps to the next style the server
+     * offers (the standard look and the built-in styles at least); the server checks the rank and
+     * applies the choice to the next building started. Hidden only before the first snapshot.
+     */
+    private int drawStyle(GuiGraphicsExtractor g, int y) {
+        this.styleButtonY = -1;
+        ColonySnapshotPayload snapshot = ClientColonySnapshot.get();
+        if (!snapshot.present() || snapshot.life().styles().isEmpty()) {
+            return y;
+        }
+        Component name = styleName(snapshot.life());
+        if (!ClientColonySnapshot.may(ColonyPermissions.Action.PLAN)) {
+            return row(g, y, "gui.nerocolonies.row.style", name, TITLE);
+        }
+        int width = Math.min(this.cw * 2 / 3, this.font.width(name.getString()) + ROLE_BUTTON_PADDING);
+        this.styleButtonX = this.cx + this.cw - width;
+        this.styleButtonY = y - 1;
+        this.styleButtonWidth = width;
+        clampedLabel(g, Component.translatable("gui.nerocolonies.row.style"), this.cx, y, this.cw - width - 6,
+                SUBTLE);
+        button(g, this.styleButtonX, this.styleButtonY, width, ROW - 1, name, true);
+        return y + ROW;
+    }
+
+    /** The display name of the colony's current style, from the snapshot's list. */
+    private static Component styleName(ColonySnapshotPayload.Life life) {
+        for (ColonySnapshotPayload.StyleOption option : life.styles()) {
+            if (option.id().equals(life.style())) {
+                return Component.translatableWithFallback(option.nameKey(), option.nameKey());
+            }
+        }
+        return Component.literal(life.style());
+    }
+
+    /** The style after the current one in the snapshot's list, wrapping round to the first. */
+    private static String nextStyle(ColonySnapshotPayload.Life life) {
+        List<ColonySnapshotPayload.StyleOption> options = life.styles();
+        for (int i = 0; i < options.size(); i++) {
+            if (options.get(i).id().equals(life.style())) {
+                return options.get((i + 1) % options.size()).id();
+            }
+        }
+        return options.get(0).id();
     }
 
     /**
@@ -1366,6 +1418,12 @@ public class ColonyBeaconScreen extends NeroColoniesScreen<ColonyBeaconMenu> {
                 return true;
             }
             if (this.tab == TAB_ROLES && clickRoles(event, localX, localY, snapshot)) {
+                return true;
+            }
+            if (this.tab == TAB_COLONY && this.styleButtonY >= 0 && !snapshot.life().styles().isEmpty()
+                    && within(localX, localY, this.styleButtonX, this.styleButtonY, this.styleButtonWidth, ROW - 1)) {
+                Services.NETWORK.sendToServer(ColonyIntentPayload.setStyle(snapshot.anchor(),
+                        nextStyle(snapshot.life())));
                 return true;
             }
             if (this.tab == TAB_TRADE && within(localX, localY, this.cx, SELL_BUTTON_Y,

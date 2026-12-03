@@ -1,7 +1,9 @@
 package za.co.neroland.nerocolonies.command;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.UUID;
 
 import com.google.gson.GsonBuilder;
@@ -16,6 +18,7 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.DimensionArgument;
@@ -43,6 +46,7 @@ import za.co.neroland.nerocolonies.colony.ColonyRoles;
 import za.co.neroland.nerocolonies.colony.ColonyStage;
 import za.co.neroland.nerocolonies.colony.ColonyState;
 import za.co.neroland.nerocolonies.colony.ColonyStores;
+import za.co.neroland.nerocolonies.colony.ColonyStyles;
 import za.co.neroland.nerocolonies.colony.Construction;
 import za.co.neroland.nerocolonies.colony.ExportBuffer;
 import za.co.neroland.nerocolonies.colony.JobBoard;
@@ -52,6 +56,7 @@ import za.co.neroland.nerocolonies.colony.Outpost;
 import za.co.neroland.nerocolonies.colony.Research;
 import za.co.neroland.nerocolonies.colony.ResearchEffects;
 import za.co.neroland.nerocolonies.content.ColonyDefinitions;
+import za.co.neroland.nerocolonies.content.ColonyStyle;
 import za.co.neroland.nerocolonies.content.ValidationIssue;
 import za.co.neroland.nerocolonies.network.ColonySync;
 import za.co.neroland.nerocolonies.platform.VersionCompat;
@@ -217,6 +222,35 @@ public final class NeroColoniesCommands {
                                                         .executes(ctx -> runSafely(ctx.getSource(),
                                                                 "colony need prioritise",
                                                                 () -> needPrioritise(ctx, true)))))))
+                        .then(Commands.literal("style")
+                                .then(Commands.literal("list")
+                                        .executes(ctx -> runSafely(ctx.getSource(), "colony style list",
+                                                () -> styleList(ctx.getSource()))))
+                                .then(Commands.literal("set")
+                                        .then(colonyArgument()
+                                                .then(Commands.argument("style",
+                                                                StringArgumentType.greedyString())
+                                                        .suggests((ctx, builder) -> {
+                                                            MinecraftServer server = ctx.getSource().getServer();
+                                                            String prefix = builder.getRemaining()
+                                                                    .toLowerCase(Locale.ROOT);
+                                                            List<String> ids = new ArrayList<>();
+                                                            ids.add(ColonyStyle.STANDARD.toString());
+                                                            if (server != null) {
+                                                                for (Identifier id : ColonyDefinitions
+                                                                        .stylesForServer(server).keySet()) {
+                                                                    ids.add(id.toString());
+                                                                }
+                                                            }
+                                                            for (String id : ids) {
+                                                                if (id.startsWith(prefix)) {
+                                                                    builder.suggest(id);
+                                                                }
+                                                            }
+                                                            return builder.buildFuture();
+                                                        })
+                                                        .executes(ctx -> runSafely(ctx.getSource(),
+                                                                "colony style set", () -> styleSet(ctx)))))))
                         // --- operator level ---
                         .then(Commands.literal("dissolve")
                                 .requires(VersionCompat.gamemasters())
@@ -491,6 +525,9 @@ public final class NeroColoniesCommands {
                 "  §7dimension§r " + colony.dimension().identifier()
                         + " §7beacon§r " + colony.beaconPos().toShortString()
                         + " §7radius§r " + colony.claimRadius()), false);
+        Identifier style = ColonyStyles.styleOf(server, id);
+        source.sendSuccess(() -> Component.literal("  §7style§r " + (style == null ? ColonyStyle.STANDARD : style)),
+                false);
         source.sendSuccess(() -> Component.literal(
                 "  §7morale§r " + Math.round(colony.morale())
                         + (Morale.workStopped(colony) ? " §c(work stopped)§r" : "")
@@ -718,6 +755,56 @@ public final class NeroColoniesCommands {
         }
         source.sendSuccess(() -> Component.translatable(shared
                 ? "message.nerocolonies.cache.shared" : "message.nerocolonies.cache.private"), false);
+        return Command.SINGLE_SUCCESS;
+    }
+
+    /** Lists the building styles this server offers, with how many buildings each restyles. */
+    private static int styleList(CommandSourceStack source) {
+        MinecraftServer server = source.getServer();
+        if (server == null) {
+            return noServer(source);
+        }
+        Map<Identifier, ColonyStyle> styles = ColonyDefinitions.stylesForServer(server);
+        source.sendSuccess(() -> Component.translatable("message.nerocolonies.style.list_header", styles.size() + 1)
+                .withStyle(ChatFormatting.GOLD), false);
+        source.sendSuccess(() -> Component.literal("  " + ColonyStyle.STANDARD + " ").append(
+                Component.translatable(ColonyStyle.STANDARD_NAME_KEY).withStyle(ChatFormatting.GRAY)), false);
+        int shown = 0;
+        for (ColonyStyle style : styles.values()) {
+            if (shown++ >= LIST_LIMIT) {
+                break;
+            }
+            source.sendSuccess(() -> Component.literal("  " + style.id() + " ")
+                    .append(Component.translatableWithFallback(style.nameKey(), style.nameKey())
+                            .withStyle(ChatFormatting.GRAY))
+                    .append(Component.translatable("message.nerocolonies.style.list_count",
+                            style.variants().size()).withStyle(ChatFormatting.DARK_GRAY)), false);
+        }
+        return Command.SINGLE_SUCCESS;
+    }
+
+    /** Sets the style a colony builds new buildings in. Owner or Chief. */
+    private static int styleSet(CommandContext<CommandSourceStack> ctx) {
+        CommandSourceStack source = ctx.getSource();
+        MinecraftServer server = source.getServer();
+        if (server == null) {
+            return noServer(source);
+        }
+        Acting acting = resolveActing(source, server, colonyId(ctx));
+        if (acting == null) {
+            return 0;
+        }
+        Identifier style = Identifier.tryParse(StringArgumentType.getString(ctx, "style").trim());
+        if (style == null) {
+            source.sendFailure(Component.translatable("message.nerocolonies.style.unknown"));
+            return 0;
+        }
+        ColonyStyles.Result result = ColonyStyles.set(server, acting.colony(), acting.role(), style);
+        if (result != ColonyStyles.Result.DONE && result != ColonyStyles.Result.ALREADY) {
+            source.sendFailure(Component.translatable(ColonyStyles.messageKey(result)));
+            return 0;
+        }
+        source.sendSuccess(() -> Component.translatable(ColonyStyles.messageKey(result)), false);
         return Command.SINGLE_SUCCESS;
     }
 
@@ -1059,8 +1146,11 @@ public final class NeroColoniesCommands {
 
         source.sendSuccess(() -> Component.translatable("command.nerocolonies.reload_check.header",
                 jobs, research, housing, exports, blueprints), false);
+        int styles = ColonyDefinitions.stylesForServer(server).size();
         source.sendSuccess(() -> Component.translatable("command.nerocolonies.reload_check.professions",
                 professions), false);
+        source.sendSuccess(() -> Component.translatable("command.nerocolonies.reload_check.styles",
+                styles), false);
         if (rereading) {
             source.sendSuccess(() -> Component.translatable("command.nerocolonies.reload_check.reread"),
                     false);

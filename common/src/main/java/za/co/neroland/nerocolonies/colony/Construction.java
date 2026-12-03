@@ -543,7 +543,7 @@ public final class Construction {
         if (plan == null || plan.active() == null || plan.origin() == null || server == null) {
             return false;
         }
-        Blueprint blueprint = ColonyDefinitions.blueprintsForServer(server).get(plan.active());
+        Blueprint blueprint = ColonyStyles.look(server, plan.active(), plan.activeStyle());
         return blueprint != null && inside(pos, plan.origin(), blueprint, plan.rotation(), 1);
     }
 
@@ -604,7 +604,7 @@ public final class Construction {
             return false;
         }
         for (ColonyConstruction.Structure structure : plan.structures()) {
-            Blueprint blueprint = ColonyDefinitions.blueprintsForServer(server).get(structure.blueprint());
+            Blueprint blueprint = ColonyStyles.look(server, structure.blueprint(), structure.styleOrNull());
             if (blueprint != null && inside(pos, structure.origin(), blueprint, structure.rotation(), margin)) {
                 return true;
             }
@@ -665,7 +665,8 @@ public final class Construction {
         if (plan.active() == null || plan.origin() == null) {
             return null;
         }
-        return ColonyDefinitions.blueprintsForServer(server).get(plan.active());
+        // The look the build was started in, so a style change never reshapes a building mid-build.
+        return ColonyStyles.look(server, plan.active(), plan.activeStyle());
     }
 
     // --- choosing what, and where -------------------------------------------
@@ -677,12 +678,14 @@ public final class Construction {
         ColonyConstruction.Planned planned;
         while ((planned = plan.pollPlanned()) != null) {
             index.touch();
-            Blueprint blueprint = ColonyDefinitions.blueprintsForServer(server).get(planned.blueprint());
+            Identifier style = ColonyStyles.styleOf(server, colony.colonyId());
+            Blueprint blueprint = ColonyStyles.look(server, planned.blueprint(), style);
             if (blueprint == null || !blueprint.hasGrid()) {
                 continue;
             }
             if (evaluateAt(server, level, colony, blueprint, planned.origin(), planned.rotation()) != null) {
-                plan.begin(blueprint.id(), planned.origin(), planned.rotation(), blueprint.buildOrder().size());
+                plan.begin(blueprint.id(), style, planned.origin(), planned.rotation(),
+                        blueprint.buildOrder().size());
                 state.status = IdleReason.BUILDING;
                 return blueprint;
             }
@@ -696,7 +699,8 @@ public final class Construction {
             if (current == null || current.upgradeTo().isEmpty()) {
                 continue;
             }
-            Blueprint next = ColonyDefinitions.blueprintsForServer(server).get(current.upgradeTo().get());
+            // The next level in the building's own style (its standard look where the style has none).
+            Blueprint next = ColonyStyles.look(server, current.upgradeTo().get(), structure.styleOrNull());
             if (next == null || !next.hasGrid() || !stage.atLeast(next.stage())
                     || !next.availableTo(colony.colonyType())
                     || next.width() != current.width() || next.depth() != current.depth()
@@ -728,9 +732,16 @@ public final class Construction {
         int seen = 0;
         int tried = 0;
         boolean allSwept = true;
-        for (Blueprint blueprint : ColonyDefinitions.blueprintsByPriority(server)) {
-            if (!eligible(colony, stage, plan, blueprint)) {
+        Identifier style = ColonyStyles.styleOf(server, colony.colonyId());
+        java.util.Map<Identifier, za.co.neroland.nerocolonies.content.ColonyStyle> styles =
+                ColonyDefinitions.stylesForServer(server);
+        for (Blueprint candidate : ColonyDefinitions.blueprintsByPriority(server)) {
+            if (!eligible(colony, stage, plan, candidate)) {
                 continue;
+            }
+            Blueprint blueprint = ColonyStyles.look(styles, candidate, style);
+            if (blueprint.height() > NeroColoniesConfig.MAX_BLUEPRINT_HEIGHT.get()) {
+                continue; // this style's version is taller than the server builds
             }
             state.status = IdleReason.NO_SITE;
             if (seen++ < state.blueprintOffset) {
@@ -744,7 +755,7 @@ public final class Construction {
             state.sweptOut = false;
             Site site = findSite(server, level, colony, state, blueprint);
             if (site != null) {
-                plan.begin(blueprint.id(), site.corner(), site.rotation(), blueprint.buildOrder().size());
+                plan.begin(blueprint.id(), style, site.corner(), site.rotation(), blueprint.buildOrder().size());
                 index.touch();
                 state.candidateCursor = 1;
                 state.blueprintOffset = 0;
@@ -943,7 +954,7 @@ public final class Construction {
             return false;
         }
         for (ColonyConstruction.Structure structure : plan.structures()) {
-            Blueprint other = ColonyDefinitions.blueprintsForServer(server).get(structure.blueprint());
+            Blueprint other = ColonyStyles.look(server, structure.blueprint(), structure.styleOrNull());
             int ow = other == null ? 1 : other.width(structure.rotation());
             int od = other == null ? 1 : other.depth(structure.rotation());
             BlockPos o = structure.origin();

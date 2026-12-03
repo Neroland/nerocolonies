@@ -60,7 +60,7 @@ What each colony has built and is building:
 
 - a count per blueprint id;
 - every **finished building**: its blueprint, the position of its corner, which way it faces and its
-  level. Up to 512 per colony;
+  level, and the building style it was built in. Up to 512 per colony;
 - the **building under way**: blueprint, corner, facing, how far down the build order it has got,
   banked fabrication credit, whether its materials were paid for and whether it is an upgrade;
 - the **queue of hand-placed plans**: blueprint, corner and facing for each. Up to 16 per colony.
@@ -106,6 +106,7 @@ Everything else a living colony accumulates, keyed by colony id:
 | counters | stuck events reported by its Nerans, births, the game time of the last birth, retributions claimed against it |
 | Gratitude Cache | the items in the cache, when it was last stocked, and whether the owner has shared it |
 | prioritised need | one item id, or nothing |
+| building style | one [style](Colony-Styles.md) id, or nothing for the standard look. Who chose it is not recorded |
 | sandbox flag | set only for the [gallery](Gallery.md)'s colony |
 
 **Nothing player-shaped.** The counters are counts: the retribution counter does not say who claimed

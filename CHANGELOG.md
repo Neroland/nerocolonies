@@ -7,6 +7,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-03
+
+### Added
+
+- Building styles. A datapack can give a colony's buildings a different look in
+  `data/<namespace>/nerocolonies/styles/<path>.json`: per building, a new layout (a structure-block
+  `.nbt` file or a `palette` and `layers` grid) and, if wanted, a new bill of materials. A restyled
+  building keeps every gameplay field of the standard one and must keep its width and depth.
+- The owner or a Chief picks a colony's style with a button in the beacon's Colony tab or with
+  `/nerocolonies colony style set <colony> <style>`; `/nerocolonies colony style list` shows what the
+  server offers. A new style applies to the next building the colony starts. Standing buildings,
+  the one under construction and upgrades keep the style they were built in.
+- Two built-in styles: Dune Outpost (sandstone, terracotta, acacia) and Void Station (deepslate, warped
+  timber, soul lanterns, cyan glass).
+- A style can swap blocks across every building with a `blocks` map (keeping block states, and
+  swapping the bill of materials to match), so a small file restyles every building, including
+  buildings other packs add. A style that restyles nothing is not offered.
+- The beacon's Colony tab always shows the Building style row.
+- `/nerocolonies colony info` shows the colony's style, and `/nerocolonies reload-check` counts the
+  loaded styles and lists anything a style file had to skip.
+- Wiki: a new Colony styles page with a step-by-step tutorial for making a style pack.
+
+### Changed
+
+- The saved construction and life records gain an optional style id. Worlds from earlier versions
+  load unchanged, in the standard look.
+
 ## [0.10.4] - 2026-12-03
 
 ### Changed

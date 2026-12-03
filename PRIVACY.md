@@ -33,12 +33,13 @@ field, tree, quarry or delivery in memory only (block positions and game times, 
 player); none of it is saved, logged or sent.
 
 `nerocolonies:construction` records what each colony has built for itself, the structure it is
-part way through and the buildings its owner or Chiefs have planned: blueprint ids, block
-positions, rotations and counters. A plan does not record who placed it.
+part way through and the buildings its owner or Chiefs have planned: blueprint ids, building-style
+ids, block positions, rotations and counters. A plan does not record who placed it.
 
 `nerocolonies:life` holds each colony's growth stage, its counters (births, stuck events,
 retributions, and how many export payouts it has had), the items in its Gratitude Cache and whether
-that cache is shared, and the one need that has been prioritised. Like the other two it is keyed by colony id, contains **no player data
+that cache is shared, the one need that has been prioritised, and the building style the colony builds
+in (who chose it is not recorded). Like the other two it is keyed by colony id, contains **no player data
 whatsoever**, and is out of scope for a data request.
 
 Colony **research** is stored on the colony record as a set of node ids. It is colony-local rather

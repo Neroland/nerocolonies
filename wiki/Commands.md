@@ -32,6 +32,8 @@ it is the same on every loader.
 | `/nerocolonies colony plan cancel <colony> <n>` | owner or Chief | Removes queued plan number *n* |
 | `/nerocolonies colony cache share <colony> <true or false>` | owner | Shares the Gratitude Cache with members, or stops |
 | `/nerocolonies colony need prioritise <colony> [<item>]` | owner or Chief | Puts one need first; with no item, clears it |
+| `/nerocolonies colony style list` | anyone | The building styles this server offers |
+| `/nerocolonies colony style set <colony> <style>` | owner or Chief | Picks the style the colony builds new buildings in |
 | `/nerocolonies data export` | anyone | Prints your own stored records as JSON |
 | `/nerocolonies data erase` | anyone | Erases you across every installed Nero mod |
 | `/nerocolonies colony dissolve <colony>` | operator | Deletes a colony record and drops its goods |
@@ -184,6 +186,13 @@ item, clears the priority. The item has to exist, but it does not have to be on 
 today, so you can line up what the next building will want. See
 [Construction](Construction.md#prioritising-a-need).
 
+### `colony style list|set`
+
+`style list` prints every building style the server offers, starting with the standard look, and
+how many buildings each one restyles. `style set` picks the style a colony builds its **next**
+buildings in; buildings that already stand keep their look. `nerocolonies:standard` returns to the
+standard look. See [Colony styles](Colony-Styles.md).
+
 ### `data export`
 
 Prints, to you and nobody else, what NeroColonies has stored about you: the ids of the colonies you
@@ -258,6 +267,7 @@ and reports how much of each kind loaded, then what was rejected. The report has
 ```text
 Colony content: 4 job(s), 8 research node(s), 3 housing tier(s), 3 export entr(ies), 51 blueprint(s).
 Professions: 12.
+Building styles: 2.
 No validation issues.
 ```
 

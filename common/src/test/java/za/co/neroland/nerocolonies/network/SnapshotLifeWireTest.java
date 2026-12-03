@@ -47,6 +47,22 @@ class SnapshotLifeWireTest {
     }
 
     @Test
+    @DisplayName("The building style and the style list survive the wire")
+    void styleRoundTrips() {
+        ColonySnapshotPayload.Life base = life(ColonyType.GENERIC.serializedName());
+        ColonySnapshotPayload.Life styled = new ColonySnapshotPayload.Life(base.stage(), base.role(),
+                base.nextPopulation(), base.nextStructures(), base.children(), base.etaSoloMinutes(),
+                base.etaHelpMinutes(), base.allies(), base.chiefs(), base.enemies(), base.cacheShared(),
+                base.cacheFilled(), base.cacheSlots(), base.stuckEvents(), base.needs(), base.members(),
+                base.colonyType(), "mypack:frontier",
+                List.of(new ColonySnapshotPayload.StyleOption("nerocolonies:standard", "style.nerocolonies.standard"),
+                        new ColonySnapshotPayload.StyleOption("mypack:frontier", "Frontier")));
+        assertEquals(styled, roundTrip(styled));
+        assertEquals("nerocolonies:standard", base.style(), "a snapshot without a style is the standard look");
+        assertEquals(List.of(), roundTrip(base).styles());
+    }
+
+    @Test
     @DisplayName("An unknown type off the wire reads as GENERIC")
     void unknownIsGeneric() {
         assertEquals(ColonyType.GENERIC, roundTrip(life("plasma_city")).type());
