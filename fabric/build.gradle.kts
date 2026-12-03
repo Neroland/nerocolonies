@@ -10,8 +10,8 @@ plugins {
 val node = nerolandNode
 val mc = node.mc
 
-// JEI: 1.20.3 and 1.20.5 compile against the neighbouring line's API. Obfuscated lines use the common API only
-// (jei_fabric_<mc>=false in gradle.properties); 1.20.5 has no runtime JEI.
+// JEI: 1.20.3 and 1.20.5 compile against the neighbouring line's API. Which Fabric JEI artifacts an obfuscated line
+// uses comes from neroland-gradle; 1.20.5 has no runtime JEI.
 val jeiMc = if (mc == "1.20.5") "1.20.6" else if (mc == "1.20.3") "1.20.4" else mc
 val jeiVersion = node.prop("jei_version_$jeiMc")
 if (jeiVersion != null && jeiMc != mc) {
