@@ -39,6 +39,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The beacon's Needs tab is laid out afresh: the list sits closer, the hint follows it on up to two
+  lines, "Show colony needs" has a full-width row above the build estimate, and the estimate column
+  drops to the tooltip when keeping it would cut a need's name. The Rename button sits beside the
+  stage chip, clear of the colony name.
 - The storage screen is chest-sized, its arrows sit in the title bar, and its "Unlocked: N / 270"
   line was replaced by the fill bar under the slots.
 - PRIVACY: the needs overlay watch list is memory-only per-player state.
