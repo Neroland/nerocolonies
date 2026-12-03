@@ -147,9 +147,12 @@ public class ColonyBeaconScreen extends NeroColoniesScreen<ColonyBeaconMenu> {
 
     /** Needs tab: the next milestone, every need the snapshot carries, a hint, the build estimate. */
     private static final int NEED_Y = CONTENT_Y + 11;
-    private static final int NEED_PITCH = 10;
-    private static final int NEED_HINT_Y = NEED_Y + ColonySnapshotPayload.MAX_NEEDS * NEED_PITCH + 2;
+    private static final int NEED_PITCH = 9;
     private static final int NEED_ETA_Y = CONTENT_BOTTOM - 8;
+    /** The "Show colony needs" button: its own full-width row above the build estimate. */
+    private static final int HUD_BUTTON_Y = NEED_ETA_Y - 13;
+    /** The hint under the list stops here, clear of the button. */
+    private static final int NEED_HINT_LIMIT = HUD_BUTTON_Y - 2;
     private static final int NEED_GAP = 5;
     private static final int NEED_PIP = 6;
 
@@ -670,11 +673,9 @@ public class ColonyBeaconScreen extends NeroColoniesScreen<ColonyBeaconMenu> {
         int x0 = stageChipX();
         this.renameX = -1;
         if (mayRename()) {
-            // Owner (or operator): a Rename button after the name, or Save while the field is open.
-            int titleEnd = this.renaming
-                    ? this.titleLabelX - 2 + nameFieldWidth()
-                    : this.titleLabelX + this.font.width(clamp(titleText().getString(), titleWidth()));
-            this.renameX = titleEnd + 4;
+            // Owner (or operator): a Rename button at the right of the band, beside the stage chip,
+            // or Save while the field is open. It keeps its place whatever the name's length.
+            this.renameX = x0 - 6 - this.renameWidth;
             button(g, this.renameX, RENAME_Y, this.renameWidth, RENAME_HEIGHT,
                     Component.translatable(this.renaming ? "gui.nerocolonies.rename.save"
                             : "gui.nerocolonies.rename.button"), true);
@@ -1130,11 +1131,14 @@ public class ColonyBeaconScreen extends NeroColoniesScreen<ColonyBeaconMenu> {
             longWidth = Math.max(longWidth, this.font.width(needEta(line, false).getString()));
             shortWidth = Math.max(shortWidth, this.font.width(needEta(line, true).getString()));
         }
-        int fixed = NEED_PIP + NEED_GAP + countWidth + NEED_GAP;
-        boolean brief = nameWidth > this.cw - fixed - longWidth;
-        int etaWidth = brief ? shortWidth : longWidth;
+        // The estimate column is spelled out, shortened, or left to the tooltip and the pip colour,
+        // whichever is the widest that still lets every name show in full.
+        int fixed = NEED_PIP + NEED_GAP + countWidth;
+        boolean brief = nameWidth > this.cw - fixed - NEED_GAP - longWidth;
+        boolean showEta = !brief || nameWidth <= this.cw - fixed - NEED_GAP - shortWidth;
+        int etaWidth = showEta ? (brief ? shortWidth : longWidth) + NEED_GAP : 0;
         int nameRoom = Math.max(0, this.cw - fixed - etaWidth);
-        int countX = this.cx + this.cw - etaWidth - NEED_GAP - countWidth;
+        int countX = this.cx + this.cw - etaWidth - countWidth;
 
         boolean mayPrioritise = ClientColonySnapshot.may(ColonyPermissions.Action.PLAN);
         int carrying = 0;
@@ -1158,8 +1162,10 @@ public class ColonyBeaconScreen extends NeroColoniesScreen<ColonyBeaconMenu> {
             clampedLabel(g, Component.literal(names[i]), this.cx + NEED_PIP, y, nameRoom, color);
             labelRight(g, Component.literal(counts[i]), countX, countWidth, y,
                     line.have() >= line.needed() ? GOOD : color);
-            labelRight(g, needEta(line, brief), this.cx + this.cw - etaWidth, etaWidth, y,
-                    alone ? SUBTLE : WARN);
+            if (showEta) {
+                labelRight(g, needEta(line, brief), this.cx + this.cw - etaWidth + NEED_GAP,
+                        etaWidth - NEED_GAP, y, alone ? SUBTLE : WARN);
+            }
             if (hovered) {
                 StringBuilder text = new StringBuilder(Component.translatable("gui.nerocolonies.needs.tip",
                         names[i], counts[i], needEta(line, false)).getString());
@@ -1175,14 +1181,16 @@ public class ColonyBeaconScreen extends NeroColoniesScreen<ColonyBeaconMenu> {
                 this.tip = Component.literal(text.toString());
             }
         }
-        // The one line that says how to pay: what you are carrying, or where to bring it. It shares
-        // its row with the needs-overlay toggle, drawn by drawHudToggle.
-        if (mayContribute()) {
-            int room = this.hudButtonX < 0 ? this.cw : this.hudButtonX - 6 - this.cx;
-            clampedLabel(g, carrying > 0
+        // How to pay, right under the list: what you are carrying, or where to bring it. Folded to
+        // two lines where there is room; with a full list there is none, and the green pips and the
+        // Give button say the same.
+        int hintY = NEED_Y + count * NEED_PITCH + 3;
+        int lines = Math.min(2, (NEED_HINT_LIMIT - hintY) / LINE);
+        if (mayContribute() && lines > 0) {
+            wrappedLabel(g, carrying > 0
                     ? Component.translatable("gui.nerocolonies.needs.carrying", carrying)
                     : Component.translatable("gui.nerocolonies.needs.bring"),
-                    this.cx, NEED_HINT_Y, room, carrying > 0 ? GOOD : MUTED);
+                    this.cx, hintY, this.cw, lines, carrying > 0 ? GOOD : MUTED);
         }
     }
 
@@ -1198,10 +1206,10 @@ public class ColonyBeaconScreen extends NeroColoniesScreen<ColonyBeaconMenu> {
         boolean on = ClientNeedsHud.isWatching(snapshot.colonyId());
         Component text = Component.translatable(on ? "gui.nerocolonies.needs.hud_hide"
                 : "gui.nerocolonies.needs.hud_show");
-        this.hudButtonWidth = Math.min(this.cw, this.font.width(text.getString()) + ROLE_BUTTON_PADDING);
-        this.hudButtonX = this.cx + this.cw - this.hudButtonWidth;
-        button(g, this.hudButtonX, NEED_HINT_Y - 1, this.hudButtonWidth, HUD_BUTTON_HEIGHT, text, true);
-        if (within(this.hoverX, this.hoverY, this.hudButtonX, NEED_HINT_Y - 1, this.hudButtonWidth,
+        this.hudButtonWidth = this.cw;
+        this.hudButtonX = this.cx;
+        button(g, this.hudButtonX, HUD_BUTTON_Y, this.hudButtonWidth, HUD_BUTTON_HEIGHT, text, true);
+        if (within(this.hoverX, this.hoverY, this.hudButtonX, HUD_BUTTON_Y, this.hudButtonWidth,
                 HUD_BUTTON_HEIGHT)) {
             this.tip = Component.translatable(on ? "gui.nerocolonies.needs.hud_tip_on"
                     : "gui.nerocolonies.needs.hud_tip");
@@ -1561,7 +1569,7 @@ public class ColonyBeaconScreen extends NeroColoniesScreen<ColonyBeaconMenu> {
                 return true;
             }
             if (this.tab == TAB_NEEDS && this.hudButtonX >= 0 && within(localX, localY, this.hudButtonX,
-                    NEED_HINT_Y - 1, this.hudButtonWidth, HUD_BUTTON_HEIGHT)) {
+                    HUD_BUTTON_Y, this.hudButtonWidth, HUD_BUTTON_HEIGHT)) {
                 ClientNeedsHud.toggle(snapshot.colonyId());
                 return true;
             }
