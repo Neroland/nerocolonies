@@ -1,5 +1,9 @@
 package za.co.neroland.nerocolonies.menu;
 
+import java.util.UUID;
+
+import org.jetbrains.annotations.Nullable;
+
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
@@ -23,7 +27,8 @@ import za.co.neroland.nerocolonies.registry.NeroColoniesMenus;
  * <p>Colony storage is larger than one screen (it grows with every depot, crate and capacity
  * module), so the grid shows one page of {@value #PAGE_SLOTS} at a time. The page is a data slot the
  * server owns and changes only through {@link #clickMenuButton}; the client's grid is a plain
- * {@value #PAGE_SLOTS}-slot stand-in the server's page is synced into.
+ * {@value #PAGE_SLOTS}-slot stand-in the server's page is synced into. The menu opens on the page
+ * the player last looked at in this colony's storage ({@link StoragePageMemory}, memory only).
  *
  * <h2>Locked slots</h2>
  *
@@ -61,21 +66,36 @@ public class ColonyStorageMenu extends AbstractContainerMenu {
     private final Container stillValidHost;
     private final DataSlot page = DataSlot.standalone();
 
+    /** Who opened it and which colony it shows, server side only; {@code null} on the client. */
+    @Nullable
+    private final UUID viewer;
+    @Nullable
+    private final UUID colonyId;
+
     /** Client-side factory: an empty one-page stand-in the server's page is synced into. */
     public ColonyStorageMenu(int id, Inventory playerInventory) {
         this(id, playerInventory, new SimpleContainer(PAGE_SLOTS),
-                new SimpleContainerData(ColonyDepotBlockEntity.DATA_SIZE), false);
+                new SimpleContainerData(ColonyDepotBlockEntity.DATA_SIZE), false, null);
     }
 
-    public ColonyStorageMenu(int id, Inventory playerInventory, Container container, ContainerData data) {
-        this(id, playerInventory, container, data, true);
+    /**
+     * Server-side menu onto a colony's storage.
+     *
+     * @param colonyId the colony the box belongs to, or {@code null} on unclaimed ground; used only to
+     *                 reopen on the page this player last viewed
+     */
+    public ColonyStorageMenu(int id, Inventory playerInventory, Container container, ContainerData data,
+            @Nullable UUID colonyId) {
+        this(id, playerInventory, container, data, true, colonyId);
     }
 
     private ColonyStorageMenu(int id, Inventory playerInventory, Container container, ContainerData data,
-            boolean paged) {
+            boolean paged, @Nullable UUID colonyId) {
         super(NeroColoniesMenus.COLONY_STORAGE.get(), id);
         this.data = data;
         this.stillValidHost = container;
+        this.viewer = paged ? playerInventory.player.getUUID() : null;
+        this.colonyId = paged ? colonyId : null;
         Container grid = paged ? new PageView(container) : container;
 
         for (int row = 0; row < ROWS; row++) {
@@ -104,6 +124,11 @@ public class ColonyStorageMenu extends AbstractContainerMenu {
         }
         this.addDataSlots(data);
         this.addDataSlot(this.page);
+        if (paged) {
+            // Reopen where this player left off, if that page still exists.
+            int last = Math.max(pageCount(), 1) - 1;
+            this.page.set(Math.min(StoragePageMemory.recall(this.viewer, this.colonyId), last));
+        }
     }
 
     /** The colony-storage index a grid slot shows on the current page. */
@@ -126,6 +151,11 @@ public class ColonyStorageMenu extends AbstractContainerMenu {
         return Math.clamp((usableSlots() + PAGE_SLOTS - 1) / PAGE_SLOTS, 1, PAGES);
     }
 
+    /** How many of the unlocked slots hold something. */
+    public int usedSlots() {
+        return Math.clamp(this.data.get(ColonyDepotBlockEntity.DATA_USED_SLOTS), 0, usableSlots());
+    }
+
     /** Whether the box stands inside a colony (or outpost) claim at all. */
     public boolean bound() {
         return this.data.get(ColonyDepotBlockEntity.DATA_BOUND) != 0;
@@ -146,6 +176,7 @@ public class ColonyStorageMenu extends AbstractContainerMenu {
             return false;
         }
         this.page.set(next);
+        StoragePageMemory.remember(this.viewer, this.colonyId, next);
         this.broadcastChanges();
         return true;
     }
