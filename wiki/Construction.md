@@ -201,9 +201,13 @@ you use; what each adds is room:
 | Colony Depot | 18 slots |
 | `CAPACITY` module in the beacon | 9 slots (only while the colony has a crate or depot) |
 
-Storage tops out at 270 slots. Its screen shows one page of 54 slots at a time, with page buttons
-in the title bar when there is more, and reopens on the page you last looked at in that colony's
-storage (for as long as you stay on the server). Under the slots a bar shows how full storage is
+Storage tops out at 270 slots. A crate or depot opens like a chest, on its own slots: three rows
+for a crate, two for a depot, titled `Storage Crate 2 (this one)`. The arrows in the title bar look
+into the colony's other crates and depots, then the room its capacity modules add (`Beacon
+modules`), then anything left in slots that are no longer unlocked (`Over capacity`, which you can
+take from but not put into). Click the `2 / 6` between the arrows to go back to the box you opened.
+Every box shows part of the same shared stock, in the order the colony found them, so a crate's
+slots can change when an earlier crate is broken and the goods are repacked. Under the slots a bar shows how full storage is
 (`48 / 108 slots used`); it turns amber at 90% and red when full, and hovering it shows how many
 slots are unlocked and how many more crates and depots could add. A colony with no crate or depot has **no storage**: its first need is a crate,
 it cannot be handed materials, and its Starter Works wait. Colonies that grow on their own build

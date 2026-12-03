@@ -92,8 +92,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   around itself when its upgrade grows, if the ground allows; otherwise it stays at its level.
 - The Colony Planner reserves the plot for a hand-placed building when it fits, and otherwise accepts
   the building on its own footprint.
-- Storage Crates and Colony Depots reopen on the page of colony storage you last looked at in that
-  colony, instead of page 1. Held in memory only and forgotten when you leave the server.
+- Storage Crates and Colony Depots open like a chest, on their own slots (three rows for a crate,
+  two for a depot), titled `Storage Crate 2 (this one)`. Arrows in the title bar look into the
+  colony's other boxes, the room capacity modules add and any goods left in locked slots; clicking
+  the `2 / 6` label goes back to the box you opened. It replaces the 54-slot pages that always
+  opened on page 1.
 - A storage fill bar under the slots (`48 / 108 slots used`), amber at 90% and red when full, with a
   tooltip giving the unlocked slots and how many more crates and depots could add.
 - The owner can rename the colony from the beacon screen: a Rename button beside the name opens a
@@ -104,9 +107,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- The storage screen's page buttons moved into the title bar, and its "Unlocked: N / 270" line was
-  replaced by the fill bar.
-- PRIVACY: the storage page and the needs overlay watch list are memory-only per-player state.
+- The beacon's Needs tab is laid out afresh: the list sits closer, the hint follows it on up to two
+  lines, "Show colony needs" has a full-width row above the build estimate, and the estimate column
+  drops to the tooltip when keeping it would cut a need's name. The Rename button sits beside the
+  stage chip, clear of the colony name.
+- The storage screen is chest-sized, its arrows sit in the title bar, and its "Unlocked: N / 270"
+  line was replaced by the fill bar under the slots.
+- PRIVACY: the needs overlay watch list is memory-only per-player state.
 - Wiki: Colony basics (renaming), Construction (needs overlay, storage screen) and Data storage
   (kept in memory only).
 
