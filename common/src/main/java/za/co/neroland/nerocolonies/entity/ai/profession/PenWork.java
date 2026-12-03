@@ -29,6 +29,7 @@ import za.co.neroland.nerocolonies.colony.ColonyStorage;
 import za.co.neroland.nerocolonies.colony.ColonyStores;
 import za.co.neroland.nerocolonies.colony.ColonyWorkSites;
 import za.co.neroland.nerocolonies.colony.PenRules;
+import za.co.neroland.nerocolonies.colony.Population;
 import za.co.neroland.nerocolonies.colony.WorkSiteWork;
 import za.co.neroland.nerocolonies.colony.WorkSites;
 import za.co.neroland.nerocolonies.config.NeroColoniesConfig;
@@ -43,7 +44,8 @@ import za.co.neroland.nerocolonies.entity.NeranStatus;
  * the ring), then, once the ring is whole, does four kinds of real work, in this order:
  *
  * <ol>
- *   <li><b>Gathering</b> what lies in the pen (eggs, wool, drops) into colony storage.</li>
+ *   <li><b>Gathering</b> what lies in the pen (eggs, wool, drops) into colony storage, unless a Rancher
+ *       works at the same building (gathering is then the Rancher's, see {@link RanchWork}).</li>
  *   <li><b>Culling</b> (with {@code penCulling} on): when a kind is over the pen's cap, one grown animal of
  *       it is killed by the Beastkeeper, never a young one, a named one, or the last two grown ones. Its
  *       drops are gathered on the next calls.</li>
@@ -60,7 +62,7 @@ import za.co.neroland.nerocolonies.entity.NeranStatus;
  * <p>Only animals the colony may handle are touched ({@link PenRules.Animal#handled()}): a penned kind,
  * not tamed, not a guardian, not on a lead, not named and not ridden. A Farmer breeds in the colony's
  * nearest pen too, when there is one; without a pen both trades breed as before (see {@link BreedWork}).
- * Every piece of work here counts as productive work. Shearing is not done.
+ * Every piece of work here counts as productive work. Shearing and milking are the Rancher's.
  *
  * <p><b>Privacy (POPIA/GDPR):</b> nothing player-shaped. The herd in progress is session memory only.
  */
@@ -129,7 +131,7 @@ public final class PenWork {
         WorkSiteWork.setGateOpen(level, colony, gate, false); // nobody is being herded: shut
         long now = level.getGameTime();
         int cap = WorkSites.penCap(site.level());
-        if (gatherDrops(level, colony, site)) {
+        if (!rancherAt(level, colony, anchor) && gatherDrops(level, colony, site)) {
             memory.markProductive(now);
             return true;
         }
@@ -358,7 +360,7 @@ public final class PenWork {
     }
 
     /** Puts every item lying in the pen into colony storage. Returns whether anything was taken. */
-    private static boolean gatherDrops(ServerLevel level, Colony colony, ColonyWorkSites.Site site) {
+    static boolean gatherDrops(ServerLevel level, Colony colony, ColonyWorkSites.Site site) {
         boolean took = false;
         for (ItemEntity drop : level.getEntitiesOfClass(ItemEntity.class, activeBox(site),
                 e -> e.isAlive() && insidePen(site, e.blockPosition()) && colony.contains(e.blockPosition()))) {
@@ -416,7 +418,7 @@ public final class PenWork {
     // --- shared ------------------------------------------------------------------------
 
     /** The facts about an animal that decide whether the colony may handle it. */
-    private static PenRules.Animal facts(Animal animal) {
+    static PenRules.Animal facts(Animal animal) {
         return new PenRules.Animal(BuiltInRegistries.ENTITY_TYPE.wrapAsHolder(animal.getType()).is(PENNED), animal instanceof TamableAnimal,
                 ColonyDefence.isGuardian(animal), animal.isLeashed(), animal.hasCustomName(), animal.isVehicle());
     }
@@ -426,13 +428,13 @@ public final class PenWork {
     }
 
     /** Whether a position lies inside the pen: its active area, at about the pen's ground height. */
-    private static boolean insidePen(ColonyWorkSites.Site site, BlockPos pos) {
+    static boolean insidePen(ColonyWorkSites.Site site, BlockPos pos) {
         int y = site.reserve().origin().getY();
         return WorkSiteWork.insideActive(site, pos.getX(), pos.getZ()) && pos.getY() >= y - 1 && pos.getY() <= y + 3;
     }
 
     /** The box over the pen's active area. */
-    private static AABB activeBox(ColonyWorkSites.Site site) {
+    static AABB activeBox(ColonyWorkSites.Site site) {
         BlockPos corner = WorkSiteWork.activeCorner(site);
         int side = site.activeSide();
         return new AABB(corner.getX(), corner.getY() - 1, corner.getZ(), corner.getX() + side, corner.getY() + 4,
@@ -440,10 +442,10 @@ public final class PenWork {
     }
 
     /**
-     * Walks the Neran to the outside of the fence nearest {@code animal}; true once it stands there with the
-     * animal within reach over the fence. The Neran never goes into the pen.
+     * Walks the Neran to the outside of the fence nearest {@code animal} (an animal or an item lying in the
+     * pen); true once it stands there with it within reach over the fence. The Neran never goes into the pen.
      */
-    private static boolean overFence(ColonistEntity neran, ColonyWorkSites.Site site, Animal animal) {
+    static boolean overFence(ColonistEntity neran, ColonyWorkSites.Site site, Entity animal) {
         BlockPos corner = WorkSiteWork.activeCorner(site);
         int side = site.activeSide();
         int ax = Math.max(0, Math.min(side - 1, animal.blockPosition().getX() - corner.getX()));
@@ -470,6 +472,34 @@ public final class PenWork {
         }
         neran.getLookControl().setLookAt(animal);
         return neran.distanceToSqr(animal) <= OVER_FENCE_SQR;
+    }
+
+    /** The Rancher's behaviour id: a Rancher working at a building takes over gathering in its pen. */
+    static final Identifier RANCHER = Identifier.fromNamespaceAndPath(NeroColoniesCommon.MOD_ID, "rancher");
+
+    /** Whether a Neran of this colony with the Rancher's behaviour is assigned to the building at {@code anchor}. */
+    static boolean rancherAt(ServerLevel level, Colony colony, BlockPos anchor) {
+        for (ColonistEntity other : Population.colonistsOf(level, colony)) {
+            ProfessionDefinition trade = other.profession();
+            if (trade != null && RANCHER.equals(trade.behaviour()) && anchor.equals(other.jobStationPos())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Whether {@code pos} lies inside any of the colony's animal pens (a Porter leaves those items alone). */
+    static boolean inAnyPen(ServerLevel level, Colony colony, BlockPos pos) {
+        List<ColonyWorkSites.Site> sites = ColonyWorkSites.get(level.getServer()).peek(colony.colonyId());
+        if (sites == null) {
+            return false;
+        }
+        for (ColonyWorkSites.Site site : sites) {
+            if (WorkSites.PEN.equals(site.kind()) && insidePen(site, pos)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** An item in colony storage this animal breeds on, with at least two in stock. */

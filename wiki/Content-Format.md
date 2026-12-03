@@ -477,9 +477,10 @@ A profession is a Neran trade. The shipped `nerocolonies:farmer`:
 | `outputs` | list of item amounts | `[]` | — | what one Neran gathers on a successful roll; a Neran that gathered for real in the last two colony cycles does not roll |
 | `output_chance` | double | `1.0` | 0–64 | chance of that per daytime colony cycle; above 1 means whole extra batches |
 
-**Numbers and bindings are data; behaviours are code.** `behaviour` names one of the twelve
+**Numbers and bindings are data; behaviours are code.** `behaviour` names one of the eighteen
 behaviours compiled into the mod: `nerocolonies:farmer`, `forester`, `miner`, `builder`, `hauler`,
-`cook`, `toolsmith`, `guard`, `beastkeeper`, `researcher`, `quartermaster` and `medic`. An unknown id
+`cook`, `toolsmith`, `guard`, `beastkeeper`, `researcher`, `quartermaster`, `medic`, `fisher`,
+`rancher`, `miller`, `mason`, `lamplighter` and `porter`. An unknown id
 falls back to standing at the workplace.
 
 A profession is opened by any blueprint that lists it in `unlocks`. One that no blueprint unlocks

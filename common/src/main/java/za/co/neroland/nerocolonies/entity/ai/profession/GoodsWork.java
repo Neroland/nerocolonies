@@ -19,7 +19,8 @@ import za.co.neroland.nerocolonies.entity.ColonistEntity;
 import za.co.neroland.nerocolonies.entity.NeranStatus;
 
 /**
- * <b>Goods on foot</b>: what a Miner, Farmer or Forester gathers goes into its nine-slot carry inventory
+ * <b>Goods on foot</b>: what a Miner, Farmer or Forester gathers (and, since 0.16.0, what a Fisher catches, a
+ * Rancher gathers in its pen or a Porter picks up) goes into its nine-slot carry inventory
  * first, and the Neran walks the load to the nearest Storage Crate or Colony Depot of its colony in this
  * dimension, when it cannot take the next drop, when the load reaches {@value CarryRules#LOAD} items, or
  * when it has nothing else to do (see {@link CarryRules}).
@@ -173,7 +174,7 @@ public final class GoodsWork {
     }
 
     /** Items carried, the Neran's own tool not counted. */
-    private static int carried(ColonistEntity neran) {
+    static int carried(ColonistEntity neran) {
         int count = 0;
         var trade = neran.profession();
         Item tool = trade == null ? null : trade.toolItem();

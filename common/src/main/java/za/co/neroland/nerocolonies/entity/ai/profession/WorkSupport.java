@@ -239,7 +239,8 @@ final class WorkSupport {
         return false;
     }
 
-    private static boolean isOwnTool(ColonistEntity neran, ItemStack stack) {
+    /** Whether a stack is the Neran's own trade tool (never carried off by another Neran). */
+    static boolean isOwnTool(ColonistEntity neran, ItemStack stack) {
         var trade = neran.profession();
         return trade != null && trade.toolItem() != null && stack.is(trade.toolItem());
     }

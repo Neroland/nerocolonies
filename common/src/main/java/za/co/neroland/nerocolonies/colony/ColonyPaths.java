@@ -27,7 +27,9 @@ import za.co.neroland.nerolandcore.data.SavedDataRecovery;
 /**
  * The colony's path network as a side store (the {@link Colony} record takes no more fields): which
  * finished buildings already have a route planned to the beacon, the ground cells still waiting to be
- * laid, and the trodden cells that will be paved once the colony is Thriving. See {@link PathWork}.
+ * laid, and the trodden cells that will be paved once the colony is Thriving. See {@link PathWork}. Since
+ * 0.16.0 it also keeps the path cells already laid and the lights the Lamplighter has set beside them
+ * ({@link PathLighting}); both lists are capped and load empty from an older save.
  *
  * <p>Positions are stored as packed {@code BlockPos} longs of the ground block a path replaces.
  *
@@ -48,6 +50,12 @@ public final class ColonyPaths extends SavedData {
 
     /** Most laid trodden cells remembered for paving. */
     public static final int MAX_TRODDEN = 4096;
+
+    /** Most laid path cells remembered for the Lamplighter. */
+    public static final int MAX_LAID = 4096;
+
+    /** Most path lights remembered. */
+    public static final int MAX_LIT = 1024;
 
     /** Most routed (or unreachable) building corners remembered. */
     public static final int MAX_ROUTED = ColonyConstruction.MAX_STRUCTURES;
@@ -104,6 +112,10 @@ public final class ColonyPaths extends SavedData {
         private final List<Long> pending = new ArrayList<>();
         /** Laid trodden cells, kept to be paved later. */
         private final List<Long> trodden = new ArrayList<>();
+        /** Path cells the colony has laid (trodden or paved), for the Lamplighter (since 0.16.0). */
+        private final List<Long> laid = new ArrayList<>();
+        /** Ground cells beside the paths where a light stands (since 0.16.0). */
+        private final List<Long> lit = new ArrayList<>();
         /** How many buildings the colony had when {@link #unreachable} was last cleared. */
         private int seenStructures;
 
@@ -181,16 +193,44 @@ public final class ColonyPaths extends SavedData {
             }
         }
 
+        /** The path cells the colony has laid (live list; the Lamplighter walks them). */
+        public List<Long> laid() {
+            return this.laid;
+        }
+
+        /** Remembers a laid path cell for the Lamplighter, if there is room. */
+        public void addLaid(long cell) {
+            if (this.laid.size() < MAX_LAID && !this.laid.contains(cell)) {
+                this.laid.add(cell);
+            }
+        }
+
+        /** The ground cells where a path light stands (live list). */
+        public List<Long> lit() {
+            return this.lit;
+        }
+
+        /** Remembers a path light, if there is room. */
+        public boolean addLit(long cell) {
+            if (this.lit.size() >= MAX_LIT || this.lit.contains(cell)) {
+                return false;
+            }
+            this.lit.add(cell);
+            return true;
+        }
+
         /** Whether there is nothing worth saving. */
         public boolean isEmpty() {
             return this.routed.isEmpty() && this.unreachable.isEmpty() && this.pending.isEmpty()
-                    && this.trodden.isEmpty() && this.seenStructures == 0;
+                    && this.trodden.isEmpty() && this.laid.isEmpty() && this.lit.isEmpty()
+                    && this.seenStructures == 0;
         }
 
         /** This network as a saved row. Package-private for the codec test. */
         Row toRow(UUID colonyId) {
             return new Row(colonyId, List.copyOf(this.routed), List.copyOf(this.unreachable),
-                    List.copyOf(this.pending), List.copyOf(this.trodden), this.seenStructures);
+                    List.copyOf(this.pending), List.copyOf(this.trodden), this.seenStructures,
+                    List.copyOf(this.laid), List.copyOf(this.lit));
         }
 
         /** A network from a saved row, with every list capped and de-duplicated. Package-private for the test. */
@@ -218,6 +258,18 @@ public final class ColonyPaths extends SavedData {
                     network.trodden.add(cell);
                 }
             }
+            seen.clear();
+            for (Long cell : row.laid()) {
+                if (cell != null && network.laid.size() < MAX_LAID && seen.add(cell)) {
+                    network.laid.add(cell);
+                }
+            }
+            seen.clear();
+            for (Long cell : row.lit()) {
+                if (cell != null && network.lit.size() < MAX_LIT && seen.add(cell)) {
+                    network.lit.add(cell);
+                }
+            }
             network.seenStructures = Math.max(0, row.seenStructures());
             return network;
         }
@@ -227,7 +279,13 @@ public final class ColonyPaths extends SavedData {
 
     /** One colony's network as saved. Package-private for the codec test. */
     record Row(UUID colony, List<Long> routed, List<Long> unreachable, List<Long> pending, List<Long> trodden,
-            int seenStructures) {
+            int seenStructures, List<Long> laid, List<Long> lit) {
+
+        /** A row without the 0.16.0 lists (the shape every older save has). */
+        Row(UUID colony, List<Long> routed, List<Long> unreachable, List<Long> pending, List<Long> trodden,
+                int seenStructures) {
+            this(colony, routed, unreachable, pending, trodden, seenStructures, List.of(), List.of());
+        }
 
         static final Codec<Row> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Colony.UUID_CODEC.fieldOf("colony").forGetter(Row::colony),
@@ -235,7 +293,9 @@ public final class ColonyPaths extends SavedData {
                 Codec.LONG.listOf().optionalFieldOf("unreachable", List.of()).forGetter(Row::unreachable),
                 Codec.LONG.listOf().optionalFieldOf("pending", List.of()).forGetter(Row::pending),
                 Codec.LONG.listOf().optionalFieldOf("trodden", List.of()).forGetter(Row::trodden),
-                Codec.INT.optionalFieldOf("seen_structures", 0).forGetter(Row::seenStructures)
+                Codec.INT.optionalFieldOf("seen_structures", 0).forGetter(Row::seenStructures),
+                Codec.LONG.listOf().optionalFieldOf("laid", List.of()).forGetter(Row::laid),
+                Codec.LONG.listOf().optionalFieldOf("lit", List.of()).forGetter(Row::lit)
         ).apply(instance, Row::new));
     }
 

@@ -134,6 +134,7 @@ See [Paths](Paths.md).
 | `pathsEnabled` | boolean | `true` | — | yes | Whether colonies plan and lay paths from their buildings to the beacon, from the Settled stage and while nothing is under construction. `false` stops new path work; paths already laid stay. |
 | `pathCellsPerCycle` | integer | `4` | 0–32 | yes | Path cells the colony lays per colony cycle when no Builder laid one during that cycle. `0` leaves all path laying to the Builders. |
 | `pathSpeedBonusPercent` | integer | `20` | 0–50 | yes | How much faster, in percent, a Neran walks on a colony path inside its own claim. Never applies to players. `0` turns the bonus off. |
+| `lamplighterEnabled` | boolean | `true` | — | yes | Whether Lamplighters set lights (a fence post with a lantern, or a torch, from colony storage) beside roughly every eighth path cell the colony laid. `false` stops new lights; lights already set stay. Needs `pathsEnabled`. |
 
 ## Work sites
 
@@ -152,7 +153,8 @@ See [Nerans and professions](Nerans-and-Professions.md#goods-on-foot).
 
 | Key | Type | Default | Range | Server-authoritative | Purpose |
 | --- | --- | --- | --- | --- | --- |
-| `carryGoodsOnFoot` | boolean | `true` | — | yes | Whether Miners, Farmers and Foresters carry what they gather to the nearest Storage Crate or Colony Depot on foot. `false` puts every drop straight into colony storage, as before 0.15.0. |
+| `carryGoodsOnFoot` | boolean | `true` | — | yes | Whether Miners, Farmers and Foresters carry what they gather to the nearest Storage Crate or Colony Depot on foot. `false` puts every drop straight into colony storage, as before 0.15.0. Fishers, Ranchers and Porters carry the same way. |
+| `porterEnabled` | boolean | `true` | — | yes | Whether Porters pick up loose items in the claim and take over the loads of Miners, Farmers and Foresters carrying 16 items or more. `false` leaves Porters standing at their post. |
 
 ## Defence, the cache and names
 

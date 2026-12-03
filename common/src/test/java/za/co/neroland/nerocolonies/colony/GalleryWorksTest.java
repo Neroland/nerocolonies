@@ -45,4 +45,13 @@ class GalleryWorksTest {
             assertTrue(north + GalleryWorks.depth() - 1 < south, "a gap before the court's edge");
         }
     }
+
+    @Test
+    @DisplayName("the lit path sits east of the paved one, its lights beside it, spaced as a Lamplighter spaces them")
+    void litPath() {
+        assertEquals(GalleryWorks.pavedX() + GalleryWorks.PATH_WIDTH + GalleryWorks.GAP, GalleryWorks.litX());
+        assertEquals(GalleryWorks.litX() + GalleryWorks.PATH_WIDTH, GalleryWorks.lampX(), "beside, never on, the path");
+        assertEquals(GalleryWorks.lampX(), GalleryWorks.east());
+        assertEquals(java.util.List.of(0, PathLights.SPACING), GalleryWorks.lampRows());
+    }
 }

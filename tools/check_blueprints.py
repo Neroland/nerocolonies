@@ -24,7 +24,8 @@ CATEGORIES = {"housing", "farm", "industry", "storage", "life_support", "civic",
 STAGES = {"founding", "settled", "growing", "thriving", "metropolis"}
 PROFESSIONS = {"nerocolonies:" + p for p in (
     "farmer", "forester", "miner", "builder", "hauler", "cook", "toolsmith", "guard",
-    "beastkeeper", "researcher", "quartermaster", "medic")}
+    "beastkeeper", "researcher", "quartermaster", "medic", "fisher", "rancher", "miller", "mason",
+    "lamplighter", "porter")}
 ROLES = {"sleep", "eat", "social", "guard_post", "kennel", "golem_forge", "gratitude_cache",
          "planning", "needs_board"}
 FORBIDDEN = ("tnt", "fire", "lava", "command_block", "chest", "barrel", "furnace[")

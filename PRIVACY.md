@@ -43,7 +43,8 @@ in (who chose it is not recorded). Like the other two it is keyed by colony id, 
 whatsoever**, and is out of scope for a data request.
 
 `nerocolonies:paths` holds each colony's path network: the corner positions of the buildings it has
-planned a route for, and the ground blocks it is still to lay or to pave. Every position is ground
+planned a route for, the ground blocks it is still to lay or to pave, the path cells it has laid and
+the positions of the lights its Lamplighters set beside them. Every position is ground
 inside the colony's own claim; nobody's movements are recorded. It is keyed by colony id, contains
 **no player data**, and is forgotten with the colony.
 

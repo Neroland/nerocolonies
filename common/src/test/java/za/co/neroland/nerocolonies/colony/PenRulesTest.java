@@ -97,4 +97,24 @@ class PenRulesTest {
         }
         assertEquals(Set.of("minecraft:cow", "minecraft:sheep", "minecraft:pig", "minecraft:chicken"), values);
     }
+
+    @Test
+    @DisplayName("a Rancher tends only grown animals the colony may handle")
+    void tend() {
+        assertTrue(PenRules.mayTend(COW, false));
+        assertFalse(PenRules.mayTend(COW, true), "a young animal is left alone");
+        assertFalse(PenRules.mayTend(new PenRules.Animal(true, false, false, false, true, false), false), "named");
+        assertFalse(PenRules.mayTend(new PenRules.Animal(false, false, false, false, false, false), false),
+                "not a penned kind");
+        assertFalse(PenRules.mayTend(new PenRules.Animal(true, false, false, true, false, false), false), "on a lead");
+    }
+
+    @Test
+    @DisplayName("a cow is milked at most once per cooldown; a new world starts the clock again")
+    void milk() {
+        assertTrue(PenRules.milkDue(WorkAccounting.NEVER, 0L), "never milked");
+        assertFalse(PenRules.milkDue(1000L, 1000L + PenRules.MILK_COOLDOWN - 1));
+        assertTrue(PenRules.milkDue(1000L, 1000L + PenRules.MILK_COOLDOWN));
+        assertTrue(PenRules.milkDue(5000L, 100L), "a clock that went back");
+    }
 }

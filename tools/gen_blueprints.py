@@ -781,7 +781,7 @@ def toolsmiths_forge():
 
 
 @bp("haulers_depot", category="storage", stage="settled", priority=31, max=1,
-    unlocks=["hauler"], capacity={"storage": 54, "jobs": 2})
+    unlocks=["hauler", "porter"], capacity={"storage": 54, "jobs": 4})
 def haulers_depot():
     b = B()
     cottage(b, 1, 0, 9, 7, 4, wall="spruce_planks", base="cobblestone", roof="oak",
@@ -843,7 +843,7 @@ def well_plaza():
 
 
 @bp("kennel", category="defence", stage="settled", priority=55, max=1, roles=["kennel"],
-    unlocks=["beastkeeper"], capacity={"jobs": 1})
+    unlocks=["beastkeeper", "rancher"], capacity={"jobs": 2})
 def kennel():
     b = B()
     b.floor(0, 0, 8, 6, "grass_block")
@@ -860,6 +860,70 @@ def kennel():
     b.set(7, 1, 1, "cauldron")
     b.set(8, 2, 0, LANTERN)
     b.set(5, 1, 1, "hay_block[axis=x]")
+    return b
+
+
+# ---- 0.16.0 trades -----------------------------------------------------------------------------
+
+@bp("fishing_hut", category="farm", stage="settled", priority=47, max=1,
+    unlocks=["fisher"], capacity={"jobs": 2})
+def fishing_hut():
+    b = B()
+    cottage(b, 0, 0, 6, 5, 3, wall="spruce_planks", base="cobblestone", roof="spruce",
+            post=log("spruce"), door_x=2)
+    b.set(1, 1, 1, "cauldron")
+    b.set(4, 1, 1, "hay_block[axis=x]")
+    b.set(4, 1, 3, LANTERN)
+    # A rack of rods and drying lines along the front, on a plank deck.
+    b.floor(0, 5, 5, 6, "spruce_planks")
+    b.clear(0, 1, 5, 5, 3, 6)
+    b.posts([(0, 6), (5, 6)], 1, 2, "spruce_fence")
+    b.set(0, 3, 6, LANTERN)
+    b.set(5, 3, 6, LANTERN)
+    return b
+
+
+@bp("mill", category="farm", stage="settled", priority=48, max=1,
+    unlocks=["miller"], capacity={"jobs": 2})
+def mill():
+    b = B()
+    cottage(b, 0, 0, 7, 6, 4, wall="birch_planks", base="stone_bricks", roof="dark_oak",
+            post=log("dark_oak"))
+    b.set(3, 1, 2, "grindstone[face=floor,facing=south]")
+    b.set(1, 1, 1, "hay_block[axis=y]")
+    b.set(1, 2, 1, "hay_block[axis=y]")
+    b.set(5, 1, 1, "composter")
+    b.set(5, 1, 3, LANTERN)
+    # Sails on the back gable: a cross of white wool on a dark oak hub.
+    b.set(3, 6, -1, log("dark_oak", "z"))
+    for d in (1, 2):
+        b.set(3, 6 + d, -1, "white_wool")
+        b.set(3, 6 - d, -1, "white_wool")
+        b.set(3 + d, 6, -1, "white_wool")
+        b.set(3 - d, 6, -1, "white_wool")
+    return b
+
+
+@bp("masons_yard", category="industry", stage="growing", priority=40, max=1,
+    unlocks=["mason"], capacity={"jobs": 2})
+def masons_yard():
+    b = B("stone_bricks")
+    b.floor(0, 0, 8, 6, "stone_bricks")
+    b.clear(0, 1, 0, 8, 3, 6)
+    b.walls(0, 0, 8, 6, 1, 1, "cobblestone_wall")
+    b.opening(4, 4, 6)
+    # A lean-to shed along the back with the cutting bench.
+    b.corners(0, 0, 3, 2, 1, 3, log("spruce"))
+    b.fill(0, 4, 0, 3, 4, 2, "spruce_slab[type=bottom]")
+    b.set(1, 1, 1, "stonecutter")
+    b.set(2, 1, 1, "smithing_table")
+    # Stock piles: cobble waiting, bricks done.
+    b.fill(6, 1, 1, 7, 1, 2, "cobblestone")
+    b.set(7, 2, 1, "cobblestone")
+    b.fill(6, 1, 4, 7, 1, 4, "stone_bricks")
+    b.set(7, 1, 5, "bricks")
+    b.set(8, 2, 0, LANTERN)
+    b.set(0, 2, 6, LANTERN)
     return b
 
 
@@ -899,7 +963,8 @@ def gratitude_cache_pavilion():
     return b
 
 
-@bp("planning_hall", category="civic", stage="settled", priority=43, max=1, roles=["planning"])
+@bp("planning_hall", category="civic", stage="settled", priority=43, max=1, roles=["planning"],
+    unlocks=["lamplighter"], capacity={"jobs": 1})
 def planning_hall():
     b = B()
     cottage(b, 1, 0, 9, 7, 4, wall="oak_planks", base="stone_bricks", roof="dark_oak",
@@ -2043,7 +2108,8 @@ def materials_for(states):
 
 
 PROFESSIONS = ["farmer", "forester", "miner", "builder", "hauler", "cook", "toolsmith", "guard",
-               "beastkeeper", "researcher", "quartermaster", "medic"]
+               "beastkeeper", "researcher", "quartermaster", "medic", "fisher", "rancher", "miller",
+               "mason", "lamplighter", "porter"]
 
 NAME_OVERRIDES = {
     "toolsmiths_forge": "Toolsmith's Forge", "haulers_depot": "Hauler's Depot",
@@ -2053,6 +2119,7 @@ NAME_OVERRIDES = {
     "farm_plot_2": "Farm Plot II", "farm_plot_3": "Farm Plot III",
     "mine_head_2": "Mine Head II", "mine_head_3": "Mine Head III",
     "lumber_yard_2": "Lumber Yard II", "lumber_yard_3": "Lumber Yard III",
+    "masons_yard": "Mason's Yard",
 }
 
 PROFESSION_NAMES = {p: p.replace("_", " ").title() for p in PROFESSIONS}

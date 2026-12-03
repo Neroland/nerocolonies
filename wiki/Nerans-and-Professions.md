@@ -1,7 +1,7 @@
 # Nerans and professions
 
 The people of a colony are called **Nerans**. This page covers who they are, how they spend a day,
-what the symbols over their heads mean, and the twelve trades a colony hands out.
+what the symbols over their heads mean, and the eighteen trades a colony hands out.
 
 In commands and datapacks the entity id is still `nerocolonies:colonist`, and a few configuration
 keys keep the old word (`colonistsPerColony`, `founderColonistCount`). Everywhere else they are
@@ -60,6 +60,7 @@ you are within 12 blocks.
 | `❓` | No tool | At its workplace but without its trade's tool. It gathers at half the rate until the colony can give it one |
 | `⇄` | Hauling | Carrying goods: food to the beacon, a tool to a Neran who lacks one, or what it gathered to a Storage Crate or Colony Depot |
 | `⇉` | Herding | A Beastkeeper driving an animal into its pen |
+| `≈` | Fishing | A Fisher at the water, waiting for a bite |
 | `⚔` | Guarding | A Guard on patrol or in a fight |
 | `☺` | Social | Heading for the gathering place |
 | `♨` | Hungry | Heading for its meal while the colony's food stock is empty |
@@ -127,7 +128,7 @@ a member is near. Setting `aiActiveRadius` to `0` makes every Neran quiet all th
 
 ## Trades
 
-A colony has twelve trades. A trade is opened by buildings: each finished building opens a number of
+A colony has eighteen trades. A trade is opened by buildings: each finished building opens a number of
 places in every trade it unlocks, up to the trade's maximum for one colony.
 
 | Trade | Opened by | Tool | Gathers each cycle | Places per building | Colony maximum |
@@ -135,14 +136,20 @@ places in every trade it unlocks, up to the trade's maximum for one colony.
 | Farmer | Homestead Farm, Farm Plot, Greenhouse, Windmill, Crystal Biodome, Hydroponic Spire | `minecraft:iron_hoe` | `minecraft:wheat`, `minecraft:potato`, `minecraft:carrot`, `minecraft:wheat_seeds` (50% chance) | 2 | 8 |
 | Forester | Lumber Yard | `minecraft:iron_axe` | `minecraft:oak_log`, `minecraft:stick` (40% chance) | 2 | 8 |
 | Miner | Mine Head, Quarry Terrace | `minecraft:iron_pickaxe` | 2 × `minecraft:cobblestone`, `minecraft:coal`, `minecraft:raw_iron` (30% chance) | 2 | 8 |
+| Fisher | Fishing Hut | `minecraft:fishing_rod` | `minecraft:cod` (30% chance) | 2 | 6 |
 | Builder | Founder's Lodge, Workshop Hall | `minecraft:iron_shovel` | — | 2 | 8 |
 | Cook | Canteen | — | — | 2 | 8 |
+| Miller | Mill | — | `minecraft:bread` (15% chance) | 2 | 4 |
 | Hauler | Hauler's Depot | — | — | 2 | 8 |
+| Porter | Hauler's Depot | — | — | 2 | 4 |
+| Mason | Mason's Yard | — | 2 × `minecraft:stone_bricks` (20% chance) | 2 | 4 |
 | Toolsmith | Toolsmith's Forge | — | — | 2 | 8 |
 | Guard | Watch Post, Barracks, Watchtower, Watchtower II, Watchtower III, Colony Citadel | `minecraft:iron_sword` | — | 3 | 8 |
 | Beastkeeper | Kennel, Golem Forge | — | `minecraft:bone` (5% chance) | 2 | 8 |
+| Rancher | Kennel | `minecraft:shears` | `minecraft:white_wool` (15% chance) | 1 | 4 |
 | Researcher | Research Cabin, Observatory, Grand Archive | `minecraft:book` | `minecraft:redstone`, `minecraft:glass` (10% chance) | 2 | 8 |
 | Quartermaster | Gratitude Cache Pavilion | — | — | 1 | 2 |
+| Lamplighter | Planning Hall | — | `minecraft:torch` (5% chance) | 1 | 2 |
 | Medic | Med Bay | — | — | 2 | 8 |
 
 The table is in the order places are filled. Every colony cycle:
@@ -181,7 +188,8 @@ tradesperson without the tool is given one from colony storage if there is one, 
 a Toolsmith, has one made from storage.
 
 A tool a Toolsmith makes costs its real recipe: an iron hoe or sword two iron ingots, an axe or
-pickaxe three, a shovel one, each with its sticks; a book three paper and a leather. A trade tool
+pickaxe three, a shovel one, each with its sticks; a book three paper and a leather; a fishing rod three sticks and two string;
+shears two iron ingots. A trade tool
 added by a datapack that is not one of these costs one iron ingot.
 
 A Neran with its tool holds it in its hand. One without shows `❓` at work and gathers at half the
@@ -257,6 +265,12 @@ full), and every block it changes follows the colony's land rules:
 | Guard | Walks between the colony's guard posts, and fights |
 | Beastkeeper | Heals the colony's wounded guardian wolves and golems. Then it keeps its building's [animal pen](Work-Sites.md#animal-pens): fences it with a closed gate, herds cows, sheep, pigs and chickens from the claim into it one at a time, breeds them up to the pen's cap (6, 10 or 14 of a kind by level), culls one grown animal of a kind that is over the cap, and gathers what lies in the pen. Without a pen it breeds the colony's livestock where it stands: two grown animals of a kind in the claim are fed their breeding food from colony storage, up to 12 head of a kind within 16 blocks. Tamed animals, guardians, animals on a lead, named animals and ridden animals are left alone |
 | Medic | Heals the nearest wounded Neran of its own colony |
+| Fisher | Looks for a shore cell it can stand on beside open water near its hut: at least three connected source water cells with air above, inside the claim. It stands there (status `≈` Fishing) and lands one fish every 20 to 40 seconds: cod (60%), salmon (25%), pufferfish (13%) or tropical fish (2%). The catch is carried on foot. It changes no block; with no water in reach it stands its post and looks again now and then |
+| Rancher | Works its Kennel's [animal pen](Work-Sites.md#animal-pens) from outside the fence: picks up items lying in the pen, shears a sheep that has wool, and milks one cow per round when an empty bucket is in colony storage (the bucket is taken, a milk bucket stored). Babies, named, tamed, leashed and ridden animals are left alone. It never fences or sites a pen: that is the Beastkeeper's |
+| Miller | At its Mill, turns wheat into bread (three to a loaf), bones into bone meal and sugar cane into sugar, one batch at a time. It always leaves 16 wheat, 4 bones and 8 sugar cane in storage, and stops making a product at 64 |
+| Mason | At its Mason's Yard, first makes the colony style's paving block when it can be made from something the colony gathers (sandstone from sand, smooth stone, bricks or stone), then cobblestone into stone bricks, stone into smooth stone and four clay balls into bricks. It always leaves 64 cobblestone in storage for building and paving, and makes no more than 128 of a product |
+| Lamplighter | Walks the [paths](Paths.md#lighting) the colony has laid and sets a light beside roughly every eighth cell, from colony storage: a fence post with a lantern when storage holds both, otherwise a torch |
+| Porter | Picks up loose items lying in the claim near its depot (at least five seconds old, not in an animal pen, and not within four blocks of a player), and takes over the load of a Miner, Farmer or Forester carrying 16 or more items so they can keep working. It never takes their tool. Both count as productive work |
 
 Details that matter:
 
@@ -284,6 +298,8 @@ Details that matter:
   into the beacon's supply slots or the other Neran's inventory. Anything it cannot deliver goes back
   to colony storage; nothing is lost and nothing is copied.
 - **Goods on foot.** See [below](#goods-on-foot).
+- **Workshops.** The Miller and the Mason take a batch's inputs out of storage only when the product
+  is known to fit, so nothing is lost if storage is full.
 
 ### Goods on foot
 
@@ -307,6 +323,12 @@ whatever a Neran carries when its working day ends. A Neran's own tool is never 
 dies, changes trade or leaves for lost housing returns everything it carries to colony storage; a Neran
 whose colony is dissolved drops what it carried on the ground. With `carryGoodsOnFoot` off, or with no
 crate or depot standing, every drop goes straight to storage as it did before.
+
+A Fisher, a Rancher and a Porter carry their goods the same way. A Porter also takes loads over: when a
+Miner, Farmer or Forester carries 16 items or more and is not already walking them in, a Porter walks to
+it and the stacks move into the Porter's inventory exactly (what does not fit stays with the gatherer).
+With `porterEnabled` off the Porter stands its post.
+
 - **Researchers prepare, they do not choose.** They refine sand to glass, raw iron, copper and gold to
   ingots, sugar cane to paper, paper and leather to books, cobblestone to stone, stone to smooth stone
   and oak logs to charcoal, one batch at a time and only while the next research is short of it.

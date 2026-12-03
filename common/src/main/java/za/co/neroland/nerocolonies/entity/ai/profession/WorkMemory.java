@@ -14,8 +14,8 @@ import za.co.neroland.nerocolonies.colony.WorkSiteWork;
 
 /**
  * What one Neran remembers about its work for this session: where its field or quarry is, which tree
- * it is felling, what it is carrying and for whom, which animal it is herding into its pen, and when it
- * last did productive work.
+ * it is felling, what it is carrying and for whom, which animal it is herding into its pen, where it
+ * fishes, when it last milked, how far along the paths it has lit, and when it last did productive work.
  *
  * <p><b>Never saved.</b> It holds positions the colony already owns and timings, nothing about any
  * player. After a restart a Neran simply finds its field, quarry or tree again (the searches are
@@ -97,6 +97,22 @@ public final class WorkMemory {
     @Nullable
     BlockPos penGate;
 
+    /** Fisher: its shore spot, the water it fishes, the search cursor, and the cast in progress. */
+    @Nullable
+    BlockPos fishSpot;
+    @Nullable
+    BlockPos fishWater;
+    int fishCursor;
+    long fishRetryAt;
+    long castAt = WorkAccounting.NEVER;
+    int castWait;
+
+    /** Rancher: when it last milked a cow. */
+    long lastMilk = WorkAccounting.NEVER;
+
+    /** Lamplighter: where the walk along the laid path cells has got to. */
+    int lampCursor;
+
     /** Calls spent walking to the current cell without reaching it (forester, miner). */
     int stall;
 
@@ -150,6 +166,14 @@ public final class WorkMemory {
         this.penGate = null;
         this.station = null;
         this.stationRetryAt = 0L;
+        this.fishSpot = null;
+        this.fishWater = null;
+        this.fishCursor = 0;
+        this.fishRetryAt = 0L;
+        this.castAt = WorkAccounting.NEVER;
+        this.castWait = 0;
+        this.lastMilk = WorkAccounting.NEVER;
+        this.lampCursor = 0;
         this.roundCursor = 0;
         this.stall = 0;
         this.orderOf = null;

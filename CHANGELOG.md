@@ -7,6 +7,57 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.16.0] - 2026-12-03
+
+### Added
+
+- Six new trades, each with real work and a small fallback output for quiet days:
+  - **Fisher**, from the new Fishing Hut. It finds a shore cell beside open water (at least three
+    connected source cells, inside the claim and near its hut), stands there and lands one fish every
+    20 to 40 seconds: cod, salmon, pufferfish or, rarely, tropical fish. The catch is carried on foot.
+    It never changes a block.
+  - **Rancher**, a second worker at the Beastkeeper's Kennel. From outside the pen fence it shears
+    sheep that have wool, milks one cow per round when an empty bucket is in storage (the bucket is
+    taken and a milk bucket stored), and picks up items lying in the pen. While a Rancher works at a
+    pen, the Beastkeeper leaves the picking up to it.
+  - **Miller**, from the new Mill. Wheat into bread, bones into bone meal and sugar cane into sugar,
+    always keeping a reserve of each input (16 wheat, 4 bones, 8 sugar cane) and stopping at 64 of a
+    product.
+  - **Mason**, from the new Mason's Yard. First the colony style's paving block when it can be made
+    from something the colony gathers, then cobblestone into stone bricks, stone into smooth stone and
+    clay balls into bricks. It always keeps 64 cobblestone for building and paving and makes no more
+    than 128 of a product.
+  - **Lamplighter**, from the Planning Hall. It walks the paths the colony has laid and sets a light
+    beside roughly every eighth cell: a fence post with a lantern when storage holds both, otherwise a
+    torch. Never on a path, a building's ground, a plot, a work-site reserve or the active site; every
+    block comes from storage.
+  - **Porter**, a second trade at the Hauler's Depot. It picks up loose items in the claim (lying at
+    least five seconds, not in a pen, not in the gallery sandbox and not within four blocks of a
+    player) and takes over the load of a Miner, Farmer or Forester carrying 16 or more items, never
+    their tool.
+- Three new buildings: Fishing Hut and Mill (Settled, farm) and Mason's Yard (Growing, industry).
+  The Kennel now also unlocks the Rancher, the Hauler's Depot the Porter and the Planning Hall the
+  Lamplighter.
+- A new Neran status, Fishing.
+- Config keys `lamplighterEnabled` and `porterEnabled`.
+- The path store now remembers which path cells the colony laid (up to 4096) and where the
+  Lamplighter set its lights (up to 1024), so spacing holds across restarts and a light knocked down
+  is set again. Positions inside the colony's own claim only, no player data.
+- The gallery has a stall for each new trade (a pond for the Fisher, a sheep for the Rancher), shows
+  the three new buildings among the blueprints, and adds a lit path sample beside the path strips.
+  `gallery clear` removes all of it.
+
+### Changed
+
+- The Toolsmith can now make fishing rods and shears for the new trades.
+
+### Not in this release
+
+- Fishing from boats, treasure and junk catches, and loot-table catches: the Fisher rolls a fixed
+  fish table.
+- Lamplighters do not light work sites or the space between buildings that has no laid path.
+- The Porter does not move goods between boxes; it only picks up and takes over loads.
+
 ## [0.15.0] - 2026-12-03
 
 ### Added

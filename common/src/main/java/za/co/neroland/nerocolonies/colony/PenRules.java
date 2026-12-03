@@ -9,7 +9,8 @@ package za.co.neroland.nerocolonies.colony;
  * tamed, not one of the colony's guardians, not on a lead, not named and not being ridden. A pen holds
  * at most {@link WorkSites#penCap(int)} head of a kind (young included). Culling takes one grown
  * animal of a kind that is <b>over</b> that cap, and never leaves fewer than {@value #MIN_ADULTS}
- * grown animals of the kind.
+ * grown animals of the kind. A Rancher at the same building shears and milks the grown animals the
+ * colony may handle ({@link #mayTend}), at most one milking per {@value #MILK_COOLDOWN} ticks.
  *
  * <p><b>Privacy (POPIA/GDPR):</b> nothing player-shaped. Counts and flags only.
  */
@@ -55,6 +56,30 @@ public final class PenRules {
     /** Whether one animal of a kind that is due a cull may be the one: handled, grown. */
     public static boolean mayCull(Animal animal, boolean baby) {
         return animal.handled() && !baby;
+    }
+
+    // --- the Rancher ---------------------------------------------------------------
+
+    /** Ticks between two milkings by one Rancher (a work round). */
+    public static final long MILK_COOLDOWN = 600L;
+
+    /**
+     * Whether a Rancher may tend (shear or milk) an animal in the pen: one the colony may handle at all
+     * ({@link Animal#handled()}: a penned kind, not tamed, not a guardian, not on a lead, not named, not
+     * ridden) and grown. The Rancher never kills anything.
+     */
+    public static boolean mayTend(Animal animal, boolean baby) {
+        return animal.handled() && !baby;
+    }
+
+    /**
+     * Whether a Rancher's next milking is due: never milked, the clock went back (a new world), or at least
+     * {@link #MILK_COOLDOWN} ticks since the last one.
+     *
+     * @param last when this Rancher last milked, or {@link WorkAccounting#NEVER}
+     */
+    public static boolean milkDue(long last, long now) {
+        return last == WorkAccounting.NEVER || now < last || now - last >= MILK_COOLDOWN;
     }
 
     /** How close (blocks) a herded animal must be to the gate for it to be opened. */

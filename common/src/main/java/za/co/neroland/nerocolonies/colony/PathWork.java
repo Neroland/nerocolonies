@@ -325,7 +325,7 @@ public final class PathWork {
     // --- the rules ------------------------------------------------------------------
 
     /** Whether the column {@code (x, z)} lies on any of the given building grounds. */
-    static boolean insideAreas(List<ColonyConstruction.PlotRect> areas, int x, int z) {
+    public static boolean insideAreas(List<ColonyConstruction.PlotRect> areas, int x, int z) {
         for (ColonyConstruction.PlotRect area : areas) {
             if (area.containsColumn(x, z, 0)) {
                 return true;
@@ -362,8 +362,8 @@ public final class PathWork {
         return true;
     }
 
-    /** The block a paved road is made of in this colony's style. */
-    static Block pavedBlock(MinecraftServer server, UUID colonyId) {
+    /** The block a paved road is made of in this colony's style (the Mason makes it too). */
+    public static Block pavedBlock(MinecraftServer server, UUID colonyId) {
         Identifier id = PAVING;
         Identifier style = ColonyStyles.styleOf(server, colonyId);
         if (style != null) {
@@ -399,6 +399,24 @@ public final class PathWork {
      * every rule first.
      */
     static Outcome lay(ServerLevel level, Colony colony, long packed, ColonyStage stage,
+            List<ColonyConstruction.PlotRect> areas, boolean trodden) {
+        Outcome outcome = layCell(level, colony, packed, stage, areas, trodden);
+        if (outcome != Outcome.WAIT) {
+            // Remember the laid cell for the Lamplighter (a cell already a path counts too).
+            int x = BlockPos.getX(packed);
+            int z = BlockPos.getZ(packed);
+            BlockPos probe = new BlockPos(x, BlockPos.getY(packed), z);
+            if (level.isLoaded(probe) && colony.contains(probe)) {
+                BlockPos cell = new BlockPos(x, Construction.groundAt(level, x, z) - 1, z);
+                if (level.getBlockState(cell).is(PATHS)) {
+                    ColonyPaths.get(level.getServer()).network(colony.colonyId()).addLaid(cell.asLong());
+                }
+            }
+        }
+        return outcome;
+    }
+
+    private static Outcome layCell(ServerLevel level, Colony colony, long packed, ColonyStage stage,
             List<ColonyConstruction.PlotRect> areas, boolean trodden) {
         MinecraftServer server = level.getServer();
         int x = BlockPos.getX(packed);

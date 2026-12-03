@@ -128,6 +128,8 @@ The colony's [path network](Paths.md), keyed by colony id:
 | pending cells | ground blocks still to be laid, in route order. Up to 4096 per colony |
 | trodden cells | dirt-path blocks the colony laid, kept so they can be paved once it is Thriving. Up to 4096 per colony |
 | building count | how many buildings the colony had when the unreachable list was last cleared |
+| laid cells | path blocks the colony laid itself, kept so a Lamplighter knows which paths to light. Up to 4096 per colony |
+| lights | where the colony's Lamplighters set a light (a fence post with a lantern, or a torch), so the spacing holds and a light knocked down is set again. Up to 1024 per colony |
 
 **Nothing player-shaped.** Every position is ground inside the colony's own claim that the colony
 itself plans to change; nobody's movements are recorded. It is forgotten with the colony, and the

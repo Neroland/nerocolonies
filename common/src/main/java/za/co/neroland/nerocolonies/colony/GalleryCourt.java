@@ -45,7 +45,8 @@ import za.co.neroland.nerocolonies.registry.NeroColoniesBlocks;
  *   <li><b>Trade stalls</b> — one Neran per profession, holding its tool, standing at a small work
  *       area its behaviour acts on: ripe wheat for the farmer, trunks for the forester, a wounded
  *       patient for the medic, a wounded guardian wolf for the beastkeeper, a half-built site for
- *       the builder (which is also where the hauler carries to, from the beacon).</li>
+ *       the builder (which is also where the hauler carries to, from the beacon), a pond for the
+ *       fisher, a penned sheep for the rancher, a short path for the lamplighter.</li>
  *   <li><b>Door house</b> — a Neran's home is inside and its workbench outside, so it has to use
  *       the door at dawn and at dusk.</li>
  *   <li><b>Maze</b> — the workbench at the end is glassed in. The Neran walks the maze, cannot get
@@ -57,8 +58,8 @@ import za.co.neroland.nerocolonies.registry.NeroColoniesBlocks;
  *       quarry (fenced, lit, a gap by the stair, its pit dug a few layers into a stone mound that stands
  *       on the floor), a level-3 field (tilled, watered, sown, fenced and lit), a level-3 animal pen
  *       (whole ring, closed gate, lights, a few animals of the penned kinds inside) and two strips of
- *       path, trodden and paved. They are placed as they look, not run: the sandbox keeps no work-site or
- *       path records.</li>
+ *       path, trodden and paved, and a lit path with a Lamplighter's lights beside it. They are placed as
+ *       they look, not run: the sandbox keeps no work-site or path records.</li>
  * </ul>
  */
 final class GalleryCourt {
@@ -80,7 +81,8 @@ final class GalleryCourt {
 
     /** The behaviours with a stall of their own; anything else gets the plain "stands at its post" one. */
     private static final Set<String> KINDS = Set.of("farmer", "forester", "miner", "builder", "hauler", "cook",
-            "toolsmith", "guard", "beastkeeper", "researcher", "quartermaster", "medic");
+            "toolsmith", "guard", "beastkeeper", "researcher", "quartermaster", "medic", "fisher", "rancher",
+            "miller", "mason", "lamplighter", "porter");
 
     // --- AI course ----------------------------------------------------------------
 
@@ -368,6 +370,33 @@ final class GalleryCourt {
                 GalleryKit.put(site, tally, x0 + 4, 1, z0 + 1, "minecraft:hay_block");
             }
             case "beastkeeper" -> woundedWolf(site, tally, x0 + 4, z0 + 1);
+            case "fisher" -> {
+                // A pond of nine source cells set into the floor, with the Neran's shore in front of it.
+                for (int sx = 3; sx <= 5; sx++) {
+                    for (int sz = 1; sz <= 3; sz++) {
+                        GalleryKit.put(site, tally, x0 + sx, -1, z0 + sz, "minecraft:water");
+                    }
+                }
+                GalleryKit.put(site, tally, x0 + 2, 0, z0 + 1, "minecraft:barrel");
+                station = site.at(x0 + 4, 0, z0 + 5);
+            }
+            case "rancher" -> {
+                GalleryKit.put(site, tally, x0 + 1, 0, z0 + 1, "minecraft:hay_block");
+                GalleryKit.put(site, tally, x0 + 7, 0, z0 + 1, "minecraft:cauldron");
+                woolSheep(site, tally, x0 + 4, z0 + 2);
+            }
+            case "miller" -> dress(site, tally, x0, z0, "hay_block", "grindstone[face=floor,facing=south]",
+                    "composter");
+            case "mason" -> dress(site, tally, x0, z0, "cobblestone", "stonecutter", "stone_bricks");
+            case "lamplighter" -> {
+                for (int sx = 1; sx <= 7; sx++) {
+                    GalleryKit.put(site, tally, x0 + sx, -1, z0 + 3, "minecraft:dirt_path");
+                }
+                GalleryKit.put(site, tally, x0 + 4, 0, z0 + 2, "minecraft:spruce_fence");
+                GalleryKit.put(site, tally, x0 + 4, 1, z0 + 2, "minecraft:lantern[hanging=false]");
+                GalleryKit.put(site, tally, x0 + 1, 0, z0 + 2, "minecraft:torch");
+            }
+            case "porter" -> dress(site, tally, x0, z0, "barrel", "hay_block", "barrel");
             default -> GalleryKit.put(site, tally, x0 + 4, 0, z0 + 1, "minecraft:crafting_table");
         }
 
@@ -415,6 +444,20 @@ final class GalleryCourt {
             wolf.setTame(true, false); // ownerless and tame, exactly as a kennel's wolves are
             wolf.setHealth(Math.max(1.0F, wolf.getMaxHealth() / 4.0F));
         }
+    }
+
+    /** A grown sheep in a one-block pen, for the rancher to shear. */
+    private static void woolSheep(Site site, Tally tally, int dx, int dz) {
+        List<BlockPos> ring = new ArrayList<>();
+        for (int ox = -1; ox <= 1; ox++) {
+            for (int oz = -1; oz <= 1; oz++) {
+                if (ox != 0 || oz != 0) {
+                    ring.add(new BlockPos(dx + ox, 0, dz + oz));
+                }
+            }
+        }
+        GalleryKit.connected(site, tally, ring, "minecraft:oak_fence");
+        GalleryKit.animal(site, "sheep", dx, dz);
     }
 
     /**
@@ -640,6 +683,25 @@ final class GalleryCourt {
         Block paved = PathWork.pavedBlock(site.level().getServer(), site.colonyId());
         pathExhibit(site, tally, GalleryWorks.pavedX(), z0, paved.defaultBlockState(),
                 "gallery.nerocolonies.demo.path_paved");
+        litPathExhibit(site, tally, GalleryWorks.litX(), z0);
+    }
+
+    /**
+     * A trodden path with a Lamplighter's lights on its east side, spaced as {@link PathLights} spaces them:
+     * a fence post with a lantern on it, beside the path and never on it.
+     */
+    private static void litPathExhibit(Site site, Tally tally, int x0, int z0) {
+        for (int ox = 0; ox < GalleryWorks.PATH_WIDTH; ox++) {
+            for (int oz = 0; oz < GalleryWorks.PATH_LENGTH; oz++) {
+                GalleryKit.put(site, tally, x0 + ox, -1, z0 + oz, "minecraft:dirt_path");
+            }
+        }
+        for (int oz : GalleryWorks.lampRows()) {
+            GalleryKit.put(site, tally, GalleryWorks.lampX(), 0, z0 + oz, WorkSiteWork.FENCE.toString());
+            GalleryKit.put(site, tally, GalleryWorks.lampX(), 1, z0 + oz, "minecraft:lantern[hanging=false]");
+        }
+        GalleryKit.label(site, tally, x0 + GalleryWorks.PATH_WIDTH / 2, 2.6D, z0 + GalleryWorks.PATH_LENGTH / 2,
+                titled("gallery.nerocolonies.demo.path_lit"), 0.8F);
     }
 
     /**

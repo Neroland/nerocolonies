@@ -14,7 +14,9 @@ public enum NeranStatus {
     GUARDING("⚔"),
     SOCIAL("☺"),
     /** A Beastkeeper driving an animal into its pen. */
-    HERDING("⇉");
+    HERDING("⇉"),
+    /** A Fisher with a line in the water (since 0.16.0). */
+    FISHING("≈");
 
     private final String symbol;
 

@@ -229,7 +229,7 @@ Habitat Pods actually standing in the claim, so breaking those does cost capacit
 
 ## Shipped buildings
 
-Fifty-seven blueprints ship with the mod. Within each stage they are listed most urgent first.
+Sixty blueprints ship with the mod. Within each stage they are listed most urgent first.
 
 Reading the tables:
 
@@ -261,16 +261,18 @@ Reading the tables:
 | Farm Plot | Farm | 5 × 5 × 2 | 2 | trade: Farmer; contains a Farm Station | Farm Plot II |
 | Depot Shed | Storage | 5 × 5 × 5 | 2 | contains a Colony Depot | — |
 | Granary | Storage | 9 × 7 × 9 | 2 | midday meal spot | — |
-| Hauler's Depot | Storage | 11 × 7 × 9 | 1 | trade: Hauler; contains a Colony Depot | — |
+| Hauler's Depot | Storage | 11 × 7 × 9 | 1 | trades: Hauler, Porter; contains a Colony Depot | — |
 | Canteen | Civic | 13 × 7 × 10 | 1 | trade: Cook; midday meal spot | — |
 | Oxygen Hut | Life Support | 5 × 5 × 6 | 1 | contains an Oxygen Generator | — |
 | Needs Board Pavilion | Civic | 5 × 5 × 6 | 1 | contains a Needs Board | — |
 | Gratitude Cache Pavilion | Civic | 5 × 5 × 6 | 1 | trade: Quartermaster; enables the Gratitude Cache; contains a Gratitude Cache | — |
-| Planning Hall | Civic | 11 × 7 × 9 | 1 | contains a Chief's Planning Table | — |
+| Planning Hall | Civic | 11 × 7 × 9 | 1 | trade: Lamplighter; contains a Chief's Planning Table | — |
 | Toolsmith's Forge | Industry | 11 × 7 × 11 | 1 | trade: Toolsmith; contains a Fabricator Station | — |
+| Fishing Hut | Farm | 8 × 7 × 7 | 1 | trade: Fisher | — |
+| Mill | Farm | 9 × 7 × 9 | 1 | trade: Miller | — |
 | Research Cabin | Industry | 6 × 6 × 5 | 1 | trade: Researcher; contains a Research Station | — |
 | Watch Post | Defence | 5 × 5 × 10 | 2 | trade: Guard; guard post | — |
-| Kennel | Defence | 9 × 7 × 4 | 1 | trade: Beastkeeper; keeps 2 guardian wolves | — |
+| Kennel | Defence | 9 × 7 × 4 | 1 | trades: Beastkeeper, Rancher; keeps 2 guardian wolves | — |
 | Well Plaza | Civic | 9 × 9 × 5 | 1 | evening gathering place | — |
 
 ### Growing
@@ -281,6 +283,7 @@ Reading the tables:
 | Farm Plot II | Farm | 9 × 9 × 3 | upgrade only | trade: Farmer; contains a Farm Station | Farm Plot III |
 | Greenhouse | Farm | 9 × 13 × 10 | 2 | trade: Farmer; contains a Hydroponics Station; needs research: Hydroponics | — |
 | Stables Pasture | Farm | 15 × 11 × 7 | 1 | — | — |
+| Mason's Yard | Industry | 9 × 7 × 5 | 1 | trade: Mason | — |
 | Lumber Yard II | Industry | 13 × 13 × 4 | upgrade only | trade: Forester | Lumber Yard III |
 | Mine Head II | Industry | 11 × 11 × 7 | upgrade only | trade: Miner | Mine Head III |
 | Workshop Hall | Industry | 15 × 9 × 11 | 1 | trade: Builder; contains a Fabricator Station; needs research: Component Fabrication | — |

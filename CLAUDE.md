@@ -17,7 +17,7 @@
   stay `*Colonist*`, so existing worlds and configs load. Never rename any of them.
 - Mod id: **`nerocolonies`** (matches the registry namespace + every loader manifest). Package root:
   `za.co.neroland.nerocolonies`. Author: **Neroland**.
-- Version: **0.15.0** (`mod_version`). 0.3 was the living-colony rework (stages, professions, 51 blueprints,
+- Version: **0.16.0** (`mod_version`). 0.3 was the living-colony rework (stages, professions, 51 blueprints,
   roles and defence, the Gratitude Cache, the Colony Planner, link schema 2, the gallery); 0.4 added
   NeroEconomy payouts; 0.5 ships the Colony Chronicle quest chapter, nine record gates, three new
   threshold channels and the two quest-hook rewards; 0.7 adds planetary colony types (`ColonyType`,
@@ -32,7 +32,14 @@
   and the Beastkeeper's `PenWork`: herding one animal at a time, never teleporting, breeding to a cap,
   optional culling, a gate that never stays open; `GoodsWork` + `CarryRules`: Miners, Farmers and
   Foresters walk their gathered goods to a box) and the gallery's path, work-site and pen exhibits
-  (`GalleryWorks`). Verified by the nine-cell build, `ecjCheck` and the JUnit suite; **not yet run in a game client**, so never write that it was.
+  (`GalleryWorks`); 0.16 adds six trades: the Fisher (`FishWork` + `FishingRules`, a fixed catch
+  table, Fishing Hut), the Rancher (`RanchWork`: shears, milks and gathers at the Kennel's pen, which
+  `PenWork` then leaves to it), the Miller and Mason (`WorkshopWork` over `TradeRecipes` batches with
+  reserves and caps; Mill, Mason's Yard), the Lamplighter (`LampWork` + `PathLighting` + `PathLights`,
+  lights beside laid path cells; Planning Hall) and the Porter (`PorterWork`: loose items and
+  `CarryRules.relieve` load takeovers; Hauler's Depot); `ColonyPaths` gains capped `laid` and `lit`
+  lists (0.16 is written but not yet built: run the nine cells, `ecjCheck` and the JUnit suite
+  before relying on it). Up to 0.15 verified by the nine-cell build, `ecjCheck` and the JUnit suite; **not yet run in a game client**, so never write that it was.
 - Targets **MC 1.20 through 26.3** (`mc_versions`) on **NeoForge (1.20.2+), MinecraftForge/Forge (all but 1.20.5), and
   Fabric** → **54 cells**, the same matrix as Neroland Core (old-version code lives in `//?` blocks and the rename list in
   `stonecutter.gradle.kts`; the source stays in the 26.x state).
@@ -163,7 +170,7 @@
 - Static analysis: `./gradlew :fabric:26.2:ecjCheck` (the VS Code Problems panel, via `tools/ecj.prefs`).
   The task only FAILS on errors.
 - Tests: `./gradlew :neoforge:26.2:test` runs the pure-JVM JUnit suite in `common/src/test/java`
-  (312 tests in 47 classes; also part of every `:neoforge:<mc>:build`). `common` is source-only, so
+  (330 tests in 50 classes; also part of every `:neoforge:<mc>:build`). `common` is source-only, so
   the NeoForge nodes own test execution. Model tests only: no server or client is started. Put the
   pure half of new logic where a test can reach it.
 - A Cowork agent sandbox cannot decompile Minecraft — run builds natively (or via the local gradle MCP)
@@ -207,6 +214,7 @@ za.co.neroland.nerocolonies
 │                                 ColonyRoles, ColonyPermissions, ColonyMembership, ColonyDefence,
 │                                 ColonyLife (side store), ColonyGallery + GalleryLayout/Court/Kit,
 │                                 Paths (pure A*) + PathWork + ColonyPaths (Neran-laid paths),
+│                                 PathLights (pure) + PathLighting (the Lamplighter's lights),
 │                                 WorkSites + PenRules (pure) + WorkSiteWork + ColonyWorkSites
 │                                 (work sites and animal pens), GalleryWorks (pure, the gallery's
 │                                 path and work-site exhibits)
@@ -216,10 +224,12 @@ za.co.neroland.nerocolonies
 ├── entity/                       ColonistEntity (the Neran), NeranStatus
 │   └── ai/                       DayCycle, WalkToGoal + the walk goals, WorkGoal, GuardTargetGoal,
 │                                 nav/ (NeranNavigation, TargetResolver, StuckDetector),
-│                                 profession/ProfessionBehaviours (the twelve behaviours),
+│                                 profession/ProfessionBehaviours (the eighteen behaviours),
 │                                 profession/SiteDressing (work-site fences, gates and lights),
 │                                 profession/PenWork (the Beastkeeper's pen), profession/GoodsWork
-│                                 + CarryRules (pure) (goods on foot to a box)
+│                                 + CarryRules (pure) (goods on foot to a box), profession/
+│                                 FishWork + FishingRules (pure), RanchWork, WorkshopWork (Miller,
+│                                 Mason), LampWork, PorterWork
 ├── client/                       client caches, screens, renderers
 ├── command/                      NeroColoniesCommands (the /nerocolonies tree, built once in
 │                                 common) + GalleryCommand

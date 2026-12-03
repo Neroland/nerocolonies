@@ -98,7 +98,8 @@ A pen belongs to the building its Beastkeepers work at (a Kennel or a Golem Forg
 whole the Beastkeepers fence it, and breed livestock where it stands as they always have. Once it is
 whole, a Beastkeeper with no guardian to heal does one of these per visit, in this order:
 
-1. **Gathers** what lies in the pen (eggs, wool, anything dropped) into colony storage.
+1. **Gathers** what lies in the pen (eggs, wool, anything dropped) into colony storage, unless a
+   Rancher works at the same building: then the gathering is the Rancher's.
 2. **Culls** (with `penCulling` on): when a kind is **over** the pen's cap, it kills one grown animal of
    that kind. Never a young one, never a named one, and never one of the last two grown animals of the
    kind. The drops are gathered on the next visits.
@@ -114,7 +115,22 @@ whole, a Beastkeeper with no guardian to heal does one of these per visit, in th
 
 A Beastkeeper works the pen from outside its fence; it never goes in. It leaves alone any tamed animal,
 any of the colony's guardian wolves and golems, any animal on a lead, any named animal and any animal
-being ridden. Shearing is not done.
+being ridden. The Beastkeeper does not shear; the Rancher does.
+
+### The Rancher
+
+A Kennel also opens one Rancher place. A Rancher works its building's pen once the ring is whole, from
+outside the fence like the Beastkeeper, and does one of these per visit, in this order:
+
+1. **Gathers** what lies in the pen, carrying it on foot to a Storage Crate or Colony Depot.
+2. **Shears** a grown sheep that has wool; the wool is gathered like any other drop.
+3. **Milks** one grown cow per round (every 30 seconds at most) when colony storage holds an empty
+   bucket: the bucket is taken from storage and a milk bucket put back.
+
+It leaves alone the same animals the Beastkeeper does, never fences, sites, herds, breeds or culls, and
+with no whole pen (or `animalPensEnabled` off) it stands its post. All three count as productive work.
+
+Loose items inside a pen are never picked up by a Porter; they are the pen's workers' to gather.
 
 Every one of these counts as productive work, so the colony tick's rolled Beastkeeper output (the odd
 bone) is skipped for a Beastkeeper that has done any of them lately, exactly as for the other gathering

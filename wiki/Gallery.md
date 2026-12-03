@@ -56,7 +56,9 @@ label: its name, its stage, category and level, and the trades it opens.
   **Chief's Planning Table**, each labelled;
 - **a stall for every trade** (up to 24), with one Neran of that trade holding its tool at a small
   work area: ripe wheat for the Farmer, trunks for the Forester, a wounded patient for the Medic, a
-  wounded guardian wolf for the Beastkeeper, a half-built site for the Builder;
+  wounded guardian wolf for the Beastkeeper, a half-built site for the Builder, a small pond for the
+  Fisher, a fenced sheep for the Rancher, a grindstone and hay for the Miller, a stonecutter and
+  cobblestone for the Mason, a short lit path for the Lamplighter and barrels for the Porter;
 - **the door house**: a Neran whose home is inside and whose workplace is outside, so it uses the
   door at dawn and dusk;
 - **the maze**: a workplace sealed behind glass at the end of a maze. The Neran walks the maze, fails
@@ -69,7 +71,8 @@ label: its name, its stage, category and level, and the trades it opens.
   [quarry](Work-Sites.md) cut a few layers into a stone mound (fenced, lit, with the gap by the top of
   its stair), a level-3 field (tilled, watered in the middle, sown, fenced and lit), a level-3
   [animal pen](Work-Sites.md#animal-pens) (a whole fence with its closed gate, lights, and a few cows,
-  sheep, pigs and chickens inside), and a strip each of trodden and paved [path](Paths.md). They show
+  sheep, pigs and chickens inside), a strip each of trodden and paved [path](Paths.md), and a lit path
+  with a fence-post lantern every eighth cell, as a Lamplighter sets them. They show
   how these look; nobody works them. The quarry stands on the floor, so nothing is dug into the ground
   below it.
 

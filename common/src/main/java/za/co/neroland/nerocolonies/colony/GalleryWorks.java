@@ -2,8 +2,9 @@ package za.co.neroland.nerocolonies.colony;
 
 /**
  * Where the gallery's <b>work-site and path exhibits</b> go: one row along the south of the court, west
- * to east, a level-3 quarry, a level-3 field, a level-3 animal pen, then a strip of trodden path and a
- * strip of paved path. Each site exhibit takes its full reserve (the level-3 area plus the fence rim),
+ * to east, a level-3 quarry, a level-3 field, a level-3 animal pen, then a strip of trodden path, a
+ * strip of paved path and a lit path (a Lamplighter's lights on its east side, every
+ * {@value PathLights#SPACING} cells, as {@link PathLights} spaces them). Each site exhibit takes its full reserve (the level-3 area plus the fence rim),
  * north edges lined up on the row's front.
  *
  * <p>Pure geometry: no world, no server. Coordinates are offsets from the gallery centre, X east and Z
@@ -83,9 +84,32 @@ final class GalleryWorks {
         return troddenX() + PATH_WIDTH + GAP;
     }
 
+    /** West edge of the lit path strip. */
+    static int litX() {
+        return pavedX() + PATH_WIDTH + GAP;
+    }
+
+    /** The column the lit path's lights stand in: just east of the strip, never on it. */
+    static int lampX() {
+        return litX() + PATH_WIDTH;
+    }
+
+    /** The rows (offsets from the row's north edge) of the lit path that carry a light. */
+    static java.util.List<Integer> lampRows() {
+        java.util.List<Integer> rows = new java.util.ArrayList<>();
+        java.util.List<int[]> lights = new java.util.ArrayList<>();
+        for (int oz = 0; oz < PATH_LENGTH; oz++) {
+            if (PathLights.needsLight(lampX() - 1, oz, lights)) {
+                rows.add(oz);
+                lights.add(new int[] {lampX(), oz});
+            }
+        }
+        return rows;
+    }
+
     /** The row's east edge. */
     static int east() {
-        return pavedX() + PATH_WIDTH - 1;
+        return lampX();
     }
 
     /** Offset of a level-3 active area inside its exhibit reserve (the fence rim). */

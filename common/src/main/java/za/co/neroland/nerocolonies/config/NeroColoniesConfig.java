@@ -436,6 +436,22 @@ public final class NeroColoniesConfig {
                     + "out of work). false puts every drop straight into colony storage, as before 0.15.0. "
                     + "With no crate or depot standing, or none reachable, goods go straight to storage.");
 
+    // --- Living colony: the 0.16.0 trades (server-authoritative) --------------------
+
+    public static final ConfigValue<Boolean> LAMPLIGHTER_ENABLED = SCHEMA.bool(
+            "lamplighterEnabled", true, true,
+            "Whether Lamplighters set lights beside the colony's laid paths: a fence post with a lantern "
+                    + "when storage holds both, else a torch, about every 8th path cell, never on the path "
+                    + "and never on a building, plot or work site. false keeps them at their post; lights "
+                    + "already set stay.");
+
+    public static final ConfigValue<Boolean> PORTER_ENABLED = SCHEMA.bool(
+            "porterEnabled", true, true,
+            "Whether Porters pick up loose items lying in the claim (not in a pen, not within 4 blocks of a "
+                    + "player, not dropped in the last 5 seconds) and carry them to the nearest Storage Crate "
+                    + "or Colony Depot, and take loads of 16 or more off Miners, Farmers and Foresters. false "
+                    + "keeps them at their post.");
+
     // --- Living colony: defence and gratitude (server-authoritative) -------------
 
     public static final ConfigValue<Boolean> GUARDS_ATTACK_ENEMY_PLAYERS = SCHEMA.bool(

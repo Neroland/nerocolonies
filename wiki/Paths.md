@@ -73,6 +73,27 @@ Builder laid a block — nobody is nearby, or the colony has no Builder yet — 
 
 A colony queues at most 4096 path cells at a time; a route waits until there is room for all of it.
 
+## Lighting
+
+A colony with a **Lamplighter** (a trade opened by the Planning Hall) lights its paths. The Lamplighter
+walks the path cells the colony itself laid and sets a light beside one of them whenever no light the
+colony set is within 8 blocks, so the lights end up roughly every eighth cell:
+
+- a **fence post with a lantern** on top (the fence in the colony style's look of spruce fence) when
+  colony storage holds a fence and a lantern, otherwise a **torch** on the ground;
+- every block comes **from colony storage**, one at a time; with nothing in store the Lamplighter waits
+  at its post;
+- the light goes on the side across the path first (east or west of a north-south path, north or south
+  of an east-west one), on the ground beside the path and never on a path, a queued path cell, a
+  building's ground or plot, a [work site](Work-Sites.md)'s reserve or the active building site;
+- the usual land rules hold: inside the claim, never a block in `nerocolonies:protected` or one with a
+  block entity, never where somebody stands, and plants in the way go to colony storage first.
+
+A light that is knocked down is set again. Paths you lay yourself are not lit; only cells the colony
+laid count. Lighting is not counted as productive work, so a Lamplighter also rolls its small fallback
+output (a torch now and then). `lamplighterEnabled` turns it off; with `pathsEnabled` off there is
+nothing to light.
+
 ## Walking faster
 
 A Neran standing on a block in `nerocolonies:paths` inside its own colony's claim walks
@@ -86,11 +107,13 @@ never saved: it is worked out afresh as the Neran walks.
 | `pathsEnabled` | `true` | Plan and lay paths at all. Paths already laid stay when it is turned off |
 | `pathCellsPerCycle` | `4` | Blocks the colony lays per cycle when no Builder did (0–32; 0 leaves it all to the Builders) |
 | `pathSpeedBonusPercent` | `20` | The Nerans' speed bonus on a path (0–50) |
+| `lamplighterEnabled` | `true` | Lamplighters light the laid paths. Lights already set stay when it is turned off |
 
 See [Config](Config.md) for every key.
 
 ## What is stored
 
-One store, `nerocolonies:paths`: which buildings have their route planned and which ground blocks are
-still to be laid or paved. Positions inside the colony's own claim only, nothing about any player. See
+One store, `nerocolonies:paths`: which buildings have their route planned, which ground blocks are
+still to be laid or paved, which cells the colony has laid (up to 4096) and where its lights stand (up
+to 1024). Positions inside the colony's own claim only, nothing about any player. See
 [Data storage](Data-Storage.md#6-the-path-store--nerocoloniespaths).

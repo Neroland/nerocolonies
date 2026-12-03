@@ -77,4 +77,36 @@ class ColonyPathsCodecTest {
         assertEquals(0, network.pendingRoom());
         assertFalse(network.addPending(new BlockPos(-1, 63, 0).asLong()));
     }
+
+    @Test
+    @DisplayName("The laid and lit lists (0.16.0) round-trip, cap on load, and an older row loads them empty")
+    void laidAndLit() {
+        ColonyPaths.Network network = new ColonyPaths.Network();
+        long laid = new BlockPos(2, 63, 2).asLong();
+        long light = new BlockPos(3, 64, 2).asLong();
+        network.addLaid(laid);
+        network.addLaid(laid);
+        assertTrue(network.addLit(light));
+        assertFalse(network.addLit(light), "a light is recorded once");
+        assertFalse(network.isEmpty());
+
+        ColonyPaths.Row row = network.toRow(COLONY);
+        JsonElement saved = ColonyPaths.Row.CODEC.encodeStart(JsonOps.INSTANCE, row).getOrThrow();
+        ColonyPaths.Network loaded = ColonyPaths.Network.fromRow(ColonyPaths.Row.CODEC.parse(JsonOps.INSTANCE, saved)
+                .getOrThrow());
+        assertEquals(List.of(laid), loaded.laid());
+        assertEquals(List.of(light), loaded.lit());
+
+        ColonyPaths.Row old = new ColonyPaths.Row(COLONY, List.of(), List.of(), List.of(), List.of(), 2);
+        assertTrue(old.laid().isEmpty());
+        assertTrue(old.lit().isEmpty());
+
+        List<Long> many = new ArrayList<>();
+        for (int i = 0; i < ColonyPaths.MAX_LIT + 5; i++) {
+            many.add(new BlockPos(i, 64, 0).asLong());
+        }
+        ColonyPaths.Network capped = ColonyPaths.Network.fromRow(new ColonyPaths.Row(COLONY, List.of(), List.of(),
+                List.of(), List.of(), 0, List.of(), many));
+        assertEquals(ColonyPaths.MAX_LIT, capped.lit().size());
+    }
 }

@@ -1,0 +1,126 @@
+{
+  "name": "blueprint.nerocolonies.mill",
+  "category": "farm",
+  "stage": "settled",
+  "priority": 48,
+  "max": 1,
+  "level": 1,
+  "unlocks": ["nerocolonies:miller"],
+  "capacity": {"housing": 0, "storage": 0, "jobs": 2},
+  "palette": {
+    "#": "minecraft:stone_bricks",
+    "*": "minecraft:lantern[hanging=false]",
+    "C": "minecraft:cobblestone",
+    "Y": "minecraft:hay_block[axis=y]",
+    "_": "minecraft:air",
+    "a": "minecraft:birch_planks",
+    "b": "minecraft:composter",
+    "c": "minecraft:dark_oak_log[axis=y]",
+    "d": "minecraft:dark_oak_log[axis=z]",
+    "g": "minecraft:glass_pane",
+    "h": "minecraft:dark_oak_stairs[facing=north,half=bottom]",
+    "i": "minecraft:dark_oak_stairs[facing=south,half=bottom]",
+    "j": "minecraft:grindstone[face=floor,facing=south]",
+    "k": "minecraft:oak_door[facing=south,half=lower,hinge=left,open=false]",
+    "l": "minecraft:oak_door[facing=south,half=upper,hinge=left,open=false]",
+    "m": "minecraft:white_wool",
+    "p": "minecraft:spruce_planks"
+  },
+  "layers": [
+    [
+      "CCCCCCCCC",
+      "C#######C",
+      "C#ppppp#C",
+      "C#ppppp#C",
+      "C#ppppp#C",
+      "C#ppppp#C",
+      "C#######C"
+    ],
+    [
+      ".........",
+      ".c#####c.",
+      ".#Y___b#.",
+      ".#__j__#.",
+      ".#____*#.",
+      ".#_____#.",
+      ".c##k##c."
+    ],
+    [
+      ".........",
+      ".cagagac.",
+      ".aY____a.",
+      ".g_____g.",
+      ".a_____a.",
+      ".a_____a.",
+      ".cgalagc."
+    ],
+    [
+      ".........",
+      ".caaaaac.",
+      ".a_____a.",
+      ".a_____a.",
+      ".a_____a.",
+      ".a_____a.",
+      ".caaaaac."
+    ],
+    [
+      "....m....",
+      ".caaaaac.",
+      ".a_____a.",
+      ".a_____a.",
+      ".a_____a.",
+      ".a_____a.",
+      ".caaaaac."
+    ],
+    [
+      "....m....",
+      "iiiiiiiii",
+      ".a_____a.",
+      ".a_____a.",
+      ".a_____a.",
+      ".a_____a.",
+      "hhhhhhhhh"
+    ],
+    [
+      "..mmdmm..",
+      ".........",
+      "iiiiiiiii",
+      ".a_____a.",
+      ".a_____a.",
+      "hhhhhhhhh",
+      "........."
+    ],
+    [
+      "....m....",
+      ".........",
+      ".........",
+      "iiiiiiiii",
+      "hhhhhhhhh",
+      ".........",
+      "........."
+    ],
+    [
+      "....m....",
+      ".........",
+      ".........",
+      ".........",
+      ".........",
+      ".........",
+      "........."
+    ]
+  ],
+  "materials": [
+    {"tag": "minecraft:planks", "count": 60},
+    {"item": "minecraft:stone_bricks", "count": 18},
+    {"item": "minecraft:cobblestone", "count": 10},
+    {"tag": "minecraft:logs", "count": 8},
+    {"item": "minecraft:white_wool", "count": 4},
+    {"item": "minecraft:glass", "count": 3},
+    {"item": "minecraft:composter", "count": 1},
+    {"item": "minecraft:grindstone", "count": 1},
+    {"item": "minecraft:hay_block", "count": 1},
+    {"item": "minecraft:lantern", "count": 1},
+    {"item": "minecraft:oak_door", "count": 1}
+  ],
+  "rotate": true
+}
