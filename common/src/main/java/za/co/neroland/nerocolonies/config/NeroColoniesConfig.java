@@ -399,6 +399,20 @@ public final class NeroColoniesConfig {
             "How much faster (percent) a Neran walks on a colony path inside its own claim. Never "
                     + "applies to players. 0 turns the bonus off.");
 
+    // --- Living colony: work sites (server-authoritative) ---------------------------
+
+    public static final ConfigValue<Boolean> WORK_SITES_ENABLED = SCHEMA.bool(
+            "workSitesEnabled", true, true,
+            "Whether a Mine Head's quarry and a farm's field are work sites that belong to the building: "
+                    + "saved, shared by everyone who works there, kept clear of other buildings and paths, "
+                    + "and widened as the building is upgraded. false gives each Miner and Farmer its own "
+                    + "pit or field for the session, as before 0.14.0; saved sites stay reserved.");
+
+    public static final ConfigValue<Boolean> WORK_SITE_DRESSING = SCHEMA.bool(
+            "workSiteDressing", true, true,
+            "Whether a work site's workers fence it (leaving a way in) and put lights on its corner posts, "
+                    + "using fences, lanterns or torches from colony storage, when they have nothing else to do.");
+
     // --- Living colony: defence and gratitude (server-authoritative) -------------
 
     public static final ConfigValue<Boolean> GUARDS_ATTACK_ENEMY_PLAYERS = SCHEMA.bool(

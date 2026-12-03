@@ -4,8 +4,8 @@ Everything NeroColonies saves about a player, where it lives, how long it stays,
 of it. The formal statement is [`../PRIVACY.md`](../PRIVACY.md); this page is the practical version.
 
 > **The short version:** two stores hold player-shaped data — a colony's owner UUID and its access
-> list in one, its Chief and Enemy lists in the other — and neither leaves the server as an id. Four
-> more stores hold items, buildings, counters and paths and no player data. An optional access log is off by
+> list in one, its Chief and Enemy lists in the other — and neither leaves the server as an id. Five
+> more stores hold items, buildings, counters, paths and work sites and no player data. An optional access log is off by
 > default. One erase request clears the lot, and every other Nero mod with it.
 
 ## The stores
@@ -133,7 +133,25 @@ The colony's [path network](Paths.md), keyed by colony id:
 itself plans to change; nobody's movements are recorded. It is forgotten with the colony, and the
 retention sweep drops a record whose colony has gone.
 
-### 7. The access log — optional, off by default
+### 7. The work-site store — `nerocolonies:work_sites`
+
+The colony's [work sites](Work-Sites.md), keyed by colony id. Up to 64 per colony, each with:
+
+| Field | What it is |
+| --- | --- |
+| kind | `quarry` or `field` |
+| building | the corner position of the building the site belongs to |
+| reserve | the ground set aside for the site: its corner and size |
+| level | the size in use, 1 to 3 |
+| dig progress | how far down the quarry's dig order the Miners are |
+| fence progress | how many fence posts and lights are done |
+| exhausted | whether the quarry is dug out at its biggest size |
+
+**Nothing player-shaped.** Every position is ground inside the colony's own claim that the colony
+itself works. It is forgotten with the colony, a site is dropped once its building is gone, and the
+retention sweep drops a record whose colony has gone.
+
+### 8. The access log — optional, off by default
 
 When `accessLogEnabled` is switched on (it is `false` out of the box), a colony records rows of
 exactly three things:

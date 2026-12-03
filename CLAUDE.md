@@ -17,7 +17,7 @@
   stay `*Colonist*`, so existing worlds and configs load. Never rename any of them.
 - Mod id: **`nerocolonies`** (matches the registry namespace + every loader manifest). Package root:
   `za.co.neroland.nerocolonies`. Author: **Neroland**.
-- Version: **0.13.0** (`mod_version`). 0.3 was the living-colony rework (stages, professions, 51 blueprints,
+- Version: **0.14.0** (`mod_version`). 0.3 was the living-colony rework (stages, professions, 51 blueprints,
   roles and defence, the Gratitude Cache, the Colony Planner, link schema 2, the gallery); 0.4 added
   NeroEconomy payouts; 0.5 ships the Colony Chronicle quest chapter, nine record gates, three new
   threshold channels and the two quest-hook rewards; 0.7 adds planetary colony types (`ColonyType`,
@@ -25,8 +25,10 @@
   six planetary profiles, the terraform claim policy and link schema 3; 0.8 adds the Storage Crate
   (storage lives in crates and depots), materials drawn as blocks are laid, eating from storage, four
   beacon module slots and real work for every trade; 0.13 adds Neran-laid paths (`Paths` A* router,
-  `PathWork`, the `ColonyPaths` side store, a speed bonus on `nerocolonies:paths`;
-  not yet built). Verified by the nine-cell build, `ecjCheck` and the JUnit suite; **not yet run in a game client**, so never write that it was.
+  `PathWork`, the `ColonyPaths` side store, a speed bonus on `nerocolonies:paths`); 0.14 adds
+  building-owned work sites (`WorkSites` geometry, `WorkSiteWork`, the `ColonyWorkSites` side store:
+  shared quarries and fields sized by the building's level, reserved ground, fences and lights from
+  storage; not yet built). Verified by the nine-cell build, `ecjCheck` and the JUnit suite; **not yet run in a game client**, so never write that it was.
 - Targets **MC 1.20 through 26.3** (`mc_versions`) on **NeoForge (1.20.2+), MinecraftForge/Forge (all but 1.20.5), and
   Fabric** → **54 cells**, the same matrix as Neroland Core (old-version code lives in `//?` blocks and the rename list in
   `stonecutter.gradle.kts`; the source stays in the 26.x state).
@@ -85,11 +87,11 @@
   seventeenth, `colonyType`, was the owner-approved exception (D10). Do not add more: new
   per-colony state goes in a side store, not on the record: `ColonyStores` (goods),
   `ColonyConstruction` (builds, finished structures, plans), `ColonyRoles` (Chiefs and Enemies),
-  `ColonyLife` (stage, counters, Gratitude Cache, prioritised need, sandbox flag) and `ColonyPaths`
-  (routed buildings, queued path cells). Every dissolve
+  `ColonyLife` (stage, counters, Gratitude Cache, prioritised need, sandbox flag), `ColonyPaths`
+  (routed buildings, queued path cells) and `ColonyWorkSites` (work sites). Every dissolve
   path, erasure under the `dissolve` policy included, must forget all of them at once:
-  `Construction.forget` drops the build record, the role lists, the life record and the path
-  network, and the goods
+  `Construction.forget` drops the build record, the role lists, the life record, the path
+  network and the work sites, and the goods
   go through `ColonyStores`.
 - **A Neran carries only this:** colony id, home, workstation and job, founder flag and arrival
   time, profession id and experience, a nine-slot carry inventory, child flag and birth time, and
@@ -100,7 +102,10 @@
   per cell), never a block in `nerocolonies:protected`, never a block entity, never into a cell a
   living entity occupies, and with every drop going to colony storage. Clearing touches only
   `nerocolonies:clearable`; the Miner breaks only `nerocolonies:quarryable` and never beside a fluid;
-  fields and quarries are never sited on the colony's buildings or the active site.
+  fields and quarries are never sited on the colony's buildings or the active site. A work site's
+  reserve is kept two blocks clear of buildings, plots, the active site and other reserves, and new
+  buildings, plots, hand placements and paths keep off it; dressing a site places only fences and
+  lights taken from storage, into air or clearable vegetation.
 - **Only Guards and guardian animals fight, and `ColonyDefence.isValidTarget` is the one rule:**
   hostile mobs (not creepers) and players on the colony's Enemy list, inside the claim plus
   `guardPursuitMargin`. Nothing else is ever targeted.
@@ -154,7 +159,7 @@
 - Static analysis: `./gradlew :fabric:26.2:ecjCheck` (the VS Code Problems panel, via `tools/ecj.prefs`).
   The task only FAILS on errors.
 - Tests: `./gradlew :neoforge:26.2:test` runs the pure-JVM JUnit suite in `common/src/test/java`
-  (179 tests in 22 classes; also part of every `:neoforge:<mc>:build`). `common` is source-only, so
+  (295 tests in 44 classes; also part of every `:neoforge:<mc>:build`). `common` is source-only, so
   the NeoForge nodes own test execution. Model tests only: no server or client is started. Put the
   pure half of new logic where a test can reach it.
 - A Cowork agent sandbox cannot decompile Minecraft — run builds natively (or via the local gradle MCP)
@@ -197,14 +202,16 @@ za.co.neroland.nerocolonies
 │                                 ColonyNeeds, Professions, ColonyPlanner, GratitudeCache,
 │                                 ColonyRoles, ColonyPermissions, ColonyMembership, ColonyDefence,
 │                                 ColonyLife (side store), ColonyGallery + GalleryLayout/Court/Kit,
-│                                 Paths (pure A*) + PathWork + ColonyPaths (Neran-laid paths)
+│                                 Paths (pure A*) + PathWork + ColonyPaths (Neran-laid paths),
+│                                 WorkSites (pure) + WorkSiteWork + ColonyWorkSites (work sites)
 ├── content/                      ColonyDefinitions + the six datapack record types + effects;
 │                                 Blueprint, BlockStateText, StructureNbt, ProfessionDefinition
 ├── registry/ block/ item/ menu/  registration, blocks and block entities, menus (via MenuOpener)
 ├── entity/                       ColonistEntity (the Neran), NeranStatus
 │   └── ai/                       DayCycle, WalkToGoal + the walk goals, WorkGoal, GuardTargetGoal,
 │                                 nav/ (NeranNavigation, TargetResolver, StuckDetector),
-│                                 profession/ProfessionBehaviours (the twelve behaviours)
+│                                 profession/ProfessionBehaviours (the twelve behaviours),
+│                                 profession/SiteDressing (work-site fences and lights)
 ├── client/                       client caches, screens, renderers
 ├── command/                      NeroColoniesCommands (the /nerocolonies tree, built once in
 │                                 common) + GalleryCommand

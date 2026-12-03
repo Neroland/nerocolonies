@@ -2,6 +2,8 @@ package za.co.neroland.nerocolonies.entity.ai.profession;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiPredicate;
 
 import net.minecraft.core.BlockPos;
@@ -20,20 +22,30 @@ import org.jetbrains.annotations.Nullable;
 
 import za.co.neroland.nerocolonies.colony.Colony;
 import za.co.neroland.nerocolonies.colony.ColonyStorage;
+import za.co.neroland.nerocolonies.colony.ColonyWorkSites;
 import za.co.neroland.nerocolonies.colony.Construction;
+import za.co.neroland.nerocolonies.colony.WorkSiteWork;
+import za.co.neroland.nerocolonies.colony.WorkSites;
 import za.co.neroland.nerocolonies.content.ProfessionDefinition;
 import za.co.neroland.nerocolonies.entity.ColonistEntity;
 
 /**
  * The Farmer: keeps a real field. It harvests ripe crops (around its workplace, which is where the
  * farm buildings keep their farmland, and in its own field) and replants them, sows bare farmland
- * from the colony's seeds, and lays out and keeps up a 9 x 9 field of its own near the workplace: a
- * water source in the middle when there is none, and grass or dirt tilled to farmland. Only the
- * harvest puts goods in storage, so only the harvest counts as productive work.
+ * from the colony's seeds, and lays out and keeps up a field near the workplace: a water source in the
+ * middle when there is none, and grass or dirt tilled to farmland. With work sites on (the default) the
+ * field is the building's: saved, shared by every Farmer who works there, reserved against other
+ * construction and paths, 9, 11 or 13 blocks square as the building goes from level 1 to 3, and fenced
+ * and lit by its Farmers when there is nothing else to do (see {@code colony/WorkSiteWork}). Without one
+ * it is a 9 x 9 field of the Neran's own for the session. Only the harvest puts goods in storage, so only
+ * the harvest counts as productive work.
  */
 final class FieldWork {
 
     private static final List<int[]> CELLS = WorkGeometry.fieldCells(WorkGeometry.FIELD_HALF);
+
+    /** Cells of the wider work-site fields by half-side (5 and 6; 4 is {@link #CELLS}), built once. */
+    private static final Map<Integer, List<int[]>> CELLS_BY_HALF = new ConcurrentHashMap<>();
 
     /** Field centres tried, nearest the workplace first, from just clear of it out to 14 blocks. */
     private static final List<int[]> SITES = WorkGeometry.ringOffsets(WorkGeometry.FIELD_HALF + 2, 14);
@@ -51,10 +63,32 @@ final class FieldWork {
         WorkMemory memory = neran.workMemory();
         int radius = profession.workRadius();
         long now = level.getGameTime();
-        BlockPos field = memory.field;
+
+        // The field: the building's work site when it has one, else this Neran's own for the session.
+        WorkSiteWork.Owner owner = WorkSiteWork.enabled(level, colony)
+                ? WorkSiteWork.ownerOf(level, colony, anchor) : null;
+        ColonyWorkSites.Site site = null;
+        BlockPos field;
+        int half = WorkGeometry.FIELD_HALF;
+        List<int[]> cells = CELLS;
+        if (owner != null) {
+            site = WorkSiteWork.siteFor(level, colony, WorkSites.FIELD, owner);
+            if (site == null) {
+                site = WorkSiteWork.search(level, colony, WorkSites.FIELD, owner, memory.siteSearch,
+                        candidate -> goodField(level, colony, WorkSiteWork.fieldCentre(candidate)));
+            }
+            if (site != null) {
+                WorkSiteWork.refresh(level, colony, site, owner);
+                half = site.activeSide() / 2;
+                cells = cellsFor(half);
+            }
+            field = site == null ? null : WorkSiteWork.fieldCentre(site);
+        } else {
+            field = memory.field;
+        }
 
         // 1. Harvest: the field first, then the farm buildings' farmland around the workplace.
-        BlockPos ripe = field == null ? null : scanField(level, colony, field, FieldWork::ripe);
+        BlockPos ripe = field == null ? null : scanField(level, colony, field, cells, FieldWork::ripe);
         if (ripe == null) {
             ripe = nearest(level, colony, anchor, radius, 1, 1, (pos, state) -> ripe(pos, state));
         }
@@ -71,7 +105,7 @@ final class FieldWork {
             BlockPos self = neran.blockPosition();
             BiPredicate<BlockPos, BlockState> bare = (pos, state) -> state.isAir() && !pos.equals(self)
                     && level.getBlockState(pos.below()).is(Blocks.FARMLAND);
-            BlockPos plot = field == null ? null : scanField(level, colony, field, bare);
+            BlockPos plot = field == null ? null : scanField(level, colony, field, cells, bare);
             if (plot == null) {
                 plot = nearest(level, colony, anchor, radius, 1, 1, bare);
             }
@@ -99,6 +133,20 @@ final class FieldWork {
         }
 
         // 3. Keep up the field.
+        if (owner != null) {
+            if (site == null || field == null) {
+                return WorkSupport.atPost(neran, anchor, radius);
+            }
+            Boolean kept = keepUp(level, neran, colony, field, half, cells, memory);
+            if (kept != null) {
+                return kept;
+            }
+            // Nothing to water or till this call: a stroke of fencing, if the site wants any.
+            if (SiteDressing.dress(level, neran, colony, site, owner)) {
+                return true;
+            }
+            return WorkSupport.atPost(neran, field, half + 3) || WorkSupport.atPost(neran, anchor, radius);
+        }
         if (field == null || WorkSupport.builtUp(level, colony, field, 0)) {
             memory.field = null;
             if (now >= memory.fieldRetryAt) {
@@ -106,7 +154,22 @@ final class FieldWork {
             }
             return WorkSupport.atPost(neran, anchor, radius);
         }
-        if (!hydrated(level, field)) {
+        Boolean kept = keepUp(level, neran, colony, field, WorkGeometry.FIELD_HALF, CELLS, memory);
+        if (kept != null) {
+            return kept;
+        }
+        return WorkSupport.atPost(neran, field, WorkGeometry.FIELD_HALF + 3)
+                || WorkSupport.atPost(neran, anchor, radius);
+    }
+
+    /**
+     * Waters the field's centre when it has no water, else tills its next cell. Returns the call's result
+     * when there was something to do (false while walking there), or null when the field needs nothing.
+     */
+    @Nullable
+    private static Boolean keepUp(ServerLevel level, ColonistEntity neran, Colony colony, BlockPos field, int half,
+            List<int[]> cells, WorkMemory memory) {
+        if (!hydrated(level, field, half)) {
             BlockPos water = field;
             if (mayWater(level, colony, water)) {
                 if (!WorkSupport.reach(neran, water)) {
@@ -118,7 +181,7 @@ final class FieldWork {
                 return true;
             }
         }
-        BlockPos till = nextTillable(level, colony, field, memory);
+        BlockPos till = nextTillable(level, colony, field, cells, memory);
         if (till != null) {
             if (!WorkSupport.reach(neran, till.above())) {
                 return false;
@@ -131,8 +194,13 @@ final class FieldWork {
             level.setBlock(till, Blocks.FARMLAND.defaultBlockState(), Block.UPDATE_ALL);
             return true;
         }
-        return WorkSupport.atPost(neran, field, WorkGeometry.FIELD_HALF + 3)
-                || WorkSupport.atPost(neran, anchor, radius);
+        return null;
+    }
+
+    /** The cells of a field of half-side {@code half}. */
+    private static List<int[]> cellsFor(int half) {
+        return half == WorkGeometry.FIELD_HALF ? CELLS
+                : CELLS_BY_HALF.computeIfAbsent(half, WorkGeometry::fieldCells);
     }
 
     // --- harvest and sow --------------------------------------------------------
@@ -219,9 +287,9 @@ final class FieldWork {
 
     /** The first field cell (crop level) matching {@code test}, or null. */
     @Nullable
-    private static BlockPos scanField(ServerLevel level, Colony colony, BlockPos centre,
+    private static BlockPos scanField(ServerLevel level, Colony colony, BlockPos centre, List<int[]> cells,
             BiPredicate<BlockPos, BlockState> test) {
-        for (int[] cell : CELLS) {
+        for (int[] cell : cells) {
             BlockPos pos = centre.offset(cell[0], 1, cell[1]);
             if (WorkSupport.inClaim(level, colony, pos) && test.test(pos, level.getBlockState(pos))) {
                 return pos;
@@ -231,8 +299,7 @@ final class FieldWork {
     }
 
     /** Whether water lies within hydration range of the field's cells (at ground level). */
-    private static boolean hydrated(ServerLevel level, BlockPos centre) {
-        int half = WorkGeometry.FIELD_HALF;
+    private static boolean hydrated(ServerLevel level, BlockPos centre, int half) {
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
         for (int dx = -half; dx <= half; dx++) {
             for (int dz = -half; dz <= half; dz++) {
@@ -269,11 +336,12 @@ final class FieldWork {
 
     /** The next ground cell of the field to till, sweeping on from where the last one was. */
     @Nullable
-    private static BlockPos nextTillable(ServerLevel level, Colony colony, BlockPos centre, WorkMemory memory) {
-        int size = CELLS.size();
+    private static BlockPos nextTillable(ServerLevel level, Colony colony, BlockPos centre, List<int[]> cells,
+            WorkMemory memory) {
+        int size = cells.size();
         for (int i = 0; i < size; i++) {
             int index = (memory.fieldCellCursor + i) % size;
-            int[] cell = CELLS.get(index);
+            int[] cell = cells.get(index);
             BlockPos ground = centre.offset(cell[0], 0, cell[1]);
             if (!WorkSupport.inClaim(level, colony, ground) || !WorkSupport.inClaim(level, colony, ground.above())) {
                 continue;

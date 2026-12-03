@@ -64,6 +64,7 @@ spot with the first level's footprint alone.
 | Roughly level ground | The ground under the footprint may vary by at most two blocks. Trees, plants and snow layers are ignored when measuring |
 | Near the beacon's level | The lowest ground under the footprint must be within 4 blocks below and 4 above the beacon |
 | A street around every building | At least 2 blocks between its footprint and any building the colony has finished. A new building may be sited over a [path](Paths.md) that is not laid yet; those path cells are dropped and the route is not laid there |
+| Clear of work sites | At least 2 blocks between its footprint (or plot) and every quarry's or field's reserve (see [Work sites](Work-Sites.md)). This holds for hand-placed buildings and for a plot claimed around a standing building too |
 | Nothing of yours in the way | Every cell that will receive a block must hold something replaceable (air, grass, water) or something the colony may clear |
 | Solid ground underneath | No part of the bottom layer may hang over a gap |
 
@@ -205,6 +206,10 @@ back and the sides. Working blocks such as the Farm Station stay on the same spo
   simply stays at its current level.
 - The plot is recorded with the building, and the one under construction keeps its plot with the
   build. Both are colony data; neither holds anything about a player.
+- A building's [work site](Work-Sites.md) (a Mine Head's quarry, a farm's field) is sited clear of the
+  building's plot, or of the plot it will need when it has none yet, so the site never stops the
+  building growing. Upgrading the building widens its site too: a quarry from 5 × 5 to 7 × 7 to 9 × 9,
+  a field from 9 × 9 to 11 × 11 to 13 × 13.
 
 A hand-placed building gets the same treatment: the planner reserves the plot when it fits and
 otherwise accepts the building on its own footprint. Leave room around it if you want it to grow.

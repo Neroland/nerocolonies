@@ -1,6 +1,8 @@
 package za.co.neroland.nerocolonies.entity.ai.profession;
 
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -15,12 +17,19 @@ import org.jetbrains.annotations.Nullable;
 import za.co.neroland.nerocolonies.NeroColoniesCommon;
 import za.co.neroland.nerocolonies.colony.Colony;
 import za.co.neroland.nerocolonies.colony.ColonyLife;
+import za.co.neroland.nerocolonies.colony.ColonyWorkSites;
 import za.co.neroland.nerocolonies.colony.Construction;
+import za.co.neroland.nerocolonies.colony.WorkSiteWork;
+import za.co.neroland.nerocolonies.colony.WorkSites;
 import za.co.neroland.nerocolonies.content.ProfessionDefinition;
 import za.co.neroland.nerocolonies.entity.ColonistEntity;
 
 /**
- * The Miner: digs a real quarry near its workplace. The pit is 5 x 5 and up to 16 deep, dug a layer
+ * The Miner: digs a real quarry near its workplace. With work sites on (the default), the quarry is the
+ * building's: saved, shared by every Miner who works there, reserved against other construction and paths,
+ * 5, 7 or 9 blocks square as the building goes from level 1 to 3, and fenced and lit by its Miners when
+ * they have nothing to dig (see {@code colony/WorkSiteWork}). Without one, the pit is the Neran's own for
+ * the session. The level-1 pit is 5 x 5 and every pit is up to 16 deep, dug a layer
  * at a time from the top; its rim is left as a spiral stair one step deeper per cell, so the Miner
  * walks down to the face and back out. Only blocks in {@code nerocolonies:quarryable} (stone, ores,
  * dirt, gravel, sand and the like) are broken; never a protected block, never a block entity, and
@@ -36,6 +45,9 @@ final class QuarryWork {
     private static final int SIDE = WorkGeometry.QUARRY_SIDE;
     private static final int DEPTH = WorkGeometry.QUARRY_DEPTH;
     private static final List<int[]> ORDER = WorkGeometry.quarryOrder(SIDE, DEPTH);
+
+    /** Dig orders of work-site pits by side (7 and 9; 5 is {@link #ORDER}), built once. */
+    private static final Map<Integer, List<int[]>> ORDERS = new ConcurrentHashMap<>();
 
     /** Pit centres tried, nearest the workplace first. */
     // Nearest first, the pit's edge two blocks from the workplace: the Miner digs beside its station.
@@ -54,6 +66,93 @@ final class QuarryWork {
 
     static boolean work(ServerLevel level, ColonistEntity neran, Colony colony, ProfessionDefinition profession,
             BlockPos anchor) {
+        if (WorkSiteWork.enabled(level, colony)) {
+            WorkSiteWork.Owner owner = WorkSiteWork.ownerOf(level, colony, anchor);
+            if (owner != null) {
+                return workSite(level, neran, colony, profession, anchor, owner);
+            }
+        }
+        return workAlone(level, neran, colony, profession, anchor);
+    }
+
+    /**
+     * The Miner at a building with a work site: the building's one quarry, saved and shared by every Miner
+     * who works there. Two Miners advance the same cursor; a cell is only passed once it is dug (or cannot
+     * be), so on the server thread they never both take the same block.
+     */
+    private static boolean workSite(ServerLevel level, ColonistEntity neran, Colony colony,
+            ProfessionDefinition profession, BlockPos anchor, WorkSiteWork.Owner owner) {
+        WorkMemory memory = neran.workMemory();
+        long now = level.getGameTime();
+        ColonyWorkSites.Site site = WorkSiteWork.siteFor(level, colony, WorkSites.QUARRY, owner);
+        if (site == null) {
+            site = WorkSiteWork.search(level, colony, WorkSites.QUARRY, owner, memory.siteSearch,
+                    candidate -> goodSite(level, colony, WorkSiteWork.activeCorner(candidate)));
+            if (site == null) {
+                return WorkSupport.atPost(neran, anchor, profession.workRadius());
+            }
+        }
+        WorkSiteWork.refresh(level, colony, site, owner);
+        if (!site.exhausted()) {
+            ColonyWorkSites store = ColonyWorkSites.get(level.getServer());
+            BlockPos quarry = WorkSiteWork.activeCorner(site);
+            List<int[]> order = orderFor(site.activeSide());
+            int start = site.cursor();
+            for (int n = 0; n < CELLS_PER_CALL && site.cursor() < order.size(); n++) {
+                int[] cell = order.get(site.cursor());
+                BlockPos pos = quarry.offset(cell[0], -cell[1], cell[2]);
+                BlockState state = level.getBlockState(pos);
+                if (!diggable(level, colony, pos, state)) {
+                    site.setCursor(site.cursor() + 1);
+                    continue;
+                }
+                if (neran.blockPosition().distSqr(pos) > DIG_REACH_SQR) {
+                    if (++memory.stall > MAX_STALL) {
+                        memory.stall = 0;
+                        site.setCursor(site.cursor() + 1); // cannot get at it; leave it standing
+                        store.touch();
+                        return false;
+                    }
+                    if (site.cursor() != start) {
+                        store.touch();
+                    }
+                    WorkSupport.reach(neran, pos.above(), 0.0D);
+                    return false;
+                }
+                memory.stall = 0;
+                WorkSupport.strike(neran, pos);
+                Construction.breakToStorage(level, colony, pos, state);
+                site.setCursor(site.cursor() + 1);
+                store.touch();
+                memory.markProductive(now);
+                return true;
+            }
+            if (site.cursor() != start) {
+                store.touch();
+            }
+            if (site.cursor() >= order.size() && site.level() >= site.maxLevel()) {
+                site.setExhausted(true); // dug out: the Miner stands its post, the colony tick carries on
+                store.touch();
+            }
+        }
+        // Nothing to dig this call: a stroke of fencing, if the site wants any.
+        if (SiteDressing.dress(level, neran, colony, site, owner)) {
+            return true;
+        }
+        return WorkSupport.atPost(neran, anchor, profession.workRadius());
+    }
+
+    /** The dig order of a pit of {@code side}. */
+    private static List<int[]> orderFor(int side) {
+        return side == SIDE ? ORDER : ORDERS.computeIfAbsent(side, key -> WorkGeometry.quarryOrder(key, DEPTH));
+    }
+
+    /**
+     * The Miner without a work site (the feature off, the gallery sandbox, or a workplace that is not in a
+     * building): its own pit for the session, remembered only in its {@link WorkMemory}, as before 0.14.0.
+     */
+    private static boolean workAlone(ServerLevel level, ColonistEntity neran, Colony colony,
+            ProfessionDefinition profession, BlockPos anchor) {
         WorkMemory memory = neran.workMemory();
         long now = level.getGameTime();
         BlockPos quarry = memory.quarry;

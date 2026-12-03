@@ -7,6 +7,42 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-03
+
+### Added
+
+- Work sites. A Mine Head's quarry and a farm's field now belong to the building rather than to one
+  Neran: the site is saved, so it is still there after a restart, and every Miner or Farmer who works
+  at that building works the same pit or field. Two Miners at one Mine Head dig one quarry together.
+- A site is found the first time a worker needs one, nearest its building first, with the same ground
+  checks as before. Its reserve, the ground set aside for it, is sized for the building's top level
+  plus a one-block rim (11 x 11 for a quarry, 15 x 15 for a field), lies inside the claim and stays
+  clear of every building, every plot a building will need, the active construction site and every
+  other site. Where no full reserve fits, a smaller one (the level-1 area and its rim) is used; such a
+  site works but never grows.
+- Sites grow with their building: a quarry is 5, 7 or 9 blocks square (always 16 deep) and a field 9,
+  11 or 13 square as the building goes from level 1 to 3. A site never shrinks.
+- Fences and lights. When they have nothing to dig, harvest, sow or till, a site's workers fence it
+  with the colony style's look of spruce fence, leave a one-block way in, and put a lantern (or a torch)
+  on each corner post, one block at a time from colony storage. With none in store the cell waits.
+  When a site widens, the old fence goes back to storage and a new one is laid around the bigger area.
+  Fencing is not counted as productive work.
+- A quarry dug out at its biggest size is marked exhausted; its Miners stand their post and the
+  colony's fallback production carries on.
+- Config keys `workSitesEnabled` and `workSiteDressing`.
+- The `nerocolonies:work_sites` saved data: per colony, up to 64 sites with their kind, building,
+  reserve, level, dig and fence progress. Positions inside the colony's own claim only, no player
+  data; forgotten when the colony dissolves and pruned with it. A site whose building is gone is
+  dropped (the pit or field stays in the world).
+- Wiki page: Work sites.
+
+### Changed
+
+- New buildings, plots and hand-placed plans keep the usual two-block street gap from a work site, and
+  paths no longer run through one (they may run beside it).
+- Miners and Farmers no longer pick a fresh pit or field each session. With `workSitesEnabled=false`,
+  or at a workplace that is not inside a building, they still do, as before.
+
 ## [0.13.0] - 2026-12-03
 
 ### Added

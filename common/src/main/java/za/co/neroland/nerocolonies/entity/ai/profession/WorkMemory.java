@@ -10,6 +10,7 @@ import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
 
 import za.co.neroland.nerocolonies.colony.WorkAccounting;
+import za.co.neroland.nerocolonies.colony.WorkSiteWork;
 
 /**
  * What one Neran remembers about its work for this session: where its field or quarry is, which tree
@@ -56,6 +57,14 @@ public final class WorkMemory {
     int quarrySearchCursor;
     long quarryRetryAt;
     final List<BlockPos> finishedQuarries = new ArrayList<>();
+
+    /**
+     * Miner and Farmer with work sites on: where this Neran's search for its building's site has got to,
+     * and how many calls it has waited on a fence cell somebody stands in. The site itself is the
+     * building's and is saved ({@code colony/ColonyWorkSites}); only these cursors are session state.
+     */
+    final WorkSiteWork.Search siteSearch = new WorkSiteWork.Search();
+    int dressStall;
 
     /** Forester: the logs of the tree being felled, its trunk base cells, and the search cursor. */
     final List<BlockPos> tree = new ArrayList<>();
@@ -107,6 +116,8 @@ public final class WorkMemory {
         this.quarrySearchCursor = 0;
         this.quarryRetryAt = 0L;
         this.finishedQuarries.clear();
+        this.siteSearch.reset();
+        this.dressStall = 0;
         this.tree.clear();
         this.stumps.clear();
         this.treeSapling = null;

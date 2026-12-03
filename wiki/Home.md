@@ -51,6 +51,8 @@ Minecraft 1.20.5 on NeoForge requires loader 20.5.21-beta.
   the needs list.
 - [Paths](Paths.md) — the walking routes a colony plans from its buildings to the beacon, the
   trodden and paved grades, and the Nerans' speed on them.
+- [Work sites](Work-Sites.md) — the quarries and fields that belong to a building, how they grow with
+  it, the ground kept clear for them, and their fences and lights.
 - [Roles and defence](Roles-and-Defence.md) — Owner, Chief, Ally and Enemy, who may do what, guards
   and guardian animals, and the retribution rule.
 - [Gratitude cache](Gratitude-Cache.md) — the colony's gifts to its owner.

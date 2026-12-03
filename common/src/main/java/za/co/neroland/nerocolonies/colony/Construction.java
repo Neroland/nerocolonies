@@ -657,15 +657,33 @@ public final class Construction {
         ColonyStorageBlocks.get(server).forget(colonyId);
         ColonyPaths.get(server).forget(colonyId);
         PathWork.forget(colonyId);
+        ColonyWorkSites.get(server).forget(colonyId);
+        WorkSiteWork.forget(colonyId);
         HAND_WORK.remove(colonyId);
     }
 
     /**
      * The ground every finished structure of this colony stands on (its plot when it has one, else its
-     * footprint), plus the active site's (its plot, else its footprint), in world axes. Paths keep off
-     * all of it.
+     * footprint), plus the active site's (its plot, else its footprint), plus every work-site reserve, in
+     * world axes. Paths keep off all of it.
      */
     static List<ColonyConstruction.PlotRect> groundAreas(MinecraftServer server, UUID colonyId) {
+        List<ColonyConstruction.PlotRect> reserves = WorkSiteWork.reserves(server, colonyId);
+        List<ColonyConstruction.PlotRect> buildings = buildingAreas(server, colonyId);
+        if (reserves.isEmpty()) {
+            return buildings;
+        }
+        List<ColonyConstruction.PlotRect> out = new java.util.ArrayList<>(buildings);
+        out.addAll(reserves);
+        return out;
+    }
+
+    /**
+     * The ground every finished structure of this colony stands on (its plot when it has one, else its
+     * footprint), plus the active site's (its plot, else its footprint), in world axes. Work sites keep
+     * off all of it.
+     */
+    static List<ColonyConstruction.PlotRect> buildingAreas(MinecraftServer server, UUID colonyId) {
         ColonyConstruction.Plan plan = planOf(server, colonyId);
         if (plan == null) {
             return List.of();
@@ -1191,7 +1209,7 @@ public final class Construction {
             int sizeZ, int skip) {
         ColonyConstruction.Plan plan = planOf(server, colony.colonyId());
         if (plan == null) {
-            return false;
+            return WorkSiteWork.overlapsReserve(server, colony.colonyId(), x, z, sizeX, sizeZ, SITE_GAP);
         }
         List<ColonyConstruction.Structure> structures = plan.structures();
         for (int i = 0; i < structures.size(); i++) {
@@ -1208,7 +1226,8 @@ public final class Construction {
                 return true;
             }
         }
-        return false;
+        // Work sites (quarries and fields) keep the same street gap as buildings.
+        return WorkSiteWork.overlapsReserve(server, colony.colonyId(), x, z, sizeX, sizeZ, SITE_GAP);
     }
 
     /** Whether the colony may break this block to make room: natural, unprotected, no block entity. */

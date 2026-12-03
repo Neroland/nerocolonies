@@ -15,6 +15,7 @@ import za.co.neroland.nerocolonies.colony.ColonyPaths;
 import za.co.neroland.nerocolonies.colony.ColonyRoles;
 import za.co.neroland.nerocolonies.colony.ColonyState;
 import za.co.neroland.nerocolonies.colony.ColonyStores;
+import za.co.neroland.nerocolonies.colony.ColonyWorkSites;
 import za.co.neroland.nerocolonies.config.NeroColoniesConfig;
 
 /**
@@ -129,6 +130,8 @@ public final class NeroColoniesData {
                     ColonyLife.NAME);
             SavedDataRecovery.backupNow(overworld, ColonyPaths.TYPE, ColonyPaths.get(server),
                     ColonyPaths.NAME);
+            SavedDataRecovery.backupNow(overworld, ColonyWorkSites.TYPE, ColonyWorkSites.get(server),
+                    ColonyWorkSites.NAME);
         }
     }
 }

@@ -240,13 +240,13 @@ full), and every block it changes follows the colony's land rules:
   furnaces, machines);
 - never into a cell where somebody is standing;
 - fields and quarries are never laid out on or beside the colony's own buildings or the building
-  site.
+  site; at a building, they are that building's [work site](Work-Sites.md).
 
 | Trade | What it does |
 | --- | --- |
-| Farmer | Harvests ripe crops and replants them, around its workplace (the farm buildings' farmland) and in its own field. Lays out a 9 × 9 field on flat grass or dirt near the workplace, puts a water source in the middle if there is no water in it, tills it to farmland and sows it from the colony's wheat seeds, carrots, potatoes and beetroot seeds. With no seed in storage it cuts wild grass for some. Every few strokes it breeds livestock near its workplace, like a Beastkeeper |
+| Farmer | Harvests ripe crops and replants them, around its workplace (the farm buildings' farmland) and in its building's field. Lays out the field (9 × 9, growing to 11 × 11 and 13 × 13 as the building is upgraded) on flat grass or dirt near the building, puts a water source in the middle if there is no water in it, tills it to farmland and sows it from the colony's wheat seeds, carrots, potatoes and beetroot seeds. With no seed in storage it cuts wild grass for some. Every few strokes it breeds livestock near its workplace, like a Beastkeeper |
 | Forester | Walks to the nearest tree in the claim (up to 20 blocks from its workplace), fells the whole tree one log at a time, replants a sapling of the same kind from storage where the trunk stood, and gathers the saplings, sticks and apples the leaves drop |
-| Miner | Digs a 5 × 5 quarry beside its workplace (from two blocks out), a layer at a time, up to 16 blocks deep. The rim is left as a spiral stair so it can walk down and back out |
+| Miner | Digs its building's quarry beside the building, a layer at a time, up to 16 blocks deep: 5 × 5, growing to 7 × 7 and 9 × 9 as the building is upgraded. The rim is left as a spiral stair so it can walk down and back out |
 | Builder | Stands at the building site and works the block being laid next. Builders near the site speed the build (see below). With nothing under construction it lays the colony's [paths](Paths.md), one block per stroke |
 | Hauler | Carries food from colony storage to the beacon's food supply slots when the colony's rations are short, and takes stored tools to Nerans who lack them |
 | Cook | Cooks raw meat, fish, potatoes and kelp from colony storage, and bakes bread from three wheat. With nothing to cook it carries food to the beacon like a Hauler |
@@ -261,17 +261,24 @@ Details that matter:
 
 - **Fields.** A field is taken only where at least 60% of its cells are grass, dirt or farmland with
   nothing but air or plants above them. The water goes in only where it cannot spill: solid ground
-  below and on all four sides. A Farmer keeps 16 carrots and 16 potatoes back from the Cook and the
-  Hauler as seed.
+  below and on all four sides. A field has one water source, in the middle, at every size, so on the
+  wider fields the outer rows are not kept moist by it. A Farmer keeps 16 carrots and 16 potatoes back
+  from the Cook and the Hauler as seed.
 - **Trees.** A tree is at most 64 connected logs standing on dirt with natural leaves on it. Logs with
   only player-placed leaves, or a mass of more than 64 logs, are someone's build and are left alone,
   as are logs inside the colony's own buildings or the building site. Keep log builds of your own out
   of the claim, give them placed leaves, or add their blocks to `nerocolonies:protected`.
-- **Quarries.** A quarry is sited 5 to 16 blocks from the Miner's workplace, where at least 60% of its
-  top layer is quarryable. A Miner breaks only blocks in the `nerocolonies:quarryable` tag (stone,
-  deepslate, netherrack and the like, ores, dirt, sand, gravel, clay; a datapack can change it) and
-  never a block with water or lava in or beside it. A finished quarry is left as it is, and the Miner
-  starts another. A quarry is an open pit: mind the edge.
+- **Quarries.** A quarry is sited near its building, where at least 60% of its top layer is quarryable.
+  A Miner breaks only blocks in the `nerocolonies:quarryable` tag (stone, deepslate, netherrack and the
+  like, ores, dirt, sand, gravel, clay; a datapack can change it) and never a block with water or lava
+  in or beside it. A quarry dug out at its biggest size is left as it is and marked exhausted: its
+  Miners stand their post and the colony's fallback production carries on. A quarry is an open pit:
+  mind the edge (its Miners fence it when they have the fences).
+- **Work sites.** A building's quarry or field is saved and shared by everyone who works there, and
+  its workers fence and light it when they have nothing else to do. See [Work sites](Work-Sites.md).
+  With `workSitesEnabled` off, or at a workplace that is not inside a building, each Miner and Farmer
+  keeps a pit or field of its own for the session instead, and a Miner whose pit is finished starts
+  another.
 - **Carrying.** A Hauler or Cook takes goods out of colony storage exactly as they are and puts them
   into the beacon's supply slots or the other Neran's inventory. Anything it cannot deliver goes back
   to colony storage; nothing is lost and nothing is copied.

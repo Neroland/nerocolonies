@@ -40,6 +40,7 @@ A path block is only ever laid where all of these hold:
 | --- | --- |
 | Inside the claim | And in a loaded chunk |
 | Off the buildings | Never on a building's ground (its plot, or its footprint) or on the site under construction |
+| Off the work sites | Never through a quarry's or field's reserve (see [Work sites](Work-Sites.md)). A path may run right beside one |
 | Natural ground | The ground block is in the tag `nerocolonies:path_ground` (grass, dirt, sand, gravel, stone and the like, plus Nerospace planet ground when Nerospace is installed), or is already a path |
 | Nothing of yours | Never a block in `nerocolonies:protected`, never a block with a block entity |
 | Dry | No water or other fluid in the ground block or just above it |
@@ -47,7 +48,7 @@ A path block is only ever laid where all of these hold:
 
 Plants in the way are cleared into colony storage as the block is laid. Every rule is checked again just
 before a block is laid; a queued cell that no longer passes them (a building was sited there, say) is
-simply dropped.
+simply dropped. The same goes for a queued cell on ground that has since become a work site.
 
 ## What gets laid
 

@@ -135,6 +135,15 @@ See [Paths](Paths.md).
 | `pathCellsPerCycle` | integer | `4` | 0–32 | yes | Path cells the colony lays per colony cycle when no Builder laid one during that cycle. `0` leaves all path laying to the Builders. |
 | `pathSpeedBonusPercent` | integer | `20` | 0–50 | yes | How much faster, in percent, a Neran walks on a colony path inside its own claim. Never applies to players. `0` turns the bonus off. |
 
+## Work sites
+
+See [Work sites](Work-Sites.md).
+
+| Key | Type | Default | Range | Server-authoritative | Purpose |
+| --- | --- | --- | --- | --- | --- |
+| `workSitesEnabled` | boolean | `true` | — | yes | Whether Miners and Farmers who work at a building share one quarry or field that belongs to it, sized by the building's level and kept clear of other construction and paths. `false` sends them back to the old one-worker sites; recorded sites stay recorded. |
+| `workSiteDressing` | boolean | `true` | — | yes | Whether a site's own workers fence it and light its corners with fences, lanterns and torches from colony storage, when they have nothing else to do there. |
+
 ## Defence, the cache and names
 
 | Key | Type | Default | Range | Server-authoritative | Purpose |
