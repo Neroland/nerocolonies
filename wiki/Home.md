@@ -45,6 +45,8 @@ Minecraft 1.20.5 on NeoForge requires loader 20.5.21-beta.
   doors and stuck recovery, and the twelve trades.
 - [Buildings](Buildings.md) — how a colony chooses and places buildings, the Colony Planner,
   upgrades, land clearing, and a reference table of every shipped building.
+- [Colony styles](Colony-Styles.md) — choosing how a colony's buildings look, and making your own
+  style from a structure block save.
 - [Construction](Construction.md) — founders, the build loop, supplied versus fabricated builds, and
   the needs list.
 - [Roles and defence](Roles-and-Defence.md) — Owner, Chief, Ally and Enemy, who may do what, guards
@@ -77,6 +79,8 @@ Minecraft 1.20.5 on NeoForge requires loader 20.5.21-beta.
 
 - [Content format](Content-Format.md) — the datapack JSON schemas for jobs, research, housing,
   exports, blueprints and professions, with worked examples, and what happens to bad content.
+- [Colony styles](Colony-Styles.md#making-a-style-step-by-step) — a tutorial for building-style
+  packs.
 - [Link module](Link-Module.md) — what a Neroland companion app can see and do.
 - [NeroQuests integration](NeroQuests-Integration.md) — the Colony Chronicle quest chapter, the
   record gates and threshold channels behind it, and the two rewards a quest can send to a colony.

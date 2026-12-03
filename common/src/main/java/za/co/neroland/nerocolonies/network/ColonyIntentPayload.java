@@ -77,7 +77,13 @@ public record ColonyIntentPayload(int op, BlockPos pos, String argument) impleme
      */
     public static final int OP_DELIVER = 10;
 
-    private static final int OP_COUNT = 11;
+    /**
+     * Choose the building style the colony builds new buildings in. {@link #argument} is a style id
+     * from the snapshot's list, or {@code nerocolonies:standard}. Owner or Chief; checked on the server.
+     */
+    public static final int OP_SET_STYLE = 11;
+
+    private static final int OP_COUNT = 12;
 
     /** A generous cap on the one free-text field — a player name or an id, never a sentence. */
     public static final int MAX_ARGUMENT_CHARS = 256;
@@ -156,6 +162,10 @@ public record ColonyIntentPayload(int op, BlockPos pos, String argument) impleme
 
     public static ColonyIntentPayload deliver(BlockPos pos) {
         return new ColonyIntentPayload(OP_DELIVER, pos, "");
+    }
+
+    public static ColonyIntentPayload setStyle(BlockPos pos, String styleId) {
+        return new ColonyIntentPayload(OP_SET_STYLE, pos, styleId);
     }
 
     public static ColonyIntentPayload cacheShare(BlockPos pos, boolean shared) {

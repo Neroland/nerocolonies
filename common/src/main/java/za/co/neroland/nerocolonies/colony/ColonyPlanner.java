@@ -201,7 +201,9 @@ public final class ColonyPlanner {
                     ? "message.nerocolonies.plan.nothing" : "message.nerocolonies.plan.pick_first"));
             return;
         }
-        Blueprint blueprint = options.get(index);
+        // Previewed in the colony's style, which is the look it will be built in.
+        Blueprint blueprint = ColonyStyles.look(ColonyDefinitions.stylesForServer(server), options.get(index),
+                ColonyStyles.styleOf(server, colony.colonyId()));
         Rotation rotation = session.rotation;
         int width = blueprint.width(rotation);
         int depth = blueprint.depth(rotation);

@@ -3,6 +3,7 @@ package za.co.neroland.nerocolonies.network;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
@@ -28,8 +29,11 @@ import za.co.neroland.nerocolonies.colony.ColonyRoles;
 import za.co.neroland.nerocolonies.colony.ColonyStage;
 import za.co.neroland.nerocolonies.colony.ColonyStorage;
 import za.co.neroland.nerocolonies.colony.ColonyStores;
+import za.co.neroland.nerocolonies.colony.ColonyStyles;
 import za.co.neroland.nerocolonies.colony.ColonyType;
 import za.co.neroland.nerocolonies.colony.Construction;
+import za.co.neroland.nerocolonies.content.ColonyDefinitions;
+import za.co.neroland.nerocolonies.content.ColonyStyle;
 import za.co.neroland.nerocolonies.colony.ExportBuffer;
 import za.co.neroland.nerocolonies.colony.GratitudeCache;
 import za.co.neroland.nerocolonies.colony.Growth;
@@ -122,6 +126,9 @@ public record ColonySnapshotPayload(
     /** How many roster entries one snapshot carries, for the one kind of viewer who gets any. */
     public static final int MAX_MEMBERS = 64;
 
+    /** Cap on the building styles listed for the beacon's style picker. */
+    public static final int MAX_STYLES = 32;
+
     /** Cap on one roster name. A Minecraft name is 16 characters; this is slack, not an invitation. */
     public static final int MAX_MEMBER_NAME_CHARS = 32;
 
@@ -171,11 +178,14 @@ public record ColonySnapshotPayload(
      * @param needs           at most {@value ColonySnapshotPayload#MAX_NEEDS} lines, most urgent first
      * @param members         empty unless the viewer may manage members; see the class notes
      * @param colonyType      the colony's {@code ColonyType} stored name (since 0.7); not personal data
+     * @param style           the building style id the colony builds in (since 0.11); the standard id when none
+     * @param styles          the styles the server offers, standard first, at most {@value ColonySnapshotPayload#MAX_STYLES}
      */
     public record Life(int stage, int role, int nextPopulation, int nextStructures, int children,
             int etaSoloMinutes, int etaHelpMinutes, int allies, int chiefs, int enemies,
             boolean cacheShared, int cacheFilled, int cacheSlots, int stuckEvents,
-            List<NeedLine> needs, List<Member> members, String colonyType) {
+            List<NeedLine> needs, List<Member> members, String colonyType, String style,
+            List<StyleOption> styles) {
 
         /** No colony, or nothing known about one. */
         public static final Life NONE = new Life(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, false, 0, 0, 0,
@@ -186,11 +196,33 @@ public record ColonySnapshotPayload(
             members = members.size() > MAX_MEMBERS
                     ? List.copyOf(members.subList(0, MAX_MEMBERS)) : List.copyOf(members);
             colonyType = ColonyType.byNameOrGeneric(colonyType).serializedName();
+            style = style == null || style.isBlank() ? ColonyStyle.STANDARD.toString() : bounded(style, MAX_ID_CHARS);
+            styles = styles == null ? List.of()
+                    : styles.size() > MAX_STYLES ? List.copyOf(styles.subList(0, MAX_STYLES)) : List.copyOf(styles);
+        }
+
+        /** A snapshot from before building styles: the standard look, no choices. */
+        public Life(int stage, int role, int nextPopulation, int nextStructures, int children,
+                int etaSoloMinutes, int etaHelpMinutes, int allies, int chiefs, int enemies,
+                boolean cacheShared, int cacheFilled, int cacheSlots, int stuckEvents,
+                List<NeedLine> needs, List<Member> members, String colonyType) {
+            this(stage, role, nextPopulation, nextStructures, children, etaSoloMinutes, etaHelpMinutes, allies,
+                    chiefs, enemies, cacheShared, cacheFilled, cacheSlots, stuckEvents, needs, members, colonyType,
+                    ColonyStyle.STANDARD.toString(), List.of());
         }
 
         /** The colony type this snapshot names ({@code GENERIC} when it names none this build knows). */
         public ColonyType type() {
             return ColonyType.byNameOrGeneric(this.colonyType);
+        }
+    }
+
+    /** One building style the beacon may offer: its id and its display name (a key, or text). */
+    public record StyleOption(String id, String nameKey) {
+
+        public StyleOption {
+            id = bounded(id, MAX_ID_CHARS);
+            nameKey = bounded(nameKey, MAX_ID_CHARS);
         }
     }
 
@@ -345,7 +377,31 @@ public record ColonySnapshotPayload(
                 (int) Math.min(Integer.MAX_VALUE, Math.max(0L, life.stuckEvents())),
                 needs,
                 members,
-                colony.colonyType().serializedName());
+                colony.colonyType().serializedName(),
+                styleOf(server, id),
+                styleOptions(server));
+    }
+
+    private static String styleOf(MinecraftServer server, UUID colonyId) {
+        Identifier style = ColonyStyles.styleOf(server, colonyId);
+        return (style == null ? ColonyStyle.STANDARD : style).toString();
+    }
+
+    /** The standard look first, then every loaded style in id order. Content, not personal data. */
+    private static List<StyleOption> styleOptions(MinecraftServer server) {
+        Map<Identifier, ColonyStyle> styles = ColonyDefinitions.stylesForServer(server);
+        if (styles.isEmpty()) {
+            return List.of();
+        }
+        List<StyleOption> out = new ArrayList<>();
+        out.add(new StyleOption(ColonyStyle.STANDARD.toString(), ColonyStyle.STANDARD_NAME_KEY));
+        for (ColonyStyle style : styles.values()) {
+            if (out.size() >= MAX_STYLES) {
+                break;
+            }
+            out.add(new StyleOption(style.id().toString(), style.nameKey()));
+        }
+        return out;
     }
 
     /** Appends one role's members to the roster, by name, in name order. */
@@ -509,6 +565,14 @@ public record ColonySnapshotPayload(
             buf.writeVarInt(member.role());
         }
         buf.writeUtf(life.colonyType(), MAX_ID_CHARS);
+        buf.writeUtf(life.style(), MAX_ID_CHARS);
+        int styles = Math.min(life.styles().size(), MAX_STYLES);
+        buf.writeVarInt(styles);
+        for (int i = 0; i < styles; i++) {
+            StyleOption option = life.styles().get(i);
+            buf.writeUtf(option.id(), MAX_ID_CHARS);
+            buf.writeUtf(option.nameKey(), MAX_ID_CHARS);
+        }
     }
 
     /** Reads what {@link #writeLife} wrote. */
@@ -541,8 +605,15 @@ public record ColonySnapshotPayload(
             members.add(new Member(buf.readUtf(MAX_MEMBER_NAME_CHARS), buf.readVarInt()));
         }
         String colonyType = buf.readUtf(MAX_ID_CHARS);
+        String style = buf.readUtf(MAX_ID_CHARS);
+        int styleCount = Math.min(buf.readVarInt(), MAX_STYLES);
+        List<StyleOption> styles = new ArrayList<>(Math.max(0, styleCount));
+        for (int i = 0; i < styleCount; i++) {
+            styles.add(new StyleOption(buf.readUtf(MAX_ID_CHARS), buf.readUtf(MAX_ID_CHARS)));
+        }
         return new Life(stage, role, nextPopulation, nextStructures, children, etaSolo, etaHelp, allies,
-                chiefs, enemies, cacheShared, cacheFilled, cacheSlots, stuckEvents, needs, members, colonyType);
+                chiefs, enemies, cacheShared, cacheFilled, cacheSlots, stuckEvents, needs, members, colonyType,
+                style, styles);
     }
 
     private static void writeIds(RegistryFriendlyByteBuf buf, List<String> ids) {

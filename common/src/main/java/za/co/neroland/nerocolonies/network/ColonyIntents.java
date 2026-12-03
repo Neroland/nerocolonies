@@ -23,6 +23,7 @@ import za.co.neroland.nerocolonies.colony.ColonyMembership;
 import za.co.neroland.nerocolonies.colony.ColonyNeeds;
 import za.co.neroland.nerocolonies.colony.ColonyPermissions;
 import za.co.neroland.nerocolonies.colony.ColonyState;
+import za.co.neroland.nerocolonies.colony.ColonyStyles;
 import za.co.neroland.nerocolonies.colony.ExportBuffer;
 import za.co.neroland.nerocolonies.colony.Outpost;
 import za.co.neroland.nerocolonies.colony.Research;
@@ -105,6 +106,7 @@ public final class ColonyIntents {
             case ColonyIntentPayload.OP_CACHE_SHARE -> cacheShare(server, player, colony,
                     payload.argument());
             case ColonyIntentPayload.OP_DELIVER -> deliver(level, player, colony);
+            case ColonyIntentPayload.OP_SET_STYLE -> setStyle(server, player, colony, payload.argument());
             case ColonyIntentPayload.OP_SELL_EXPORTS -> sell(server, player, colony);
             case ColonyIntentPayload.OP_TOGGLE_EXPORT -> toggleExport(level, player, pos);
             default -> {
@@ -282,6 +284,18 @@ public final class ColonyIntents {
     }
 
     /** Shares the Gratitude Cache with Allies, or stops. Owner (or operator) only. */
+    private static void setStyle(MinecraftServer server, ServerPlayer player, Colony colony, String argument) {
+        Identifier style = Identifier.tryParse(argument == null ? "" : argument.trim());
+        if (style == null) {
+            return;
+        }
+        ColonyStyles.Result result = ColonyStyles.set(server, colony,
+                ColonyPermissions.effectiveRole(player, colony), style);
+        if (result != ColonyStyles.Result.ALREADY) {
+            player.sendSystemMessage(Component.translatable(ColonyStyles.messageKey(result)));
+        }
+    }
+
     private static void cacheShare(MinecraftServer server, ServerPlayer player, Colony colony,
             String argument) {
         boolean shared;

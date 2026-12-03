@@ -154,6 +154,14 @@ The same readout is available from anywhere with `/nerocolonies colony plan list
 `/nerocolonies colony plan cancel <colony> <n>` removes queued plan number *n*. See
 [Commands](Commands.md#colony-plan-listcancel).
 
+## Building styles
+
+A colony can build in a **style** from a datapack: the same buildings, doing the same things, with a
+different look. The owner or a Chief picks it in the beacon's Colony tab or with
+`/nerocolonies colony style set`. A new style applies to the next building the colony starts; what
+stands keeps its look, and upgrades keep the style of the building they upgrade. See
+[Colony styles](Colony-Styles.md), which also shows how to make one.
+
 ## Upgrades
 
 A blueprint can name a successor with `upgrade_to`. Once a building stands, and the colony has

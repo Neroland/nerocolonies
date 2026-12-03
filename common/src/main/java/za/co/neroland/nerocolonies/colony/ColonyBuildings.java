@@ -14,7 +14,6 @@ import net.minecraft.server.level.ServerLevel;
 import org.jetbrains.annotations.Nullable;
 
 import za.co.neroland.nerocolonies.content.Blueprint;
-import za.co.neroland.nerocolonies.content.ColonyDefinitions;
 
 /**
  * Where things are in a colony: the finished buildings, what each one is for, and the spot in front
@@ -69,7 +68,7 @@ public final class ColonyBuildings {
         }
         List<Placed> out = new ArrayList<>(structures.size());
         for (ColonyConstruction.Structure structure : structures) {
-            Blueprint blueprint = ColonyDefinitions.blueprintsForServer(server).get(structure.blueprint());
+            Blueprint blueprint = ColonyStyles.look(server, structure.blueprint(), structure.styleOrNull());
             if (blueprint == null) {
                 continue;
             }
