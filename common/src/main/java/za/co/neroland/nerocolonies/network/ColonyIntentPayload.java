@@ -83,7 +83,14 @@ public record ColonyIntentPayload(int op, BlockPos pos, String argument) impleme
      */
     public static final int OP_SET_STYLE = 11;
 
-    private static final int OP_COUNT = 12;
+    /**
+     * Rename the colony. {@link #argument} is the new name; the server cleans it with
+     * {@code Colony.sanitiseName} and allows it only for the owner (or an operator), exactly like
+     * {@code /nerocolonies colony rename}. Since 0.12.
+     */
+    public static final int OP_RENAME = 12;
+
+    private static final int OP_COUNT = 13;
 
     /** A generous cap on the one free-text field — a player name or an id, never a sentence. */
     public static final int MAX_ARGUMENT_CHARS = 256;
@@ -166,6 +173,10 @@ public record ColonyIntentPayload(int op, BlockPos pos, String argument) impleme
 
     public static ColonyIntentPayload setStyle(BlockPos pos, String styleId) {
         return new ColonyIntentPayload(OP_SET_STYLE, pos, styleId);
+    }
+
+    public static ColonyIntentPayload rename(BlockPos pos, String name) {
+        return new ColonyIntentPayload(OP_RENAME, pos, name);
     }
 
     public static ColonyIntentPayload cacheShare(BlockPos pos, boolean shared) {

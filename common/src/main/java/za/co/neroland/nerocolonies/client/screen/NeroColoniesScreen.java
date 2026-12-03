@@ -256,10 +256,20 @@ public abstract class NeroColoniesScreen<T extends AbstractContainerMenu> extend
     @Override
     protected void extractLabels(GuiGraphicsExtractor extractor, int mouseX, int mouseY) {
         extractor.text(this.font,
-                Component.literal(clamp(this.title.getString(), this.imageWidth - this.titleLabelX - 8)),
+                Component.literal(clamp(titleText().getString(), titleWidth())),
                 this.titleLabelX, this.titleLabelY, TITLE, false);
         extractor.text(this.font, this.playerInventoryTitle, this.inventoryLabelX, this.inventoryLabelY,
                 SUBTLE, false);
+    }
+
+    /** The text of the title band. A screen whose subject can be renamed while open overrides it. */
+    protected Component titleText() {
+        return this.title;
+    }
+
+    /** How wide the title may draw before it is cut. A screen with controls in the title band narrows it. */
+    protected int titleWidth() {
+        return this.imageWidth - this.titleLabelX - 8;
     }
 
     // --- gauges (panel-relative dx/dy) --------------------------------------

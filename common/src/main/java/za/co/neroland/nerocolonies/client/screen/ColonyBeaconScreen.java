@@ -10,7 +10,6 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 //?}
-import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
@@ -20,8 +19,10 @@ import org.jetbrains.annotations.Nullable;
 
 import za.co.neroland.nerocolonies.client.ClientColonyDefinitions;
 import za.co.neroland.nerocolonies.client.ClientColonySnapshot;
+import za.co.neroland.nerocolonies.client.ClientNeedsHud;
 import za.co.neroland.nerocolonies.client.GaugeMath;
 import za.co.neroland.nerocolonies.client.GaugeTooltips;
+import za.co.neroland.nerocolonies.colony.Colony;
 import za.co.neroland.nerocolonies.colony.ColonyPermissions;
 import za.co.neroland.nerocolonies.colony.ColonyStage;
 import za.co.neroland.nerocolonies.content.ItemTarget;
@@ -176,6 +177,19 @@ public class ColonyBeaconScreen extends NeroColoniesScreen<ColonyBeaconMenu> {
     private static final int GIVE_HEIGHT = 10;
     private static final int GIVE_RIGHT = ColonyBeaconMenu.INVENTORY_X + 9 * SLOT - 2;
 
+    /** The "Show colony needs" toggle, right-aligned on the Needs tab's hint row (since 0.12). */
+    private static final int HUD_BUTTON_HEIGHT = 10;
+
+    /** The title band's Rename button and the name field that replaces the title while editing. */
+    private static final int RENAME_Y = 3;
+    private static final int RENAME_HEIGHT = 10;
+    private static final int NAME_FIELD_Y = 2;
+    private static final int NAME_FIELD_HEIGHT = 12;
+
+    /** GLFW Enter and keypad Enter. */
+    private static final int KEY_ENTER = 257;
+    private static final int KEY_KP_ENTER = 335;
+
     /** The hotbar and the three rows above it: what "carrying" means, here and on the server. */
     private static final int CARRIED_SLOTS = 36;
 
@@ -263,6 +277,17 @@ public class ColonyBeaconScreen extends NeroColoniesScreen<ColonyBeaconMenu> {
     @Nullable
     private EditBox roleField;
 
+    /** The colony-name field, shown in place of the title while the owner renames the colony. */
+    @Nullable
+    private EditBox nameField;
+    private boolean renaming;
+
+    /** The Rename button and the needs-overlay toggle, placed each frame (-1 = not drawn). */
+    private int renameX = -1;
+    private int renameWidth;
+    private int hudButtonX = -1;
+    private int hudButtonWidth;
+
     /** Which of {@link #ROLE_TOKENS} the editor's Add and Remove apply. */
     private int roleChoice;
 
@@ -311,6 +336,94 @@ public class ColonyBeaconScreen extends NeroColoniesScreen<ColonyBeaconMenu> {
         this.roleField.setHint(Component.translatable("gui.nerocolonies.access.hint"));
         this.addRenderableWidget(this.roleField);
         updateRoleField();
+
+        this.renameWidth = Math.max(textWidth("gui.nerocolonies.rename.button"),
+                textWidth("gui.nerocolonies.rename.save")) + ROLE_BUTTON_PADDING;
+        this.nameField = new EditBox(this.font, this.leftPos + this.titleLabelX - 2, this.topPos + NAME_FIELD_Y,
+                nameFieldWidth(), NAME_FIELD_HEIGHT, Component.translatable("gui.nerocolonies.rename.field"));
+        this.nameField.setMaxLength(Colony.MAX_NAME_LENGTH);
+        this.nameField.setBordered(true);
+        if (this.renaming) {
+            this.nameField.setValue(ClientColonySnapshot.get().name());
+        }
+        this.addRenderableWidget(this.nameField);
+        updateNameField();
+    }
+
+    /** The title band left of the stage chip, less the Rename button. */
+    private int nameFieldWidth() {
+        return Math.max(40, stageChipX() - 6 - this.renameWidth - 4 - (this.titleLabelX - 2));
+    }
+
+    /** Left edge of the stage chip, or the band's right edge when there is no chip yet. */
+    private int stageChipX() {
+        if (!ClientColonySnapshot.present()) {
+            return WIDTH - 6;
+        }
+        return WIDTH - 6 - (this.font.width(stageName(ClientColonySnapshot.stage()).getString()) + 10);
+    }
+
+    private static boolean mayRename() {
+        return ClientColonySnapshot.may(ColonyPermissions.Action.OWNER_SETTINGS);
+    }
+
+    /** The field shows only while renaming, and renaming stops if the viewer loses the right to. */
+    private void updateNameField() {
+        if (this.nameField == null) {
+            return;
+        }
+        if (this.renaming && (!this.menu.hasColony() || !mayRename())) {
+            this.renaming = false;
+        }
+        this.nameField.visible = this.renaming;
+        this.nameField.active = this.renaming;
+        this.nameField.setWidth(nameFieldWidth());
+        if (!this.renaming && this.nameField.isFocused()) {
+            this.nameField.setFocused(false);
+            if (getFocused() == this.nameField) {
+                setFocused(null);
+            }
+        }
+    }
+
+    private void startRenaming() {
+        if (this.nameField == null) {
+            return;
+        }
+        this.renaming = true;
+        this.nameField.setValue(ClientColonySnapshot.get().name());
+        updateNameField();
+        setFocused(this.nameField);
+        this.nameField.setFocused(true);
+    }
+
+    /** Sends the typed name; the server cleans it, checks the rank and answers with a fresh snapshot. */
+    private void finishRenaming(boolean save) {
+        ColonySnapshotPayload snapshot = ClientColonySnapshot.get();
+        if (save && this.nameField != null && snapshot.present()) {
+            String name = this.nameField.getValue().trim();
+            if (!name.isEmpty() && !name.equals(snapshot.name())) {
+                Services.NETWORK.sendToServer(ColonyIntentPayload.rename(snapshot.anchor(), name));
+            }
+        }
+        this.renaming = false;
+        updateNameField();
+    }
+
+    /** The colony's current name from the latest snapshot, so a rename shows at once. */
+    @Override
+    protected Component titleText() {
+        if (this.renaming) {
+            return Component.empty();
+        }
+        ColonySnapshotPayload snapshot = ClientColonySnapshot.get();
+        return snapshot.present() && !snapshot.name().isEmpty() ? Component.literal(snapshot.name()) : this.title;
+    }
+
+    @Override
+    protected int titleWidth() {
+        int room = stageChipX() - 6 - this.titleLabelX;
+        return mayRename() && this.menu.hasColony() ? room - this.renameWidth - 4 : room;
     }
 
     /**
@@ -365,6 +478,7 @@ public class ColonyBeaconScreen extends NeroColoniesScreen<ColonyBeaconMenu> {
     protected void containerTick() {
         super.containerTick();
         updateRoleField();
+        updateNameField();
         // Estimates and rosters go stale while you look at them; a research list does not.
         if ((this.tab == TAB_NEEDS || this.tab == TAB_ROLES) && this.menu.hasColony()) {
             if (++this.refreshTicks >= REFRESH_TICKS) {
@@ -433,6 +547,8 @@ public class ColonyBeaconScreen extends NeroColoniesScreen<ColonyBeaconMenu> {
     @Override
     protected void extractForeground(GuiGraphicsExtractor g) {
         this.tip = null;
+        this.renameX = -1;
+        this.hudButtonX = -1;
         long tick = gaugeTick();
         this.energyWindow.sample(tick, this.menu.energyStored());
         if (this.menu.buildPercent() > 0) {
@@ -549,14 +665,23 @@ public class ColonyBeaconScreen extends NeroColoniesScreen<ColonyBeaconMenu> {
         if (!ClientColonySnapshot.present()) {
             return;
         }
-        String title = clamp(this.title.getString(), this.imageWidth - this.titleLabelX - 8);
-        int from = this.titleLabelX + this.font.width(title) + 8;
         Component stage = stageName(ClientColonySnapshot.stage());
-        int chipWidth = this.font.width(stage.getString()) + 10;
         int x1 = WIDTH - 6;
-        int x0 = x1 - chipWidth;
-        if (x0 < from) {
-            return;
+        int x0 = stageChipX();
+        this.renameX = -1;
+        if (mayRename()) {
+            // Owner (or operator): a Rename button after the name, or Save while the field is open.
+            int titleEnd = this.renaming
+                    ? this.titleLabelX - 2 + nameFieldWidth()
+                    : this.titleLabelX + this.font.width(clamp(titleText().getString(), titleWidth()));
+            this.renameX = titleEnd + 4;
+            button(g, this.renameX, RENAME_Y, this.renameWidth, RENAME_HEIGHT,
+                    Component.translatable(this.renaming ? "gui.nerocolonies.rename.save"
+                            : "gui.nerocolonies.rename.button"), true);
+            if (within(this.hoverX, this.hoverY, this.renameX, RENAME_Y, this.renameWidth, RENAME_HEIGHT)) {
+                this.tip = Component.translatable(this.renaming ? "gui.nerocolonies.rename.tip_save"
+                        : "gui.nerocolonies.rename.tip");
+            }
         }
         fillPanel(g, x0 - 1, 2, x1 + 1, 14, INK);
         fillPanel(g, x0, 3, x1, 13, TROUGH);
@@ -962,6 +1087,7 @@ public class ColonyBeaconScreen extends NeroColoniesScreen<ColonyBeaconMenu> {
             clampedLabel(g, goal, this.cx, CONTENT_Y, this.cw, SUBTLE);
         }
 
+        drawHudToggle(g, snapshot);
         List<ColonySnapshotPayload.NeedLine> needs = life.needs();
         if (needs.isEmpty()) {
             wrappedLabel(g, Component.translatable("gui.nerocolonies.needs.none"), this.cx, NEED_Y,
@@ -1049,12 +1175,36 @@ public class ColonyBeaconScreen extends NeroColoniesScreen<ColonyBeaconMenu> {
                 this.tip = Component.literal(text.toString());
             }
         }
-        // The one line that says how to pay: what you are carrying, or where to bring it.
+        // The one line that says how to pay: what you are carrying, or where to bring it. It shares
+        // its row with the needs-overlay toggle, drawn by drawHudToggle.
         if (mayContribute()) {
+            int room = this.hudButtonX < 0 ? this.cw : this.hudButtonX - 6 - this.cx;
             clampedLabel(g, carrying > 0
                     ? Component.translatable("gui.nerocolonies.needs.carrying", carrying)
                     : Component.translatable("gui.nerocolonies.needs.bring"),
-                    this.cx, NEED_HINT_Y, this.cw, carrying > 0 ? GOOD : MUTED);
+                    this.cx, NEED_HINT_Y, room, carrying > 0 ? GOOD : MUTED);
+        }
+    }
+
+    /**
+     * "Show colony needs" / "Hide colony needs": puts this colony's needs list in the corner of the
+     * screen while the player plays (see {@link ClientNeedsHud}). Any member may; the server checks.
+     */
+    private void drawHudToggle(GuiGraphicsExtractor g, ColonySnapshotPayload snapshot) {
+        this.hudButtonX = -1;
+        if (!snapshot.present() || snapshot.colonyId().isEmpty()) {
+            return;
+        }
+        boolean on = ClientNeedsHud.isWatching(snapshot.colonyId());
+        Component text = Component.translatable(on ? "gui.nerocolonies.needs.hud_hide"
+                : "gui.nerocolonies.needs.hud_show");
+        this.hudButtonWidth = Math.min(this.cw, this.font.width(text.getString()) + ROLE_BUTTON_PADDING);
+        this.hudButtonX = this.cx + this.cw - this.hudButtonWidth;
+        button(g, this.hudButtonX, NEED_HINT_Y - 1, this.hudButtonWidth, HUD_BUTTON_HEIGHT, text, true);
+        if (within(this.hoverX, this.hoverY, this.hudButtonX, NEED_HINT_Y - 1, this.hudButtonWidth,
+                HUD_BUTTON_HEIGHT)) {
+            this.tip = Component.translatable(on ? "gui.nerocolonies.needs.hud_tip_on"
+                    : "gui.nerocolonies.needs.hud_tip");
         }
     }
 
@@ -1081,31 +1231,7 @@ public class ColonyBeaconScreen extends NeroColoniesScreen<ColonyBeaconMenu> {
      * reads "Any iron ingots" — rather than shown as a raw id.
      */
     private static Component needName(ColonySnapshotPayload.NeedLine line) {
-        if (Language.getInstance().has(line.nameKey())) {
-            return Component.translatable(line.nameKey());
-        }
-        String label = line.label();
-        if (label.length() > 1 && label.charAt(0) == '#') {
-            String path = label.substring(label.indexOf(':') + 1);
-            if (path.startsWith("#")) {
-                path = path.substring(1);
-            }
-            String[] parts = path.split("/");
-            StringBuilder words = new StringBuilder();
-            for (int i = parts.length - 1; i >= 0; i--) {
-                if (parts[i].isEmpty()) {
-                    continue;
-                }
-                if (words.length() > 0) {
-                    words.append(' ');
-                }
-                words.append(parts[i].replace('_', ' '));
-            }
-            if (words.length() > 0) {
-                return Component.translatable("gui.nerocolonies.needs.any", words.toString());
-            }
-        }
-        return Component.literal(label);
+        return ClientNeedsHud.name(line);
     }
 
     /**
@@ -1380,6 +1506,24 @@ public class ColonyBeaconScreen extends NeroColoniesScreen<ColonyBeaconMenu> {
      */
     @Override
     public boolean keyPressed(KeyEvent event) {
+        if (this.renaming && this.nameField != null) {
+            if (event.isEscape()) {
+                finishRenaming(false);
+                return true;
+            }
+            if (event.key() == KEY_ENTER || event.key() == KEY_KP_ENTER) {
+                finishRenaming(true);
+                return true;
+            }
+            if (this.nameField.canConsumeInput()) {
+                //? if >=1.21.9 {
+                this.nameField.keyPressed(event);
+                //?} else {
+                /*this.nameField.keyPressed(event.key(), event.scancode(), event.modifiers());
+                *///?}
+                return true;
+            }
+        }
         if (this.roleField != null && this.roleField.canConsumeInput() && !event.isEscape()) {
             //? if >=1.21.9 {
             this.roleField.keyPressed(event);
@@ -1407,6 +1551,20 @@ public class ColonyBeaconScreen extends NeroColoniesScreen<ColonyBeaconMenu> {
         }
         ColonySnapshotPayload snapshot = ClientColonySnapshot.get();
         if (snapshot.present() && this.menu.hasColony()) {
+            if (this.renameX >= 0 && mayRename()
+                    && within(localX, localY, this.renameX, RENAME_Y, this.renameWidth, RENAME_HEIGHT)) {
+                if (this.renaming) {
+                    finishRenaming(true);
+                } else {
+                    startRenaming();
+                }
+                return true;
+            }
+            if (this.tab == TAB_NEEDS && this.hudButtonX >= 0 && within(localX, localY, this.hudButtonX,
+                    NEED_HINT_Y - 1, this.hudButtonWidth, HUD_BUTTON_HEIGHT)) {
+                ClientNeedsHud.toggle(snapshot.colonyId());
+                return true;
+            }
             if (within(localX, localY, this.giveX, GIVE_Y, this.giveWidth, GIVE_HEIGHT)) {
                 // Offered only when there is something to give; the server decides what it takes.
                 if (mayContribute() && carriedTotal() > 0) {

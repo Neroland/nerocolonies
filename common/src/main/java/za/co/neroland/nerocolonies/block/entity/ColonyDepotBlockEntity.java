@@ -75,7 +75,9 @@ public class ColonyDepotBlockEntity extends AbstractMachineBlockEntity
 
     public static final int DATA_USABLE_SLOTS = 0;
     public static final int DATA_BOUND = 1;
-    public static final int DATA_SIZE = 2;
+    /** Unlocked slots that hold something (since 0.12; at most {@value #SLOTS}, so it fits a 16-bit slot). */
+    public static final int DATA_USED_SLOTS = 2;
+    public static final int DATA_SIZE = 3;
 
     @Nullable
     private UUID colonyId;
@@ -88,6 +90,7 @@ public class ColonyDepotBlockEntity extends AbstractMachineBlockEntity
             return switch (index) {
                 case DATA_USABLE_SLOTS -> ColonyDepotBlockEntity.this.usableSlots();
                 case DATA_BOUND -> ColonyDepotBlockEntity.this.colonyId == null ? 0 : 1;
+                case DATA_USED_SLOTS -> ColonyDepotBlockEntity.this.usedSlots();
                 default -> 0;
             };
         }
@@ -157,6 +160,22 @@ public class ColonyDepotBlockEntity extends AbstractMachineBlockEntity
         return view == null ? 0 : view.usableSlots();
     }
 
+    /** How many of the unlocked slots hold something (0 while unbound). */
+    public int usedSlots() {
+        ColonyContainer view = view();
+        if (view == null) {
+            return 0;
+        }
+        int usable = Math.min(view.usableSlots(), view.getContainerSize());
+        int used = 0;
+        for (int slot = 0; slot < usable; slot++) {
+            if (!view.getItem(slot).isEmpty()) {
+                used++;
+            }
+        }
+        return used;
+    }
+
     /** The colony-storage window, or {@code null} while the depot stands on unclaimed ground. */
     @Nullable
     private ColonyContainer view() {
@@ -221,7 +240,7 @@ public class ColonyDepotBlockEntity extends AbstractMachineBlockEntity
 
     @Override
     public AbstractContainerMenu createMenu(int containerId, Inventory playerInventory, Player player) {
-        return new ColonyStorageMenu(containerId, playerInventory, this, this.data);
+        return new ColonyStorageMenu(containerId, playerInventory, this, this.data, this.colonyId);
     }
 
     // --- container (a window onto colony storage) ---------------------------
