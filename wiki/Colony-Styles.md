@@ -5,15 +5,30 @@ in a frontier style might build its cottages from spruce and stone, while the co
 the standard look. Each colony picks its own style, and a server can offer as many as its datapacks
 provide.
 
-Styles are datapack content. You build the new look in game, save it with a structure block, and add
-one small JSON file that says which building it replaces. No code and no client mod are needed.
+NeroColonies ships two styles besides the standard look, and datapacks can add more. A style can be
+as small as a list of block swaps ("use sandstone wherever the standard look uses stone bricks"), or
+you can build a new look in game, save it with a structure block, and say which building it replaces.
+No code and no client mod are needed.
+
+## Built-in styles
+
+| Style | Id | Look |
+| --- | --- | --- |
+| Standard | `nerocolonies:standard` | The buildings as designed |
+| Dune Outpost | `nerocolonies:dune_outpost` | Sandstone, terracotta, acacia and jungle timber |
+| Void Station | `nerocolonies:void_station` | Deepslate, blackstone, warped timber, soul lanterns and cyan glass |
+
+Both built-in styles are block swaps, so they restyle every building, including buildings another
+pack adds, wherever those use the swapped blocks. A server can remove one by shipping an empty file
+with the same id, for example `data/nerocolonies/nerocolonies/styles/void_station.json` containing
+`{}`: a style that restyles nothing is not offered.
 
 ## Choosing a style
 
 The colony's owner or a Chief picks the style. Anyone else can see it but not change it.
 
-- **In the beacon.** The Colony tab shows a **Building style** row when the server has at least one
-  style. The owner or a Chief sees it as a button: each click moves to the next style.
+- **In the beacon.** The Colony tab has a **Building style** row. The owner or a Chief sees it as a
+  button: each click moves to the next style, and after the last it goes back to Standard.
 - **By command.** `/nerocolonies colony style list` shows every style the server offers and how many
   buildings each one restyles. `/nerocolonies colony style set <colony> <style>` picks one, and
   `/nerocolonies colony style set <colony> nerocolonies:standard` goes back to the standard look.
@@ -27,7 +42,8 @@ standard look until the style comes back or someone picks another one.
 
 ## What a style can change
 
-For each building it restyles, a style replaces:
+A style can swap blocks across every building, give single buildings a whole new look, or both. For
+each building it restyles, a style replaces:
 
 - the **layout**: which blocks go where, from a structure file or a `palette` and `layers` grid;
 - optionally, the **materials** the colony needs to build it.
@@ -99,10 +115,40 @@ number of styles that loaded, and lists anything it had to skip, with the reason
 | `name` | no | The name players see. A translation key or plain text. Without it the key `style.<namespace>.<path>` is used |
 | `description` | no | A short description. A translation key or plain text |
 | `icon` | no | An item id to show for the style |
-| `buildings` | yes | A map from a building's id to its new look |
+| `blocks` | no | Block swaps, from block id to block id, for every building not listed in `buildings` |
+| `buildings` | no | A map from a building's id to its new look |
+
+A style needs `blocks`, `buildings` or both. One that restyles nothing is not offered.
 
 Plain text works for `name` and `description` because a server-only datapack cannot ship a language
 file. If you ship a resource pack too, use translation keys.
+
+### Block swaps
+
+`blocks` is the quickest way to make a style. Each key is a block the standard buildings use and each
+value is the block to use instead:
+
+```json
+{
+  "name": "Brick Town",
+  "blocks": {
+    "minecraft:stone_bricks": "minecraft:bricks",
+    "minecraft:stone_brick_stairs": "minecraft:brick_stairs",
+    "minecraft:spruce_planks": "minecraft:cherry_planks"
+  }
+}
+```
+
+The swap keeps each block's state, so a stair still faces the same way. A state the new block does not
+have is ignored. A building's bill of materials is swapped the same way, so a colony in Brick Town is
+asked for bricks, not stone bricks. Swaps don't apply to a building that has its own entry in
+`buildings`, and that entry decides its look on its own.
+
+The blocks the shipped buildings use are listed in their blueprint files under
+`data/nerocolonies/nerocolonies/blueprints/` in the mod jar. Swap only blocks that look right in the
+same place: a door for a door, a stair for a stair.
+
+### Whole buildings
 
 Each entry in `buildings` takes the id of a loaded building (see the [footprint table](#footprints))
 and one of two layouts:
@@ -139,8 +185,8 @@ Bad style content never stops the server. `/nerocolonies reload-check` lists wha
 - a look with a different width or depth is skipped, and the message gives both sizes;
 - a structure file that is missing, or a look that places no blocks at all, is skipped;
 - a block the game does not know is left out of the look, and the report names it;
-- a style that restyles nothing at all still loads, and the report warns that it looks like the
-  standard style.
+- a swap to a block the game does not know is reported, and those cells are left empty;
+- a style that restyles nothing at all is not offered, and the report says so.
 
 A skipped building simply keeps its standard look in that style.
 

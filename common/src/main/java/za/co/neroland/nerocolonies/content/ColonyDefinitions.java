@@ -751,8 +751,29 @@ public final class ColonyDefinitions {
                 }
                 variants.put(baseId, variant);
             }
+            if (!style.blocks().isEmpty()) {
+                for (Identifier to : style.blocks().values()) {
+                    if (!net.minecraft.core.registries.BuiltInRegistries.BLOCK.containsKey(to)) {
+                        warn(collected, styleId, "swaps to unregistered block " + to
+                                + " (those cells are left empty)", false);
+                    }
+                }
+                List<Identifier> baseIds = new ArrayList<>(validBlueprints.keySet());
+                baseIds.sort(java.util.Comparator.comparing(Identifier::toString));
+                for (Identifier baseId : baseIds) {
+                    if (style.looks().containsKey(baseId)) {
+                        continue;
+                    }
+                    Blueprint base = validBlueprints.get(baseId);
+                    Blueprint swapped = ColonyStyle.swapBlocks(base, style.blocks());
+                    if (swapped != base && swapped.blockCount() > 0) {
+                        variants.put(baseId, swapped);
+                    }
+                }
+            }
             if (variants.isEmpty()) {
-                warn(collected, styleId, "restyles no building (it looks like the standard style)", false);
+                warn(collected, styleId, "restyles no building (it is not offered)", true);
+                continue;
             }
             accepted.put(styleId, style.withVariants(variants));
         }

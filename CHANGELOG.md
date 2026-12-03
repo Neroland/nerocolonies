@@ -19,6 +19,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `/nerocolonies colony style set <colony> <style>`; `/nerocolonies colony style list` shows what the
   server offers. A new style applies to the next building the colony starts. Standing buildings,
   the one under construction and upgrades keep the style they were built in.
+- Two built-in styles: Dune Outpost (sandstone, terracotta, acacia) and Void Station (deepslate, warped
+  timber, soul lanterns, cyan glass).
+- A style can swap blocks across every building with a `blocks` map (keeping block states, and
+  swapping the bill of materials to match), so a small file restyles every building, including
+  buildings other packs add. A style that restyles nothing is not offered.
+- The beacon's Colony tab always shows the Building style row.
 - `/nerocolonies colony info` shows the colony's style, and `/nerocolonies reload-check` counts the
   loaded styles and lists anything a style file had to skip.
 - Wiki: a new Colony styles page with a step-by-step tutorial for making a style pack.

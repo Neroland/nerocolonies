@@ -267,7 +267,7 @@ and reports how much of each kind loaded, then what was rejected. The report has
 ```text
 Colony content: 4 job(s), 8 research node(s), 3 housing tier(s), 3 export entr(ies), 51 blueprint(s).
 Professions: 12.
-Building styles: 0.
+Building styles: 2.
 No validation issues.
 ```
 

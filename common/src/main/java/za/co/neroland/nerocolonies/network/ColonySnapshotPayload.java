@@ -387,12 +387,12 @@ public record ColonySnapshotPayload(
         return (style == null ? ColonyStyle.STANDARD : style).toString();
     }
 
-    /** The standard look first, then every loaded style in id order. Content, not personal data. */
+    /**
+     * The standard look first, then every loaded style in id order, so the beacon always has a style
+     * row. Content, not personal data.
+     */
     private static List<StyleOption> styleOptions(MinecraftServer server) {
         Map<Identifier, ColonyStyle> styles = ColonyDefinitions.stylesForServer(server);
-        if (styles.isEmpty()) {
-            return List.of();
-        }
         List<StyleOption> out = new ArrayList<>();
         out.add(new StyleOption(ColonyStyle.STANDARD.toString(), ColonyStyle.STANDARD_NAME_KEY));
         for (ColonyStyle style : styles.values()) {

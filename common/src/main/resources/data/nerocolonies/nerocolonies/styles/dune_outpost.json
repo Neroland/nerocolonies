@@ -1,0 +1,30 @@
+{
+  "name": "style.nerocolonies.dune_outpost",
+  "description": "style.nerocolonies.dune_outpost.desc",
+  "icon": "minecraft:cut_sandstone",
+  "blocks": {
+    "minecraft:stone_bricks": "minecraft:cut_sandstone",
+    "minecraft:stone_brick_stairs": "minecraft:sandstone_stairs",
+    "minecraft:stone_brick_slab": "minecraft:sandstone_slab",
+    "minecraft:stone_brick_wall": "minecraft:sandstone_wall",
+    "minecraft:chiseled_stone_bricks": "minecraft:chiseled_sandstone",
+    "minecraft:mossy_stone_bricks": "minecraft:cut_red_sandstone",
+    "minecraft:cobblestone": "minecraft:sandstone",
+    "minecraft:cobblestone_stairs": "minecraft:sandstone_stairs",
+    "minecraft:cobblestone_wall": "minecraft:sandstone_wall",
+    "minecraft:stone": "minecraft:smooth_sandstone",
+    "minecraft:smooth_stone": "minecraft:smooth_sandstone",
+    "minecraft:smooth_stone_slab": "minecraft:smooth_sandstone_slab",
+    "minecraft:andesite": "minecraft:sandstone",
+    "minecraft:polished_andesite": "minecraft:terracotta",
+    "minecraft:spruce_planks": "minecraft:acacia_planks",
+    "minecraft:spruce_stairs": "minecraft:acacia_stairs",
+    "minecraft:spruce_slab": "minecraft:acacia_slab",
+    "minecraft:spruce_fence": "minecraft:acacia_fence",
+    "minecraft:spruce_door": "minecraft:acacia_door",
+    "minecraft:spruce_log": "minecraft:acacia_log",
+    "minecraft:dark_oak_planks": "minecraft:jungle_planks",
+    "minecraft:dark_oak_stairs": "minecraft:jungle_stairs",
+    "minecraft:dark_oak_log": "minecraft:jungle_log"
+  }
+}

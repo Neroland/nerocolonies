@@ -92,7 +92,7 @@ class ColonyStyleTest {
     @Test
     @DisplayName("Without a name, a style's name key is derived from its id")
     void derivedNameKey() {
-        ColonyStyle style = new ColonyStyle(FRONTIER, "", "", Optional.empty(), Map.of(), Map.of());
+        ColonyStyle style = new ColonyStyle(FRONTIER, "", "", Optional.empty(), Map.of(), Map.of(), Map.of());
         assertEquals("style.mypack.frontier", style.nameKey());
     }
 
@@ -143,7 +143,7 @@ class ColonyStyleTest {
         Blueprint base = cottage();
         Blueprint variant = ColonyStyle.apply(base, grid(List.of(List.of("SSS", "SSS"))), Optional.empty())
                 .getOrThrow();
-        ColonyStyle frontier = new ColonyStyle(FRONTIER, "Frontier", "", Optional.empty(), Map.of(),
+        ColonyStyle frontier = new ColonyStyle(FRONTIER, "Frontier", "", Optional.empty(), Map.of(), Map.of(),
                 Map.of(COTTAGE, variant));
         Map<Identifier, ColonyStyle> styles = Map.of(FRONTIER, frontier);
 
@@ -153,5 +153,45 @@ class ColonyStyleTest {
                 "a style that is no longer loaded");
         Blueprint other = base.withId(Identifier.fromNamespaceAndPath("nerocolonies", "barracks"));
         assertSame(other, ColonyStyles.look(styles, other, FRONTIER), "a building the style does not restyle");
+    }
+
+    @Test
+    @DisplayName("A block swap rewrites matching palette entries and item materials, keeping properties")
+    void swapBlocksRewritesPaletteAndMaterials() {
+        Identifier planks = Identifier.withDefaultNamespace("oak_planks");
+        Identifier acacia = Identifier.withDefaultNamespace("acacia_planks");
+        Blueprint.Grid grid = Blueprint.grid(Map.of('#', "minecraft:oak_planks", 's',
+                "minecraft:oak_stairs[facing=north]", 'g', "minecraft:glass"), List.of(List.of("#sg", "###")))
+                .getOrThrow();
+        Blueprint base = cottage().withGrid(grid);
+        Map<Identifier, Identifier> swap = Map.of(planks, acacia,
+                Identifier.withDefaultNamespace("oak_stairs"), Identifier.withDefaultNamespace("acacia_stairs"));
+        Blueprint swapped = ColonyStyle.swapBlocks(base, swap);
+        assertEquals("minecraft:acacia_planks", swapped.palette().get('#'));
+        assertEquals("minecraft:acacia_stairs[facing=north]", swapped.palette().get('s'));
+        assertEquals("minecraft:glass", swapped.palette().get('g'), "a block not in the swap is kept");
+        assertEquals(Optional.of(acacia), swapped.materials().get(0).item(), "item materials are swapped too");
+        assertEquals(base.layout(), swapped.layout());
+        assertEquals(base.id(), swapped.id());
+        assertEquals(base.capacity(), swapped.capacity());
+    }
+
+    @Test
+    @DisplayName("A block swap that matches nothing leaves the building as it is")
+    void swapBlocksNoMatch() {
+        Blueprint base = cottage();
+        assertSame(base, ColonyStyle.swapBlocks(base, Map.of(Identifier.withDefaultNamespace("stone"),
+                Identifier.withDefaultNamespace("deepslate"))));
+        assertSame(base, ColonyStyle.swapBlocks(base, Map.of()));
+    }
+
+    @Test
+    @DisplayName("A style file decodes its block swap")
+    void decodesBlockSwap() {
+        ColonyStyle style = ColonyStyle.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString(
+                "{ \"blocks\": { \"minecraft:stone_bricks\": \"minecraft:cut_sandstone\" } }")).getOrThrow();
+        assertEquals(Identifier.withDefaultNamespace("cut_sandstone"),
+                style.blocks().get(Identifier.withDefaultNamespace("stone_bricks")));
+        assertTrue(style.looks().isEmpty());
     }
 }

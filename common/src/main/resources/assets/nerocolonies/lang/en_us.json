@@ -607,6 +607,10 @@
   "message.nerocolonies.style.list_header": "Building styles on this server: %s",
   "message.nerocolonies.style.list_count": " (restyles %s buildings)",
   "style.nerocolonies.standard": "Standard",
+  "style.nerocolonies.dune_outpost": "Dune Outpost",
+  "style.nerocolonies.dune_outpost.desc": "Sandstone and acacia, built for heat and open ground.",
+  "style.nerocolonies.void_station": "Void Station",
+  "style.nerocolonies.void_station.desc": "Deepslate, warped timber and soul light, for colonies far from home.",
   "message.nerocolonies.need.prioritised": "That need now comes first.",
   "message.nerocolonies.need.cleared": "No need is prioritised now.",
 

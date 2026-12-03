@@ -156,8 +156,8 @@ The same readout is available from anywhere with `/nerocolonies colony plan list
 
 ## Building styles
 
-A colony can build in a **style** from a datapack: the same buildings, doing the same things, with a
-different look. The owner or a Chief picks it in the beacon's Colony tab or with
+A colony can build in a **style**: the same buildings, doing the same things, with a different look.
+Two styles ship with the mod, Dune Outpost and Void Station, and datapacks can add more. The owner or a Chief picks it in the beacon's Colony tab or with
 `/nerocolonies colony style set`. A new style applies to the next building the colony starts; what
 stands keeps its look, and upgrades keep the style of the building they upgrade. See
 [Colony styles](Colony-Styles.md), which also shows how to make one.

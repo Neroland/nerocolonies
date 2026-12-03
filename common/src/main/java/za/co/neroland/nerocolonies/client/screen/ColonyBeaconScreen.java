@@ -805,9 +805,9 @@ public class ColonyBeaconScreen extends NeroColoniesScreen<ColonyBeaconMenu> {
     }
 
     /**
-     * The building style, shown only when the server offers styles, so a pack without any looks as
-     * before. An owner or Chief gets a button that steps to the next style; the server checks the rank
-     * and applies the choice to the next building started.
+     * The building style. An owner or Chief gets a button that steps to the next style the server
+     * offers (the standard look and the built-in styles at least); the server checks the rank and
+     * applies the choice to the next building started. Hidden only before the first snapshot.
      */
     private int drawStyle(GuiGraphicsExtractor g, int y) {
         this.styleButtonY = -1;
