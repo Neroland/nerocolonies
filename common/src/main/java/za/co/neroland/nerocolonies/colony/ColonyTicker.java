@@ -237,6 +237,15 @@ public final class ColonyTicker {
         //     the beacon, they put up housing, the housing brings more colonists.
         tickConstruction(level, state, updated);
 
+        // 4b'. Paths, while nothing is under construction: route one building to the beacon, and lay
+        //      the cells no Builder laid. Like construction, a world failure never stops the cycle.
+        try {
+            PathWork.tick(level, updated);
+        } catch (RuntimeException e) {
+            NeroColoniesCommon.LOGGER.warn(
+                    "[NeroColonies] Colony path work failed this cycle; the colony tick continued.", e);
+        }
+
         // 4c. The colony tick's half of every trade: gathered goods, tools, meals, the cache, guardians.
         updated = Professions.produce(level, updated);
 

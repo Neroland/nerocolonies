@@ -1,0 +1,85 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:grass_block",
+    "minecraft:dirt",
+    "minecraft:coarse_dirt",
+    "minecraft:rooted_dirt",
+    "minecraft:podzol",
+    "minecraft:mycelium",
+    "minecraft:dirt_path",
+    "minecraft:sand",
+    "minecraft:red_sand",
+    "minecraft:gravel",
+    "minecraft:stone",
+    "minecraft:deepslate",
+    "minecraft:andesite",
+    "minecraft:diorite",
+    "minecraft:granite",
+    "minecraft:tuff",
+    "minecraft:calcite",
+    "minecraft:terracotta",
+    "minecraft:snow_block",
+    "minecraft:moss_block",
+    "minecraft:mud",
+    "minecraft:packed_mud",
+    "minecraft:end_stone",
+    "minecraft:netherrack",
+    {
+      "id": "nerospace:regolith",
+      "required": false
+    },
+    {
+      "id": "nerospace:red_regolith",
+      "required": false
+    },
+    {
+      "id": "nerospace:lunar_basalt",
+      "required": false
+    },
+    {
+      "id": "nerospace:anorthosite",
+      "required": false
+    },
+    {
+      "id": "nerospace:martian_sandstone",
+      "required": false
+    },
+    {
+      "id": "nerospace:xertz_soil",
+      "required": false
+    },
+    {
+      "id": "nerospace:nyx_stone",
+      "required": false
+    },
+    {
+      "id": "nerospace:ashstone",
+      "required": false
+    },
+    {
+      "id": "nerospace:tholin_sand",
+      "required": false
+    },
+    {
+      "id": "nerospace:tholin_sandstone",
+      "required": false
+    },
+    {
+      "id": "nerospace:permafrost",
+      "required": false
+    },
+    {
+      "id": "nerospace:cryolava_rock",
+      "required": false
+    },
+    {
+      "id": "nerospace:vent_basalt",
+      "required": false
+    },
+    {
+      "id": "nerospace:lineae_salt",
+      "required": false
+    }
+  ]
+}

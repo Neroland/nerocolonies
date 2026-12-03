@@ -7,7 +7,37 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [0.12.0] - 2026-12-03
+## [0.13.0] - 2026-12-03
+
+### Added
+
+- Neran-laid paths. From Settled, while nothing is under construction, the colony plans a walking
+  route from each finished building's front to the beacon, one building per cycle, nearest first.
+  Routes step at most one block up or down, stay inside the claim, never cross a building's ground or
+  the active site, and prefer ground that already carries a path, so they join into a street network.
+  Nothing is loaded for a route; a building with no route is retried after another one finishes.
+- Two grades. From Settled, grass and dirt become dirt paths. From Thriving, the colony paves with its
+  style's look of cobblestone (cobblestone, sandstone in Dune Outpost, cobbled deepslate in Void
+  Station), one block from colony storage per cell, and later paves the dirt paths it laid. The block
+  a road replaces, and any plant cleared above it, goes to colony storage; with no paving block in
+  stock a cell waits.
+- Builders lay the queued cells between buildings, one block per stroke, as productive work. In a cycle
+  where no Builder laid one, the colony lays up to `pathCellsPerCycle` cells itself.
+- Nerans walk faster on a path inside their own colony's claim (`pathSpeedBonusPercent`, 20% by
+  default). The bonus is a transient modifier and is never saved.
+- Block tags `nerocolonies:path_ground` (where a path may go; includes Nerospace planet ground as
+  optional entries), `nerocolonies:trodden_ground` (what becomes a dirt path) and `nerocolonies:paths`
+  (what counts as a path).
+- Config keys `pathsEnabled`, `pathCellsPerCycle` and `pathSpeedBonusPercent`.
+- The `nerocolonies:paths` saved data: per colony, the buildings already routed or found unreachable
+  and the cells still to lay or pave. Positions inside the colony's own claim only, no player data;
+  forgotten when the colony dissolves and pruned with it.
+- Wiki page: Paths.
+
+### Changed
+
+- A Builder with no build cell to work on now lays path cells instead of idling.
+
 
 ### Added
 

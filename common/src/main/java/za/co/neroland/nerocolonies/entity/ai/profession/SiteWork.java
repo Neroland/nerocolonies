@@ -11,6 +11,7 @@ import org.jetbrains.annotations.Nullable;
 import za.co.neroland.nerocolonies.colony.Colony;
 import za.co.neroland.nerocolonies.colony.ColonyConstruction;
 import za.co.neroland.nerocolonies.colony.Construction;
+import za.co.neroland.nerocolonies.colony.PathWork;
 import za.co.neroland.nerocolonies.content.Blueprint;
 import za.co.neroland.nerocolonies.content.ProfessionDefinition;
 import za.co.neroland.nerocolonies.entity.ColonistEntity;
@@ -22,6 +23,9 @@ import za.co.neroland.nerocolonies.entity.ColonistEntity;
  * {@value #STAY} blocks from the access spot so it keeps counting, faces it and works it. The blocks
  * themselves are laid by the Nerans working the site, one per stroke from the build's banked credit
  * ({@link Construction#placeByHand}); with nobody on site the colony's construction cycle lays them.
+ *
+ * <p>With nothing under construction a Builder lays the colony's paths instead, one cell per stroke
+ * ({@link PathWork#layByHand}); the colony cycle lays them only when no Builder did.
  */
 final class SiteWork {
 
@@ -31,6 +35,9 @@ final class SiteWork {
     /** How close a Neran must be to the cell to lay it. */
     private static final double HAND_REACH_SQR = 64.0D;
 
+    /** How close a Neran must stand to a path cell to lay it. */
+    private static final double PATH_REACH_SQR = 9.0D;
+
     private SiteWork() {
     }
 
@@ -38,7 +45,12 @@ final class SiteWork {
             BlockPos anchor) {
         BlockPos cell = nextCell(level, colony, neran.workMemory());
         if (cell == null) {
-            return WorkSupport.atPost(neran, anchor, profession.workRadius());
+            // Nothing under construction: lay the colony's paths.
+            BlockPos path = PathWork.nextCell(level, colony);
+            if (path == null) {
+                return WorkSupport.atPost(neran, anchor, profession.workRadius());
+            }
+            return layPath(level, neran, colony, path);
         }
         BlockPos stand = standNear(level, colony, anchor, cell);
         if (!WorkSupport.reach(neran, stand, 2.0D)) {
@@ -47,6 +59,22 @@ final class SiteWork {
         WorkSupport.strike(neran, cell);
         if (neran.blockPosition().distSqr(cell) <= HAND_REACH_SQR) {
             Construction.placeByHand(level, colony);
+        }
+        return true;
+    }
+
+    /**
+     * Walks to a path cell (the ground block) and, once beside it, lays it. Laying counts as productive
+     * work, so the colony tick does not also pay this Builder its rolled outputs, and the colony cycle
+     * leaves the path to the Builders while they lay it.
+     */
+    private static boolean layPath(ServerLevel level, ColonistEntity neran, Colony colony, BlockPos cell) {
+        if (!WorkSupport.reach(neran, cell.above(), PATH_REACH_SQR)) {
+            return false;
+        }
+        WorkSupport.strike(neran, cell);
+        if (PathWork.layByHand(level, colony, cell)) {
+            neran.workMemory().markProductive(level.getGameTime());
         }
         return true;
     }

@@ -25,7 +25,7 @@ The role store (`nerocolonies:roles`), where a player can appear two ways:
 - **A colony's Chief list** — up to 64 UUIDs.
 - **A colony's Enemy list** — up to 64 UUIDs.
 
-The other three stores hold no player data at all. The colony's goods live in
+The other stores hold no player data at all. The colony's goods live in
 `nerocolonies:stores`, which holds **item stacks only**, keyed by colony id. Which Storage Crates
 and Colony Depots hold them is recorded in `nerocolonies:storage_blocks`: dimensions and block
 positions only, keyed by colony id, forgotten with the colony. While a Neran works it remembers its
@@ -41,6 +41,11 @@ retributions, and how many export payouts it has had), the items in its Gratitud
 that cache is shared, the one need that has been prioritised, and the building style the colony builds
 in (who chose it is not recorded). Like the other two it is keyed by colony id, contains **no player data
 whatsoever**, and is out of scope for a data request.
+
+`nerocolonies:paths` holds each colony's path network: the corner positions of the buildings it has
+planned a route for, and the ground blocks it is still to lay or to pave. Every position is ground
+inside the colony's own claim; nobody's movements are recorded. It is keyed by colony id, contains
+**no player data**, and is forgotten with the colony.
 
 Colony **research** is stored on the colony record as a set of node ids. It is colony-local rather
 than per-player, is shared by everyone with access to the colony, and is discarded when the colony
@@ -253,7 +258,7 @@ memberships removed, Chief and Enemy listings removed and rows deleted.
 | Value | Behaviour |
 | --- | --- |
 | `transfer_to_server` (**default**) | The colony is handed to the server. It keeps running, ownerless, and operators can administer or reassign it. Its name is replaced with a neutral `Colony N`, because a name its owner chose can contain their name. |
-| `dissolve` | The colony record is deleted outright, and with it, at once, its goods, build record, life record and role lists. |
+| `dissolve` | The colony record is deleted outright, and with it, at once, its goods, build record, life record, path network and role lists. |
 
 **Why transfer is the default.** A colony is frequently shared. Deleting a settlement that three
 other players live in because one of them exercised a data-protection right would turn an erasure

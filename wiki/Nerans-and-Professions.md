@@ -247,7 +247,7 @@ full), and every block it changes follows the colony's land rules:
 | Farmer | Harvests ripe crops and replants them, around its workplace (the farm buildings' farmland) and in its own field. Lays out a 9 × 9 field on flat grass or dirt near the workplace, puts a water source in the middle if there is no water in it, tills it to farmland and sows it from the colony's wheat seeds, carrots, potatoes and beetroot seeds. With no seed in storage it cuts wild grass for some. Every few strokes it breeds livestock near its workplace, like a Beastkeeper |
 | Forester | Walks to the nearest tree in the claim (up to 20 blocks from its workplace), fells the whole tree one log at a time, replants a sapling of the same kind from storage where the trunk stood, and gathers the saplings, sticks and apples the leaves drop |
 | Miner | Digs a 5 × 5 quarry beside its workplace (from two blocks out), a layer at a time, up to 16 blocks deep. The rim is left as a spiral stair so it can walk down and back out |
-| Builder | Stands at the building site and works the block being laid next. Builders near the site speed the build (see below) |
+| Builder | Stands at the building site and works the block being laid next. Builders near the site speed the build (see below). With nothing under construction it lays the colony's [paths](Paths.md), one block per stroke |
 | Hauler | Carries food from colony storage to the beacon's food supply slots when the colony's rations are short, and takes stored tools to Nerans who lack them |
 | Cook | Cooks raw meat, fish, potatoes and kelp from colony storage, and bakes bread from three wheat. With nothing to cook it carries food to the beacon like a Hauler |
 | Toolsmith | Makes the trade tool a Neran lacks at its forge, from colony storage, and hands it over |
@@ -295,7 +295,7 @@ Some trades do more than gather.
 
 | Trade | What it does on the colony cycle |
 | --- | --- |
-| **Builder** | Every Builder is sent to the building site. Each one standing within 8 blocks of the site's access spot adds 50% to the build speed, up to four of them. With no Builders, one idle adult stands at the site instead and adds nothing |
+| **Builder** | Every Builder is sent to the building site. Each one standing within 8 blocks of the site's access spot adds 50% to the build speed, up to four of them. With no Builders, one idle adult stands at the site instead and adds nothing. Between buildings, Builders lay the colony's [paths](Paths.md); in a cycle when none of them laid a path block, the colony lays a few itself (`pathCellsPerCycle`) |
 | **Hauler** | While at work, carries tools over by hand instead of the colony issuing them. Construction materials are still paid from colony storage directly |
 | **Toolsmith** | Lets the colony make a missing tool from the tool's cost when no Toolsmith is at work |
 | **Cook** | In the daytime, each Cook takes one item of colony food from colony storage and adds 3 rations to the food stock |

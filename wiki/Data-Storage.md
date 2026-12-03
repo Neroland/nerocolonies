@@ -4,8 +4,8 @@ Everything NeroColonies saves about a player, where it lives, how long it stays,
 of it. The formal statement is [`../PRIVACY.md`](../PRIVACY.md); this page is the practical version.
 
 > **The short version:** two stores hold player-shaped data — a colony's owner UUID and its access
-> list in one, its Chief and Enemy lists in the other — and neither leaves the server as an id. Three
-> more stores hold items, buildings and counters and no player data. An optional access log is off by
+> list in one, its Chief and Enemy lists in the other — and neither leaves the server as an id. Four
+> more stores hold items, buildings, counters and paths and no player data. An optional access log is off by
 > default. One erase request clears the lot, and every other Nero mod with it.
 
 ## The stores
@@ -117,7 +117,23 @@ it. The cache holds items.
 When a colony is dissolved, whatever is in its Gratitude Cache drops at the beacon along with the
 colony's storage (and, like storage, is discarded if that chunk is not loaded).
 
-### 6. The access log — optional, off by default
+### 6. The path store — `nerocolonies:paths`
+
+The colony's [path network](Paths.md), keyed by colony id:
+
+| Field | What it is |
+| --- | --- |
+| routed buildings | the corner position of each finished building whose route to the beacon is planned |
+| unreachable buildings | corners no route was found for, tried again when the colony's building count changes |
+| pending cells | ground blocks still to be laid, in route order. Up to 4096 per colony |
+| trodden cells | dirt-path blocks the colony laid, kept so they can be paved once it is Thriving. Up to 4096 per colony |
+| building count | how many buildings the colony had when the unreachable list was last cleared |
+
+**Nothing player-shaped.** Every position is ground inside the colony's own claim that the colony
+itself plans to change; nobody's movements are recorded. It is forgotten with the colony, and the
+retention sweep drops a record whose colony has gone.
+
+### 7. The access log — optional, off by default
 
 When `accessLogEnabled` is switched on (it is `false` out of the box), a colony records rows of
 exactly three things:
@@ -227,7 +243,7 @@ A player can appear in NeroColonies' data four ways, and all four are dealt with
 | Value | Behaviour |
 | --- | --- |
 | `transfer_to_server` (**default**) | The colony is handed to the server. It keeps running, ownerless, and operators can administer or reassign it. |
-| `dissolve` | The colony record is deleted outright, and with it, at once, its goods, its build record, its Chief and Enemy lists and its life record. |
+| `dissolve` | The colony record is deleted outright, and with it, at once, its goods, its build record, its Chief and Enemy lists, its life record and its path network. |
 
 **Why transfer is the default.** A colony is frequently shared. Deleting a settlement that three
 other players live in because one of them exercised a data-protection right would turn an erasure
@@ -256,7 +272,7 @@ Two mechanisms:
   then **every hour** while the server runs, it deletes access-log rows older than
   `accessLogRetentionDays` (default 7). The start-of-session pass also removes colony and outpost
   records whose beacon block is gone, and outposts whose parent colony no longer exists, and then
-  drops any build record, role lists or life record whose colony no longer exists. It never loads a
+  drops any build record, role lists, life record or path network whose colony no longer exists. It never loads a
   chunk: a colony in an unloaded chunk is left alone entirely, because an absent chunk is not
   evidence of anything.
 - **Core's retention sweep.** Core calls the shared erasure hook above for players inactive longer

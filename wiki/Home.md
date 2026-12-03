@@ -49,6 +49,8 @@ Minecraft 1.20.5 on NeoForge requires loader 20.5.21-beta.
   style from a structure block save.
 - [Construction](Construction.md) — founders, the build loop, supplied versus fabricated builds, and
   the needs list.
+- [Paths](Paths.md) — the walking routes a colony plans from its buildings to the beacon, the
+  trodden and paved grades, and the Nerans' speed on them.
 - [Roles and defence](Roles-and-Defence.md) — Owner, Chief, Ally and Enemy, who may do what, guards
   and guardian animals, and the retribution rule.
 - [Gratitude cache](Gratitude-Cache.md) — the colony's gifts to its owner.

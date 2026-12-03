@@ -19,6 +19,8 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
@@ -42,6 +44,7 @@ import za.co.neroland.nerocolonies.colony.ColonyLife;
 import za.co.neroland.nerocolonies.colony.ColonyPermissions;
 import za.co.neroland.nerocolonies.colony.ColonyState;
 import za.co.neroland.nerocolonies.colony.ColonyStorage;
+import za.co.neroland.nerocolonies.colony.PathWork;
 import za.co.neroland.nerocolonies.config.NeroColoniesConfig;
 import za.co.neroland.nerocolonies.content.ColonyDefinitions;
 import za.co.neroland.nerocolonies.content.ProfessionDefinition;
@@ -103,6 +106,14 @@ public class ColonistEntity extends PathfinderMob {
     private static final int DAY_CYCLE_INTERVAL = 20;
     private static final int GROWTH_CHECK_INTERVAL = 200;
     private static final long TICKS_PER_DAY = 24_000L;
+    private static final int PATH_CHECK_INTERVAL = 10;
+
+    /** The transient walking-speed bonus on colony paths (never saved, never on a player). */
+    //? if >=1.21 {
+    private static final Identifier PATH_SPEED_ID = Identifier.fromNamespaceAndPath("nerocolonies", "path_speed");
+    //?} else {
+    /*private static final UUID PATH_SPEED_ID = UUID.fromString("3f6c2a8e-7b1d-4e59-9a0c-5d2e8f41b7c3");
+    *///?}
 
     @Nullable
     private UUID colonyId;
@@ -128,6 +139,9 @@ public class ColonistEntity extends PathfinderMob {
     private DayCycle.Phase phase = DayCycle.Phase.WORK;
     private int dayCycleCountdown;
     private int growthCountdown;
+    private int pathCheckCountdown;
+    /** The path bonus applied now (a fraction), 0 when none. */
+    private double pathBonus;
 
     /** Session-only work state: field, quarry, tree, load, last productive time. Never saved. */
     private final za.co.neroland.nerocolonies.entity.ai.profession.WorkMemory workMemory =
@@ -461,6 +475,59 @@ public class ColonistEntity extends PathfinderMob {
             this.growthCountdown = GROWTH_CHECK_INTERVAL;
             growUpIfDue(level);
         }
+        if (--this.pathCheckCountdown <= 0) {
+            this.pathCheckCountdown = PATH_CHECK_INTERVAL;
+            updatePathSpeed(level);
+        }
+    }
+
+    /**
+     * Walking on a colony path (a block in {@code nerocolonies:paths} under its feet) inside its own
+     * colony's claim makes a Neran faster by {@code pathSpeedBonusPercent}. A transient modifier: never
+     * saved, so it can never stack across a reload.
+     */
+    private void updatePathSpeed(ServerLevel level) {
+        AttributeInstance speed = this.getAttribute(Attributes.MOVEMENT_SPEED);
+        if (speed == null) {
+            return;
+        }
+        int percent = Math.max(0, NeroColoniesConfig.PATH_SPEED_BONUS_PERCENT.get());
+        double wanted = percent > 0 && onOwnColonyPath(level) ? percent / 100.0D : 0.0D;
+        boolean has = speed.getModifier(PATH_SPEED_ID) != null;
+        if (wanted == this.pathBonus && has == (wanted > 0.0D)) {
+            return;
+        }
+        if (has) {
+            speed.removeModifier(PATH_SPEED_ID);
+        }
+        this.pathBonus = wanted;
+        if (wanted <= 0.0D) {
+            return;
+        }
+        //? if >=1.21 {
+        speed.addTransientModifier(new AttributeModifier(PATH_SPEED_ID, wanted,
+                AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+        //?} else if >=1.20.5 {
+        /*speed.addTransientModifier(new AttributeModifier(PATH_SPEED_ID, "nerocolonies:path_speed",
+                wanted, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+        *///?} else {
+        /*speed.addTransientModifier(new AttributeModifier(PATH_SPEED_ID, "nerocolonies:path_speed",
+                wanted, AttributeModifier.Operation.MULTIPLY_BASE));
+        *///?}
+    }
+
+    /** Whether this Neran stands on a colony path inside its own colony's claim. */
+    private boolean onOwnColonyPath(ServerLevel level) {
+        Colony colony = colony();
+        if (colony == null || !level.dimension().equals(colony.dimension())) {
+            return false;
+        }
+        BlockPos feet = this.blockPosition();
+        if (!colony.contains(feet)) {
+            return false;
+        }
+        // A dirt path is lower than a full block, so a Neran on one has its feet in the path block.
+        return level.getBlockState(feet).is(PathWork.PATHS) || level.getBlockState(feet.below()).is(PathWork.PATHS);
     }
 
     private void growUpIfDue(ServerLevel level) {

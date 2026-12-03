@@ -63,7 +63,7 @@ spot with the first level's footprint alone.
 | Loaded chunks only | The colony never loads a chunk to look at it or to build in it |
 | Roughly level ground | The ground under the footprint may vary by at most two blocks. Trees, plants and snow layers are ignored when measuring |
 | Near the beacon's level | The lowest ground under the footprint must be within 4 blocks below and 4 above the beacon |
-| A street around every building | At least 2 blocks between its footprint and any building the colony has finished |
+| A street around every building | At least 2 blocks between its footprint and any building the colony has finished. A new building may be sited over a [path](Paths.md) that is not laid yet; those path cells are dropped and the route is not laid there |
 | Nothing of yours in the way | Every cell that will receive a block must hold something replaceable (air, grass, water) or something the colony may clear |
 | Solid ground underneath | No part of the bottom layer may hang over a gap |
 

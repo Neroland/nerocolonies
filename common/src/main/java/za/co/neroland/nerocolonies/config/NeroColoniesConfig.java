@@ -381,6 +381,24 @@ public final class NeroColoniesConfig {
             "maxConcurrentPlans", 4, 0, 16, true,
             "How many hand-placed building plans a colony may have queued at once.");
 
+    // --- Living colony: paths (server-authoritative) -------------------------------
+
+    public static final ConfigValue<Boolean> PATHS_ENABLED = SCHEMA.bool(
+            "pathsEnabled", true, true,
+            "Whether colonies plan and lay paths from their buildings to the beacon (from the Settled "
+                    + "stage, while nothing is under construction). false stops new path work; paths "
+                    + "already laid stay.");
+
+    public static final ConfigValue<Integer> PATH_CELLS_PER_CYCLE = SCHEMA.intRange(
+            "pathCellsPerCycle", 4, 0, 32, true,
+            "Path cells the colony lays per colony tick when no Builder laid one during that tick. "
+                    + "0 leaves all path laying to the Builders.");
+
+    public static final ConfigValue<Integer> PATH_SPEED_BONUS_PERCENT = SCHEMA.intRange(
+            "pathSpeedBonusPercent", 20, 0, 50, true,
+            "How much faster (percent) a Neran walks on a colony path inside its own claim. Never "
+                    + "applies to players. 0 turns the bonus off.");
+
     // --- Living colony: defence and gratitude (server-authoritative) -------------
 
     public static final ConfigValue<Boolean> GUARDS_ATTACK_ENEMY_PLAYERS = SCHEMA.bool(

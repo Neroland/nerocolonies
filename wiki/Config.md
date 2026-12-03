@@ -125,6 +125,16 @@ See [Buildings](Buildings.md).
 | `landClearingEnabled` | boolean | `true` | — | yes | Whether a colony clears natural blocks (tag `nerocolonies:clearable`) from a building site. Drops go to colony storage. It never touches `nerocolonies:protected`, a block with a block entity, or another finished structure. |
 | `maxConcurrentPlans` | integer | `4` | 0–16 | yes | How many hand-placed building plans a colony may have queued at once. `0` stops new plans being queued. |
 
+## Paths
+
+See [Paths](Paths.md).
+
+| Key | Type | Default | Range | Server-authoritative | Purpose |
+| --- | --- | --- | --- | --- | --- |
+| `pathsEnabled` | boolean | `true` | — | yes | Whether colonies plan and lay paths from their buildings to the beacon, from the Settled stage and while nothing is under construction. `false` stops new path work; paths already laid stay. |
+| `pathCellsPerCycle` | integer | `4` | 0–32 | yes | Path cells the colony lays per colony cycle when no Builder laid one during that cycle. `0` leaves all path laying to the Builders. |
+| `pathSpeedBonusPercent` | integer | `20` | 0–50 | yes | How much faster, in percent, a Neran walks on a colony path inside its own claim. Never applies to players. `0` turns the bonus off. |
+
 ## Defence, the cache and names
 
 | Key | Type | Default | Range | Server-authoritative | Purpose |

@@ -655,7 +655,38 @@ public final class Construction {
         ColonyBuildings.invalidate(colonyId);
         GratitudeCache.forget(colonyId);
         ColonyStorageBlocks.get(server).forget(colonyId);
+        ColonyPaths.get(server).forget(colonyId);
+        PathWork.forget(colonyId);
         HAND_WORK.remove(colonyId);
+    }
+
+    /**
+     * The ground every finished structure of this colony stands on (its plot when it has one, else its
+     * footprint), plus the active site's (its plot, else its footprint), in world axes. Paths keep off
+     * all of it.
+     */
+    static List<ColonyConstruction.PlotRect> groundAreas(MinecraftServer server, UUID colonyId) {
+        ColonyConstruction.Plan plan = planOf(server, colonyId);
+        if (plan == null) {
+            return List.of();
+        }
+        List<ColonyConstruction.PlotRect> out = new java.util.ArrayList<>();
+        for (ColonyConstruction.Structure structure : plan.structures()) {
+            Blueprint look = ColonyStyles.look(server, structure.blueprint(), structure.styleOrNull());
+            out.add(structure.area(look == null ? 1 : look.width(structure.rotation()),
+                    look == null ? 1 : look.depth(structure.rotation())));
+        }
+        if (plan.active() != null && plan.origin() != null) {
+            ColonyConstruction.PlotRect plot = plan.activePlot();
+            Blueprint look = ColonyStyles.look(server, plan.active(), plan.activeStyle());
+            if (plot != null) {
+                out.add(plot);
+            } else if (look != null) {
+                out.add(new ColonyConstruction.PlotRect(plan.origin(), look.width(plan.rotation()),
+                        look.depth(plan.rotation())));
+            }
+        }
+        return out;
     }
 
     @Nullable
@@ -669,7 +700,7 @@ public final class Construction {
     // --- gates --------------------------------------------------------------
 
     @Nullable
-    private static IdleReason workBlocker(Colony colony) {
+    static IdleReason workBlocker(Colony colony) {
         if (Morale.workStopped(colony)) {
             return IdleReason.WORK_STOPPED;
         }
@@ -1137,7 +1168,7 @@ public final class Construction {
     }
 
     /** The ground surface at a column, ignoring vegetation (trees, plants, snow). */
-    private static int groundAt(ServerLevel level, int x, int z) {
+    static int groundAt(ServerLevel level, int x, int z) {
         int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos(x, y - 1, z);
         int floor = level.getMinY();
@@ -1420,7 +1451,7 @@ public final class Construction {
     }
 
     /** The cell just outside the middle of a turned footprint's front face. */
-    private static BlockPos frontCentre(BlockPos origin, int width, int depth, Rotation rotation) {
+    static BlockPos frontCentre(BlockPos origin, int width, int depth, Rotation rotation) {
         Direction front = rotation.rotate(Direction.SOUTH);
         int cx = origin.getX() + width / 2;
         int cz = origin.getZ() + depth / 2;
