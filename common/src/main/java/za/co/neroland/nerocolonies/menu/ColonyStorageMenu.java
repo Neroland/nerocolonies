@@ -1,6 +1,6 @@
 package za.co.neroland.nerocolonies.menu;
 
-import java.util.UUID;
+import java.util.function.Supplier;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -19,22 +19,22 @@ import za.co.neroland.nerocolonies.block.entity.ColonyDepotBlockEntity;
 import za.co.neroland.nerocolonies.registry.NeroColoniesMenus;
 
 /**
- * The menu of a Colony Depot or Storage Crate: one page of six rows of nine onto the colony's shared
- * storage, plus the player inventory.
+ * The menu of a Colony Depot or Storage Crate. It opens like a chest: on the slots <em>this</em> box
+ * adds to the colony's storage, three rows for a crate and two for a depot, with arrows to look into
+ * the colony's other boxes, the room its capacity modules add and anything left over in locked
+ * slots ({@link StorageSections}).
  *
- * <h2>Pages</h2>
+ * <h2>One stock, many boxes</h2>
  *
- * <p>Colony storage is larger than one screen (it grows with every depot, crate and capacity
- * module), so the grid shows one page of {@value #PAGE_SLOTS} at a time. The page is a data slot the
- * server owns and changes only through {@link #clickMenuButton}; the client's grid is a plain
- * {@value #PAGE_SLOTS}-slot stand-in the server's page is synced into. The menu opens on the page
- * the player last looked at in this colony's storage ({@link StoragePageMemory}, memory only).
+ * <p>The goods are still one shared stock per colony; each box is the run of slots it adds. The
+ * section shown is a set of data slots the server owns and changes only through
+ * {@link #clickMenuButton}; the client's grid is a plain {@value #GRID_SLOTS}-slot stand-in the
+ * server's section is synced into. Slots past the section's size are switched off.
  *
  * <h2>Locked slots</h2>
  *
- * <p>Only the first {@code usableSlots} of the colony's storage are unlocked. Locked slots refuse
- * insertion through {@link Slot#mayPlace} and the screen greys them out — but anything already
- * sitting in one is still takeable, so removing a capacity module strands nothing.
+ * <p>Only the colony's first {@code usableSlots} are unlocked. The overflow sections show what is
+ * still sitting beyond them (after a capacity module came out): it can be taken, never put back.
  */
 public class ColonyStorageMenu extends AbstractContainerMenu {
 
@@ -42,61 +42,57 @@ public class ColonyStorageMenu extends AbstractContainerMenu {
     public static final int SLOTS = ColonyDepotBlockEntity.SLOTS;
 
     public static final int COLUMNS = 9;
-    public static final int ROWS = 6;
-    public static final int PAGE_SLOTS = COLUMNS * ROWS;
-    public static final int PAGES = (SLOTS + PAGE_SLOTS - 1) / PAGE_SLOTS;
+    public static final int ROWS = 3;
+    public static final int GRID_SLOTS = COLUMNS * ROWS;
 
     /** {@link #clickMenuButton} ids. */
     public static final int BUTTON_PREVIOUS = 0;
     public static final int BUTTON_NEXT = 1;
+    /** Back to the box that was opened. */
+    public static final int BUTTON_HOME = 2;
 
-    /**
-     * Layout constants shared with the screen so the two cannot drift. The grid starts below a status
-     * row rather than immediately under the title: the unlocked-slot count, the page buttons and the
-     * "not in a claim" warning need somewhere to live that is not on top of the first row of slots.
-     */
+    /** Layout constants shared with the screen so the two cannot drift. Chest-shaped, plus a fill row. */
     public static final int GRID_X = 8;
-    public static final int GRID_Y = 32;
-    public static final int STATUS_Y = 20;
+    public static final int GRID_Y = 18;
+    public static final int STATUS_Y = GRID_Y + ROWS * 18 + 3;
     public static final int INVENTORY_X = 8;
-    public static final int INVENTORY_Y = 156;
-    public static final int HOTBAR_Y = 212;
+    public static final int INVENTORY_Y = STATUS_Y + 25;
+    public static final int HOTBAR_Y = INVENTORY_Y + 58;
 
     private final ContainerData data;
     private final Container stillValidHost;
-    private final DataSlot page = DataSlot.standalone();
 
-    /** Who opened it and which colony it shows, server side only; {@code null} on the client. */
-    @Nullable
-    private final UUID viewer;
-    @Nullable
-    private final UUID colonyId;
+    /** Server-owned section state, synced as data slots. */
+    private final DataSlot section = DataSlot.standalone();
+    private final DataSlot sectionCount = DataSlot.standalone();
+    private final DataSlot offset = DataSlot.standalone();
+    private final DataSlot size = DataSlot.standalone();
+    private final DataSlot kind = DataSlot.standalone();
+    private final DataSlot number = DataSlot.standalone();
+    private final DataSlot home = DataSlot.standalone();
 
-    /** Client-side factory: an empty one-page stand-in the server's page is synced into. */
+    /** The colony's current boxes, server side only; {@code null} on the client. */
+    @Nullable
+    private final Supplier<StorageSections.Layout> layouts;
+
+    /** Client-side factory: an empty stand-in the server's section is synced into. */
     public ColonyStorageMenu(int id, Inventory playerInventory) {
-        this(id, playerInventory, new SimpleContainer(PAGE_SLOTS),
-                new SimpleContainerData(ColonyDepotBlockEntity.DATA_SIZE), false, null);
+        this(id, playerInventory, new SimpleContainer(GRID_SLOTS),
+                new SimpleContainerData(ColonyDepotBlockEntity.DATA_SIZE), null);
     }
 
     /**
      * Server-side menu onto a colony's storage.
      *
-     * @param colonyId the colony the box belongs to, or {@code null} on unclaimed ground; used only to
-     *                 reopen on the page this player last viewed
+     * @param layouts the colony's sections as they stand now, asked again whenever the menu syncs
      */
     public ColonyStorageMenu(int id, Inventory playerInventory, Container container, ContainerData data,
-            @Nullable UUID colonyId) {
-        this(id, playerInventory, container, data, true, colonyId);
-    }
-
-    private ColonyStorageMenu(int id, Inventory playerInventory, Container container, ContainerData data,
-            boolean paged, @Nullable UUID colonyId) {
+            @Nullable Supplier<StorageSections.Layout> layouts) {
         super(NeroColoniesMenus.COLONY_STORAGE.get(), id);
         this.data = data;
         this.stillValidHost = container;
-        this.viewer = paged ? playerInventory.player.getUUID() : null;
-        this.colonyId = paged ? colonyId : null;
-        Container grid = paged ? new PageView(container) : container;
+        this.layouts = layouts;
+        Container grid = layouts != null ? new SectionView(container) : container;
 
         for (int row = 0; row < ROWS; row++) {
             for (int col = 0; col < COLUMNS; col++) {
@@ -104,11 +100,16 @@ public class ColonyStorageMenu extends AbstractContainerMenu {
                         GRID_X + col * 18, GRID_Y + row * 18) {
                     @Override
                     public boolean mayPlace(ItemStack stack) {
-                        // The unlocked count and the page are data slots, so this answers the same
+                        // The section and the unlocked count are data slots, so this answers the same
                         // on both sides. Asking the container alone would not: the client's stand-in
                         // accepts everything.
-                        return absolute(this.getContainerSlot()) < usableSlots()
+                        return this.getContainerSlot() < openSlots()
                                 && grid.canPlaceItem(this.getContainerSlot(), stack);
+                    }
+
+                    @Override
+                    public boolean isActive() {
+                        return this.getContainerSlot() < sectionSize();
                     }
                 });
             }
@@ -123,37 +124,86 @@ public class ColonyStorageMenu extends AbstractContainerMenu {
             this.addSlot(new Slot(playerInventory, col, INVENTORY_X + col * 18, HOTBAR_Y));
         }
         this.addDataSlots(data);
-        this.addDataSlot(this.page);
-        if (paged) {
-            // Reopen where this player left off, if that page still exists.
-            int last = Math.max(pageCount(), 1) - 1;
-            this.page.set(Math.min(StoragePageMemory.recall(this.viewer, this.colonyId), last));
+        this.addDataSlot(this.section);
+        this.addDataSlot(this.sectionCount);
+        this.addDataSlot(this.offset);
+        this.addDataSlot(this.size);
+        this.addDataSlot(this.kind);
+        this.addDataSlot(this.number);
+        this.addDataSlot(this.home);
+        if (layouts != null) {
+            StorageSections.Layout layout = layouts.get();
+            this.section.set(layout.home());
+            apply(layout);
         }
     }
 
-    /** The colony-storage index a grid slot shows on the current page. */
-    public int absolute(int gridSlot) {
-        return page() * PAGE_SLOTS + gridSlot;
+    /** Re-reads the colony's boxes (one may have been placed or broken) and keeps the section in range. */
+    private void apply(StorageSections.Layout layout) {
+        int count = layout.sections().size();
+        int index = Math.max(0, Math.min(this.section.get(), count - 1));
+        StorageSections.Section shown = layout.get(index);
+        this.section.set(index);
+        this.sectionCount.set(count);
+        this.offset.set(shown.offset());
+        this.size.set(shown.size());
+        this.kind.set(shown.kind());
+        this.number.set(shown.number());
+        this.home.set(layout.home());
     }
 
-    /** The page shown, 0-based. */
-    public int page() {
-        return Math.clamp(this.page.get(), 0, PAGES - 1);
+    /** The colony-storage index a grid slot shows. */
+    public int absolute(int gridSlot) {
+        return Math.max(0, this.offset.get()) + gridSlot;
+    }
+
+    /** The section shown, 0-based. */
+    public int section() {
+        return Math.max(0, Math.min(this.section.get(), sectionCount() - 1));
+    }
+
+    /** How many sections there are, at least one. */
+    public int sectionCount() {
+        return Math.max(1, this.sectionCount.get());
+    }
+
+    /** Slots the section shows (the rest of the grid is switched off). */
+    public int sectionSize() {
+        return Math.max(0, Math.min(this.size.get(), GRID_SLOTS));
+    }
+
+    /** {@link StorageSections} kind of the section shown. */
+    public int kind() {
+        return this.kind.get();
+    }
+
+    /** The section's number among sections of its kind, from 1. */
+    public int number() {
+        return Math.max(1, this.number.get());
+    }
+
+    /** Whether the section shown is the box that was opened. */
+    public boolean atHome() {
+        return section() == this.home.get()
+                && (kind() == StorageSections.KIND_CRATE || kind() == StorageSections.KIND_DEPOT);
+    }
+
+    /** Grid slots that take items: the section's unlocked part (none in an overflow section). */
+    public int openSlots() {
+        if (kind() == StorageSections.KIND_OVERFLOW) {
+            return 0;
+        }
+        return Math.max(0, Math.min(sectionSize(), usableSlots() - absolute(0)));
     }
 
     /** How many of the storage slots this colony has unlocked. */
     public int usableSlots() {
-        return Math.clamp(this.data.get(ColonyDepotBlockEntity.DATA_USABLE_SLOTS), 0, SLOTS);
-    }
-
-    /** Pages worth showing: every page that holds an unlocked slot, at least one. */
-    public int pageCount() {
-        return Math.clamp((usableSlots() + PAGE_SLOTS - 1) / PAGE_SLOTS, 1, PAGES);
+        return Math.max(0, Math.min(this.data.get(ColonyDepotBlockEntity.DATA_USABLE_SLOTS), SLOTS));
     }
 
     /** How many of the unlocked slots hold something. */
     public int usedSlots() {
-        return Math.clamp(this.data.get(ColonyDepotBlockEntity.DATA_USED_SLOTS), 0, usableSlots());
+        return Math.max(0, Math.min(this.data.get(ColonyDepotBlockEntity.DATA_USED_SLOTS), usableSlots()));
     }
 
     /** Whether the box stands inside a colony (or outpost) claim at all. */
@@ -164,19 +214,32 @@ public class ColonyStorageMenu extends AbstractContainerMenu {
     // --- vanilla plumbing ---------------------------------------------------
 
     @Override
+    public void broadcastChanges() {
+        if (this.layouts != null) {
+            apply(this.layouts.get());
+        }
+        super.broadcastChanges();
+    }
+
+    @Override
     public boolean clickMenuButton(Player player, int id) {
-        int current = page();
-        int last = Math.max(pageCount(), current + 1) - 1;
+        if (this.layouts == null) {
+            return false;
+        }
+        StorageSections.Layout layout = this.layouts.get();
+        int current = Math.max(0, Math.min(this.section.get(), layout.sections().size() - 1));
+        int last = layout.sections().size() - 1;
         int next = switch (id) {
             case BUTTON_PREVIOUS -> Math.max(0, current - 1);
             case BUTTON_NEXT -> Math.min(last, current + 1);
+            case BUTTON_HOME -> layout.home();
             default -> current;
         };
         if (next == current) {
             return false;
         }
-        this.page.set(next);
-        StoragePageMemory.remember(this.viewer, this.colonyId, next);
+        this.section.set(next);
+        apply(layout);
         this.broadcastChanges();
         return true;
     }
@@ -193,17 +256,14 @@ public class ColonyStorageMenu extends AbstractContainerMenu {
         if (slot != null && slot.hasItem()) {
             ItemStack stack = slot.getItem();
             result = stack.copy();
-            int invStart = PAGE_SLOTS;
+            int invStart = GRID_SLOTS;
             int invEnd = invStart + 36;
             if (index < invStart) {
                 if (!this.moveItemStackTo(stack, invStart, invEnd, true)) {
                     return ItemStack.EMPTY;
                 }
-            } else {
-                int open = Math.clamp(usableSlots() - page() * PAGE_SLOTS, 0, PAGE_SLOTS);
-                if (!this.moveItemStackTo(stack, 0, open, false)) {
-                    return ItemStack.EMPTY;
-                }
+            } else if (!this.moveItemStackTo(stack, 0, openSlots(), false)) {
+                return ItemStack.EMPTY;
             }
             if (stack.isEmpty()) {
                 slot.set(ItemStack.EMPTY);
@@ -214,12 +274,12 @@ public class ColonyStorageMenu extends AbstractContainerMenu {
         return result;
     }
 
-    /** One page of the colony-storage window, offset by the menu's current page. Server side only. */
-    private final class PageView implements Container {
+    /** The section of the colony-storage window being shown. Server side only. */
+    private final class SectionView implements Container {
 
         private final Container backing;
 
-        PageView(Container backing) {
+        SectionView(Container backing) {
             this.backing = backing;
         }
 
@@ -228,17 +288,17 @@ public class ColonyStorageMenu extends AbstractContainerMenu {
         }
 
         private boolean valid(int slot) {
-            return slot >= 0 && slot < PAGE_SLOTS && map(slot) < this.backing.getContainerSize();
+            return slot >= 0 && slot < sectionSize() && map(slot) < this.backing.getContainerSize();
         }
 
         @Override
         public int getContainerSize() {
-            return PAGE_SLOTS;
+            return GRID_SLOTS;
         }
 
         @Override
         public boolean isEmpty() {
-            for (int slot = 0; slot < PAGE_SLOTS; slot++) {
+            for (int slot = 0; slot < GRID_SLOTS; slot++) {
                 if (!getItem(slot).isEmpty()) {
                     return false;
                 }

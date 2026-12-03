@@ -8,26 +8,25 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 
 import za.co.neroland.nerocolonies.menu.ColonyStorageMenu;
+import za.co.neroland.nerocolonies.menu.StorageSections;
 
 /**
- * The screen of a Colony Depot or Storage Crate: one page of the colony's shared stock, with the slots
- * it has not unlocked greyed out, and page buttons when the stock runs to more than one page.
- *
- * <p>Greying rather than hiding is the point — a locked slot is a visible reason to build a capacity
- * module, and a storage window whose shape changed when a module was swapped would be disorienting.
- * That only works if the slots have frames in the first place, which is what the shared base class's
- * wells are for; the lock wash goes on top of them in the foreground pass.
+ * The screen of a Colony Depot or Storage Crate. It looks and opens like a chest: the slots of the box
+ * you opened, three rows for a crate and two for a depot, with arrows in the title band to look into
+ * the colony's other boxes, the room its capacity modules add, and anything left over in locked slots.
+ * Clicking the "2 / 6" label goes back to the box you opened. The row under the slots shows how full
+ * the colony's storage is as a whole.
  */
 public class ColonyStorageScreen extends NeroColoniesScreen<ColonyStorageMenu> {
 
     private static final int ACCENT = 0xFFD9A64F; // depot amber
     private static final int WIDTH = 176;
-    private static final int HEIGHT = 236;
+    private static final int HEIGHT = ColonyStorageMenu.HOTBAR_Y + 24;
 
     private static final int CONTENT_X = 8;
     private static final int CONTENT_WIDTH = WIDTH - 2 * CONTENT_X;
 
-    /** Wash drawn over a slot the colony has not unlocked. */
+    /** Wash drawn over a slot that takes nothing: locked, or over capacity. */
     private static final int LOCKED = 0xC00E1520;
 
     /** The pager, right-aligned in the title band so the status row below has the full width. */
@@ -56,8 +55,12 @@ public class ColonyStorageScreen extends NeroColoniesScreen<ColonyStorageMenu> {
 
     @Override
     protected void paintTrays(GuiGraphicsExtractor g) {
-        slotTray(g, ColonyStorageMenu.GRID_X, ColonyStorageMenu.GRID_Y,
-                ColonyStorageMenu.COLUMNS, ColonyStorageMenu.ROWS);
+        // Only the rows this box has: a depot is two rows, a crate three.
+        int size = this.menu.sectionSize();
+        int rows = Math.max(1, Math.min(ColonyStorageMenu.ROWS,
+                (size + ColonyStorageMenu.COLUMNS - 1) / ColonyStorageMenu.COLUMNS));
+        int columns = rows == 1 ? Math.max(1, size) : ColonyStorageMenu.COLUMNS;
+        slotTray(g, ColonyStorageMenu.GRID_X, ColonyStorageMenu.GRID_Y, columns, rows);
         playerInventoryTray(g, ColonyStorageMenu.INVENTORY_X, ColonyStorageMenu.INVENTORY_Y,
                 ColonyStorageMenu.HOTBAR_Y);
     }
@@ -65,9 +68,27 @@ public class ColonyStorageScreen extends NeroColoniesScreen<ColonyStorageMenu> {
     @Override
     protected int titleWidth() {
         // Leave the title band's right end to the pager when there is one.
-        return this.menu.bound() && this.menu.pageCount() > 1
-                ? PREVIOUS_X - 4 - this.titleLabelX
-                : super.titleWidth();
+        return pager() ? PREVIOUS_X - 4 - this.titleLabelX : super.titleWidth();
+    }
+
+    private boolean pager() {
+        return this.menu.bound() && this.menu.sectionCount() > 1;
+    }
+
+    /** "Storage Crate 2", "Colony Depot 1 (this one)", "Beacon modules 1", "Over capacity 1". */
+    @Override
+    protected Component titleText() {
+        if (!this.menu.bound() || this.menu.usableSlots() == 0 && this.menu.kind() != StorageSections.KIND_OVERFLOW) {
+            return this.title;
+        }
+        String key = switch (this.menu.kind()) {
+            case StorageSections.KIND_DEPOT -> "gui.nerocolonies.depot.section.depot";
+            case StorageSections.KIND_MODULES -> "gui.nerocolonies.depot.section.modules";
+            case StorageSections.KIND_OVERFLOW -> "gui.nerocolonies.depot.section.overflow";
+            default -> "gui.nerocolonies.depot.section.crate";
+        };
+        Component name = Component.translatable(key, this.menu.number());
+        return this.menu.atHome() ? Component.translatable("gui.nerocolonies.depot.section.this", name) : name;
     }
 
     @Override
@@ -84,22 +105,25 @@ public class ColonyStorageScreen extends NeroColoniesScreen<ColonyStorageMenu> {
         } else {
             drawFill(g);
         }
-        if (this.menu.bound() && this.menu.pageCount() > 1) {
-            int page = this.menu.page();
-            int pages = this.menu.pageCount();
+        if (pager()) {
+            int page = this.menu.section();
+            int pages = this.menu.sectionCount();
             button(g, PREVIOUS_X, BUTTON_Y, PAGE_BUTTON_WIDTH, PAGE_BUTTON_HEIGHT,
                     Component.literal("<"), page > 0);
+            boolean away = !this.menu.atHome();
+            boolean overLabel = within(this.hoverX, this.hoverY, PAGE_LABEL_X, BUTTON_Y, PAGE_LABEL_WIDTH,
+                    PAGE_BUTTON_HEIGHT);
             clampedCentered(g, Component.translatable("gui.nerocolonies.depot.page", page + 1, pages),
-                    PAGE_LABEL_X, PAGE_LABEL_WIDTH, this.titleLabelY, SUBTLE);
+                    PAGE_LABEL_X, PAGE_LABEL_WIDTH, this.titleLabelY, away && overLabel ? this.accent : SUBTLE);
             button(g, NEXT_X, BUTTON_Y, PAGE_BUTTON_WIDTH, PAGE_BUTTON_HEIGHT,
                     Component.literal(">"), page < pages - 1);
+            gaugeTip(PAGE_LABEL_X, BUTTON_Y, PAGE_LABEL_WIDTH, PAGE_BUTTON_HEIGHT, lines -> lines.add(
+                    Component.translatable(away ? "gui.nerocolonies.depot.section.home_tip"
+                            : "gui.nerocolonies.depot.section.pager_tip")));
         }
 
-        int usable = this.menu.usableSlots();
-        for (int slot = 0; slot < ColonyStorageMenu.PAGE_SLOTS; slot++) {
-            if (this.menu.absolute(slot) < usable) {
-                continue;
-            }
+        int open = this.menu.openSlots();
+        for (int slot = open; slot < this.menu.sectionSize(); slot++) {
             int col = slot % ColonyStorageMenu.COLUMNS;
             int row = slot / ColonyStorageMenu.COLUMNS;
             int x = this.leftPos + ColonyStorageMenu.GRID_X + col * 18 - 1;
@@ -138,16 +162,18 @@ public class ColonyStorageScreen extends NeroColoniesScreen<ColonyStorageMenu> {
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         double localX = event.x() - this.leftPos;
         double localY = event.y() - this.topPos;
-        if (this.menu.bound() && this.menu.pageCount() > 1 && this.minecraft != null
-                && this.minecraft.gameMode != null) {
+        if (pager() && this.minecraft != null && this.minecraft.gameMode != null) {
             int button = -1;
             if (within(localX, localY, PREVIOUS_X, BUTTON_Y, PAGE_BUTTON_WIDTH, PAGE_BUTTON_HEIGHT)) {
                 button = ColonyStorageMenu.BUTTON_PREVIOUS;
             } else if (within(localX, localY, NEXT_X, BUTTON_Y, PAGE_BUTTON_WIDTH, PAGE_BUTTON_HEIGHT)) {
                 button = ColonyStorageMenu.BUTTON_NEXT;
+            } else if (!this.menu.atHome()
+                    && within(localX, localY, PAGE_LABEL_X, BUTTON_Y, PAGE_LABEL_WIDTH, PAGE_BUTTON_HEIGHT)) {
+                button = ColonyStorageMenu.BUTTON_HOME;
             }
             if (button >= 0) {
-                // The server owns the page; this only asks it to turn.
+                // The server owns the section; this only asks it to turn.
                 this.minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId, button);
                 return true;
             }
