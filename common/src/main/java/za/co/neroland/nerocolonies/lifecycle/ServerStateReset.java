@@ -79,18 +79,15 @@ public final class ServerStateReset {
         ColonyDefinitions.forgetServer();
         ColonyLinkEvents.reset();
         za.co.neroland.nerocolonies.network.NeedsHud.clear();
-        za.co.neroland.nerocolonies.menu.StoragePageMemory.clear();
         currentServer = null;
     }
 
     /**
      * Drops what is held in memory for one player who has left the server: the Colony Planner's
-     * selection, the needs overlay they had on and the storage page they last viewed. Loaders call it
-     * from their disconnect event.
+     * selection and the needs overlay they had on. Loaders call it from their disconnect event.
      */
     public static void playerLeft(java.util.UUID player) {
         za.co.neroland.nerocolonies.colony.ColonyPlanner.forget(player);
         za.co.neroland.nerocolonies.network.NeedsHud.forget(player);
-        za.co.neroland.nerocolonies.menu.StoragePageMemory.forget(player);
     }
 }

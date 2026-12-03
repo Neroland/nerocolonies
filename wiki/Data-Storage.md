@@ -194,9 +194,9 @@ Guardian wolves and golems carry an entity tag naming their colony id, and nothi
 
 ### Kept in memory only
 
-Three things are held per player while the server runs and are never written to disk, exported or
-logged: which building a member has selected with the Colony Planner, which page of a colony's
-storage they last looked at, and which colony's needs they asked to see on screen. Each is forgotten
+Two things are held per player while the server runs and are never written to disk, exported or
+logged: which building a member has selected with the Colony Planner, and which colony's needs they
+asked to see on screen. Each is forgotten
 when they log out, and all of them when the server stops.
 
 Per colony, the [repair](Repairs.md) queue (positions of damaged blocks in the colony's own

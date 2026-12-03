@@ -126,6 +126,13 @@
   "gui.nerocolonies.depot.tip.max": "Every slot is unlocked: this is the most a colony can store.",
   "gui.nerocolonies.depot.no_storage": "No storage yet: place a Storage Crate",
   "gui.nerocolonies.depot.page": "%s / %s",
+  "gui.nerocolonies.depot.section.crate": "Storage Crate %s",
+  "gui.nerocolonies.depot.section.depot": "Colony Depot %s",
+  "gui.nerocolonies.depot.section.modules": "Beacon modules %s",
+  "gui.nerocolonies.depot.section.overflow": "Over capacity %s",
+  "gui.nerocolonies.depot.section.this": "%s (this one)",
+  "gui.nerocolonies.depot.section.home_tip": "Back to the box you opened.",
+  "gui.nerocolonies.depot.section.pager_tip": "Every crate and depot shares the colony's storage. Use the arrows to look in the others.",
 
   "gui.nerocolonies.research.unclaimed": "This station is not inside a colony claim.",
   "gui.nerocolonies.research.no_content": "No research is installed.",
