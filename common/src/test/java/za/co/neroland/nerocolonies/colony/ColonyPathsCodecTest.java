@@ -31,9 +31,9 @@ class ColonyPathsCodecTest {
         ColonyPaths.Network network = new ColonyPaths.Network();
         long origin = new BlockPos(10, 64, -4).asLong();
         long blocked = new BlockPos(-20, 70, 8).asLong();
+        network.noteStructureCount(3);
         network.markRouted(origin);
         network.markUnreachable(blocked);
-        network.noteStructureCount(3);
         network.addPending(new BlockPos(5, 63, 0).asLong());
         network.addPending(new BlockPos(4, 63, 0).asLong());
         network.addTrodden(new BlockPos(3, 63, 0).asLong());
