@@ -143,6 +143,16 @@ See [Work sites](Work-Sites.md).
 | --- | --- | --- | --- | --- | --- |
 | `workSitesEnabled` | boolean | `true` | — | yes | Whether Miners and Farmers who work at a building share one quarry or field that belongs to it, sized by the building's level and kept clear of other construction and paths. `false` sends them back to the old one-worker sites; recorded sites stay recorded. |
 | `workSiteDressing` | boolean | `true` | — | yes | Whether a site's own workers fence it and light its corners with fences, lanterns and torches from colony storage, when they have nothing else to do there. |
+| `animalPensEnabled` | boolean | `true` | — | yes | Whether Beastkeepers keep an animal pen at their building: they fence it with a closed gate, herd the claim's cows, sheep, pigs and chickens into it, breed them up to the pen's cap and gather what lies in it. `false` sends them back to breeding where they stand; recorded pens stay recorded. Needs `workSitesEnabled`. |
+| `penCulling` | boolean | `true` | — | yes | Whether a Beastkeeper culls one grown animal of a kind that is over its pen's cap (never a young or named one, never below two grown animals). |
+
+## Goods on foot
+
+See [Nerans and professions](Nerans-and-Professions.md#goods-on-foot).
+
+| Key | Type | Default | Range | Server-authoritative | Purpose |
+| --- | --- | --- | --- | --- | --- |
+| `carryGoodsOnFoot` | boolean | `true` | — | yes | Whether Miners, Farmers and Foresters carry what they gather to the nearest Storage Crate or Colony Depot on foot. `false` puts every drop straight into colony storage, as before 0.15.0. |
 
 ## Defence, the cache and names
 

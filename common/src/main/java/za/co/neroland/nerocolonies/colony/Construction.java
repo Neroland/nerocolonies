@@ -657,6 +657,7 @@ public final class Construction {
         ColonyStorageBlocks.get(server).forget(colonyId);
         ColonyPaths.get(server).forget(colonyId);
         PathWork.forget(colonyId);
+        WorkSiteWork.closeGates(server, colonyId); // a pen left standing is left shut
         ColonyWorkSites.get(server).forget(colonyId);
         WorkSiteWork.forget(colonyId);
         HAND_WORK.remove(colonyId);

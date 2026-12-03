@@ -1,0 +1,100 @@
+package za.co.neroland.nerocolonies.colony;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.HashSet;
+import java.util.Set;
+
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+/** Which animals a Beastkeeper may herd, breed and cull, and when the pen gate stands open. */
+class PenRulesTest {
+
+    private static final PenRules.Animal COW = new PenRules.Animal(true, false, false, false, false, false);
+
+    @Test
+    @DisplayName("only an unclaimed animal of a penned kind is handled: no pet, guardian, lead, name or rider")
+    void handled() {
+        assertTrue(COW.handled());
+        assertFalse(new PenRules.Animal(false, false, false, false, false, false).handled(), "not a penned kind");
+        assertFalse(new PenRules.Animal(true, true, false, false, false, false).handled(), "tamable");
+        assertFalse(new PenRules.Animal(true, false, true, false, false, false).handled(), "a guardian");
+        assertFalse(new PenRules.Animal(true, false, false, true, false, false).handled(), "on a lead");
+        assertFalse(new PenRules.Animal(true, false, false, false, true, false).handled(), "named");
+        assertFalse(new PenRules.Animal(true, false, false, false, false, true).handled(), "ridden");
+    }
+
+    @Test
+    @DisplayName("an animal is herded only from inside the claim, outside the pen, in range, while its kind is under the cap")
+    void herd() {
+        assertTrue(PenRules.mayHerd(COW, true, false, true, 5, 6));
+        assertFalse(PenRules.mayHerd(COW, false, false, true, 5, 6), "outside the claim");
+        assertFalse(PenRules.mayHerd(COW, true, true, true, 5, 6), "already in the pen");
+        assertFalse(PenRules.mayHerd(COW, true, false, false, 5, 6), "out of range");
+        assertFalse(PenRules.mayHerd(COW, true, false, true, 6, 6), "the kind is at the cap");
+        assertFalse(PenRules.mayHerd(new PenRules.Animal(true, false, false, false, true, false), true, false, true,
+                0, 6), "named");
+    }
+
+    @Test
+    @DisplayName("a kind breeds while under the cap, young included")
+    void breed() {
+        assertTrue(PenRules.mayBreed(0, 6));
+        assertTrue(PenRules.mayBreed(5, 6));
+        assertFalse(PenRules.mayBreed(6, 6));
+        assertFalse(PenRules.mayBreed(9, 6));
+    }
+
+    @Test
+    @DisplayName("a cull is due only over the cap, and never takes a kind below two grown animals")
+    void cull() {
+        assertFalse(PenRules.cullDue(6, 0, 6), "at the cap is not over it");
+        assertTrue(PenRules.cullDue(7, 0, 6));
+        assertTrue(PenRules.cullDue(3, 4, 6), "young count towards the cap");
+        assertFalse(PenRules.cullDue(2, 9, 6), "never below two grown animals");
+        assertFalse(PenRules.cullDue(1, 9, 6));
+        assertEquals(2, PenRules.MIN_ADULTS);
+        assertTrue(PenRules.mayCull(COW, false));
+        assertFalse(PenRules.mayCull(COW, true), "never a young one");
+        assertFalse(PenRules.mayCull(new PenRules.Animal(true, false, false, false, true, false), false), "named");
+    }
+
+    @Test
+    @DisplayName("the gate stands open only while a herded animal is within four blocks of it")
+    void gate() {
+        assertTrue(PenRules.gateOpen(true, 0.0D));
+        assertTrue(PenRules.gateOpen(true, 16.0D));
+        assertFalse(PenRules.gateOpen(true, 16.5D));
+        assertFalse(PenRules.gateOpen(false, 0.0D), "nothing herded: shut");
+    }
+
+    @Test
+    @DisplayName("the penned tag ships with the four farm animals")
+    void pennedTag() throws IOException {
+        Path dir = Path.of("").toAbsolutePath();
+        while (dir != null && !Files.isDirectory(dir.resolve("common").resolve("src").resolve("main"))) {
+            dir = dir.getParent();
+        }
+        assertNotNull(dir, "repository root not found");
+        Path file = dir.resolve("common/src/main/resources/data/nerocolonies/tags/entity_type/penned.json");
+        assertTrue(Files.isRegularFile(file), "missing tag nerocolonies:penned");
+        JsonObject json = JsonParser.parseString(Files.readString(file, StandardCharsets.UTF_8)).getAsJsonObject();
+        Set<String> values = new HashSet<>();
+        for (JsonElement value : json.getAsJsonArray("values")) {
+            values.add(value.isJsonObject() ? value.getAsJsonObject().get("id").getAsString() : value.getAsString());
+        }
+        assertEquals(Set.of("minecraft:cow", "minecraft:sheep", "minecraft:pig", "minecraft:chicken"), values);
+    }
+}

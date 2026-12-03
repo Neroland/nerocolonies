@@ -57,6 +57,7 @@ import za.co.neroland.nerocolonies.entity.ai.MoveToWorkstationGoal;
 import za.co.neroland.nerocolonies.entity.ai.SocialiseGoal;
 import za.co.neroland.nerocolonies.entity.ai.WorkGoal;
 import za.co.neroland.nerocolonies.entity.ai.nav.NeranNavigation;
+import za.co.neroland.nerocolonies.entity.ai.profession.PenWork;
 
 /**
  * A Neran: one of the people of a Neroland colony.
@@ -386,6 +387,42 @@ public class ColonistEntity extends PathfinderMob {
                 || this.inventory.hasAnyMatching(stack -> stack.is(definition.toolItem()));
     }
 
+    /**
+     * Puts everything this Neran carries (its tool and any goods) back in colony storage, never voided, and
+     * shuts any pen gate it was herding through. Called before a Neran leaves its colony for lost housing,
+     * so goods it was walking to storage are not lost with it.
+     */
+    public void returnInventoryToStorage() {
+        if (this.level() instanceof ServerLevel serverLevel) {
+            PenWork.release(serverLevel, this, colony()); // a pen gate it was herding through is shut
+        }
+        returnToolToStorage();
+    }
+
+    /**
+     * A Neran whose colony is gone (dissolved) drops the goods it was carrying where it stands, so nothing
+     * waits in its pocket for a colony that will never take it. Its own tool stays with it.
+     */
+    private void dropGoodsIfOrphaned(ServerLevel level) {
+        if (this.colonyId == null || colony() != null || this.inventory.isEmpty()) {
+            return;
+        }
+        ProfessionDefinition definition = profession();
+        for (int i = 0; i < this.inventory.getContainerSize(); i++) {
+            ItemStack stack = this.inventory.getItem(i);
+            if (stack.isEmpty() || (definition != null && definition.toolItem() != null
+                    && stack.is(definition.toolItem()))) {
+                continue;
+            }
+            this.inventory.setItem(i, ItemStack.EMPTY);
+            //? if >=1.21.2 {
+            this.spawnAtLocation(level, stack);
+            //?} else {
+            /*this.spawnAtLocation(stack);
+            *///?}
+        }
+    }
+
     /** Puts a carried tool back in colony storage (on a trade change); never voided. */
     private void returnToolToStorage() {
         if (!(this.level() instanceof ServerLevel level) || this.colonyId == null) {
@@ -474,6 +511,7 @@ public class ColonistEntity extends PathfinderMob {
         if (--this.growthCountdown <= 0) {
             this.growthCountdown = GROWTH_CHECK_INTERVAL;
             growUpIfDue(level);
+            dropGoodsIfOrphaned(level);
         }
         if (--this.pathCheckCountdown <= 0) {
             this.pathCheckCountdown = PATH_CHECK_INTERVAL;
@@ -592,6 +630,9 @@ public class ColonistEntity extends PathfinderMob {
 
     @Override
     public void die(DamageSource source) {
+        if (this.level() instanceof ServerLevel serverLevel) {
+            PenWork.release(serverLevel, this, colony()); // a pen gate it was herding through is shut
+        }
         returnToolToStorage(); // a Neran's tools go back to the colony, not onto the ground
         super.die(source);
     }

@@ -33,7 +33,8 @@ import za.co.neroland.nerocolonies.entity.ColonistEntity;
  * at a time from the top; its rim is left as a spiral stair one step deeper per cell, so the Miner
  * walks down to the face and back out. Only blocks in {@code nerocolonies:quarryable} (stone, ores,
  * dirt, gravel, sand and the like) are broken; never a protected block, never a block entity, and
- * never a cell with fluid in or beside it (the column stops there). Every drop goes to colony storage.
+ * never a cell with fluid in or beside it (the column stops there). Every drop goes to colony storage,
+ * carried there on foot to a Storage Crate or Colony Depot when one stands (see {@link GoodsWork}).
  * A pit is never sited on or beside the colony's buildings or the active construction site.
  */
 final class QuarryWork {
@@ -66,6 +67,10 @@ final class QuarryWork {
 
     static boolean work(ServerLevel level, ColonistEntity neran, Colony colony, ProfessionDefinition profession,
             BlockPos anchor) {
+        Boolean trip = GoodsWork.carryOn(level, neran, colony, false);
+        if (trip != null) {
+            return trip; // walking a load to storage
+        }
         if (WorkSiteWork.enabled(level, colony)) {
             WorkSiteWork.Owner owner = WorkSiteWork.ownerOf(level, colony, anchor);
             if (owner != null) {
@@ -89,7 +94,7 @@ final class QuarryWork {
             site = WorkSiteWork.search(level, colony, WorkSites.QUARRY, owner, memory.siteSearch,
                     candidate -> goodSite(level, colony, WorkSiteWork.activeCorner(candidate)));
             if (site == null) {
-                return WorkSupport.atPost(neran, anchor, profession.workRadius());
+                return GoodsWork.idle(level, neran, colony, anchor, profession.workRadius());
             }
         }
         WorkSiteWork.refresh(level, colony, site, owner);
@@ -121,7 +126,7 @@ final class QuarryWork {
                 }
                 memory.stall = 0;
                 WorkSupport.strike(neran, pos);
-                Construction.breakToStorage(level, colony, pos, state);
+                GoodsWork.collect(level, colony, neran, pos, state);
                 site.setCursor(site.cursor() + 1);
                 store.touch();
                 memory.markProductive(now);
@@ -139,7 +144,7 @@ final class QuarryWork {
         if (SiteDressing.dress(level, neran, colony, site, owner)) {
             return true;
         }
-        return WorkSupport.atPost(neran, anchor, profession.workRadius());
+        return GoodsWork.idle(level, neran, colony, anchor, profession.workRadius());
     }
 
     /** The dig order of a pit of {@code side}. */
@@ -164,7 +169,7 @@ final class QuarryWork {
             if (memory.quarry == null && ColonyLife.isSandbox(level.getServer(), colony.colonyId())) {
                 return mineFace(level, neran, colony, profession, anchor); // the gallery's ore face
             }
-            return WorkSupport.atPost(neran, anchor, profession.workRadius());
+            return GoodsWork.idle(level, neran, colony, anchor, profession.workRadius());
         }
         for (int n = 0; n < CELLS_PER_CALL && memory.quarryCursor < ORDER.size(); n++) {
             int[] cell = ORDER.get(memory.quarryCursor);
@@ -185,7 +190,7 @@ final class QuarryWork {
             }
             memory.stall = 0;
             WorkSupport.strike(neran, pos);
-            Construction.breakToStorage(level, colony, pos, state);
+            GoodsWork.collect(level, colony, neran, pos, state);
             memory.quarryCursor++;
             memory.markProductive(now);
             return true;
@@ -195,7 +200,7 @@ final class QuarryWork {
             memory.quarry = null;
             memory.quarryCursor = 0;
         }
-        return WorkSupport.atPost(neran, anchor, profession.workRadius());
+        return GoodsWork.idle(level, neran, colony, anchor, profession.workRadius());
     }
 
     /** Gallery only: dig the nearest quarryable block standing at or just above the workplace. */
@@ -204,7 +209,7 @@ final class QuarryWork {
         BlockPos face = FieldWork.nearest(level, colony, anchor, profession.workRadius(), 0, 2,
                 (pos, state) -> diggable(level, colony, pos, state));
         if (face == null) {
-            return WorkSupport.atPost(neran, anchor, profession.workRadius());
+            return GoodsWork.idle(level, neran, colony, anchor, profession.workRadius());
         }
         if (!WorkSupport.reach(neran, face, DIG_REACH_SQR)) {
             return false;

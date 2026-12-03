@@ -144,4 +144,52 @@ class ColonyWorkSitesCodecTest {
         assertEquals(3, site.cursor());
         assertEquals(1, site.maxLevel());
     }
+
+    @Test
+    @DisplayName("a pen round-trips with the ring it is retiring; a quarry or field never keeps one")
+    void penRoundTrip() {
+        ColonyConstruction.PlotRect reserve = new ColonyConstruction.PlotRect(new BlockPos(8, 64, 8), 13, 13);
+        ColonyWorkSites.Site pen = new ColonyWorkSites.Site(WorkSites.PEN, 77L, reserve, 1);
+        assertEquals(7, pen.activeSide());
+        assertEquals(0, pen.retiring());
+        assertTrue(pen.raiseTo(3));
+        assertEquals(1, pen.retiring(), "the level-1 ring stays until the level-3 ring is whole");
+        assertEquals(11, pen.activeSide());
+
+        ColonyWorkSites.Row row = ColonyWorkSites.Row.of(COLONY, List.of(pen));
+        JsonElement saved = ColonyWorkSites.Row.CODEC.encodeStart(JsonOps.INSTANCE, row).getOrThrow();
+        ColonyWorkSites.Row read = ColonyWorkSites.Row.CODEC.parse(JsonOps.INSTANCE, saved).getOrThrow();
+        assertEquals(row, read);
+        ColonyWorkSites.Site loaded = read.toSites().get(0);
+        assertEquals(WorkSites.PEN, loaded.kind());
+        assertEquals(3, loaded.level());
+        assertEquals(1, loaded.retiring());
+
+        loaded.setRetiring(0);
+        assertEquals(0, loaded.retiring());
+        loaded.setRetiring(9);
+        assertEquals(2, loaded.retiring(), "never the current level or above");
+
+        ColonyWorkSites.Site quarry = new ColonyWorkSites.Site(WorkSites.QUARRY, 7L, fullQuarry(), 1);
+        assertTrue(quarry.raiseTo(2));
+        assertEquals(0, quarry.retiring(), "a quarry takes its old ring back at once");
+    }
+
+    @Test
+    @DisplayName("a pen growing twice keeps the oldest ring still standing")
+    void penGrowsTwice() {
+        ColonyWorkSites.Site pen = new ColonyWorkSites.Site(WorkSites.PEN, 77L,
+                new ColonyConstruction.PlotRect(new BlockPos(0, 64, 0), 13, 13), 1);
+        assertTrue(pen.raiseTo(2));
+        assertEquals(1, pen.retiring());
+        assertTrue(pen.raiseTo(3));
+        assertEquals(1, pen.retiring(), "the level-1 ring is still the oldest");
+        JsonElement old = JsonParser.parseString("{ \"colony\": \"" + COLONY + "\", \"sites\": [ { \"kind\": "
+                + "\"pen\", \"owner\": 5, \"reserve\": { \"origin\": [0, 64, 0], \"size_x\": 13, "
+                + "\"size_z\": 13 }, \"level\": 2 } ] }");
+        ColonyWorkSites.Site fromOld = ColonyWorkSites.Row.CODEC.parse(JsonOps.INSTANCE, old).getOrThrow().toSites()
+                .get(0);
+        assertEquals(0, fromOld.retiring(), "a row saved without one has no retiring ring");
+        assertEquals(2, fromOld.level());
+    }
 }

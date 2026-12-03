@@ -58,7 +58,8 @@ you are within 12 blocks.
 | --- | --- | --- |
 | `⚒` | Working | At its workplace, working, with its trade's tool |
 | `❓` | No tool | At its workplace but without its trade's tool. It gathers at half the rate until the colony can give it one |
-| `⇄` | Hauling | Carrying goods: food to the beacon, or a tool to a Neran who lacks one |
+| `⇄` | Hauling | Carrying goods: food to the beacon, a tool to a Neran who lacks one, or what it gathered to a Storage Crate or Colony Depot |
+| `⇉` | Herding | A Beastkeeper driving an animal into its pen |
 | `⚔` | Guarding | A Guard on patrol or in a fight |
 | `☺` | Social | Heading for the gathering place |
 | `♨` | Hungry | Heading for its meal while the colony's food stock is empty |
@@ -244,7 +245,7 @@ full), and every block it changes follows the colony's land rules:
 
 | Trade | What it does |
 | --- | --- |
-| Farmer | Harvests ripe crops and replants them, around its workplace (the farm buildings' farmland) and in its building's field. Lays out the field (9 × 9, growing to 11 × 11 and 13 × 13 as the building is upgraded) on flat grass or dirt near the building, puts a water source in the middle if there is no water in it, tills it to farmland and sows it from the colony's wheat seeds, carrots, potatoes and beetroot seeds. With no seed in storage it cuts wild grass for some. Every few strokes it breeds livestock near its workplace, like a Beastkeeper |
+| Farmer | Harvests ripe crops and replants them, around its workplace (the farm buildings' farmland) and in its building's field. Lays out the field (9 × 9, growing to 11 × 11 and 13 × 13 as the building is upgraded) on flat grass or dirt near the building, puts a water source in the middle if there is no water in it, tills it to farmland and sows it from the colony's wheat seeds, carrots, potatoes and beetroot seeds. With no seed in storage it cuts wild grass for some. Every few strokes it breeds livestock: in the colony's animal pen when there is one within 48 blocks, otherwise near its workplace, like a Beastkeeper |
 | Forester | Walks to the nearest tree in the claim (up to 20 blocks from its workplace), fells the whole tree one log at a time, replants a sapling of the same kind from storage where the trunk stood, and gathers the saplings, sticks and apples the leaves drop |
 | Miner | Digs its building's quarry beside the building, a layer at a time, up to 16 blocks deep: 5 × 5, growing to 7 × 7 and 9 × 9 as the building is upgraded. The rim is left as a spiral stair so it can walk down and back out |
 | Builder | Stands at the building site and works the block being laid next. Builders near the site speed the build (see below). With nothing under construction it lays the colony's [paths](Paths.md), one block per stroke |
@@ -254,7 +255,7 @@ full), and every block it changes follows the colony's land rules:
 | Researcher | Works at the colony's research station (or its own building) and prepares the next research: for research the colony could take next but cannot yet pay for, it turns what storage holds into what the cost is missing |
 | Quartermaster | Walks between the colony's crates and depots, the beacon and the Gratitude Cache pavilion, merging part stacks and closing gaps in colony storage so its goods take fewer slots |
 | Guard | Walks between the colony's guard posts, and fights |
-| Beastkeeper | Heals the colony's wounded guardian wolves and golems, and breeds the colony's livestock: two grown animals of a kind in the claim are fed their breeding food from colony storage, up to 12 head of a kind within 16 blocks. Tamed animals and guardians are left alone |
+| Beastkeeper | Heals the colony's wounded guardian wolves and golems. Then it keeps its building's [animal pen](Work-Sites.md#animal-pens): fences it with a closed gate, herds cows, sheep, pigs and chickens from the claim into it one at a time, breeds them up to the pen's cap (6, 10 or 14 of a kind by level), culls one grown animal of a kind that is over the cap, and gathers what lies in the pen. Without a pen it breeds the colony's livestock where it stands: two grown animals of a kind in the claim are fed their breeding food from colony storage, up to 12 head of a kind within 16 blocks. Tamed animals, guardians, animals on a lead, named animals and ridden animals are left alone |
 | Medic | Heals the nearest wounded Neran of its own colony |
 
 Details that matter:
@@ -282,6 +283,30 @@ Details that matter:
 - **Carrying.** A Hauler or Cook takes goods out of colony storage exactly as they are and puts them
   into the beacon's supply slots or the other Neran's inventory. Anything it cannot deliver goes back
   to colony storage; nothing is lost and nothing is copied.
+- **Goods on foot.** See [below](#goods-on-foot).
+
+### Goods on foot
+
+When the colony has a Storage Crate or Colony Depot in the dimension, a Miner, Farmer or Forester does
+not send what it gathers straight to storage. The stone and ore it digs, the crops it harvests, the
+grass it cuts and the logs it fells go into its nine-slot carry inventory, and it walks the load to the
+nearest crate or depot (status `⇄` Hauling) and hands it in there:
+
+- when its inventory has no free slot for the next drop;
+- when it carries 32 items or more; or
+- when it has nothing else to do in its round.
+
+A Farmer replants a harvested crop from the seed in its pocket before taking any from storage. The rest
+is unchanged: the goods end up in the same colony storage, the work still counts as productive work, and
+the colony's fallback production is untouched.
+
+Nothing is ever lost on the way. A drop that does not fit the inventory goes straight into storage. A
+walk that takes more than two minutes or gets nowhere is given up, and the load goes straight into
+storage where the Neran stands; so does a load whose colony has no box in the dimension, and so does
+whatever a Neran carries when its working day ends. A Neran's own tool is never handed in. A Neran that
+dies, changes trade or leaves for lost housing returns everything it carries to colony storage; a Neran
+whose colony is dissolved drops what it carried on the ground. With `carryGoodsOnFoot` off, or with no
+crate or depot standing, every drop goes straight to storage as it did before.
 - **Researchers prepare, they do not choose.** They refine sand to glass, raw iron, copper and gold to
   ingots, sugar cane to paper, paper and leather to books, cobblestone to stone, stone to smooth stone
   and oak logs to charcoal, one batch at a time and only while the next research is short of it.

@@ -65,6 +65,13 @@ label: its name, its stage, category and level, and the trades it opens.
 - **the claim edge**: a Neran held just outside the claim on the south strip;
 - **the guard demonstration**: hostile mobs sealed in a glass pen and frozen in place, a guard
   post with a Guard, and a kennel yard with guardian wolves.
+- **work sites and paths**, in a row along the south of the court, each labelled: a level-3
+  [quarry](Work-Sites.md) cut a few layers into a stone mound (fenced, lit, with the gap by the top of
+  its stair), a level-3 field (tilled, watered in the middle, sown, fenced and lit), a level-3
+  [animal pen](Work-Sites.md#animal-pens) (a whole fence with its closed gate, lights, and a few cows,
+  sheep, pigs and chickens inside), and a strip each of trodden and paved [path](Paths.md). They show
+  how these look; nobody works them. The quarry stands on the floor, so nothing is dug into the ground
+  below it.
 
 ## `gallery release`
 
@@ -80,8 +87,9 @@ or `Nothing in the gallery is waiting to be released.`
 
 ## `gallery clear`
 
-Removes the gallery: every block from the floor upwards across the whole floor, every label, mob and
-Neran the gallery put there, any items lying on it, and every record kept for it.
+Removes the gallery: every block from the floor upwards across the whole floor (the work-site and path
+exhibits included), every label, mob, animal and Neran the gallery put there, any items lying on it, and
+every record kept for it.
 
 - It finds the gallery from its own records, so it works after a restart.
 - It **never loads a chunk**. If part of the floor is not loaded, the loaded part is cleared and you
@@ -106,6 +114,7 @@ record, and the beacon is what drives a colony. So the sandbox has none of the f
 | Housing sweep, arrivals, departures, births | The Nerans you see are the ones it was built with |
 | Trade assignment, simulated gathering, job stations | Nobody changes trade and nothing accumulates in storage |
 | Construction, upgrades | The half-built site in the Builder's stall stays half built |
+| Work sites and paths | It records none. The quarry, field, pen and paths on show are placed blocks only, and its Miner, Farmer and Beastkeeper work the old way |
 | Food, morale, life support | Nothing decays |
 | Gratitude Cache stocking | The cache holds its opening rolls and no more |
 | Stage advance, progression gates, threshold events | No quest or progression trigger in another mod ever fires for it |
@@ -134,5 +143,6 @@ access list and no role lists. Replies and log lines are counts and sizes.
 
 - [Buildings](Buildings.md) — the buildings on show
 - [Nerans and professions](Nerans-and-Professions.md) — what the stalls demonstrate
+- [Work sites](Work-Sites.md) and [Paths](Paths.md) — the exhibits along the south of the court
 - [Roles and defence](Roles-and-Defence.md) — the rule the guard demonstration follows
 - [Commands](Commands.md) — the rest of the `/nerocolonies` tree

@@ -8,6 +8,7 @@ import java.util.UUID;
 import java.util.function.Predicate;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
@@ -17,7 +18,9 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -30,7 +33,7 @@ import za.co.neroland.nerocolonies.entity.ai.profession.WorkGeometry;
 
 /**
  * Work sites in the world: which building a workplace belongs to, finding and reserving the ground for
- * its quarry or field, growing the site with the building, and the cells its workers fence and light.
+ * its quarry, field or animal pen, growing the site with the building, and the cells its workers fence and light.
  * The behaviours ({@code QuarryWork}, {@code FieldWork}) do the digging, farming and fencing; this class
  * holds the rules they share. See {@link WorkSites} for the geometry and {@link ColonyWorkSites} for the
  * store.
@@ -53,8 +56,15 @@ import za.co.neroland.nerocolonies.entity.ai.profession.WorkGeometry;
  * ({@code Construction.groundAreas}). A site does <b>not</b> count as built-up ground
  * ({@code Construction.insideStructure} ignores it), so its own Miner may dig there.
  *
- * <p>A site whose building no longer stands is dropped from the store; the pit or field stays in the
- * world as it is.
+ * <p>A site whose building no longer stands is dropped from the store; the pit, field or pen stays in the
+ * world as it is (a pen's gate is shut first, so nothing walks out).
+ *
+ * <h2>Pens</h2>
+ *
+ * <p>A pen's ring is whole: its way in holds a fence gate, in the colony style's look of
+ * {@code minecraft:spruce_fence_gate} (or the gate that matches the style's fence), kept closed. When a pen
+ * grows, its wider ring is laid in full before the old one is taken back, so the animals inside never have
+ * a gap to leave by.
  *
  * <p><b>Privacy (POPIA/GDPR):</b> nothing player-shaped is read or stored.
  */
@@ -62,6 +72,9 @@ public final class WorkSiteWork {
 
     /** The standard fence of a site; a colony style may swap it. */
     public static final Identifier FENCE = Identifier.withDefaultNamespace("spruce_fence");
+
+    /** The standard gate of a pen; a colony style may swap it, or a style's fence may have a matching gate. */
+    public static final Identifier FENCE_GATE = Identifier.withDefaultNamespace("spruce_fence_gate");
 
     /** Offsets tried around a building, nearest first; the sweep stops at the building's own limit. */
     private static final List<int[]> OFFSETS = WorkGeometry.ringOffsets(0, 40);
@@ -101,6 +114,15 @@ public final class WorkSiteWork {
      * not the gallery sandbox (which keeps its session-only pits and fields and writes nothing here).
      */
     public static boolean enabled(ServerLevel level, Colony colony) {
+        return sitesOn(level, colony);
+    }
+
+    /** Whether this colony keeps animal pens: work sites are on, and so are pens. */
+    public static boolean pensEnabled(ServerLevel level, Colony colony) {
+        return sitesOn(level, colony) && NeroColoniesConfig.ANIMAL_PENS_ENABLED.get();
+    }
+
+    private static boolean sitesOn(ServerLevel level, Colony colony) {
         MinecraftServer server = level.getServer();
         return server != null && NeroColoniesConfig.WORK_SITES_ENABLED.get()
                 && level.dimension().equals(colony.dimension())
@@ -233,21 +255,25 @@ public final class WorkSiteWork {
                 }
             }
             if (!standing) {
-                store.remove(colony.colonyId(), site); // the hole or field stays in the world
+                closeGates(level, colony, site); // a pen left standing is left shut
+                store.remove(colony.colonyId(), site); // the hole, field or pen stays in the world
             }
         }
     }
 
     /**
-     * Grows a site to its building's level (capped by its reserve; never shrinks). The fence the colony laid
-     * around the old, smaller area goes back to storage first, so the wider ring can be laid.
+     * Grows a site to its building's level (capped by its reserve; never shrinks). For a quarry or field the
+     * fence the colony laid around the old, smaller area goes back to storage first, so the wider ring can be
+     * laid. A pen keeps its old ring until the wider one is whole (see {@link #takeBackRetired}).
      */
     public static void refresh(ServerLevel level, Colony colony, ColonyWorkSites.Site site, Owner owner) {
         int old = site.level();
         if (WorkSites.nextLevel(old, owner.level(), site.maxLevel()) <= old) {
             return;
         }
-        takeBackRing(level, colony, site, old);
+        if (!WorkSites.gated(site.kind())) {
+            takeBackRing(level, colony, site, old);
+        }
         site.raiseTo(owner.level());
         ColonyWorkSites.get(level.getServer()).touch();
     }
@@ -452,8 +478,8 @@ public final class WorkSiteWork {
         return activeCorner(site).offset(half, 0, half);
     }
 
-    /** One step of fencing: a ring column, or the light on a corner post. */
-    public record Dress(int x, int z, boolean light) {
+    /** One step of fencing: a ring column (a post, or a pen's gate), or the light on a corner post. */
+    public record Dress(int x, int z, boolean light, boolean gate) {
     }
 
     /** The open ring column (the way in), in world X and Z. */
@@ -469,23 +495,202 @@ public final class WorkSiteWork {
         return new int[] {corner.getX() + gate[0], corner.getZ() + gate[1]};
     }
 
-    /** The fencing order at the site's level: every ring column but the way in, then the four corner lights. */
+    /**
+     * The fencing order at the site's level: every ring column but the way in (a pen's way in gets its gate,
+     * in ring order), then the four corner lights.
+     */
     public static List<Dress> dressOrder(ColonyWorkSites.Site site, Owner owner) {
         BlockPos corner = activeCorner(site);
         int side = site.activeSide();
         int[] gate = gateColumn(site, owner);
+        boolean gated = WorkSites.gated(site.kind());
         List<Dress> out = new ArrayList<>();
         for (int[] cell : WorkSites.ring(side)) {
             int x = corner.getX() + cell[0];
             int z = corner.getZ() + cell[1];
-            if (x != gate[0] || z != gate[1]) {
-                out.add(new Dress(x, z, false));
+            boolean way = x == gate[0] && z == gate[1];
+            if (!way) {
+                out.add(new Dress(x, z, false, false));
+            } else if (gated) {
+                out.add(new Dress(x, z, false, true));
             }
         }
         for (int[] cell : WorkSites.corners(side)) {
-            out.add(new Dress(corner.getX() + cell[0], corner.getZ() + cell[1], true));
+            out.add(new Dress(corner.getX() + cell[0], corner.getZ() + cell[1], true, false));
         }
         return out;
+    }
+
+    /** How many steps of {@link #dressOrder} are ring columns (the rest are the four lights). */
+    public static int ringSteps(ColonyWorkSites.Site site) {
+        int ring = 4 * (site.activeSide() + 1);
+        return WorkSites.gated(site.kind()) ? ring : ring - 1;
+    }
+
+    /**
+     * The Beastkeeper's test of a candidate pen: flat, dry ground. Every column of its level-1 area and ring
+     * is loaded, in the claim, clear of buildings and the active site, with no fluid at or above the ground;
+     * every ring column's ground is within a block of the site's ground (so a post stands there); and enough
+     * of the area (the field share) is solid ground at that height with air or clearable vegetation on top.
+     */
+    public static boolean goodPen(ServerLevel level, Colony colony, ColonyWorkSites.Site site) {
+        MinecraftServer server = level.getServer();
+        BlockPos corner = activeCorner(site);
+        int side = site.activeSide();
+        int y = site.reserve().origin().getY();
+        int good = 0;
+        for (int dx = -1; dx <= side; dx++) {
+            for (int dz = -1; dz <= side; dz++) {
+                int x = corner.getX() + dx;
+                int z = corner.getZ() + dz;
+                if (!level.hasChunk(x >> 4, z >> 4)) {
+                    return false;
+                }
+                int groundY = Construction.groundAt(level, x, z) - 1;
+                BlockPos top = new BlockPos(x, groundY, z);
+                if (!colony.contains(top) || !colony.contains(top.above())) {
+                    return false;
+                }
+                if (!level.getFluidState(top).isEmpty() || !level.getFluidState(top.above()).isEmpty()) {
+                    return false; // dry ground only
+                }
+                if ((dx & 1) == 0 && (dz & 1) == 0 && (Construction.insideStructure(server, colony.colonyId(), top, 1)
+                        || Construction.insideActiveSite(server, colony.colonyId(), top))) {
+                    return false;
+                }
+                BlockState ground = level.getBlockState(top);
+                if (ground.is(Construction.PROTECTED) || ground.hasBlockEntity()) {
+                    return false;
+                }
+                boolean flat = Math.abs(groundY - y) <= 1;
+                if (!WorkSites.inside(side, dx, dz)) {
+                    if (!flat) {
+                        return false; // a post could not stand in this ring column
+                    }
+                    continue;
+                }
+                if (flat && solid(level, top) && mayTake(level, top.above())) {
+                    good++;
+                }
+            }
+        }
+        return WorkGeometry.acceptField(good, side * side);
+    }
+
+    /** A pen's centre, Y the ground block. */
+    public static BlockPos penCentre(ColonyWorkSites.Site site) {
+        int half = site.activeSide() / 2;
+        return activeCorner(site).offset(half, 0, half);
+    }
+
+    /** Whether a column lies inside the site's active area. */
+    public static boolean insideActive(ColonyWorkSites.Site site, int x, int z) {
+        BlockPos corner = activeCorner(site);
+        return WorkSites.inside(site.activeSide(), x - corner.getX(), z - corner.getZ());
+    }
+
+    /** The colony's gate standing in a ring column, or null. */
+    @Nullable
+    public static BlockPos gateAt(ServerLevel level, ColonyWorkSites.Site site, int x, int z, Block gate) {
+        return fenceAt(level, site, x, z, gate);
+    }
+
+    /** The colony's pen gate in its way-in column at the site's level, or null when it is not set yet. */
+    @Nullable
+    public static BlockPos penGate(ServerLevel level, Colony colony, ColonyWorkSites.Site site, Owner owner) {
+        int[] gate = gateColumn(site, owner);
+        return gateAt(level, site, gate[0], gate[1], gateBlock(level.getServer(), colony.colonyId()));
+    }
+
+    /**
+     * Whether the ring at the site's level is whole: every ring column holds the colony's fence, or (on a
+     * pen) its gate. Only a whole pen is herded into.
+     */
+    public static boolean ringWhole(ServerLevel level, Colony colony, ColonyWorkSites.Site site) {
+        MinecraftServer server = level.getServer();
+        Block fence = fenceBlock(server, colony.colonyId());
+        Block gate = gateBlock(server, colony.colonyId());
+        BlockPos corner = activeCorner(site);
+        for (int[] cell : WorkSites.ring(site.activeSide())) {
+            int x = corner.getX() + cell[0];
+            int z = corner.getZ() + cell[1];
+            if (!level.isLoaded(new BlockPos(x, site.reserve().origin().getY(), z))) {
+                return false;
+            }
+            if (fenceAt(level, site, x, z, fence) == null && gateAt(level, site, x, z, gate) == null) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** Opens or shuts the colony's own gate at {@code pos}; any other block is left alone. */
+    public static void setGateOpen(ServerLevel level, Colony colony, BlockPos pos, boolean open) {
+        BlockState state = level.getBlockState(pos);
+        if (!state.is(gateBlock(level.getServer(), colony.colonyId()))
+                || !state.hasProperty(BlockStateProperties.OPEN) || !colony.contains(pos)
+                || state.getValue(BlockStateProperties.OPEN) == open) {
+            return;
+        }
+        level.setBlock(pos, state.setValue(BlockStateProperties.OPEN, open), Block.UPDATE_ALL);
+    }
+
+    /**
+     * Shuts every open gate of the colony's in a pen's rings (the current one, and any old one still
+     * standing). Loaded ground only; nothing is loaded for it.
+     */
+    static void closeGates(ServerLevel level, Colony colony, ColonyWorkSites.Site site) {
+        if (!WorkSites.gated(site.kind()) || !level.dimension().equals(colony.dimension())) {
+            return;
+        }
+        Block gate = gateBlock(level.getServer(), colony.colonyId());
+        int from = site.retiring() > 0 ? site.retiring() : site.level();
+        for (int ringLevel = from; ringLevel <= site.level(); ringLevel++) {
+            BlockPos corner = cornerAt(site, ringLevel);
+            for (int[] cell : WorkSites.ring(WorkSites.side(site.kind(), ringLevel))) {
+                BlockPos pos = gateAt(level, site, corner.getX() + cell[0], corner.getZ() + cell[1], gate);
+                if (pos != null) {
+                    setGateOpen(level, colony, pos, false);
+                }
+            }
+        }
+    }
+
+    /**
+     * Shuts every pen gate of a colony that is being dissolved or forgotten, while its record can still be
+     * read. A colony already gone, or in an unloaded dimension, is left as it is.
+     */
+    public static void closeGates(MinecraftServer server, UUID colonyId) {
+        Colony colony = ColonyState.get(server).colony(colonyId);
+        List<ColonyWorkSites.Site> sites = ColonyWorkSites.get(server).peek(colonyId);
+        if (colony == null || sites == null) {
+            return;
+        }
+        ServerLevel level = server.getLevel(colony.dimension());
+        if (level == null) {
+            return;
+        }
+        for (ColonyWorkSites.Site site : List.copyOf(sites)) {
+            closeGates(level, colony, site);
+        }
+    }
+
+    /**
+     * A pen's old rings, once its current ring is whole: every ring from {@code retiring} up to the level
+     * below the current one goes back to storage, gate and lights included.
+     *
+     * @return whether anything was taken back
+     */
+    public static boolean takeBackRetired(ServerLevel level, Colony colony, ColonyWorkSites.Site site) {
+        if (site.retiring() <= 0 || !ringWhole(level, colony, site)) {
+            return false;
+        }
+        for (int old = site.retiring(); old < site.level(); old++) {
+            takeBackRing(level, colony, site, old);
+        }
+        site.setRetiring(0);
+        ColonyWorkSites.get(level.getServer()).touch();
+        return true;
     }
 
     private static BlockPos cornerAt(ColonyWorkSites.Site site, int level) {
@@ -563,9 +768,16 @@ public final class WorkSiteWork {
      */
     static void takeBackRing(ServerLevel level, Colony colony, ColonyWorkSites.Site site, int oldLevel) {
         Block fence = fenceBlock(level.getServer(), colony.colonyId());
+        Block gate = gateBlock(level.getServer(), colony.colonyId());
+        boolean gated = WorkSites.gated(site.kind());
         BlockPos corner = cornerAt(site, oldLevel);
         for (int[] cell : WorkSites.ring(WorkSites.side(site.kind(), oldLevel))) {
-            BlockPos post = fenceAt(level, site, corner.getX() + cell[0], corner.getZ() + cell[1], fence);
+            int x = corner.getX() + cell[0];
+            int z = corner.getZ() + cell[1];
+            BlockPos post = fenceAt(level, site, x, z, fence);
+            if (post == null && gated) {
+                post = gateAt(level, site, x, z, gate);
+            }
             if (post == null || !colony.contains(post)) {
                 continue;
             }
@@ -592,6 +804,60 @@ public final class WorkSiteWork {
             }
         }
         return BuiltInRegistries.BLOCK.containsKey(id) ? BuiltInRegistries.BLOCK.getValue(id) : Blocks.SPRUCE_FENCE;
+    }
+
+    /**
+     * The gate a pen is closed with in this colony's style: the style's swap for
+     * {@code minecraft:spruce_fence_gate} if it names one; else the gate that matches the style's fence
+     * ({@code <fence>_gate}) if one is registered; else the spruce gate.
+     */
+    public static Block gateBlock(MinecraftServer server, UUID colonyId) {
+        Identifier style = ColonyStyles.styleOf(server, colonyId);
+        if (style != null) {
+            ColonyStyle found = ColonyDefinitions.stylesForServer(server).get(style);
+            Identifier swapped = found == null ? null : found.blocks().get(FENCE_GATE);
+            if (swapped != null && isGate(swapped)) {
+                return BuiltInRegistries.BLOCK.getValue(swapped);
+            }
+        }
+        Identifier fence = BuiltInRegistries.BLOCK.getKey(fenceBlock(server, colonyId));
+        Identifier matching = Identifier.fromNamespaceAndPath(fence.getNamespace(), fence.getPath() + "_gate");
+        if (isGate(matching)) {
+            return BuiltInRegistries.BLOCK.getValue(matching);
+        }
+        return isGate(FENCE_GATE) ? BuiltInRegistries.BLOCK.getValue(FENCE_GATE) : Blocks.SPRUCE_FENCE_GATE;
+    }
+
+    private static boolean isGate(Identifier id) {
+        return BuiltInRegistries.BLOCK.containsKey(id)
+                && BuiltInRegistries.BLOCK.getValue(id) instanceof FenceGateBlock;
+    }
+
+    /**
+     * A closed gate of {@code gate} for the way-in column {@code way} (offset from the active area's corner)
+     * of a ring around an area of side {@code activeSide}, facing out of the ring.
+     */
+    public static BlockState closedGate(Block gate, int activeSide, int[] way) {
+        BlockState state = gate.defaultBlockState();
+        Direction facing;
+        if (WorkSites.gateFacesNorthSouth(activeSide, way)) {
+            facing = way[1] < 0 ? Direction.NORTH : Direction.SOUTH;
+        } else {
+            facing = way[0] < 0 ? Direction.WEST : Direction.EAST;
+        }
+        if (state.hasProperty(BlockStateProperties.HORIZONTAL_FACING)) {
+            state = state.setValue(BlockStateProperties.HORIZONTAL_FACING, facing);
+        }
+        if (state.hasProperty(BlockStateProperties.OPEN)) {
+            state = state.setValue(BlockStateProperties.OPEN, false);
+        }
+        return state;
+    }
+
+    /** {@link #closedGate(Block, int, int[])} for the site's way-in column, given in world X and Z. */
+    public static BlockState closedGate(Block gate, ColonyWorkSites.Site site, int x, int z) {
+        BlockPos corner = activeCorner(site);
+        return closedGate(gate, site.activeSide(), new int[] {x - corner.getX(), z - corner.getZ()});
     }
 
     /** The storage item one block of {@code block} takes, or null when the block has no item. */

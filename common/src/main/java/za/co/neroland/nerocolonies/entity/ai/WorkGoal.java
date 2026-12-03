@@ -16,6 +16,8 @@ import za.co.neroland.nerocolonies.config.NeroColoniesConfig;
 import za.co.neroland.nerocolonies.content.ProfessionDefinition;
 import za.co.neroland.nerocolonies.entity.ColonistEntity;
 import za.co.neroland.nerocolonies.entity.NeranStatus;
+import za.co.neroland.nerocolonies.entity.ai.profession.GoodsWork;
+import za.co.neroland.nerocolonies.entity.ai.profession.PenWork;
 import za.co.neroland.nerocolonies.entity.ai.profession.ProfessionBehaviours;
 
 /**
@@ -155,7 +157,12 @@ public class WorkGoal extends Goal {
     @Override
     public void stop() {
         this.colonist.getNavigation().stop();
-        if (this.colonist.status() == NeranStatus.WORKING || this.colonist.status() == NeranStatus.HAULING) {
+        if (this.colonist.level() instanceof ServerLevel level) {
+            GoodsWork.settle(level, this.colonist, this.colonist.colony()); // no load waits in a pocket
+            PenWork.release(level, this.colonist, this.colonist.colony()); // no pen gate is left open
+        }
+        if (this.colonist.status() == NeranStatus.WORKING || this.colonist.status() == NeranStatus.HAULING
+                || this.colonist.status() == NeranStatus.HERDING) {
             this.colonist.setStatus(NeranStatus.NONE);
         }
     }

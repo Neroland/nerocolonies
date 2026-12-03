@@ -21,6 +21,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.ProblemReporter;
 //?}
 import net.minecraft.world.entity.Display;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
@@ -272,6 +273,28 @@ final class GalleryKit {
         ServerLevel level = site.level();
         T mob = VersionCompat.create(type, level, EntitySpawnReason.EVENT);
         if (mob == null) {
+            return null;
+        }
+        BlockPos spot = site.at(dx, 0, dz);
+        mob.snapTo(spot.getX() + 0.5D, spot.getY(), spot.getZ() + 0.5D, 0.0F, 0.0F);
+        mob.setPersistenceRequired();
+        mob.addTag(TAG);
+        return level.addFreshEntity(mob) ? mob : null;
+    }
+
+    /**
+     * Spawns a persistent vanilla animal by id at a block offset, tagged for clearing; nothing if that
+     * id is not a registered mob in this version.
+     */
+    @Nullable
+    static Mob animal(Site site, String path, int dx, int dz) {
+        Identifier id = Identifier.withDefaultNamespace(path);
+        if (!BuiltInRegistries.ENTITY_TYPE.containsKey(id)) {
+            return null;
+        }
+        ServerLevel level = site.level();
+        Entity entity = VersionCompat.create(BuiltInRegistries.ENTITY_TYPE.getValue(id), level, EntitySpawnReason.EVENT);
+        if (!(entity instanceof Mob mob)) {
             return null;
         }
         BlockPos spot = site.at(dx, 0, dz);

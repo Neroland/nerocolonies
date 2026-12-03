@@ -25,14 +25,15 @@ import za.co.neroland.nerolandcore.data.SavedDataRecovery;
 
 /**
  * The colony's <b>work sites</b> as a side store (the {@link Colony} record takes no more fields): the
- * quarries and fields that belong to its buildings, so they survive a restart, are shared by everyone who
+ * quarries, fields and animal pens that belong to its buildings, so they survive a restart, are shared by everyone who
  * works at the building, and keep other construction and the paths off their ground. See
  * {@link WorkSites} for the geometry and {@link WorkSiteWork} for the world rules.
  *
  * <p>A site records its kind, the building it belongs to (that building's corner, as a packed
  * {@code BlockPos}), its reserve (the ground set aside, with Y the ground block it was sited on), the level
- * in use, the quarry's dig cursor, how far the fence and lights are done, and whether the quarry is dug
- * out.
+ * in use, the quarry's dig cursor, how far the fence and lights are done, whether the quarry is dug
+ * out, and for a pen that has just grown, the smallest level whose old ring is still standing (a pen lays
+ * its wider ring before it takes the old one back, so no animal gets out).
  *
  * <p><b>Privacy (POPIA/GDPR):</b> nothing player-shaped. Every position here is ground inside the colony's
  * own claim that the colony itself works.
@@ -125,6 +126,7 @@ public final class ColonyWorkSites extends SavedData {
         private int cursor;
         private int dressed;
         private boolean exhausted;
+        private int retiring;
 
         public Site(String kind, long owner, ColonyConstruction.PlotRect reserve, int level) {
             this.kind = kind;
@@ -200,6 +202,18 @@ public final class ColonyWorkSites extends SavedData {
         }
 
         /**
+         * Pens only: the smallest level whose ring is still standing inside the current one, waiting to be
+         * taken back once the current ring is whole; 0 when there is none.
+         */
+        public int retiring() {
+            return this.retiring;
+        }
+
+        public void setRetiring(int retiring) {
+            this.retiring = retiring <= 0 ? 0 : Math.min(retiring, Math.max(0, this.level - 1));
+        }
+
+        /**
          * Moves the site to the level its building is at now, capped by its reserve. It never shrinks. On a
          * rise the dig cursor restarts at 0 for the bigger order (cells already dug are skipped cheaply, as
          * they are no longer diggable), the dressing restarts for the wider ring, and a dug-out quarry has
@@ -212,6 +226,9 @@ public final class ColonyWorkSites extends SavedData {
             if (next <= this.level) {
                 return false;
             }
+            if (WorkSites.gated(this.kind) && this.retiring == 0) {
+                this.retiring = this.level; // the old ring stays until the wider one is whole
+            }
             this.level = next;
             this.cursor = 0;
             this.dressed = 0;
@@ -222,7 +239,7 @@ public final class ColonyWorkSites extends SavedData {
         /** This site as a saved row. Package-private for the codec test. */
         SiteRow toRow() {
             return new SiteRow(this.kind, this.owner, this.reserve, this.level, this.cursor, this.dressed,
-                    this.exhausted);
+                    this.exhausted, this.retiring);
         }
 
         /** A site from a saved row, with every number brought into range. Package-private for the test. */
@@ -232,6 +249,7 @@ public final class ColonyWorkSites extends SavedData {
             site.cursor = Math.max(0, row.cursor());
             site.dressed = Math.max(0, row.dressed());
             site.exhausted = row.exhausted();
+            site.setRetiring(row.retiring());
             return site;
         }
     }
@@ -240,7 +258,13 @@ public final class ColonyWorkSites extends SavedData {
 
     /** One site as saved. Package-private for the codec test. */
     record SiteRow(String kind, long owner, ColonyConstruction.PlotRect reserve, int level, int cursor, int dressed,
-            boolean exhausted) {
+            boolean exhausted, int retiring) {
+
+        /** A row without a retiring ring (every quarry and field, and a pen that is not growing). */
+        SiteRow(String kind, long owner, ColonyConstruction.PlotRect reserve, int level, int cursor, int dressed,
+                boolean exhausted) {
+            this(kind, owner, reserve, level, cursor, dressed, exhausted, 0);
+        }
 
         static final Codec<SiteRow> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Codec.STRING.fieldOf("kind").forGetter(SiteRow::kind),
@@ -249,7 +273,8 @@ public final class ColonyWorkSites extends SavedData {
                 Codec.INT.optionalFieldOf("level", 1).forGetter(SiteRow::level),
                 Codec.INT.optionalFieldOf("cursor", 0).forGetter(SiteRow::cursor),
                 Codec.INT.optionalFieldOf("dressed", 0).forGetter(SiteRow::dressed),
-                Codec.BOOL.optionalFieldOf("exhausted", false).forGetter(SiteRow::exhausted)
+                Codec.BOOL.optionalFieldOf("exhausted", false).forGetter(SiteRow::exhausted),
+                Codec.INT.optionalFieldOf("retiring", 0).forGetter(SiteRow::retiring)
         ).apply(instance, SiteRow::new));
     }
 

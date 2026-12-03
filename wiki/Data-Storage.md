@@ -139,13 +139,14 @@ The colony's [work sites](Work-Sites.md), keyed by colony id. Up to 64 per colon
 
 | Field | What it is |
 | --- | --- |
-| kind | `quarry` or `field` |
+| kind | `quarry`, `field` or `pen` |
 | building | the corner position of the building the site belongs to |
 | reserve | the ground set aside for the site: its corner and size |
 | level | the size in use, 1 to 3 |
 | dig progress | how far down the quarry's dig order the Miners are |
 | fence progress | how many fence posts and lights are done |
 | exhausted | whether the quarry is dug out at its biggest size |
+| retiring ring | for a pen that has just grown: the smallest level whose old fence is still standing |
 
 **Nothing player-shaped.** Every position is ground inside the colony's own claim that the colony
 itself works. It is forgotten with the colony, a site is dropped once its building is gone, and the

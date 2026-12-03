@@ -12,7 +12,9 @@ public enum NeranStatus {
     NO_TOOL("❓"),
     SLEEPING("☾"),
     GUARDING("⚔"),
-    SOCIAL("☺");
+    SOCIAL("☺"),
+    /** A Beastkeeper driving an animal into its pen. */
+    HERDING("⇉");
 
     private final String symbol;
 

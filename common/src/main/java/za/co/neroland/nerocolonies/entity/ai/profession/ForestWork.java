@@ -24,13 +24,13 @@ import org.jetbrains.annotations.Nullable;
 import za.co.neroland.nerocolonies.colony.Colony;
 import za.co.neroland.nerocolonies.colony.ColonyLife;
 import za.co.neroland.nerocolonies.colony.ColonyStorage;
-import za.co.neroland.nerocolonies.colony.Construction;
 import za.co.neroland.nerocolonies.content.ProfessionDefinition;
 import za.co.neroland.nerocolonies.entity.ColonistEntity;
 
 /**
  * The Forester: walks to the nearest tree in the claim, fells all of it one log at a time (drops to
- * colony storage), replants a sapling from storage where the trunk stood, and gathers the saplings,
+ * colony storage, carried on foot to a Storage Crate or Colony Depot when one stands; see
+ * {@link GoodsWork}), replants a sapling from storage where the trunk stood, and gathers the saplings,
  * sticks and apples the tree's leaves drop as they decay.
  *
  * <p>A tree is a connected mass of at most {@value WorkGeometry#TREE_CAP} logs standing on dirt with
@@ -69,6 +69,10 @@ final class ForestWork {
             BlockPos anchor) {
         WorkMemory memory = neran.workMemory();
         long now = level.getGameTime();
+        Boolean trip = GoodsWork.carryOn(level, neran, colony, false);
+        if (trip != null) {
+            return trip; // walking a load to storage
+        }
 
         // 1. Fell the current tree, one log per call.
         while (!memory.tree.isEmpty()) {
@@ -89,7 +93,7 @@ final class ForestWork {
             }
             memory.stall = 0;
             WorkSupport.strike(neran, log);
-            Construction.breakToStorage(level, colony, log, state);
+            GoodsWork.collect(level, colony, neran, log, state);
             memory.tree.remove(0);
             neran.workMemory().markProductive(now);
             return true;
@@ -117,10 +121,10 @@ final class ForestWork {
             if (now % 100L < 20L) {
                 gather(level, colony, anchor, SEARCH_RADIUS);
             }
-            return WorkSupport.atPost(neran, anchor, profession.workRadius());
+            return GoodsWork.idle(level, neran, colony, anchor, profession.workRadius());
         }
         findTree(level, colony, anchor, memory, now);
-        return WorkSupport.atPost(neran, anchor, profession.workRadius());
+        return GoodsWork.idle(level, neran, colony, anchor, profession.workRadius());
     }
 
     private static void giveUp(WorkMemory memory, long now) {

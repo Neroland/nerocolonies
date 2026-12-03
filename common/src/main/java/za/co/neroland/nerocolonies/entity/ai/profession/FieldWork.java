@@ -13,6 +13,8 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CropBlock;
@@ -38,7 +40,8 @@ import za.co.neroland.nerocolonies.entity.ColonistEntity;
  * construction and paths, 9, 11 or 13 blocks square as the building goes from level 1 to 3, and fenced
  * and lit by its Farmers when there is nothing else to do (see {@code colony/WorkSiteWork}). Without one
  * it is a 9 x 9 field of the Neran's own for the session. Only the harvest puts goods in storage, so only
- * the harvest counts as productive work.
+ * the harvest counts as productive work. The harvest and cut grass are carried on foot to a Storage Crate
+ * or Colony Depot when one stands (see {@link GoodsWork}).
  */
 final class FieldWork {
 
@@ -63,6 +66,10 @@ final class FieldWork {
         WorkMemory memory = neran.workMemory();
         int radius = profession.workRadius();
         long now = level.getGameTime();
+        Boolean trip = GoodsWork.carryOn(level, neran, colony, false);
+        if (trip != null) {
+            return trip; // walking a load to storage
+        }
 
         // The field: the building's work site when it has one, else this Neran's own for the session.
         WorkSiteWork.Owner owner = WorkSiteWork.enabled(level, colony)
@@ -127,7 +134,7 @@ final class FieldWork {
                     return false;
                 }
                 WorkSupport.strike(neran, grass);
-                Construction.breakToStorage(level, colony, grass, level.getBlockState(grass));
+                GoodsWork.collect(level, colony, neran, grass, level.getBlockState(grass));
                 return true;
             }
         }
@@ -135,7 +142,7 @@ final class FieldWork {
         // 3. Keep up the field.
         if (owner != null) {
             if (site == null || field == null) {
-                return WorkSupport.atPost(neran, anchor, radius);
+                return GoodsWork.idle(level, neran, colony, anchor, radius);
             }
             Boolean kept = keepUp(level, neran, colony, field, half, cells, memory);
             if (kept != null) {
@@ -145,6 +152,10 @@ final class FieldWork {
             if (SiteDressing.dress(level, neran, colony, site, owner)) {
                 return true;
             }
+            Boolean last = GoodsWork.carryOn(level, neran, colony, true);
+            if (last != null) {
+                return last;
+            }
             return WorkSupport.atPost(neran, field, half + 3) || WorkSupport.atPost(neran, anchor, radius);
         }
         if (field == null || WorkSupport.builtUp(level, colony, field, 0)) {
@@ -152,11 +163,15 @@ final class FieldWork {
             if (now >= memory.fieldRetryAt) {
                 memory.field = searchField(level, colony, anchor, memory, now);
             }
-            return WorkSupport.atPost(neran, anchor, radius);
+            return GoodsWork.idle(level, neran, colony, anchor, radius);
         }
         Boolean kept = keepUp(level, neran, colony, field, WorkGeometry.FIELD_HALF, CELLS, memory);
         if (kept != null) {
             return kept;
+        }
+        Boolean last = GoodsWork.carryOn(level, neran, colony, true);
+        if (last != null) {
+            return last;
         }
         return WorkSupport.atPost(neran, field, WorkGeometry.FIELD_HALF + 3)
                 || WorkSupport.atPost(neran, anchor, radius);
@@ -216,16 +231,34 @@ final class FieldWork {
             return false;
         }
         WorkSupport.strike(neran, pos);
-        Construction.breakToStorage(level, colony, pos, state);
+        GoodsWork.collect(level, colony, neran, pos, state);
         neran.workMemory().markProductive(level.getGameTime());
-        // Replant from the seed the harvest just put in storage.
+        // Replant from the seed the harvest just gave: from the Neran's pocket if it carries the harvest,
+        // else from storage.
         String seed = TradeRecipes.seedFor(BuiltInRegistries.BLOCK.getKey(crop).getPath());
         if (seed != null && WorkSupport.item(seed) != null && level.getBlockState(pos).isAir()
                 && WorkSupport.mayPlace(level, colony, pos)
-                && ColonyStorage.consume(level.getServer(), colony.colonyId(), List.of(WorkSupport.target(seed, 1)))) {
+                && (takeCarried(neran, WorkSupport.item(seed)) || ColonyStorage.consume(level.getServer(),
+                        colony.colonyId(), List.of(WorkSupport.target(seed, 1))))) {
             level.setBlock(pos, crop.getStateForAge(0), Block.UPDATE_ALL);
         }
         return true;
+    }
+
+    /** Takes one {@code item} out of the Neran's carry inventory; returns whether it had one. */
+    private static boolean takeCarried(ColonistEntity neran, Item item) {
+        for (int i = 0; i < neran.inventory().getContainerSize(); i++) {
+            ItemStack stack = neran.inventory().getItem(i);
+            if (!stack.isEmpty() && stack.is(item)) {
+                stack.shrink(1);
+                if (stack.isEmpty()) {
+                    neran.inventory().setItem(i, ItemStack.EMPTY);
+                }
+                neran.inventory().setChanged();
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Seed items in storage whose crop exists, in {@link TradeRecipes#SEEDS} order. */

@@ -132,4 +132,59 @@ class WorkSitesTest {
         assertEquals(1, WorkSites.nextLevel(1, 3, 1), "a small reserve never grows");
         assertEquals(3, WorkSites.nextLevel(1, 9, 3), "clamped");
     }
+
+    @Test
+    @DisplayName("pens are 7, 9, 11 square on a 13 reserve (9 small), and hold 6, 10, 14 of a kind")
+    void pens() {
+        assertTrue(WorkSites.known(WorkSites.PEN));
+        assertEquals(7, WorkSites.side(WorkSites.PEN, 1));
+        assertEquals(9, WorkSites.side(WorkSites.PEN, 2));
+        assertEquals(11, WorkSites.side(WorkSites.PEN, 3));
+        assertEquals(13, WorkSites.fullReserveSide(WorkSites.PEN));
+        assertEquals(9, WorkSites.smallReserveSide(WorkSites.PEN));
+        assertEquals(3, WorkSites.maxLevelFor(WorkSites.PEN, 13));
+        assertEquals(1, WorkSites.maxLevelFor(WorkSites.PEN, 9));
+        assertEquals(6, WorkSites.penCap(1));
+        assertEquals(10, WorkSites.penCap(2));
+        assertEquals(14, WorkSites.penCap(3));
+        assertEquals(6, WorkSites.penCap(0), "levels clamp");
+        assertEquals(14, WorkSites.penCap(9), "levels clamp");
+        int reserve = WorkSites.fullReserveSide(WorkSites.PEN);
+        for (int level = 1; level <= WorkSites.MAX_LEVEL; level++) {
+            int side = WorkSites.side(WorkSites.PEN, level);
+            int offset = WorkSites.offset(reserve, side);
+            assertEquals(reserve - side - offset, offset, "level " + level + " is centred");
+        }
+    }
+
+    @Test
+    @DisplayName("only a pen is gated; its gate is the middle of the side facing the building, and lies on the ring")
+    void penGate() {
+        assertTrue(WorkSites.gated(WorkSites.PEN));
+        assertFalse(WorkSites.gated(WorkSites.QUARRY));
+        assertFalse(WorkSites.gated(WorkSites.FIELD));
+        int side = 11;
+        int[] south = WorkSites.gate(WorkSites.PEN, side, 5, 40);
+        assertArrayEquals(new int[] {5, 11}, south);
+        assertTrue(WorkSites.gateFacesNorthSouth(side, south));
+        int[] west = WorkSites.gate(WorkSites.PEN, side, -30, 6);
+        assertArrayEquals(new int[] {-1, 5}, west);
+        assertFalse(WorkSites.gateFacesNorthSouth(side, west));
+        Set<String> ring = new HashSet<>();
+        for (int[] cell : WorkSites.ring(side)) {
+            ring.add(cell[0] + "," + cell[1]);
+        }
+        assertTrue(ring.contains(south[0] + "," + south[1]));
+        assertTrue(ring.contains(west[0] + "," + west[1]));
+    }
+
+    @Test
+    @DisplayName("inside means within the active area, not on its ring")
+    void inside() {
+        assertTrue(WorkSites.inside(7, 0, 0));
+        assertTrue(WorkSites.inside(7, 6, 6));
+        assertFalse(WorkSites.inside(7, -1, 3));
+        assertFalse(WorkSites.inside(7, 7, 3));
+        assertFalse(WorkSites.inside(7, 3, 7));
+    }
 }

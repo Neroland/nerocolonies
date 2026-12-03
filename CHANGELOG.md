@@ -7,6 +7,46 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-03
+
+### Added
+
+- Animal pens, a third kind of work site, owned by a Beastkeeper's building. A pen is 7, 9 or 11
+  blocks square as the building goes from level 1 to 3, sited on flat, dry ground inside the claim,
+  and holds up to 6, 10 or 14 animals of each kind. Its workers fence it in full with one closed gate
+  facing the building and a light on each corner post; when it grows, the new fence is laid in full
+  before the old one goes back to storage.
+- The Beastkeeper works its pen from outside the fence. It herds stray cows, sheep, pigs and chickens
+  (the `nerocolonies:penned` entity tag) in one at a time by walking behind them, never teleporting;
+  the colony's own gate is opened only while the herded animal is within 4 blocks of it and closed
+  straight after. It breeds the animals inside up to the cap, picks up items lying in the pen and,
+  with `penCulling` on, culls surplus adults (never a baby, a named, tamed, leashed or ridden animal,
+  and never below two adults). All of it counts as productive work. A Farmer breeds in a nearby pen
+  when there is one, and as before otherwise.
+- A new Neran status, Herding.
+- Goods on foot. A Miner, Farmer or Forester now puts what it gathers into its nine-slot inventory and
+  walks it to the colony's nearest Storage Crate or Colony Depot when the inventory is full, when it
+  carries 32 items, or when its round is over. A load that cannot be walked in (no box in this
+  dimension, a walk that takes too long or gets nowhere, the working day ending) is stored directly,
+  and a drop that does not fit the inventory goes straight to storage. The Neran's own tool is never
+  handed in.
+- Config keys `animalPensEnabled`, `penCulling` and `carryGoodsOnFoot`. With `carryGoodsOnFoot=false`
+  every drop goes straight to storage as before.
+- The gallery now shows paths, work sites and pens: a level-3 quarry, field and animal pen with
+  animals inside, and strips of trodden and paved path, each labelled. The sandbox records no work
+  sites or paths, and `gallery clear` removes all of it, the animals included.
+
+### Changed
+
+- A Neran that loses its housing now hands in what it carries before it leaves. A Neran whose colony
+  has dissolved drops what it carries (its tool apart) where it stands, so goods are never voided.
+- A Neran that dies or stops working while herding closes the pen gate first.
+
+### Not in this release
+
+- Shearing in pens: the shearing call differs across the supported Minecraft lines, so the
+  Beastkeeper does not shear yet.
+
 ## [0.14.0] - 2026-12-03
 
 ### Added

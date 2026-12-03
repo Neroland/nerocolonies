@@ -47,10 +47,12 @@ planned a route for, and the ground blocks it is still to lay or to pave. Every 
 inside the colony's own claim; nobody's movements are recorded. It is keyed by colony id, contains
 **no player data**, and is forgotten with the colony.
 
-`nerocolonies:work_sites` holds each colony's work sites (its quarries and fields): the kind of site,
-the corner of the building it belongs to, the ground set aside for it, its level, how far the dig and
-the fence are done, and whether a quarry is dug out. Every position is ground inside the colony's own
-claim. It is keyed by colony id, contains **no player data**, and is forgotten with the colony.
+`nerocolonies:work_sites` holds each colony's work sites (its quarries, fields and animal pens): the kind
+of site, the corner of the building it belongs to, the ground set aside for it, its level, how far the dig
+and the fence are done, whether a quarry is dug out, and for a pen that has just grown, which old fence is
+still standing. Every position is ground inside the colony's own claim. It is keyed by colony id, contains
+**no player data**, and is forgotten with the colony. The animal a Beastkeeper is herding is session
+memory on the Neran only, never saved.
 
 Colony **research** is stored on the colony record as a set of node ids. It is colony-local rather
 than per-player, is shared by everyone with access to the colony, and is discarded when the colony

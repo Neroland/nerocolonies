@@ -14,6 +14,7 @@ import za.co.neroland.nerocolonies.colony.ColonyStorage;
 import za.co.neroland.nerocolonies.colony.ColonyWorkSites;
 import za.co.neroland.nerocolonies.colony.Construction;
 import za.co.neroland.nerocolonies.colony.WorkSiteWork;
+import za.co.neroland.nerocolonies.colony.WorkSites;
 import za.co.neroland.nerocolonies.config.NeroColoniesConfig;
 import za.co.neroland.nerocolonies.content.ItemTarget;
 import za.co.neroland.nerocolonies.entity.ColonistEntity;
@@ -26,12 +27,15 @@ import za.co.neroland.nerocolonies.entity.ColonistEntity;
  * dig, harvest, sow or till, so it never holds up production. Dressing is not productive work (nothing
  * goes into storage), so it never counts towards {@code WorkAccounting}.
  *
- * <p>The ring around the active area gets the colony style's look of {@code minecraft:spruce_fence}, one
- * cell (the way in, see {@code colony/WorkSites}) is left open because Nerans cannot open fence gates,
- * and each corner post gets a {@code minecraft:lantern} when storage has one, else a {@code minecraft:torch}.
+ * <p>The ring around the active area gets the colony style's look of {@code minecraft:spruce_fence}. On a
+ * quarry or field one cell (the way in, see {@code colony/WorkSites}) is left open; on a pen it gets a
+ * closed fence gate (see {@code WorkSiteWork.gateBlock}), so the ring is whole. Each corner post gets a {@code minecraft:lantern} when storage has one, else a {@code minecraft:torch}.
  * Every block placed takes one matching item from colony storage; with none in store that cell waits.
  * Placement keeps the land rules: in the claim, into air or clearable vegetation only (which goes to
  * storage first), on solid ground, never replacing anything else and never where a living entity stands.
+ *
+ * <p>A pen that has grown keeps its old ring until the new one is whole; then the old ring (gate and
+ * lights included) goes back to storage in one stroke.
  */
 final class SiteDressing {
 
@@ -61,6 +65,7 @@ final class SiteDressing {
         }
         MinecraftServer server = level.getServer();
         Block fence = WorkSiteWork.fenceBlock(server, colony.colonyId());
+        Block gateBlock = WorkSiteWork.gateBlock(server, colony.colonyId());
 
         // The way in stays open: a colony fence standing in it (a ring laid before the building moved)
         // goes back to storage.
@@ -84,9 +89,16 @@ final class SiteDressing {
 
         List<WorkSiteWork.Dress> order = WorkSiteWork.dressOrder(site, owner);
         ColonyWorkSites store = ColonyWorkSites.get(server);
+        if (WorkSites.gated(site.kind()) && site.dressed() >= order.size()
+                && !WorkSiteWork.ringWhole(level, colony, site)) {
+            // A pen must be whole: a post or the gate went missing (or was passed over), so go round again.
+            site.setDressed(0);
+            store.touch();
+        }
         for (int n = 0; n < STEPS_PER_CALL && site.dressed() < order.size(); n++) {
             WorkSiteWork.Dress dress = order.get(site.dressed());
             Step step = dress.light() ? light(level, neran, colony, site, dress, fence)
+                    : dress.gate() ? gate(level, neran, colony, site, dress, gateBlock)
                     : post(level, neran, colony, site, dress, fence);
             if (step == Step.WAIT) {
                 return false;
@@ -98,7 +110,51 @@ final class SiteDressing {
                 return true;
             }
         }
+        // A grown pen: once the wider ring is whole, the old one goes back to storage.
+        if (site.dressed() >= order.size() && site.retiring() > 0) {
+            return WorkSiteWork.takeBackRetired(level, colony, site);
+        }
         return false;
+    }
+
+    /** A pen's gate in its way-in column, closed. */
+    private static Step gate(ServerLevel level, ColonistEntity neran, Colony colony, ColonyWorkSites.Site site,
+            WorkSiteWork.Dress dress, Block gate) {
+        if (WorkSiteWork.gateAt(level, site, dress.x(), dress.z(), gate) != null) {
+            return Step.NEXT;
+        }
+        if (!level.isLoaded(new BlockPos(dress.x(), site.reserve().origin().getY(), dress.z()))) {
+            return Step.WAIT;
+        }
+        BlockPos spot = WorkSiteWork.fenceSpot(level, colony, site, dress.x(), dress.z());
+        if (spot == null || !WorkSupport.mayPlace(level, colony, spot)) {
+            return blocked(neran, spot != null && WorkSupport.occupied(level, spot));
+        }
+        ItemTarget item = WorkSiteWork.itemFor(gate);
+        if (item == null) {
+            return Step.NEXT;
+        }
+        if (ColonyStorage.count(level.getServer(), colony.colonyId(), item) < 1) {
+            return Step.WAIT; // no gate in store: the pen waits for one
+        }
+        if (!WorkSupport.reach(neran, standOff(site, spot))) {
+            return Step.WAIT;
+        }
+        if (WorkSupport.occupied(level, spot)) {
+            return blocked(neran, true);
+        }
+        if (!ColonyStorage.consume(level.getServer(), colony.colonyId(), List.of(item))) {
+            return Step.WAIT;
+        }
+        BlockState existing = level.getBlockState(spot);
+        if (!existing.isAir()) {
+            Construction.breakToStorage(level, colony, spot, existing); // clearable vegetation
+        }
+        WorkSupport.strike(neran, spot);
+        BlockState closed = WorkSiteWork.closedGate(gate, site, dress.x(), dress.z());
+        BlockState joined = Block.updateFromNeighbourShapes(closed, level, spot);
+        level.setBlock(spot, joined, Block.UPDATE_ALL);
+        return Step.PLACED;
     }
 
     /** A fence post in a ring column. */

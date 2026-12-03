@@ -4,8 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The pure geometry of a <b>work site</b>: the quarry or field that belongs to a building and is shared by
- * everyone who works there (see {@link ColonyWorkSites} for the store and {@link WorkSiteWork} for the
+ * The pure geometry of a <b>work site</b>: the quarry, field or animal pen that belongs to a building and is
+ * shared by everyone who works there (see {@link ColonyWorkSites} for the store and {@link WorkSiteWork} for the
  * world rules).
  *
  * <h2>Sizes</h2>
@@ -13,16 +13,17 @@ import java.util.List;
  * <p>The size in use follows the owning building's level (a building without tiers is level 1): a quarry
  * is 5, 7 or 9 blocks square and always {@value #QUARRY_DEPTH} deep; a field is 9, 11 or 13 square. The
  * <b>reserve</b>, the ground set aside for the site, is the level-3 size plus a one-block rim for the
- * fence (11 square for a quarry, 15 for a field). Where that does not fit, a site gets a small reserve
+ * fence (11 square for a quarry, 15 for a field, 13 for a pen). A pen is 7, 9 or 11 square and holds at
+ * most {@link #penCap(int)} head of each kind of animal. Where that does not fit, a site gets a small reserve
  * of its level-1 size plus the rim, and then never grows. The active area of a level is centred in the
  * reserve, so the site widens evenly on every side.
  *
  * <h2>The fence</h2>
  *
  * <p>The ring is the cells one block outside the active area, walked from its north-west corner east,
- * then south, then west, then north. Light posts stand on its four corners. One ring cell is left open
- * as the way in (Nerans cannot open fence gates, so the way in is a gap, not a gate): for a field, the
- * middle of the side facing the building; for a quarry, the ring cell beside the top step of the pit's
+ * then south, then west, then north. Light posts stand on its four corners. One ring cell is the way in:
+ * on a quarry or a field it is left open as a gap; on a pen it holds a fence gate, kept closed, so the ring
+ * is whole. For a field or a pen the way in is the middle of the side facing the building; for a quarry, the ring cell beside the top step of the pit's
  * spiral stair (the stair starts at the pit's north-west corner), on whichever of its two sides is nearer
  * the building, so a Miner always has a way down and back out.
  *
@@ -39,6 +40,9 @@ public final class WorkSites {
     /** A farmer's field. */
     public static final String FIELD = "field";
 
+    /** A Beastkeeper's animal pen. */
+    public static final String PEN = "pen";
+
     /** The biggest level a site grows to. */
     public static final int MAX_LEVEL = 3;
 
@@ -50,13 +54,20 @@ public final class WorkSites {
 
     private static final int[] QUARRY_SIDES = {5, 7, 9};
     private static final int[] FIELD_SIDES = {9, 11, 13};
+    private static final int[] PEN_SIDES = {7, 9, 11};
+    private static final int[] PEN_CAPS = {6, 10, 14};
 
     private WorkSites() {
     }
 
     /** Whether {@code kind} is a site kind this version knows. */
     public static boolean known(String kind) {
-        return QUARRY.equals(kind) || FIELD.equals(kind);
+        return QUARRY.equals(kind) || FIELD.equals(kind) || PEN.equals(kind);
+    }
+
+    /** Most head of one kind of animal (young included) a pen of {@code level} (clamped) holds. */
+    public static int penCap(int level) {
+        return PEN_CAPS[clampLevel(level) - 1];
     }
 
     /** {@code level} clamped to {@code [1, MAX_LEVEL]}. */
@@ -66,7 +77,7 @@ public final class WorkSites {
 
     /** Side of the active area at {@code level} (clamped). An unknown kind sizes as a quarry. */
     public static int side(String kind, int level) {
-        int[] sides = FIELD.equals(kind) ? FIELD_SIDES : QUARRY_SIDES;
+        int[] sides = FIELD.equals(kind) ? FIELD_SIDES : PEN.equals(kind) ? PEN_SIDES : QUARRY_SIDES;
         return sides[clampLevel(level) - 1];
     }
 
@@ -163,9 +174,28 @@ public final class WorkSites {
         return north < west ? new int[] {0, -1} : new int[] {-1, 0};
     }
 
-    /** The open ring cell for a site of {@code kind}. */
+    /** The way-in ring cell for a site of {@code kind}: a gap for a quarry or field, the gate of a pen. */
     public static int[] gate(String kind, int activeSide, double towardX, double towardZ) {
-        return FIELD.equals(kind) ? fieldGate(activeSide, towardX, towardZ) : quarryGate(towardX, towardZ);
+        return FIELD.equals(kind) || PEN.equals(kind) ? fieldGate(activeSide, towardX, towardZ)
+                : quarryGate(towardX, towardZ);
+    }
+
+    /** Whether a site of {@code kind} closes its way in with a gate rather than leaving a gap. */
+    public static boolean gated(String kind) {
+        return PEN.equals(kind);
+    }
+
+    /**
+     * Whether a way-in cell lies on the north or south side of its ring (so a gate there swings on the
+     * east-west line and faces north or south), as opposed to the east or west side.
+     */
+    public static boolean gateFacesNorthSouth(int activeSide, int[] gate) {
+        return gate[1] == -1 || gate[1] == activeSide;
+    }
+
+    /** Whether a column offset from the active area's corner lies inside an area of side {@code activeSide}. */
+    public static boolean inside(int activeSide, int dx, int dz) {
+        return dx >= 0 && dz >= 0 && dx < activeSide && dz < activeSide;
     }
 
     private static double sq(double v) {

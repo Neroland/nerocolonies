@@ -413,6 +413,29 @@ public final class NeroColoniesConfig {
             "Whether a work site's workers fence it (leaving a way in) and put lights on its corner posts, "
                     + "using fences, lanterns or torches from colony storage, when they have nothing else to do.");
 
+    public static final ConfigValue<Boolean> ANIMAL_PENS_ENABLED = SCHEMA.bool(
+            "animalPensEnabled", true, true,
+            "Whether a Beastkeeper's building gets an animal pen as a work site (with work sites on): a "
+                    + "fenced square with one gate, 7, 9 or 11 blocks across by the building's level, into "
+                    + "which its Beastkeepers herd the colony's cows, sheep, pigs and chickens (tag "
+                    + "nerocolonies:penned) and where they breed them, up to 6, 10 or 14 of a kind. false keeps "
+                    + "the old open-range breeding; recorded pens stay reserved.");
+
+    public static final ConfigValue<Boolean> PEN_CULLING = SCHEMA.bool(
+            "penCulling", true, true,
+            "Whether a Beastkeeper culls one grown animal of a kind that is over its pen's cap, so the drops "
+                    + "go to colony storage. Never a young or named animal, and never below two grown "
+                    + "animals of a kind.");
+
+    // --- Living colony: goods on foot (server-authoritative) ------------------------
+
+    public static final ConfigValue<Boolean> CARRY_GOODS_ON_FOOT = SCHEMA.bool(
+            "carryGoodsOnFoot", true, true,
+            "Whether Miners, Farmers and Foresters carry what they gather and walk it to the nearest Storage "
+                    + "Crate or Colony Depot (when their nine slots are full, at 32 items, or when they run "
+                    + "out of work). false puts every drop straight into colony storage, as before 0.15.0. "
+                    + "With no crate or depot standing, or none reachable, goods go straight to storage.");
+
     // --- Living colony: defence and gratitude (server-authoritative) -------------
 
     public static final ConfigValue<Boolean> GUARDS_ATTACK_ENEMY_PLAYERS = SCHEMA.bool(

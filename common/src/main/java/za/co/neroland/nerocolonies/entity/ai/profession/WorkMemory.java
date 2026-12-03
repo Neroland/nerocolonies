@@ -14,12 +14,14 @@ import za.co.neroland.nerocolonies.colony.WorkSiteWork;
 
 /**
  * What one Neran remembers about its work for this session: where its field or quarry is, which tree
- * it is felling, what it is carrying and for whom, and when it last did productive work.
+ * it is felling, what it is carrying and for whom, which animal it is herding into its pen, and when it
+ * last did productive work.
  *
  * <p><b>Never saved.</b> It holds positions the colony already owns and timings, nothing about any
  * player. After a restart a Neran simply finds its field, quarry or tree again (the searches are
- * deterministic); goods it was carrying are still in its saved nine-slot inventory and go back to
- * colony storage on its next working call.
+ * deterministic); goods it was carrying are still in its saved nine-slot inventory and are walked to
+ * storage (or, failing that, stored directly) on its next working call. A herd in progress is simply
+ * forgotten: the animal stays where it is, and the pen's gate is shut by the next Beastkeeper call.
  */
 public final class WorkMemory {
 
@@ -30,7 +32,9 @@ public final class WorkMemory {
         /** Food for the beacon's supply slots. */
         FOOD,
         /** A trade tool for {@link #recipient}. */
-        TOOL
+        TOOL,
+        /** What a Miner, Farmer or Forester gathered, on its way to a Storage Crate or Colony Depot. */
+        GOODS
     }
 
     /** How long a walk target keeps the extended leash after it was last set. */
@@ -80,6 +84,19 @@ public final class WorkMemory {
     UUID recipient;
     long carryStartedAt;
 
+    /** Goods on foot: whether a walk to storage is under way, and calls it has gone without moving. */
+    boolean goodsTrip;
+    int goodsStall;
+    @Nullable
+    BlockPos goodsLast;
+
+    /** Beastkeeper: the animal being herded into the pen, since when, and the pen's gate. */
+    @Nullable
+    UUID herded;
+    long herdStartedAt;
+    @Nullable
+    BlockPos penGate;
+
     /** Calls spent walking to the current cell without reaching it (forester, miner). */
     int stall;
 
@@ -125,6 +142,12 @@ public final class WorkMemory {
         this.treeRetryAt = 0L;
         this.carry = Carry.NONE;
         this.recipient = null;
+        this.goodsTrip = false;
+        this.goodsStall = 0;
+        this.goodsLast = null;
+        this.herded = null;
+        this.herdStartedAt = 0L;
+        this.penGate = null;
         this.station = null;
         this.stationRetryAt = 0L;
         this.roundCursor = 0;

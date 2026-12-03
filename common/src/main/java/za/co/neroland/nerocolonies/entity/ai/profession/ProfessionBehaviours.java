@@ -40,7 +40,8 @@ import za.co.neroland.nerocolonies.entity.NeranStatus;
  *   <li>{@link ToolWork} — Toolsmith</li>
  *   <li>{@link StudyWork} — Researcher</li>
  *   <li>{@link StoreWork} — Quartermaster</li>
- *   <li>Guard, Beastkeeper and Medic below.</li>
+ *   <li>{@link PenWork} — Beastkeeper (its animal pen; healing guardians is below)</li>
+ *   <li>Guard and Medic below.</li>
  * </ul>
  */
 public final class ProfessionBehaviours {
@@ -119,7 +120,10 @@ public final class ProfessionBehaviours {
 
     // --- beastkeeper --------------------------------------------------------------
 
-    /** Feed (heal) the colony's wolves and golems near the kennel or forge. */
+    /**
+     * Feed (heal) the colony's wolves and golems near the kennel or forge; then keep the building's animal
+     * pen ({@link PenWork}), or without one, breed livestock where it stands ({@link BreedWork}).
+     */
     private static boolean tendBeasts(ServerLevel level, ColonistEntity neran, Colony colony,
             ProfessionDefinition profession, BlockPos anchor) {
         int radius = profession.workRadius();
@@ -133,18 +137,29 @@ public final class ProfessionBehaviours {
                 return false;
             }
         }
-        // No one to patch up: breed the colony's livestock.
+        // No one to patch up: keep the building's pen (herd, breed, cull, gather) when it has one.
+        Boolean pen = PenWork.beastkeeper(level, neran, colony, profession, anchor);
+        if (pen != null) {
+            return pen;
+        }
+        // No pen: breed the colony's livestock where it stands, as before.
         if (BreedWork.work(level, neran, colony, anchor)) {
             return true;
         }
         return neran.blockPosition().distSqr(anchor) <= (double) radius * radius;
     }
 
-    /** The Farmer: the field first; every few strokes, breed any livestock near the workplace. */
+    /**
+     * The Farmer: the field first; every few strokes, breed livestock: in the colony's nearest pen when it
+     * has one, else near the workplace.
+     */
     private static boolean farm(ServerLevel level, ColonistEntity neran, Colony colony,
             ProfessionDefinition profession, BlockPos anchor) {
-        if ((level.getGameTime() / 20L) % 5L == 0L && BreedWork.work(level, neran, colony, anchor)) {
-            return true;
+        if ((level.getGameTime() / 20L) % 5L == 0L) {
+            Boolean pen = PenWork.farmer(level, neran, colony, anchor); // the colony's pen, when it has one
+            if (pen != null ? pen : BreedWork.work(level, neran, colony, anchor)) {
+                return true;
+            }
         }
         return FieldWork.work(level, neran, colony, profession, anchor);
     }
