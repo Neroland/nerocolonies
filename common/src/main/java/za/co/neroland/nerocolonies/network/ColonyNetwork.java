@@ -12,6 +12,7 @@ import net.minecraft.server.level.ServerPlayer;
 
 import za.co.neroland.nerocolonies.client.ClientColonyDefinitions;
 import za.co.neroland.nerocolonies.client.ClientColonySnapshot;
+import za.co.neroland.nerocolonies.client.ClientNeedsHud;
 import za.co.neroland.nerocolonies.platform.Services;
 
 /**
@@ -105,6 +106,9 @@ public final class ColonyNetwork {
                 ClientColonySnapshot::accept);
         serverbound(ColonyIntentPayload.TYPE, ColonyIntentPayload.STREAM_CODEC,
                 ColonyIntents::handle);
+        // Since 0.12: the "Show colony needs" overlay.
+        clientbound(NeedsHudPayload.TYPE, NeedsHudPayload.STREAM_CODEC, ClientNeedsHud::accept);
+        serverbound(NeedsWatchPayload.TYPE, NeedsWatchPayload.STREAM_CODEC, NeedsHud::handle);
     }
 
     /**
@@ -115,5 +119,6 @@ public final class ColonyNetwork {
     public static void clearClientCaches() {
         ClientColonyDefinitions.clear();
         ClientColonySnapshot.clear();
+        ClientNeedsHud.disconnected();
     }
 }

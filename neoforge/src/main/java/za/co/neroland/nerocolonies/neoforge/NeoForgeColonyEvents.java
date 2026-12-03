@@ -8,7 +8,6 @@ import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 
 import za.co.neroland.nerocolonies.colony.ColonyDefence;
-import za.co.neroland.nerocolonies.colony.ColonyPlanner;
 import za.co.neroland.nerocolonies.command.NeroColoniesCommands;
 import za.co.neroland.nerocolonies.lifecycle.ServerStateReset;
 
@@ -40,6 +39,6 @@ public final class NeoForgeColonyEvents {
                 ColonyDefence.onLivingDeath(event.getEntity(), event.getSource()));
         // The planner's in-memory selection does not outlive the session.
         NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedOutEvent event) ->
-                ColonyPlanner.forget(event.getEntity().getUUID()));
+                ServerStateReset.playerLeft(event.getEntity().getUUID()));
     }
 }

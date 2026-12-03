@@ -3,6 +3,12 @@ package za.co.neroland.nerocolonies.fabric;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
+//? if >=1.21.6 {
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.minecraft.resources.Identifier;
+//?} else {
+/*import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+*///?}
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -13,6 +19,7 @@ import net.minecraft.world.inventory.MenuType;
 
 import za.co.neroland.nerocolonies.NeroColoniesCommon;
 import za.co.neroland.nerocolonies.client.ClientEntityRenderers;
+import za.co.neroland.nerocolonies.client.ClientNeedsHud;
 import za.co.neroland.nerocolonies.client.ScreenBindings;
 import za.co.neroland.nerocolonies.network.ColonyNetwork;
 
@@ -42,6 +49,14 @@ public final class NeroColoniesFabricClient implements ClientModInitializer {
                 EntityRendererRegistry.register(type, provider);
             }
         });
+
+        // The "Show colony needs" overlay (since 0.12): a HUD element that draws only while it is on.
+        //? if >=1.21.6 {
+        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(NeroColoniesCommon.MOD_ID, "colony_needs"),
+                (graphics, delta) -> ClientNeedsHud.render(graphics));
+        //?} else {
+        /*HudRenderCallback.EVENT.register((graphics, delta) -> ClientNeedsHud.render(graphics));
+        *///?}
 
         // Drop any synced mirror caches on leaving a world/server, so one session's colony state can
         // never be shown in the next (or on a server that does not run NeroColonies).
