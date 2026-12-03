@@ -132,12 +132,11 @@ A few things need a player's id or name for a moment and keep nothing:
   previewed it, is held in server memory under the player's id so that a second use can confirm
   the first. It is dropped when the player leaves and when the server stops, and is never saved,
   logged or sent anywhere.
-- **The storage page and the needs overlay.** Which page of a colony's storage a player last
-  looked at, and which colony's needs they asked to see on screen, are held in server memory under
-  the player's id (one entry each) so the storage screen reopens on that page and the overlay stays
-  up to date. Only members may watch a colony's needs, re-checked on every update. Both are dropped
-  when the player leaves and when the server stops, and are never saved, logged or exported. The
-  overlay is sent the colony's name and needs, nothing about any player.
+- **The needs overlay.** Which colony's needs a player asked to see on screen is held in server
+  memory under the player's id (one entry) so the overlay stays up to date. Only members may watch a
+  colony's needs, re-checked on every update. It is dropped when the player leaves and when the
+  server stops, and is never saved, logged or exported. The overlay is sent the colony's name and
+  needs, nothing about any player.
 - **A name typed to change a role.** In the beacon's role editor a typed name is matched against
   the players who are online and then dropped: it is not stored, logged or echoed back, and the
   answer says what happened without naming anybody. A command accepts an online player's name or a
