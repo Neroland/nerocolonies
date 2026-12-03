@@ -418,7 +418,7 @@ public final class PenWork {
 
     /** The facts about an animal that decide whether the colony may handle it. */
     private static PenRules.Animal facts(Animal animal) {
-        return new PenRules.Animal(animal.getType().is(PENNED), animal instanceof TamableAnimal,
+        return new PenRules.Animal(BuiltInRegistries.ENTITY_TYPE.wrapAsHolder(animal.getType()).is(PENNED), animal instanceof TamableAnimal,
                 ColonyDefence.isGuardian(animal), animal.isLeashed(), animal.hasCustomName(), animal.isVehicle());
     }
 
