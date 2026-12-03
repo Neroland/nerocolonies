@@ -38,8 +38,7 @@
   reserves and caps; Mill, Mason's Yard), the Lamplighter (`LampWork` + `PathLighting` + `PathLights`,
   lights beside laid path cells; Planning Hall) and the Porter (`PorterWork`: loose items and
   `CarryRules.relieve` load takeovers; Hauler's Depot); `ColonyPaths` gains capped `laid` and `lit`
-  lists (0.16 is written but not yet built: run the nine cells, `ecjCheck` and the JUnit suite
-  before relying on it). Up to 0.15 verified by the nine-cell build, `ecjCheck` and the JUnit suite; **not yet run in a game client**, so never write that it was.
+  lists. Verified by the nine-cell build, `ecjCheck` and the JUnit suite; **not yet run in a game client**, so never write that it was.
 - Targets **MC 1.20 through 26.3** (`mc_versions`) on **NeoForge (1.20.2+), MinecraftForge/Forge (all but 1.20.5), and
   Fabric** → **54 cells**, the same matrix as Neroland Core (old-version code lives in `//?` blocks and the rename list in
   `stonecutter.gradle.kts`; the source stays in the 26.x state).
