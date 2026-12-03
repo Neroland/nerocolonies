@@ -22,7 +22,7 @@ class StoragePageMemoryTest {
     @Test
     void unknownStartsOnFirstPage() {
         assertEquals(0, StoragePageMemory.recall(PLAYER, COLONY));
-        assertEquals(0, StoragePageMemory.recall(null, COLONY));
+        assertEquals(0, StoragePageMemory.recall((UUID) null, COLONY));
         assertEquals(0, StoragePageMemory.recall(PLAYER, null));
     }
 

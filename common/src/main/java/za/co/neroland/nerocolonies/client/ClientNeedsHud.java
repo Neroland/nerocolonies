@@ -91,7 +91,7 @@ public final class ClientNeedsHud {
             return;
         }
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null || mc.options.hideGui) {
+        if (mc.player == null || guiHidden(mc)) {
             return;
         }
         Font font = mc.font;
@@ -173,6 +173,15 @@ public final class ClientNeedsHud {
             }
         }
         return Component.literal(label);
+    }
+
+    /** Whether the player hid the HUD (F1). */
+    private static boolean guiHidden(Minecraft mc) {
+        //? if >=26.2 {
+        return mc.gui.hud.isHidden();
+        //?} else {
+        /*return mc.options.hideGui;
+        *///?}
     }
 
     private static String clamp(Font font, String text, int maxWidth) {
