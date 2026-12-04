@@ -5,6 +5,7 @@
   "priority": 47,
   "max": 1,
   "level": 1,
+  "upgrade_to": "nerospace:ember_forge_hall_2",
   "capacity": { "housing": 0, "storage": 0, "jobs": 1 },
   "colony_types": [ "ember_forge" ],
   "palette": {

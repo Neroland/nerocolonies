@@ -247,7 +247,8 @@ Width runs west to east and depth north to south. A style must keep both.
 | every other `planetary/` building | 5 × 5 |
 
 Every id above is in the `nerocolonies` namespace. A building added by another datapack can be
-restyled the same way, by its own id.
+restyled the same way, by its own id. The planetary buildings' levels II and III come from Nerospace
+and are [mod buildings](Mod-Buildings.md): a style in another namespace never restyles them.
 
 ## Privacy
 

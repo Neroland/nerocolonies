@@ -186,6 +186,10 @@ narrower or shallower.
 The shipped chains are Neran Cottage → II → III, Watchtower → II → III, Farm Plot → II → III,
 Lumber Yard → II → III and Mine Head → II → III. The last three grow as they upgrade.
 
+A successor may also come from another mod. The twelve planetary buildings name a level II that
+Nerospace 2.8.0 ships (see [Planetary colonies](Planetary-Colonies.md#bigger-planetary-buildings)).
+Without that mod the building simply has no upgrade and its plot is just its own footprint.
+
 ### Plots
 
 A building whose upgrades grow reserves a **plot** when it is first sited, if the ground allows: a
@@ -335,8 +339,9 @@ content: the file format is on [Content format](Content-Format.md#blueprints).
 
 Other mods can add buildings of their own. These are always built from supplied materials, start only
 when their whole bill is in storage, are never a stage requirement and never hold up the queue. When
-such a mod is removed, the colony forgets its buildings and leaves what stands as it is. See
-[Mod buildings](Mod-Buildings.md).
+such a mod is removed, the colony forgets its buildings and leaves what stands as it is. Such a
+building may contain NeroColonies' own habitat blocks and work stations, so it can house Nerans and
+give them work. See [Mod buildings](Mod-Buildings.md).
 
 ## Configuration
 

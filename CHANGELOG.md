@@ -7,6 +7,39 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.19.0] - 2026-12-04
+
+"Planetary colonies grow up."
+
+### Added
+
+- **Planetary upgrade chains.** Each of the twelve planetary buildings (Regolith Dome, Sinter Kiln,
+  Storm Shelter, Water Works, Cryo Habitat, Methane Plant, Forge Hall, Sulfur Vats, Amber Biolab, Sap
+  Platform, Observatory, Lens Workshop) is now level I of a chain and names a level II as its upgrade.
+  Levels II and III are shipped by Nerospace 2.8.0 as mod buildings, built from that planet's own
+  blocks, together with a planetary farm (levels I to III) and a landmark for each colony type. The ids
+  and footprints of the twelve level-I buildings are unchanged.
+- **An upgrade into another mod.** A NeroColonies blueprint may name a mod building as its
+  `upgrade_to`. Without that mod, or with a version of it that ships no buildings, the target is simply
+  missing: the building has no upgrade, its plot reserves only its own footprint, and the load notes it
+  quietly instead of warning on every reload. A missing level inside the blueprint's own namespace, or
+  in a mod that does ship buildings, is still a warning.
+
+### Changed
+
+- **The purity rule allows NeroColonies blocks.** A mod building may now also place `nerocolonies:`
+  blocks and list `nerocolonies:` items as materials, because a building houses Nerans only through
+  habitat blocks and gives work only through the work stations. Tags stay limited to the mod's own,
+  `nerolandcore` and `neroland`. `tools/check_blueprints.py --mod` applies the same rule, and its
+  default mode no longer checks an `upgrade_to` outside `nerocolonies`.
+
+### Not in this release
+
+- The Farmer still tends only farmland, so a planetary farm's hydroponic trays are scenery: the farm
+  works through its Farm Station (and, on level III, its Hydroponics Station) and teaches the farmer
+  trade, but its field site works only on tillable or terraformed ground.
+- A colony type whose planet Nerospace does not map (Europa, Titan) stays a generic colony.
+
 ## [0.18.0] - 2026-12-04
 
 "Other mods can build here too."

@@ -704,7 +704,7 @@ public final class ColonyDefinitions {
                 }
                 blueprint = declared.withGrid(grid.result().get());
             }
-            // Mod buildings (0.18.0): another mod's blueprint, made of its own and Neroland Core blocks only.
+            // Mod buildings (0.18.0): another mod's blueprint, of its own, Core and NeroColonies blocks only.
             if (!acceptModBuilding(blueprint, modLoaded, collected, modBuildingsOut)) {
                 continue;
             }
@@ -731,12 +731,19 @@ public final class ColonyDefinitions {
             }
             accepted.put(blueprint.id(), blueprint);
         }
+        // Namespaces that ship blueprints: a level another mod provides (0.19.0) is expected to be missing
+        // when that mod is absent or ships none, and is then noted quietly instead of warned about.
+        Set<String> blueprintNamespaces = new HashSet<>();
+        for (Identifier id : accepted.keySet()) {
+            blueprintNamespaces.add(id.getNamespace());
+        }
         for (Blueprint blueprint : accepted.values()) {
             blueprint.upgradeTo().ifPresent(next -> {
                 Blueprint successor = accepted.get(next);
                 if (successor == null) {
-                    warn(collected, blueprint.id(), "upgrades to unknown blueprint " + next
-                            + " (it simply has no upgrade)", false);
+                    noteMissing(collected, blueprint.id(), "upgrades to unknown blueprint " + next
+                            + " (it simply has no upgrade)", ModBuildingRules.absentOptionalTarget(
+                                    blueprint.id(), next, modLoaded, blueprintNamespaces));
                 } else if (za.co.neroland.nerocolonies.colony.Plots.shrinks(blueprint, successor)) {
                     warn(collected, blueprint.id(), "upgrades to " + next + ", which is narrower or shallower ("
                             + successor.width() + " x " + successor.depth() + " against " + blueprint.width()

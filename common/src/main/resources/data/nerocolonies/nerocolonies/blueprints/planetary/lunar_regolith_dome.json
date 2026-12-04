@@ -5,6 +5,7 @@
   "priority": 45,
   "max": 1,
   "level": 1,
+  "upgrade_to": "nerospace:lunar_regolith_dome_2",
   "capacity": { "housing": 0, "storage": 0, "jobs": 0 },
   "colony_types": [ "lunar_outpost" ],
   "palette": {

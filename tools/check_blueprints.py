@@ -13,10 +13,14 @@ against the mod-building rules, with the Python standard library only:
     python3 check_blueprints.py --mod <modid> <dir>
 
 where ``<dir>`` is that mod's ``data/<modid>/nerocolonies/blueprints`` folder. The rules are the ones
-the game applies when it loads the files: every palette block is ``<modid>:``, ``nerolandcore:`` or
-air; every material item is ``<modid>:`` or ``nerolandcore:``; every material tag is ``#<modid>:``,
-``#nerolandcore:`` or ``#neroland:``; at least one material; ``upgrade_to`` stays in ``<modid>``; and
-never ``"stage": "founding"``. Exits non-zero on the first file that breaks one, after listing all.
+the game applies when it loads the files: every palette block is ``<modid>:``, ``nerolandcore:``,
+``nerocolonies:`` (0.19.0+: habitat pods, work stations) or air; every material item is ``<modid>:``,
+``nerolandcore:`` or ``nerocolonies:``; every material tag is ``#<modid>:``, ``#nerolandcore:`` or
+``#neroland:``; at least one material; ``upgrade_to`` stays in ``<modid>``; and never
+``"stage": "founding"``. Exits non-zero if any file breaks one, after listing all.
+
+In the default mode an ``upgrade_to`` outside ``nerocolonies`` (a level another mod ships, 0.19.0+) is
+not checked here: that mod checks its own folder with ``--mod``.
 """
 import json
 import os
@@ -132,6 +136,7 @@ def research_ids_from(bp_dir):
 
 MOD_AIR = {"minecraft:air", "minecraft:cave_air", "minecraft:void_air"}
 CORE = "nerolandcore"
+OWN = "nerocolonies"
 ECOSYSTEM_TAGS = "neroland"
 
 
@@ -151,13 +156,13 @@ def mod_violation(modid, doc):
     for key in sorted(pal):
         block = full_id(block_id(pal[key]))
         ns = block.split(":", 1)[0]
-        if ns not in (modid, CORE) and block not in MOD_AIR:
-            return "places %s, which is neither %s nor %s" % (block, modid, CORE)
+        if ns not in (modid, CORE, OWN) and block not in MOD_AIR:
+            return "places %s, which is not %s, %s or %s" % (block, modid, CORE, OWN)
     for m in materials:
         if "item" in m and "tag" not in m:
             ns = full_id(m["item"]).split(":", 1)[0]
-            if ns not in (modid, CORE):
-                return "lists material %s, which is neither %s nor %s" % (m["item"], modid, CORE)
+            if ns not in (modid, CORE, OWN):
+                return "lists material %s, which is not %s, %s or %s" % (m["item"], modid, CORE, OWN)
         elif "tag" in m and "item" not in m:
             ns = full_id(m["tag"]).split(":", 1)[0]
             if ns not in (modid, CORE, ECOSYSTEM_TAGS):
@@ -228,6 +233,8 @@ def main(argv=None):
     # upgrade chains
     for bid, (doc, dims, errors) in docs.items():
         up = doc.get("upgrade_to")
+        if up and not up.startswith("nerocolonies:"):
+            continue  # another mod's level: that mod checks its own chain (--mod)
         if up:
             target = up.split(":", 1)[1]
             if target not in docs:

@@ -32,13 +32,13 @@ add new ones.
 
 ## The purity rule
 
-A mod building has to stand up from its own mod and Neroland Core alone, so that removing the mod
-leaves nothing a colony cannot explain. A mod building:
+A mod building has to stand up from its own mod, Neroland Core and NeroColonies alone, so that
+removing the mod leaves nothing a colony cannot explain. A mod building:
 
 | Rule | Detail |
 | --- | --- |
-| Places only its own blocks, Neroland Core's blocks and air | Air, cave air and void air are allowed. Vanilla blocks and other mods' blocks are refused |
-| Names only its own or Neroland Core's items as materials | — |
+| Places only its own blocks, Neroland Core's blocks, NeroColonies' blocks and air | Air, cave air and void air are allowed. Vanilla blocks and other mods' blocks are refused |
+| Names only its own, Neroland Core's or NeroColonies' items as materials | — |
 | Uses only tags in its own namespace, `nerolandcore` or `neroland` | `c:` tags and vanilla tags are refused: they can match blocks from any mod |
 | Lists at least one material | A building with no materials would be built for nothing |
 | Is not a Starter Works | No blueprint with `"stage": "founding"`: a colony never needs another mod to start |
@@ -47,6 +47,11 @@ leaves nothing a colony cannot explain. A mod building:
 A blueprint that breaks any rule is **dropped** at load time with the reason in the log, like any other
 [bad content](Content-Format.md#bad-content-is-never-fatal). The rest of the mod's blueprints still
 load.
+
+NeroColonies' own blocks are allowed since 0.19.0 because a building's function comes from them: a
+building houses Nerans only through habitat blocks (Habitat Pod, Module or Block) and gives work only
+through the work stations (Farm, Hydroponics, Refinery, Fabricator). They are always there when a mod
+building loads, since NeroColonies is what loads it.
 
 Two more things follow from the rule:
 
@@ -93,7 +98,16 @@ What happens to the rest:
   player is logged.
 
 A building whose upgrade levels are gone but whose own level still resolves is kept and simply stops
-upgrading. NeroColonies' own buildings are never forgotten this way, and a content load that failed
+upgrading.
+
+## Levels from another mod
+
+The upgrade rule above is about mod buildings. A NeroColonies building may itself name a mod building
+as its next level: since 0.19.0 the twelve [planetary buildings](Planetary-Colonies.md) are level I of
+chains whose levels II and III Nerospace ships. Without that mod the next level simply does not exist:
+the building has no upgrade, its plot covers only its own footprint, and the load notes it quietly
+instead of warning on every reload. With it, the plot is reserved for the largest level that loads, as
+for any chain. NeroColonies' own buildings are never forgotten this way, and a content load that failed
 forgets nothing.
 
 A colony is checked only when it runs a cycle, which needs its beacon loaded. A datapack that shipped
@@ -107,9 +121,9 @@ From a checkout of NeroColonies:
 python3 tools/check_blueprints.py --mod <modid> <dir>
 ```
 
-`<dir>` is the folder holding the mod's blueprint JSON. The script checks the purity rule, the starter
-and upgrade rules, the stage and the palette keys, prints one line per problem and exits with a
-non-zero code on any.
+`<dir>` is the folder holding the mod's blueprint JSON. The script checks the purity rule (NeroColonies
+blocks and items included), the starter and upgrade rules, the stage and the palette keys, prints one
+line per problem and exits with a non-zero code on any.
 
 Mod authors with NeroColonies on the test classpath can call `ModBuildingValidator.validateDirectory`
 from a unit test for the same check in Java; it also parses each file with the real blueprint codec

@@ -17,7 +17,7 @@
   stay `*Colonist*`, so existing worlds and configs load. Never rename any of them.
 - Mod id: **`nerocolonies`** (matches the registry namespace + every loader manifest). Package root:
   `za.co.neroland.nerocolonies`. Author: **Neroland**.
-- Version: **0.18.0** (`mod_version`). 0.3 was the living-colony rework (stages, professions, 51 blueprints,
+- Version: **0.19.0** (`mod_version`). 0.3 was the living-colony rework (stages, professions, 51 blueprints,
   roles and defence, the Gratitude Cache, the Colony Planner, link schema 2, the gallery); 0.4 added
   NeroEconomy payouts; 0.5 ships the Colony Chronicle quest chapter, nine record gates, three new
   threshold channels and the two quest-hook rewards; 0.7 adds planetary colony types (`ColonyType`,
@@ -48,7 +48,12 @@
   derived by namespace in `ModBuildingRules`, checked by `ModBuildingValidator` and
   `tools/check_blueprints.py --mod`; supply-only, started only with the full bill in storage; orphans
   forgotten once per content load by `OrphanRules` + `ColonyOrphans`; their own gallery district).
-  Up to 0.18 verified by the cell builds, `ecjCheck` and the JUnit suite.
+  Up to 0.18 verified by the cell builds, `ecjCheck` and the JUnit suite. 0.19 makes the twelve
+  `planetary/*` blueprints level I of chains whose levels II and III Nerospace 2.8.0 ships as mod
+  buildings (`upgrade_to` into `nerospace:`; a missing level in an absent or blueprint-less namespace is
+  noted quietly through `ModBuildingRules.absentOptionalTarget`) and lets mod buildings use
+  `nerocolonies:` blocks and items; it is written but not yet built: run the nine cells, `ecjCheck` and
+  the JUnit suite before relying on it.
   **Nothing has been run in a game client**, so never write that it was.
 - Targets **MC 1.20 through 26.3** (`mc_versions`) on **NeoForge (1.20.2+), MinecraftForge/Forge (all but 1.20.5), and
   Fabric** → **54 cells**, the same matrix as Neroland Core (old-version code lives in `//?` blocks and the rename list in
@@ -171,9 +176,10 @@
   never voided, and a Gratitude Cache roll that does not fit is skipped whole, never half added.
 - **Mod buildings are derived, pure and supply-only.** A blueprint is a mod building when its namespace
   is not `nerocolonies` or `minecraft` and belongs to a loaded mod (`content/ModBuildingRules`, no
-  Blueprint field). It places only its own, `nerolandcore` or air blocks and lists only own/core items or
-  own/`nerolandcore`/`neroland` tags (never `c:`), at least one material, is never a Starter Works and
-  upgrades only within its namespace; a violator is dropped. It is never built from scrap, starts only
+  Blueprint field). It places only its own, `nerolandcore`, `nerocolonies` or air blocks and lists only
+  own/core/`nerocolonies` items or own/`nerolandcore`/`neroland` tags (never `c:`), at least one material,
+  is never a Starter Works and upgrades only within its namespace; a violator is dropped. A
+  `nerocolonies:` blueprint may upgrade into a mod building (0.19); without that mod it has no upgrade. It is never built from scrap, starts only
   with its whole bill in storage, is never a stage requirement and never blocks the queue. Orphans
   (blueprint gone) are forgotten once per content load by `colony/ColonyOrphans`: records, builds, plans,
   work sites, path routes and repairs go, Nerans only lose a trade, blocks are never touched, and a
@@ -189,7 +195,7 @@
 - Static analysis: `./gradlew :fabric:26.2:ecjCheck` (the VS Code Problems panel, via `tools/ecj.prefs`).
   The task only FAILS on errors.
 - Tests: `./gradlew :neoforge:26.2:test` runs the pure-JVM JUnit suite in `common/src/test/java`
-  (371 tests in 59 classes; also part of every `:neoforge:<mc>:build`). `common` is source-only, so
+  (375 tests in 60 classes; also part of every `:neoforge:<mc>:build`). `common` is source-only, so
   the NeoForge nodes own test execution. Model tests only: no server or client is started. Put the
   pure half of new logic where a test can reach it.
 - A Cowork agent sandbox cannot decompile Minecraft — run builds natively (or via the local gradle MCP)

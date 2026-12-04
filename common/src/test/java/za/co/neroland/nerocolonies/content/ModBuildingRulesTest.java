@@ -20,7 +20,7 @@ import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-/** Mod buildings (0.18.0): which blueprints are one, and the purity rule they keep. */
+/** Mod buildings (0.18.0, 0.19.0): which blueprints are one, and the purity rule they keep. */
 class ModBuildingRulesTest {
 
     /** Mods "loaded" in these tests. */
@@ -81,6 +81,39 @@ class ModBuildingRulesTest {
         assertNotNull(sibling);
         assertTrue(sibling.contains("nerospace:hull"), sibling);
         assertNotNull(ModBuildingRules.violation(mod("\"#\": \"NotAnId\"", CORE_MATERIAL, "")), "unparseable");
+    }
+
+    @Test
+    @DisplayName("NeroColonies' own blocks and items are allowed (0.19.0): pods and work stations give the function")
+    void colonyBlocksAllowed() {
+        Blueprint colony = mod("\"#\": \"examplemod:core\", \"p\": \"nerocolonies:habitat_pod\", "
+                + "\"s\": \"nerocolonies:refinery_station[facing=south]\"",
+                CORE_MATERIAL + ", { \"item\": \"nerocolonies:habitat_pod\", \"count\": 1 }, "
+                        + "{ \"item\": \"nerocolonies:refinery_station\", \"count\": 1 }", "");
+        assertNull(ModBuildingRules.violation(colony));
+        assertTrue(ModBuildingRules.blockAllowed("examplemod",
+                Identifier.fromNamespaceAndPath("nerocolonies", "farm_station")));
+        assertTrue(ModBuildingRules.itemAllowed("examplemod",
+                Identifier.fromNamespaceAndPath("nerocolonies", "habitat_pod")));
+        assertFalse(ModBuildingRules.tagAllowed("examplemod",
+                Identifier.fromNamespaceAndPath("nerocolonies", "stations")), "tags stay own, Core or neroland");
+    }
+
+    @Test
+    @DisplayName("a missing upgrade into an absent or blueprint-less mod is expected; anything else is a mistake")
+    void absentOptionalTarget() {
+        Identifier tierOne = Identifier.fromNamespaceAndPath("nerocolonies", "planetary/cryo_habitat");
+        Identifier tierTwo = Identifier.fromNamespaceAndPath("nerospace", "cryo_habitat_2");
+        Predicate<String> none = ns -> false;
+        assertTrue(ModBuildingRules.absentOptionalTarget(tierOne, tierTwo, none, Set.of("nerocolonies")),
+                "the mod is not installed");
+        assertTrue(ModBuildingRules.absentOptionalTarget(tierOne, tierTwo, LOADED, Set.of("nerocolonies")),
+                "the mod is installed but ships no blueprints (an older version)");
+        assertFalse(ModBuildingRules.absentOptionalTarget(tierOne, tierTwo, LOADED,
+                Set.of("nerocolonies", "nerospace")), "the mod ships blueprints but not this one: a typo");
+        assertFalse(ModBuildingRules.absentOptionalTarget(tierOne,
+                Identifier.fromNamespaceAndPath("nerocolonies", "planetary/cryo_habitat_2"), none,
+                Set.of("nerocolonies")), "a missing level in its own namespace is always a mistake");
     }
 
     @Test

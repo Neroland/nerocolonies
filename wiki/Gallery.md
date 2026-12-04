@@ -54,6 +54,11 @@ included, stand in a district of their own: extra avenues after the ordinary one
 Their label has one more line, `Mod building from <modid>`. With no such mod installed the gallery is
 laid out exactly as before.
 
+A chain shows its top level even when that level comes from another mod. With Nerospace 2.8.0 or
+later installed, the twelve planetary buildings are shown as Nerospace's level III, in the Nerospace
+district, together with its planetary farms and landmarks; without it they stand in the ordinary
+avenues as level I.
+
 **The court**, in the middle:
 
 - the colony **beacon**;

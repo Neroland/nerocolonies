@@ -18,7 +18,29 @@ What changes when a colony is founded on another world.
 | Greenxertz | Canopy Commune | Sap Platform, Amber Biolab | Sap tapping; amber biotech | Amber Biotech |
 | Nyxara | Twilight Enclave | Observatory, Lens Workshop | Voidglass grinding; lens crafting | Voidglass Optics |
 
-The orbital station, Earth and every dimension from another mod found **generic** colonies.
+The orbital station, Earth and every dimension from another mod found **generic** colonies. Nerospace's
+Europa and Titan have no colony profile yet, so a colony there is generic too.
+
+## Bigger planetary buildings
+
+Since 0.19.0 each of the twelve buildings above is **level I** of an upgrade chain. With Nerospace 2.8.0
+or later installed, Nerospace ships the rest of each type's buildings as
+[mod buildings](Mod-Buildings.md), built from that planet's own blocks:
+
+| Chain | Level I (NeroColonies) | Levels II and III (Nerospace) |
+| --- | --- | --- |
+| Living quarters | the type's non-industry building (Regolith Dome, Storm Shelter, Cryo Habitat, Forge Hall, Amber Biolab, Observatory) | housing with habitat pods (3 and 5 pods) |
+| Works | the type's industry building (Sinter Kiln, Water Works, Methane Plant, Sulfur Vats, Sap Platform, Lens Workshop) | the type's first job station on level II, its researched job station added on level III |
+| Farm | — | a hydroponic farm, levels I to III, with a Farm Station (and a Hydroponics Station on level III); it teaches the farmer trade |
+| Landmark | — | one per type, after the type's research |
+
+Level II needs a Growing colony and level III a Thriving one. Like every mod building they are built
+only when their whole bill of materials is in colony storage, in that planet's blocks. A level-I
+building upgrades in place: its plot is reserved for level III from the start, and the colony blocks of
+level II stand on the same spots in level III.
+
+**Without Nerospace 2.8.0** the twelve level-I buildings are exactly as before and have no upgrade. The
+farm's hydroponic trays are scenery: the Farmer still tends only farmland.
 
 A typed colony still builds every ordinary building, works every ordinary job and researches every
 ordinary node. The planetary content is added on top, and only that colony type sees it: a Lunar
