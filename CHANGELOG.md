@@ -11,7 +11,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 The first full release. It ships, as one version, everything built since 0.11.0: thirteen steps that were
 developed one after another and never released on their own. Each has its own section below, newest first.
-Built and tested on the 26.3 cells and NeoForge 1.21.1; not run in a game client.
 
 ### Export sales
 
