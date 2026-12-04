@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-04
+
+### Added
+
+- Create compatibility (optional data, loaded only when Create is installed): the Colony Beacon, Outpost Beacon,
+  Colony Depot, Storage Crate, Oxygen Generator, Research Station and the four job stations are tagged
+  `create:non_movable`. Each is recorded by its position (claim centre, storage box, life support, job board), so
+  a contraption may no longer carry one away from its record. See the wiki page *Create compatibility*.
+
+### Changed
+
+- Dependencies: Neroland Core 1.26.4, NeroEconomy 0.9.2 (optional API), and the newest NeoForge, Forge and
+  Fabric API patch builds on each Minecraft line.
+
 ## [1.0.0] - 2026-12-04
 
 The first full release. It ships, as one version, everything built since 0.11.0: sixteen steps that were

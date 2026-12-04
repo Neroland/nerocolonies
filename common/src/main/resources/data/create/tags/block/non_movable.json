@@ -1,0 +1,15 @@
+{
+  "replace": false,
+  "values": [
+    "nerocolonies:colony_beacon",
+    "nerocolonies:outpost_beacon",
+    "nerocolonies:colony_depot",
+    "nerocolonies:storage_crate",
+    "nerocolonies:oxygen_generator",
+    "nerocolonies:research_station",
+    "nerocolonies:farm_station",
+    "nerocolonies:hydroponics_station",
+    "nerocolonies:refinery_station",
+    "nerocolonies:fabricator_station"
+  ]
+}
