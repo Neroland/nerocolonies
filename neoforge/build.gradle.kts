@@ -59,6 +59,11 @@ tasks.named<Test>("test") {
     if (mc == "1.20.2") {
         filter {
             excludeTestsMatching("za.co.neroland.nerocolonies.colony.ColonyCodecCompatTest")
+            excludeTestsMatching("za.co.neroland.nerocolonies.colony.ColonyPathsCodecTest")
+            excludeTestsMatching("za.co.neroland.nerocolonies.colony.ColonyWorkSitesCodecTest")
+            excludeTestsMatching("za.co.neroland.nerocolonies.colony.ModBuildingSupplyTest")
+            excludeTestsMatching("za.co.neroland.nerocolonies.colony.PlotCodecCompatTest")
+            excludeTestsMatching("za.co.neroland.nerocolonies.colony.WondersTest")
             excludeTestsMatching("za.co.neroland.nerocolonies.colony.ColonyStorageCapacityTest")
             excludeTestsMatching("za.co.neroland.nerocolonies.colony.ConstructionFaceBeaconTest")
             excludeTestsMatching("za.co.neroland.nerocolonies.data.LenientCodecsTest")
