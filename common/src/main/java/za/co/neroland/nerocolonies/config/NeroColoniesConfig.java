@@ -468,7 +468,7 @@ public final class NeroColoniesConfig {
     // --- Wonders (server-authoritative, since 0.20.0) ----------------------------
 
     public static final ConfigValue<Boolean> WONDER_TERRAFORM_PAST_CLAIM = SCHEMA.bool(
-            "wonderTerraformPastClaim", false, true,
+            "wonderTerraformPastClaim", true, true,
             "Whether a terraforming wonder's overlay may spread past the colony's claim, up to the radius of "
                     + "its completed phase. false keeps it inside the claim. Either way it never enters another "
                     + "colony's claim or outpost, and it needs Nerospace.");

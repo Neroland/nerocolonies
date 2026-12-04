@@ -132,7 +132,7 @@ terraform wonder standing.
 
 | Key | Type | Default | Range | Server-authoritative | Purpose |
 | --- | --- | --- | --- | --- | --- |
-| `wonderTerraformPastClaim` | boolean | `false` | — | yes | Whether a terraform wonder's overlay may reach past the colony's own claim. It never enters another colony's claim or outpost either way. |
+| `wonderTerraformPastClaim` | boolean | `true` | — | yes | Whether a terraform wonder's overlay may reach past the colony's own claim. It never enters another colony's claim or outpost either way. |
 | `wonderRingStepPerCycle` | integer | `2` | 0–16 | yes | Blocks a terraform wonder's overlay spreads per colony cycle. `0` holds every overlay where it is. |
 
 ## Paths

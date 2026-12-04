@@ -58,14 +58,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   NeroColonies ships the framework and no wonder; Nerospace 2.9.0 ships the Terraforming Spire.
 - **The terraform effect.** With Nerospace 2.9.0 or later, each completed phase of a `terraform` wonder
   sets a Nerospace overlay radius and an oxygen relief. The overlay spreads a few blocks per colony
-  cycle, only while the wonder's chunk is loaded (nothing is loaded for it), stays inside the colony's
-  claim unless `wonderTerraformPastClaim` is on, and never enters another colony's claim or outpost.
+  cycle, only while the wonder's chunk is loaded (nothing is loaded for it), reaches past the colony's
+  claim up to the phase radius (kept inside the claim when `wonderTerraformPastClaim` is turned off),
+  and never enters another colony's claim or outpost.
   Life support demand falls by the relief; a relief of 1 (the final phase) needs no oxygen at all.
 - **The `nerocolonies:wonders` store** (colony id, wonder id, dimension, centre, two counts; no player
   data). Forgotten with the colony on every dissolve path and by the retention sweep; a record whose
   building or wonder is gone is forgotten on a healthy content load and its overlay rolled back.
 - **Threshold channel `nerocolonies:wonder_phase`**: value = completed phases, scope = the colony.
-- **Config:** `wonderTerraformPastClaim` (default `false`) and `wonderRingStepPerCycle` (default 2, 0 to 16).
+- **Config:** `wonderTerraformPastClaim` (default `true`) and `wonderRingStepPerCycle` (default 2, 0 to 16).
 - `/nerocolonies colony info` lists each standing wonder; the gallery gives every loaded wonder a row of
   its own, phase by phase, labelled `Wonder: <name>, phase <n> of <total>`.
 - `tools/check_blueprints.py` checks the `wonders` folder beside a blueprint folder, in both modes.

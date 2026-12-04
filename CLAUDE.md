@@ -59,7 +59,7 @@
   overlay reach; phases are supply-only, one of each wonder per colony (`Construction.wonderAllows`), and
   wait on the needs list (`Reason.WONDER`); `colony/Wonders` + the `ColonyWonders` side store fire
   `nerocolonies:wonder_phase` and, with Nerospace 2.9.0, spread a `terraform` overlay ring by ring
-  (`NerospaceTerraforming.applyTrusted`, inside the claim unless `wonderTerraformPastClaim`, never into
+  (`NerospaceTerraforming.applyTrusted`, past the claim up to the phase radius unless `wonderTerraformPastClaim` is off, never into
   another claim, never loading a chunk) and relieve oxygen demand in `LifeSupport`.
   0.21 adds machine tending (up to 0.21 verified by the cell builds, `ecjCheck` and the JUnit suite): `content/TendingDefinition` files under
   `data/<ns>/nerocolonies/tending/` name a mod's buildings and, per machine block they place, inputs and fuel
