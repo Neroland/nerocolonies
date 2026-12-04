@@ -472,6 +472,7 @@
   "profession.nerocolonies.mason": "Mason",
   "profession.nerocolonies.lamplighter": "Lamplighter",
   "profession.nerocolonies.porter": "Porter",
+  "profession.nerocolonies.engineer": "Engineer",
   "item.nerocolonies.thank_you_note.lore.0": "We planted a row of flowers by the beacon, just for you.",
   "item.nerocolonies.thank_you_note.lore.1": "Every roof here stands because you believed in us.",
   "item.nerocolonies.thank_you_note.lore.2": "The little ones drew your portrait. It is mostly smiles.",
@@ -496,6 +497,7 @@
   "gallery.nerocolonies.label.unlocks": "Unlocks: %s",
   "gallery.nerocolonies.label.mod_building": "Mod building from %s",
   "gallery.nerocolonies.label.wonder": "Wonder: %s, phase %s of %s",
+  "gallery.nerocolonies.label.tending": "Tended machines: %s (Nerans keep them fed)",
 
   "gallery.nerocolonies.category.housing": "Housing",
   "gallery.nerocolonies.category.farm": "Farm",
@@ -525,6 +527,7 @@
   "gallery.nerocolonies.behaviour.mason": "Dresses stored stone: stone bricks, smooth stone, bricks and the colony's paving.",
   "gallery.nerocolonies.behaviour.lamplighter": "Sets a fence post and lantern, or a torch, beside every eighth cell of the colony's paths.",
   "gallery.nerocolonies.behaviour.porter": "Picks up loose items in the claim and takes full loads off the gatherers.",
+  "gallery.nerocolonies.behaviour.engineer": "Walks inputs and fuel from storage to the colony's tended machines and carries what they make to a box. Only moves items; never changes a machine.",
   "gallery.nerocolonies.behaviour.default": "Stands at its post during working hours.",
 
   "gallery.nerocolonies.demo.cache": "Stocked with one roll of every stage's gift table.",

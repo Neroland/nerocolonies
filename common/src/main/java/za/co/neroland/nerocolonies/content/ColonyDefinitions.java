@@ -65,6 +65,7 @@ public final class ColonyDefinitions {
     private static final String PROFESSION_DIRECTORY = "nerocolonies/professions";
     private static final String STYLE_DIRECTORY = "nerocolonies/styles";
     private static final String WONDER_DIRECTORY = "nerocolonies/wonders";
+    private static final String TENDING_DIRECTORY = "nerocolonies/tending";
     private static final String EXTENSION = ".json";
 
     /** Stands in for "the whole load", which belongs to no single resource. */
@@ -92,6 +93,12 @@ public final class ColonyDefinitions {
     private static Map<Identifier, ProfessionDefinition> professions = Map.of();
     private static Map<Identifier, ColonyStyle> styles = Map.of();
     private static Map<Identifier, WonderDefinition> wonders = Map.of();
+
+    /** The loaded tending files (since 0.21.0), keyed by id. */
+    private static Map<Identifier, TendingDefinition> tending = Map.of();
+
+    /** Each tended building's tending file (since 0.21.0), rebuilt with the definitions. */
+    private static Map<Identifier, TendingDefinition> tendingByBuilding = Map.of();
 
     /** Each wonder phase blueprint's wonder (since 0.20.0), rebuilt with the definitions. */
     private static Map<Identifier, WonderDefinition> wonderByPhase = Map.of();
@@ -305,6 +312,21 @@ public final class ColonyDefinitions {
         return blueprint != null && wonderByPhase.containsKey(blueprint);
     }
 
+    /** The loaded tending files, keyed by id (since 0.21.0). */
+    public static Map<Identifier, TendingDefinition> tending() {
+        return tending;
+    }
+
+    /** The tending file for a building, if its machines are tended (since 0.21.0). */
+    public static Optional<TendingDefinition> tendingFor(@org.jetbrains.annotations.Nullable Identifier blueprint) {
+        return blueprint == null ? Optional.empty() : Optional.ofNullable(tendingByBuilding.get(blueprint));
+    }
+
+    /** Whether any building's machines are tended in this load (since 0.21.0). */
+    public static boolean anyTending() {
+        return !tendingByBuilding.isEmpty();
+    }
+
     /** Whether the loaded blueprint with this id is a mod building (since 0.18.0). */
     public static boolean isModBuilding(@org.jetbrains.annotations.Nullable Identifier id) {
         return id != null && modBuildings.contains(id);
@@ -350,6 +372,7 @@ public final class ColonyDefinitions {
         Map<Identifier, ProfessionDefinition> loadedProfessions = Map.of();
         Map<Identifier, ColonyStyle> loadedStyles = Map.of();
         Map<Identifier, WonderDefinition> loadedWonders = Map.of();
+        Map<Identifier, TendingDefinition> loadedTending = Map.of();
         Set<Identifier> loadedModBuildings = new HashSet<>();
         boolean failed = false;
         List<ValidationIssue> collected = new ArrayList<>();
@@ -382,6 +405,12 @@ public final class ColonyDefinitions {
                             "blueprint", collected), Blueprint::colonyTypes, Blueprint::withColonyTypes,
                             collected),
                     loadedResearch, collected, ColonyDefinitions::modLoaded, loadedModBuildings);
+            // Tending (0.21.0) after blueprints and before professions and styles: a tended building opens the
+            // Engineer, so its looks (styles) and the profession check see the trade.
+            loadedTending = validateTending(read(resources, TENDING_DIRECTORY, TendingDefinition.CODEC,
+                    TendingDefinition::withId, "tending file", collected), loadedBlueprints, collected,
+                    ColonyDefinitions::modLoaded);
+            loadedBlueprints = withEngineer(loadedBlueprints, loadedTending);
             loadedProfessions = validateProfessions(
                     read(resources, PROFESSION_DIRECTORY, ProfessionDefinition.CODEC,
                             ProfessionDefinition::withId, "profession", collected),
@@ -407,6 +436,7 @@ public final class ColonyDefinitions {
             loadedProfessions = Map.of();
             loadedStyles = Map.of();
             loadedWonders = Map.of();
+            loadedTending = Map.of();
             loadedModBuildings.clear();
             failed = true;
             collected.clear();
@@ -427,15 +457,17 @@ public final class ColonyDefinitions {
         styles = loadedStyles;
         wonders = loadedWonders;
         wonderByPhase = indexWonderPhases(loadedWonders);
+        tending = loadedTending;
+        tendingByBuilding = indexTending(loadedTending);
         housingByBlock = indexHousingByBlock(loadedHousing);
         blueprintsByPriority = orderBlueprints(loadedBlueprints);
         issues = List.copyOf(collected);
         NeroColoniesCommon.LOGGER.info(
                 "[NeroColonies] Loaded {} job(s), {} research node(s), {} housing tier(s), "
                         + "{} export entr(ies), {} blueprint(s) ({} from other mods), {} profession(s), "
-                        + "{} style(s), {} wonder(s){}.",
+                        + "{} style(s), {} wonder(s), {} tending file(s){}.",
                 jobs.size(), research.size(), housing.size(), exports.size(), blueprints.size(),
-                modBuildings.size(), professions.size(), styles.size(), wonders.size(),
+                modBuildings.size(), professions.size(), styles.size(), wonders.size(), tending.size(),
                 issues.isEmpty() ? "" : " with " + issues.size() + " validation issue(s)");
     }
 
@@ -862,6 +894,86 @@ public final class ColonyDefinitions {
         return Collections.unmodifiableMap(accepted);
     }
 
+    /**
+     * Checks every tending file against {@link TendingRules} (since 0.21.0). The namespace rule is the wonder's:
+     * {@code minecraft} is dropped with a reason, an absent mod's or a plain datapack's namespace loads nothing.
+     * A file that breaks a rule is dropped with the reason; a budget out of range is clamped and reported. Files
+     * are checked in id order, so which of two files naming one building wins is the same on every server.
+     * Package-private for the tests.
+     */
+    static Map<Identifier, TendingDefinition> validateTending(Map<Identifier, TendingDefinition> parsed,
+            Map<Identifier, Blueprint> validBlueprints, List<ValidationIssue> collected,
+            java.util.function.Predicate<String> modLoaded) {
+        List<Identifier> ids = new ArrayList<>(parsed.keySet());
+        ids.sort(java.util.Comparator.comparing(Identifier::toString));
+        Map<Identifier, TendingDefinition> accepted = new LinkedHashMap<>();
+        Set<Identifier> claimed = new HashSet<>();
+        for (Identifier id : ids) {
+            TendingDefinition file = parsed.get(id);
+            String ns = id.getNamespace();
+            if (!TendingRules.namespaceLoads(ns, modLoaded)) {
+                if (ModBuildingRules.VANILLA.equals(ns)) {
+                    warn(collected, id,
+                            "is in the minecraft namespace (a tending file belongs to NeroColonies or a mod)", true);
+                } else {
+                    NeroColoniesCommon.LOGGER.debug(
+                            "[NeroColonies] Tending file {} is in a namespace no loaded mod has; it loads nothing.", id);
+                }
+                continue;
+            }
+            String reason = TendingRules.violation(file, validBlueprints,
+                    (blueprint, block) -> blueprint == null ? 0 : blueprint.cellsOf(block).size(), claimed);
+            if (reason != null) {
+                warn(collected, id, reason, true);
+                continue;
+            }
+            for (TendingDefinition.Machine machine : file.machines()) {
+                if (TendingRules.budgetClamped(machine)) {
+                    warn(collected, id, "machine " + machine.block() + ": budget " + machine.budget()
+                            + " clamped to " + machine.clampedBudget(), false);
+                }
+            }
+            claimed.addAll(file.buildings());
+            accepted.put(id, file);
+        }
+        return Collections.unmodifiableMap(accepted);
+    }
+
+    /** Tended building id to its tending file. */
+    static Map<Identifier, TendingDefinition> indexTending(Map<Identifier, TendingDefinition> loaded) {
+        Map<Identifier, TendingDefinition> out = new LinkedHashMap<>();
+        for (TendingDefinition file : loaded.values()) {
+            for (Identifier building : file.buildings()) {
+                out.putIfAbsent(building, file);
+            }
+        }
+        return Collections.unmodifiableMap(out);
+    }
+
+    /**
+     * The blueprints with the Engineer added to every tended building's {@code unlocks} (since 0.21.0), so the
+     * trade's places, workplaces, link counts and gallery labels all come from the one unlock list. Derived at
+     * load; the files on disk and the blueprint codec are untouched. Package-private for the tests.
+     */
+    static Map<Identifier, Blueprint> withEngineer(Map<Identifier, Blueprint> blueprints,
+            Map<Identifier, TendingDefinition> loaded) {
+        if (loaded.isEmpty()) {
+            return blueprints;
+        }
+        Set<Identifier> tended = new HashSet<>(TendingRules.tendedBuildings(loaded.values()));
+        Map<Identifier, Blueprint> out = new LinkedHashMap<>();
+        for (Map.Entry<Identifier, Blueprint> entry : blueprints.entrySet()) {
+            Blueprint blueprint = entry.getValue();
+            if (tended.contains(entry.getKey()) && !blueprint.unlocks().contains(TendingRules.ENGINEER)) {
+                List<Identifier> unlocks = new ArrayList<>(blueprint.unlocks());
+                unlocks.add(TendingRules.ENGINEER);
+                blueprint = blueprint.withUnlocks(unlocks);
+            }
+            out.put(entry.getKey(), blueprint);
+        }
+        return Collections.unmodifiableMap(out);
+    }
+
     /** Phase blueprint id to its wonder. */
     static Map<Identifier, WonderDefinition> indexWonderPhases(Map<Identifier, WonderDefinition> loaded) {
         Map<Identifier, WonderDefinition> out = new LinkedHashMap<>();
@@ -997,7 +1109,9 @@ public final class ColonyDefinitions {
                     break;
                 }
             }
-            if (!unlockable) {
+            // The Engineer (0.21.0) is opened by tending files, not by a blueprint's own unlocks: without a mod
+            // that ships one it simply has no workplace, which is no fault of the content.
+            if (!unlockable && !TendingRules.ENGINEER.equals(profession.id())) {
                 warn(collected, profession.id(),
                         "is unlocked by no blueprint and can never be assigned", false);
             }

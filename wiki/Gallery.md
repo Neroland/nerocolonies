@@ -64,6 +64,10 @@ phase side by side, first phase to the west. A phase's label adds `Wonder: <name
 With no wonder loaded the gallery is laid out exactly as before. The gallery's colony never raises an
 overlay or fires a wonder signal.
 
+**Tended machines.** A mod building whose machines are [tended](Machine-Tending.md) has one more label
+line, `Tended machines: <machines> (Nerans keep them fed)`, and the Engineer among the trades it opens.
+The machines stand in it as placed blocks; the gallery's colony never feeds them.
+
 **The court**, in the middle:
 
 - the colony **beacon**;
@@ -73,7 +77,8 @@ overlay or fires a wonder signal.
   work area: ripe wheat for the Farmer, trunks for the Forester, a wounded patient for the Medic, a
   wounded guardian wolf for the Beastkeeper, a half-built site for the Builder, a small pond for the
   Fisher, a fenced sheep for the Rancher, a grindstone and hay for the Miller, a stonecutter and
-  cobblestone for the Mason, a short lit path for the Lamplighter and barrels for the Porter;
+  cobblestone for the Mason, a short lit path for the Lamplighter, barrels for the Porter and a furnace,
+  hopper and barrel for the Engineer;
 - **the door house**: a Neran whose home is inside and whose workplace is outside, so it uses the
   door at dawn and dusk;
 - **the maze**: a workplace sealed behind glass at the end of a maze. The Neran walks the maze, fails
@@ -136,6 +141,7 @@ record, and the beacon is what drives a colony. So the sandbox has none of the f
 | Construction, upgrades | The half-built site in the Builder's stall stays half built |
 | Work sites and paths | It records none. The quarry, field, pen and paths on show are placed blocks only, and its Miner, Farmer and Beastkeeper work the old way |
 | Repair survey | Nothing is checked or repaired; the damaged wall on show stays damaged |
+| Machine tending | No machine is fed or emptied |
 | Food, morale, life support | Nothing decays |
 | Gratitude Cache stocking | The cache holds its opening rolls and no more |
 | Stage advance, progression gates, threshold events | No quest or progression trigger in another mod ever fires for it |

@@ -140,10 +140,18 @@ A mod can also chain its buildings into a [wonder](Wonders.md): a great building
 each phase an ordinary mod building that upgrades to the next. Every phase keeps the rules on this
 page. `check_blueprints.py --mod` checks the mod's `wonders` folder as well.
 
+## Tended machines
+
+A mod building can hold the mod's own machines, and a tending file tells a colony how to keep them fed:
+what goes in, what fuel they burn and what comes out. The colony's Engineer does the carrying, and the
+colony cycle does it directly when no Engineer is at work. See [Machine tending](Machine-Tending.md).
+`check_blueprints.py --mod` checks the mod's `tending` folder as well.
+
 ## See also
 
 - [Buildings](Buildings.md) — how a colony chooses and places buildings
 - [Content format](Content-Format.md#blueprints) — the blueprint format
 - [Wonders](Wonders.md) — buildings raised in phases
+- [Machine tending](Machine-Tending.md) — keeping a mod building's machines fed
 - [Construction](Construction.md) — supplied builds and the needs list
 - [Gallery](Gallery.md) — the creative showcase

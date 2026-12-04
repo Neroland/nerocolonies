@@ -2109,7 +2109,7 @@ def materials_for(states):
 
 PROFESSIONS = ["farmer", "forester", "miner", "builder", "hauler", "cook", "toolsmith", "guard",
                "beastkeeper", "researcher", "quartermaster", "medic", "fisher", "rancher", "miller",
-               "mason", "lamplighter", "porter"]
+               "mason", "lamplighter", "porter", "engineer"]
 
 NAME_OVERRIDES = {
     "toolsmiths_forge": "Toolsmith's Forge", "haulers_depot": "Hauler's Depot",

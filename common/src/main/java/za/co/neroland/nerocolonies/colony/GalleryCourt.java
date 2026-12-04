@@ -82,7 +82,7 @@ final class GalleryCourt {
     /** The behaviours with a stall of their own; anything else gets the plain "stands at its post" one. */
     private static final Set<String> KINDS = Set.of("farmer", "forester", "miner", "builder", "hauler", "cook",
             "toolsmith", "guard", "beastkeeper", "researcher", "quartermaster", "medic", "fisher", "rancher",
-            "miller", "mason", "lamplighter", "porter");
+            "miller", "mason", "lamplighter", "porter", "engineer");
 
     // --- AI course ----------------------------------------------------------------
 
@@ -397,6 +397,8 @@ final class GalleryCourt {
                 GalleryKit.put(site, tally, x0 + 1, 0, z0 + 2, "minecraft:torch");
             }
             case "porter" -> dress(site, tally, x0, z0, "barrel", "hay_block", "barrel");
+            // A stand-in machine row (0.21.0): the real tended machines are another mod's blocks.
+            case "engineer" -> dress(site, tally, x0, z0, "furnace[facing=south]", "hopper", "barrel");
             default -> GalleryKit.put(site, tally, x0 + 4, 0, z0 + 1, "minecraft:crafting_table");
         }
 

@@ -19,13 +19,13 @@ import za.co.neroland.nerocolonies.entity.ColonistEntity;
 import za.co.neroland.nerocolonies.entity.NeranStatus;
 
 /**
- * The eighteen work behaviours, bound to professions by id in their data files.
+ * The nineteen work behaviours, bound to professions by id in their data files.
  *
  * <p>Each behaviour is called every second or so while a Neran is at work in working hours. It does
  * one real piece of its trade (harvest or sow or till one cell, fell one log, dig one block, cook one
  * dish, carry one load, refine one batch, tidy the store, heal one patient, land one fish, shear one sheep,
- * mill or dress one batch, set one path light, pick up one loose item), walks towards the next
- * one, or tends its post, and returns whether it did work (which earns experience). The block-changing
+ * mill or dress one batch, set one path light, pick up one loose item, feed or empty one machine), walks
+ * towards the next one, or tends its post, and returns whether it did work (which earns experience). The block-changing
  * trades follow the colony's land rules: inside the claim, re-checked per cell, never a protected block
  * or a block entity, never into a cell somebody occupies, every drop to colony storage. Trades that put
  * goods in storage mark the Neran's productive time, and the colony tick then skips its rolled outputs
@@ -47,6 +47,7 @@ import za.co.neroland.nerocolonies.entity.NeranStatus;
  *   <li>{@link WorkshopWork} — Miller and Mason (since 0.16.0)</li>
  *   <li>{@link LampWork} — Lamplighter (since 0.16.0)</li>
  *   <li>{@link PorterWork} — Porter (since 0.16.0)</li>
+ *   <li>{@link TendWork} — Engineer (since 0.21.0; moves items only, never changes a block)</li>
  *   <li>Guard and Medic below.</li>
  * </ul>
  */
@@ -88,6 +89,7 @@ public final class ProfessionBehaviours {
         register("mason", WorkshopWork::masonry);
         register("lamplighter", LampWork::work);
         register("porter", PorterWork::work);
+        register("engineer", TendWork::work);
     }
 
     private ProfessionBehaviours() {

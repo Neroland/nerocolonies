@@ -62,6 +62,39 @@ public final class RepairRules {
         };
     }
 
+    /**
+     * What a cell holds, from what the world side read of it, checked in this order. The block is compared
+     * first and alone: a cell holding the expected block is {@link Found#SAME} whatever its state, orientation or
+     * block entity, so a machine a colony tends (its {@code lit} or {@code facing} changing as it runs, its
+     * inventory filling and emptying) is never mistaken for damage (since 0.21.0 a pure helper, unit-tested).
+     *
+     * @param sameBlock    the cell holds the expected block (any state)
+     * @param air          the cell is air
+     * @param fire         the cell is fire
+     * @param guarded      the cell is protected or keeps a block entity
+     * @param fluid        the cell is a fluid that gives way
+     * @param givesWay     the cell gives way, or is vegetation the colony may clear (never a log)
+     */
+    public static Found classify(boolean sameBlock, boolean air, boolean fire, boolean guarded, boolean fluid,
+            boolean givesWay) {
+        if (sameBlock) {
+            return Found.SAME;
+        }
+        if (air) {
+            return Found.AIR;
+        }
+        if (fire) {
+            return Found.FIRE;
+        }
+        if (guarded) {
+            return Found.OTHER;
+        }
+        if (fluid) {
+            return Found.FLUID;
+        }
+        return givesWay ? Found.PLANT : Found.OTHER;
+    }
+
     // --- the survey cursor ----------------------------------------------------------
 
     /** Where the survey stands: a structure index and a cell index in its build order. */

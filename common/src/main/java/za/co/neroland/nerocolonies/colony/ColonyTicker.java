@@ -275,6 +275,15 @@ public final class ColonyTicker {
                     "[NeroColonies] Colony repair survey failed this cycle; the colony tick continued.", e);
         }
 
+        // 4b'''. Machine tending (0.21.0): the cycle's fallback for tended machines no Engineer has tended
+        //        within the window. Only loaded chunks, never loads one; a failure never stops the cycle.
+        try {
+            MachineTending.tick(level, updated);
+        } catch (RuntimeException e) {
+            NeroColoniesCommon.LOGGER.warn(
+                    "[NeroColonies] Colony machine tending failed this cycle; the colony tick continued.", e);
+        }
+
         // 4c. The colony tick's half of every trade: gathered goods, tools, meals, the cache, guardians.
         updated = Professions.produce(level, updated);
 

@@ -24,7 +24,7 @@ import org.junit.jupiter.api.Test;
 
 /**
  * The shipped trades: each profession file is whole, its behaviour is one the mod registers, some shipped
- * blueprint employs it, and its name is in the lang file. Reads the files and the behaviour registry's
+ * blueprint employs it (the Engineer excepted: tending files open it), and its name is in the lang file. Reads the files and the behaviour registry's
  * source, so no game registry is needed.
  */
 class ShippedProfessionsTest {
@@ -75,8 +75,8 @@ class ShippedProfessionsTest {
             }
         }
         List<Path> trades = json(data.resolve("professions"));
-        assertEquals(18, trades.size(), "eighteen shipped trades");
-        assertEquals(18, behaviours.size(), "eighteen compiled behaviours");
+        assertEquals(19, trades.size(), "nineteen shipped trades");
+        assertEquals(19, behaviours.size(), "nineteen compiled behaviours");
         for (Path file : trades) {
             String id = file.getFileName().toString().replace(".json", "");
             JsonObject trade = JsonParser.parseString(Files.readString(file, StandardCharsets.UTF_8)).getAsJsonObject();
@@ -84,7 +84,12 @@ class ShippedProfessionsTest {
             assertTrue(behaviour.startsWith("nerocolonies:"), id);
             assertTrue(behaviours.contains(behaviour.substring("nerocolonies:".length())),
                     id + ": behaviour " + behaviour + " is registered");
-            assertTrue(employed.contains("nerocolonies:" + id), id + ": some shipped blueprint unlocks it");
+            // The Engineer (0.21.0) is opened by tending files other mods ship, never by a shipped blueprint.
+            if (id.equals("engineer")) {
+                assertTrue(!employed.contains("nerocolonies:engineer"), "no shipped blueprint lists the Engineer");
+            } else {
+                assertTrue(employed.contains("nerocolonies:" + id), id + ": some shipped blueprint unlocks it");
+            }
             String name = trade.get("name").getAsString();
             assertTrue(lang.contains("\"" + name + "\""), id + ": name in en_us.json");
             assertTrue(lang.contains("\"gallery.nerocolonies.behaviour." + id + "\""), id + ": gallery stall text");

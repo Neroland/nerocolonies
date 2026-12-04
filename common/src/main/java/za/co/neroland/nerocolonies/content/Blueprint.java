@@ -343,6 +343,16 @@ public record Blueprint(
                 structure, rotate, types);
     }
 
+    /**
+     * The same blueprint opening these trades (since 0.21.0: a tending file adds the Engineer to the buildings it
+     * names when content loads; nothing about the file on disk changes).
+     */
+    public Blueprint withUnlocks(List<Identifier> newUnlocks) {
+        return new Blueprint(id, name, category, priority, max, research, palette, layout,
+                materials, width, depth, height, stage, upgradeTo, level, newUnlocks, capacity, roles,
+                structure, rotate, colonyTypes);
+    }
+
     /** Whether a colony of this type may build this blueprint (the {@code colony_types} filter). */
     public boolean availableTo(za.co.neroland.nerocolonies.colony.ColonyType type) {
         return za.co.neroland.nerocolonies.colony.ColonyType.admits(this.colonyTypes, type);
@@ -424,6 +434,26 @@ public record Blueprint(
             for (int z = 0; z < this.depth; z++) {
                 for (int x = 0; x < this.width; x++) {
                     if (stateAt(x, y, z) != null) {
+                        cells.add(new BlockPos(x, y, z));
+                    }
+                }
+            }
+        }
+        return cells;
+    }
+
+    /**
+     * Every cell whose palette entry is the block {@code blockId} (any state), in unrotated blueprint coordinates,
+     * bottom layer first. Pure: reads the palette text only, so it needs no registry (since 0.21.0, for the
+     * machines a tending file names).
+     */
+    public List<BlockPos> cellsOf(Identifier blockId) {
+        List<BlockPos> cells = new ArrayList<>();
+        for (int y = 0; y < this.height; y++) {
+            for (int z = 0; z < this.depth; z++) {
+                for (int x = 0; x < this.width; x++) {
+                    String text = paletteText(x, y, z);
+                    if (text != null && blockId.equals(BlockStateText.blockId(text))) {
                         cells.add(new BlockPos(x, y, z));
                     }
                 }

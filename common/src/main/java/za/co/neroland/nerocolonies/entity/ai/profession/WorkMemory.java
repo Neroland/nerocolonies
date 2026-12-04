@@ -118,6 +118,17 @@ public final class WorkMemory {
     BlockPos repairCell;
     int repairStall;
 
+    /**
+     * Engineer (since 0.21.0): the machine being walked to with its inputs, calls spent there without moving,
+     * and which machine to look at next.
+     */
+    @Nullable
+    BlockPos tendMachine;
+    int tendStall;
+    @Nullable
+    BlockPos tendLast;
+    int tendCursor;
+
     /** Calls spent walking to the current cell without reaching it (forester, miner). */
     int stall;
 
@@ -181,6 +192,10 @@ public final class WorkMemory {
         this.lampCursor = 0;
         this.repairCell = null;
         this.repairStall = 0;
+        this.tendMachine = null;
+        this.tendStall = 0;
+        this.tendLast = null;
+        this.tendCursor = 0;
         this.roundCursor = 0;
         this.stall = 0;
         this.orderOf = null;

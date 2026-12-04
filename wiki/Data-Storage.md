@@ -219,6 +219,9 @@ buildings, at most 512), where the repair survey has got to and when each work-s
 checked are also memory only: nothing about a player, never saved, forgotten when the colony is
 dissolved and when the server stops.
 
+Per [tended machine](Machine-Tending.md) (since 0.21.0), when an Engineer last tended it, which colony
+cycle last served it and how many items moved this cycle are memory only in the same way.
+
 ### What is *not* stored, anywhere
 
 No player names. No IP addresses. No chat. **No player coordinates and no position history** — the

@@ -1,0 +1,13 @@
+{
+  "name": "profession.nerocolonies.engineer",
+  "behaviour": "nerocolonies:engineer",
+  "stations": [],
+  "priority": 29,
+  "per_building": 1,
+  "max_per_colony": 4,
+  "xp_per_level": 100,
+  "max_level": 5,
+  "work_radius": 12,
+  "outputs": [],
+  "output_chance": 0.0
+}

@@ -15,6 +15,7 @@ data/<namespace>/nerocolonies/blueprints/<path>.json
 data/<namespace>/nerocolonies/professions/<path>.json
 data/<namespace>/nerocolonies/styles/<path>.json
 data/<namespace>/nerocolonies/wonders/<path>.json
+data/<namespace>/nerocolonies/tending/<path>.json
 ```
 
 **The id is the file path.** `data/mypack/nerocolonies/research/mining/drills.json` is the node
@@ -34,7 +35,8 @@ and every number is derived from the currently loaded definitions on demand.
 
 Building styles, which give a colony's buildings a different look, have their own page:
 [Colony styles](Colony-Styles.md). So do wonders, great buildings raised in phases (since 0.20.0):
-[Wonders](Wonders.md#the-wonder-file).
+[Wonders](Wonders.md#the-wonder-file). So does machine tending, which tells a colony how to keep the
+machines inside a mod building fed (since 0.21.0): [Machine tending](Machine-Tending.md#the-tending-file).
 
 Three more things a pack can change live in vanilla locations rather than here: the block tags that
 govern land clearing ([Buildings](Buildings.md#land-clearing)), the item tags that define colony
@@ -482,14 +484,15 @@ A profession is a Neran trade. The shipped `nerocolonies:farmer`:
 | `outputs` | list of item amounts | `[]` | — | what one Neran gathers on a successful roll; a Neran that gathered for real in the last two colony cycles does not roll |
 | `output_chance` | double | `1.0` | 0–64 | chance of that per daytime colony cycle; above 1 means whole extra batches |
 
-**Numbers and bindings are data; behaviours are code.** `behaviour` names one of the eighteen
+**Numbers and bindings are data; behaviours are code.** `behaviour` names one of the nineteen
 behaviours compiled into the mod: `nerocolonies:farmer`, `forester`, `miner`, `builder`, `hauler`,
 `cook`, `toolsmith`, `guard`, `beastkeeper`, `researcher`, `quartermaster`, `medic`, `fisher`,
-`rancher`, `miller`, `mason`, `lamplighter` and `porter`. An unknown id
+`rancher`, `miller`, `mason`, `lamplighter`, `porter` and `engineer`. An unknown id
 falls back to standing at the workplace.
 
 A profession is opened by any blueprint that lists it in `unlocks`. One that no blueprint unlocks
-loads, is reported, and is never assigned.
+loads, is reported, and is never assigned. The one exception is `nerocolonies:engineer`, which
+[tending files](Machine-Tending.md) open rather than a blueprint's own `unlocks`.
 
 **The special trades are tied to the profession's id, not to its behaviour.** Fighting belongs to
 `nerocolonies:guard`; the site speed bonus to `nerocolonies:builder`; meals, tool-making, the morale
@@ -541,9 +544,11 @@ ids and codec messages only, and never a filesystem path.
 | Profession | The tool is not a registered item | IGNORED — Nerans of that trade work empty-handed |
 | Profession | An output is not a registered item | IGNORED — that output is skipped |
 | Profession | No blueprint unlocks it | IGNORED — it can never be assigned |
+| Tending | In the `minecraft` namespace, or any rule on [Machine tending](Machine-Tending.md#what-is-checked) broken | DROPPED |
+| Tending | A `budget` outside 1 to 256 | IGNORED — the budget is clamped |
 
 The report also gives the number of definitions of each kind that loaded. Content is validated in
-the order housing, jobs, exports, research, blueprints, professions, so each kind is checked against
+the order housing, jobs, exports, research, blueprints, tending, professions, so each kind is checked against
 what actually survived before it.
 
 ## See also

@@ -776,6 +776,7 @@ public final class Construction {
         WorkSiteWork.forget(colonyId);
         ColonyRepairs.forget(colonyId);
         ColonyOrphans.forget(colonyId);
+        MachineTending.forget(colonyId); // session memory only
         Wonders.forget(server, colonyId); // and rolls back their overlays
         HAND_WORK.remove(colonyId);
     }

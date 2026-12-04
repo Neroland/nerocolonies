@@ -42,7 +42,7 @@ Minecraft 1.20.5 on NeoForge requires loader 20.5.21-beta.
 - [Progression](Progression.md) — the five stages, the Starter Works, the growth curve, births and
   children, and what to check when a colony has stopped growing.
 - [Nerans and professions](Nerans-and-Professions.md) — the Neran's day, status symbols, names,
-  doors and stuck recovery, and the eighteen trades.
+  doors and stuck recovery, and the nineteen trades.
 - [Buildings](Buildings.md) — how a colony chooses and places buildings, the Colony Planner,
   upgrades, land clearing, and a reference table of every shipped building.
 - [Colony styles](Colony-Styles.md) — choosing how a colony's buildings look, and making your own
@@ -72,6 +72,8 @@ Minecraft 1.20.5 on NeoForge requires loader 20.5.21-beta.
   supplied, and what a colony forgets when such a mod is removed.
 - [Wonders](Wonders.md) — great buildings raised in phases, the terraform effect that spreads from
   them, and the wonder file format.
+- [Machine tending](Machine-Tending.md) — machines inside mod buildings that a colony keeps fed, the
+  Engineer, the fallback on the colony cycle, and the tending file format.
 
 ### Running a server
 

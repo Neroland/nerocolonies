@@ -7,6 +7,43 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.21.0] - 2026-12-04
+
+"Machine tending." Written, not yet built or run in a game client.
+
+### Added
+
+- **Machine tending.** A tending file at `data/<ns>/nerocolonies/tending/<id>.json` names one to 16 buildings
+  of its own namespace and, for each machine block they place, its inputs, fuel and outputs: per stocked line
+  how many to `keep` in the machine and a `reserve` colony storage keeps back, the faces items go in and come
+  out through, and a `budget` (items per machine per colony cycle, default 16). Loaded after blueprints; a
+  file in an absent mod's namespace loads nothing, one in `minecraft` is dropped, a broken one is dropped
+  with a reason in `reload-check`.
+- **The Engineer** (`nerocolonies:engineer`, the nineteenth trade, behaviour `nerocolonies:engineer`): one
+  place per tended building, four per colony. It takes exactly what a machine is short of from storage
+  (never below a reserve), walks it over, puts it in through the machine's faces, takes the outputs out and
+  walks them to a Storage Crate or Colony Depot. Tending files add it to the tended buildings' `unlocks`;
+  the blueprint files are unchanged.
+- **The fallback.** A machine no Engineer tended within two colony cycles is fed and emptied by the colony
+  cycle directly, against the same budget. Machines in unloaded chunks are skipped, never loaded.
+- **The guard.** Every access re-checks that the cell is one the colony's own finished building placed with
+  that block, in the colony's dimension, loaded, inside the claim, still that block and a container. Items
+  move only through the faces the machine allows. Tending never opens, breaks, replaces or turns a machine.
+- Needs reason `machines` for inputs and fuel storage cannot spare (appended; no link schema change).
+- The gallery: an Engineer stall (furnace, hopper and barrel), and a `Tended machines` label line on a tended
+  mod building.
+- `tools/check_blueprints.py` checks the `tending` folder beside a blueprint folder, in both modes.
+- Wiki page `Machine-Tending.md`.
+
+### Changed
+
+- `ColonyRepairs.classify` moved its pure decision into `RepairRules.classify` (same order and result), so a
+  running machine's state change is tested as sound.
+
+### Privacy
+
+- Nothing new is stored. What tending remembers per machine is session memory with nothing player-shaped.
+
 ## [0.20.0] - 2026-12-04
 
 "Wonders." Written, not yet built or run in a game client.

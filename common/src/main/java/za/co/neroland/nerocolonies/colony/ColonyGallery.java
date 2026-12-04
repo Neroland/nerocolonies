@@ -418,7 +418,35 @@ public final class ColonyGallery {
         }
         Component unlocks = Component.translatable("gallery.nerocolonies.label.unlocks", names)
                 .withStyle(ChatFormatting.GREEN);
+        // A tended building (0.21.0) names the machines its Engineers keep fed.
+        Component tended = tendingLine(blueprint);
+        if (tended != null) {
+            return source == null ? GalleryKit.lines(name, tier, unlocks, tended)
+                    : GalleryKit.lines(name, tier, source, unlocks, tended);
+        }
         return source == null ? GalleryKit.lines(name, tier, unlocks) : GalleryKit.lines(name, tier, source, unlocks);
+    }
+
+    /** The "tended machines" label line for a building a tending file names, or null. */
+    @org.jetbrains.annotations.Nullable
+    private static Component tendingLine(Blueprint blueprint) {
+        za.co.neroland.nerocolonies.content.TendingDefinition file =
+                ColonyDefinitions.tendingFor(blueprint.id()).orElse(null);
+        if (file == null) {
+            return null;
+        }
+        MutableComponent machines = Component.empty();
+        boolean first = true;
+        for (za.co.neroland.nerocolonies.content.TendingDefinition.Machine machine : file.machines()) {
+            if (!first) {
+                machines.append(", ");
+            }
+            first = false;
+            machines.append(Component.translatable("block." + machine.block().getNamespace() + "."
+                    + machine.block().getPath().replace('/', '.')));
+        }
+        return Component.translatable("gallery.nerocolonies.label.tending", machines)
+                .withStyle(ChatFormatting.YELLOW);
     }
 
     /**

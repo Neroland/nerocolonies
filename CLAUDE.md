@@ -17,7 +17,7 @@
   stay `*Colonist*`, so existing worlds and configs load. Never rename any of them.
 - Mod id: **`nerocolonies`** (matches the registry namespace + every loader manifest). Package root:
   `za.co.neroland.nerocolonies`. Author: **Neroland**.
-- Version: **0.20.0** (`mod_version`). 0.3 was the living-colony rework (stages, professions, 51 blueprints,
+- Version: **0.21.0** (`mod_version`). 0.3 was the living-colony rework (stages, professions, 51 blueprints,
   roles and defence, the Gratitude Cache, the Colony Planner, link schema 2, the gallery); 0.4 added
   NeroEconomy payouts; 0.5 ships the Colony Chronicle quest chapter, nine record gates, three new
   threshold channels and the two quest-hook rewards; 0.7 adds planetary colony types (`ColonyType`,
@@ -61,6 +61,15 @@
   `nerocolonies:wonder_phase` and, with Nerospace 2.9.0, spread a `terraform` overlay ring by ring
   (`NerospaceTerraforming.applyTrusted`, inside the claim unless `wonderTerraformPastClaim`, never into
   another claim, never loading a chunk) and relieve oxygen demand in `LifeSupport`. Up to 0.20 verified by the cell builds, `ecjCheck` and the JUnit suite.
+  0.21 adds machine tending (**written, not yet built**): `content/TendingDefinition` files under
+  `data/<ns>/nerocolonies/tending/` name a mod's buildings and, per machine block they place, inputs and fuel
+  (`keep`, `reserve`, face) and outputs, with a per-machine budget per colony cycle; `TendingRules` (pure)
+  validates them and holds the arithmetic; loading adds the nineteenth trade, the Engineer
+  (`nerocolonies:engineer`, `TendWork`), to the tended buildings' `unlocks` (blueprint files unchanged);
+  `colony/MachineTending` is the guard (own building's blueprint cell, colony, dimension, loaded, claim, same
+  block, a `Container`; faces through `WorldlyContainer`), the moves and the colony cycle's fallback for
+  machines no Engineer tended within `WINDOW_CYCLES`; shortfalls go on the needs list (`Reason.MACHINES`);
+  all of its state is session memory.
   **Nothing has been run in a game client**, so never write that it was.
 - Targets **MC 1.20 through 26.3** (`mc_versions`) on **NeoForge (1.20.2+), MinecraftForge/Forge (all but 1.20.5), and
   Fabric** → **54 cells**, the same matrix as Neroland Core (old-version code lives in `//?` blocks and the rename list in
@@ -122,7 +131,7 @@
   `ColonyConstruction` (builds, finished structures, plans), `ColonyRoles` (Chiefs and Enemies),
   `ColonyLife` (stage, counters, Gratitude Cache, prioritised need, sandbox flag), `ColonyPaths`
   (routed buildings, queued path cells), `ColonyWorkSites` (work sites) and `ColonyWonders`
-  (wonders, 0.20). Every dissolve
+  (wonders, 0.20). Machine tending (0.21) adds no store: `MachineTending` is session memory. Every dissolve
   path, erasure under the `dissolve` policy included, must forget all of them at once:
   `Construction.forget` drops the build record, the role lists, the life record, the path
   network, the work sites and the wonders (rolling their overlays back), and the goods
@@ -203,7 +212,7 @@
 - Static analysis: `./gradlew :fabric:26.2:ecjCheck` (the VS Code Problems panel, via `tools/ecj.prefs`).
   The task only FAILS on errors.
 - Tests: `./gradlew :neoforge:26.2:test` runs the pure-JVM JUnit suite in `common/src/test/java`
-  (390 tests in 62 classes; also part of every `:neoforge:<mc>:build`). `common` is source-only, so
+  (408 tests in 64 classes; also part of every `:neoforge:<mc>:build`). `common` is source-only, so
   the NeoForge nodes own test execution. Model tests only: no server or client is started. Put the
   pure half of new logic where a test can reach it.
 - A Cowork agent sandbox cannot decompile Minecraft — run builds natively (or via the local gradle MCP)
@@ -254,22 +263,24 @@ za.co.neroland.nerocolonies
 │                                 RepairQueue + ColonyRepairs (self-maintenance, session only),
 │                                 OrphanRules (pure) + ColonyOrphans (forgetting removed
 │                                 mods' buildings), Wonders + ColonyWonders (wonders and their
-│                                 terraform overlays)
+│                                 terraform overlays), MachineTending (tended machines: guard,
+│                                 moves, fallback; session only)
 ├── content/                      ColonyDefinitions + the six datapack record types + effects;
 │                                 Blueprint, BlockStateText, StructureNbt, ProfessionDefinition,
 │                                 ModBuildingRules (pure) + ModBuildingValidator (mod buildings),
-│                                 WonderDefinition + WonderRules (pure) (wonders)
+│                                 WonderDefinition + WonderRules (pure) (wonders),
+│                                 TendingDefinition + TendingRules (pure) (machine tending)
 ├── registry/ block/ item/ menu/  registration, blocks and block entities, menus (via MenuOpener)
 ├── entity/                       ColonistEntity (the Neran), NeranStatus
 │   └── ai/                       DayCycle, WalkToGoal + the walk goals, WorkGoal, GuardTargetGoal,
 │                                 nav/ (NeranNavigation, TargetResolver, StuckDetector),
-│                                 profession/ProfessionBehaviours (the eighteen behaviours),
+│                                 profession/ProfessionBehaviours (the nineteen behaviours),
 │                                 profession/SiteDressing (work-site fences, gates and lights),
 │                                 profession/PenWork (the Beastkeeper's pen), profession/GoodsWork
 │                                 + CarryRules (pure) (goods on foot to a box), profession/
 │                                 FishWork + FishingRules (pure), RanchWork, WorkshopWork (Miller,
 │                                 Mason), LampWork, PorterWork, RepairWork (Builder and Mason
-│                                 repairs)
+│                                 repairs), TendWork (the Engineer)
 ├── client/                       client caches, screens, renderers
 ├── command/                      NeroColoniesCommands (the /nerocolonies tree, built once in
 │                                 common) + GalleryCommand

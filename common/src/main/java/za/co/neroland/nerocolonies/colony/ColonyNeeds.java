@@ -37,6 +37,8 @@ import za.co.neroland.nerocolonies.entity.ColonistEntity;
  *       so taking them back out puts them back on this list.</li>
  *   <li><b>Food</b> — the shortfall against a few cycles of what the colony eats.</li>
  *   <li><b>Tools</b> — tradespeople without their trade's tool.</li>
+ *   <li><b>Repairs</b>, <b>wonders</b> and <b>machines</b> — what the repair queue, the next wonder phase and
+ *       the tended machines (since 0.21.0) are short of.</li>
  * </ol>
  *
  * <p>Each need shows two times. <em>Alone</em> is how long the colony's own gatherers will take at
@@ -60,7 +62,12 @@ public final class ColonyNeeds {
          * The bill of the next wonder phase, which starts only once all of it is in storage (since 0.20.0).
          * Never a morale penalty, and last: a wonder never comes before what the colony needs to live.
          */
-        WONDER;
+        WONDER,
+        /**
+         * An input or fuel a tended machine wants while colony storage is at that line's reserve (since 0.21.0).
+         * Never a morale penalty, and last: a machine is fed only from what the colony can spare.
+         */
+        MACHINES;
 
         public String key() {
             return name().toLowerCase(java.util.Locale.ROOT);
@@ -190,13 +197,19 @@ public final class ColonyNeeds {
             }
         }
 
+        // 6. Tended machines (since 0.21.0): what storage cannot spare above its reserve. No morale effect.
+        for (MachineTending.Shortfall shortfall : MachineTending.shortfalls(level, colony)) {
+            needs.add(need(shortfall.target(), shortfall.needed(), shortfall.have(), Reason.MACHINES, rates, priority,
+                    priorityTag));
+        }
+
         needs.sort(ORDER);
         return needs;
     }
 
     /**
-     * Priority first, then by reason (storage, starter, construction, food, tools, repair, wonder), then by most
-     * missing.
+     * Priority first, then by reason (storage, starter, construction, food, tools, repair, wonder, machines),
+     * then by most missing.
      */
     static final Comparator<Need> ORDER = Comparator
             .comparing((Need n) -> !n.priority())

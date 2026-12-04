@@ -1,0 +1,12 @@
+{
+  "buildings": [ "examplemod:relay_post", "examplemod:relay_post_2" ],
+  "machines": [
+    {
+      "block": "examplemod:relay_core",
+      "inputs": [ { "item": "examplemod:signal_crystal", "keep": 8, "reserve": 4 } ],
+      "fuel": [ { "tag": "minecraft:coals", "keep": 4, "reserve": 2, "face": "side" } ],
+      "outputs": [ { "item": "examplemod:signal_dust" } ],
+      "budget": 24
+    }
+  ]
+}

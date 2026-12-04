@@ -226,24 +226,13 @@ public final class ColonyRepairs {
     /** What a cell holds, as {@link RepairRules} sees it. */
     static RepairRules.Found classify(ServerLevel level, BlockPos pos, BlockState found, BlockState expected) {
         if (found.is(expected.getBlock())) {
-            return RepairRules.Found.SAME;
+            return RepairRules.Found.SAME; // any state: a tended machine running is never damage
         }
-        if (found.isAir()) {
-            return RepairRules.Found.AIR;
-        }
-        if (found.is(BlockTags.FIRE)) {
-            return RepairRules.Found.FIRE;
-        }
-        if (found.is(Construction.PROTECTED) || found.hasBlockEntity() || level.getBlockEntity(pos) != null) {
-            return RepairRules.Found.OTHER;
-        }
-        if (!found.getFluidState().isEmpty() && found.canBeReplaced()) {
-            return RepairRules.Found.FLUID;
-        }
-        if (found.canBeReplaced() || (found.is(Construction.VEGETATION) && !found.is(BlockTags.LOGS))) {
-            return RepairRules.Found.PLANT;
-        }
-        return RepairRules.Found.OTHER;
+        boolean guarded = found.is(Construction.PROTECTED) || found.hasBlockEntity()
+                || level.getBlockEntity(pos) != null;
+        return RepairRules.classify(false, found.isAir(), found.is(BlockTags.FIRE), guarded,
+                !found.getFluidState().isEmpty() && found.canBeReplaced(),
+                found.canBeReplaced() || (found.is(Construction.VEGETATION) && !found.is(BlockTags.LOGS)));
     }
 
     /**

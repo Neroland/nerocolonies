@@ -25,6 +25,22 @@ class RepairRulesTest {
     }
 
     @Test
+    @DisplayName("a tended machine changing state, filling up or keeping a block entity is never damage (0.21.0)")
+    void runningMachineIsSound() {
+        // Same block, whatever else: the block is compared first and alone.
+        assertEquals(RepairRules.Found.SAME, RepairRules.classify(true, false, false, true, false, false));
+        assertEquals(RepairRules.Verdict.SOUND,
+                RepairRules.decide(true, RepairRules.classify(true, false, false, true, false, true)));
+        // Somebody else's block entity in the cell is left alone, never repaired over.
+        assertEquals(RepairRules.Found.OTHER, RepairRules.classify(false, false, false, true, true, true));
+        assertEquals(RepairRules.Found.AIR, RepairRules.classify(false, true, false, false, false, true));
+        assertEquals(RepairRules.Found.FIRE, RepairRules.classify(false, false, true, false, false, true));
+        assertEquals(RepairRules.Found.FLUID, RepairRules.classify(false, false, false, false, true, true));
+        assertEquals(RepairRules.Found.PLANT, RepairRules.classify(false, false, false, false, false, true));
+        assertEquals(RepairRules.Found.OTHER, RepairRules.classify(false, false, false, false, false, false));
+    }
+
+    @Test
     @DisplayName("a cell the blueprint leaves empty is never the colony's to repair")
     void noBlockExpected() {
         for (RepairRules.Found found : RepairRules.Found.values()) {

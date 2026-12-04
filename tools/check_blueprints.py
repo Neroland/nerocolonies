@@ -27,6 +27,14 @@ when there is one, is checked too. A wonder's phases are blueprints of its own n
 the first is level 1, each upgrades to the next and the last to nothing, none shrinks, none is a Starter
 Works, no phase belongs to two wonders, ``min_stage`` is not ``founding``, and a ``terraform`` effect has one
 step per phase with a radius of 1 to 256 and an ``oxygen_relief`` of 0 to 1, neither falling.
+
+Machine tending (0.21.0+): in either mode, the ``tending`` folder beside the blueprint folder
+(``<dir>/../tending``), when there is one, is checked too. Each file names one to 16 buildings, blueprints of its
+own namespace in that folder and none named by an earlier file, and one to 16 machine rules, each for a different
+block of its own namespace or ``nerolandcore`` (never a Storage Crate or Colony Depot) that every named building
+places, with at least one input, fuel or output line, every stocked line a ``keep`` of 1 to 256 and a ``reserve``
+of 0 to 100000, every face ``up``, ``down`` or ``side``, and every item line exactly one of ``item`` or ``tag``.
+A ``budget`` outside 1 to 256 is only noted: the game clamps it.
 """
 import json
 import os
@@ -46,7 +54,7 @@ STAGES = {"founding", "settled", "growing", "thriving", "metropolis"}
 PROFESSIONS = {"nerocolonies:" + p for p in (
     "farmer", "forester", "miner", "builder", "hauler", "cook", "toolsmith", "guard",
     "beastkeeper", "researcher", "quartermaster", "medic", "fisher", "rancher", "miller", "mason",
-    "lamplighter", "porter")}
+    "lamplighter", "porter", "engineer")}
 ROLES = {"sleep", "eat", "social", "guard_post", "kennel", "golem_forge", "gratitude_cache",
          "planning", "needs_board"}
 FORBIDDEN = ("tnt", "fire", "lava", "command_block", "chest", "barrel", "furnace[")
@@ -353,6 +361,122 @@ def check_wonders(ns, bp_folder):
     return failed
 
 
+TENDING_MAX_BUILDINGS = 16
+TENDING_MAX_MACHINES = 16
+TENDING_MAX_KEEP = 256
+TENDING_MAX_RESERVE = 100000
+TENDING_MAX_BUDGET = 256
+TENDING_FACES = {"up", "down", "side"}
+TENDING_BOXES = {"nerocolonies:storage_crate", "nerocolonies:colony_depot"}
+
+
+def _places(doc, block):
+    """How many cells of a blueprint place ``block`` (any state). A structure-backed blueprint counts as -1."""
+    if not doc.get("layers"):
+        return -1 if doc.get("structure") else 0
+    keys = {k for k, v in doc.get("palette", {}).items() if full_id(block_id(v)) == block}
+    return sum(row.count(k) for layer in doc["layers"] for row in layer for k in keys)
+
+
+def _item_line(line):
+    return ("item" in line) != ("tag" in line)
+
+
+def tending_violation(ns, doc, blueprints, claimed):
+    """The first tending rule ``doc`` breaks, or None. Mirrors TendingRules.violation."""
+    buildings = [full_id(b) for b in doc.get("buildings", [])]
+    if not buildings:
+        return "names no building"
+    if len(buildings) > TENDING_MAX_BUILDINGS:
+        return "names more than %d buildings" % TENDING_MAX_BUILDINGS
+    seen = set()
+    for bid in buildings:
+        if bid.split(":", 1)[0] != ns:
+            return "names building %s outside its own namespace" % bid
+        if bid in seen:
+            return "names building %s twice" % bid
+        seen.add(bid)
+        if bid not in blueprints:
+            return "names building %s, which is not a blueprint in this folder" % bid
+        if bid in claimed:
+            return "names building %s, which an earlier tending file already tends" % bid
+    machines = doc.get("machines", [])
+    if not machines:
+        return "lists no machine"
+    if len(machines) > TENDING_MAX_MACHINES:
+        return "lists more than %d machines" % TENDING_MAX_MACHINES
+    blocks = set()
+    for m in machines:
+        block = full_id(m.get("block", ""))
+        bns = block.split(":", 1)[0]
+        if block in TENDING_BOXES or bns not in (ns, "nerolandcore"):
+            return "machine %s is not a block of its own namespace or nerolandcore" % block
+        if block in blocks:
+            return "lists machine %s twice" % block
+        blocks.add(block)
+        stocked = list(m.get("inputs", [])) + list(m.get("fuel", []))
+        if not stocked and not m.get("outputs"):
+            return "machine %s lists no input, fuel or output" % block
+        for line in stocked:
+            if not _item_line(line):
+                return "machine %s: a line needs exactly one of item or tag" % block
+            keep = line.get("keep")
+            if not isinstance(keep, int) or keep < 1 or keep > TENDING_MAX_KEEP:
+                return "machine %s: keep %r must be 1 to %d" % (block, keep, TENDING_MAX_KEEP)
+            reserve = line.get("reserve", 0)
+            if not isinstance(reserve, int) or reserve < 0 or reserve > TENDING_MAX_RESERVE:
+                return "machine %s: reserve %r must be 0 to %d" % (block, reserve, TENDING_MAX_RESERVE)
+            face = line.get("face")
+            if face is not None and str(face).strip().lower() not in TENDING_FACES:
+                return "machine %s: unknown face %r" % (block, face)
+        for line in m.get("outputs", []):
+            if not _item_line(line):
+                return "machine %s: an output needs exactly one of item or tag" % block
+        face = m.get("output_face")
+        if face is not None and str(face).strip().lower() not in TENDING_FACES:
+            return "machine %s: unknown output face %r" % (block, face)
+        for bid in buildings:
+            if _places(blueprints[bid], block) == 0:
+                return "machine %s is not placed by building %s" % (block, bid)
+    return None
+
+
+def check_tending(ns, bp_folder):
+    """Checks the ``tending`` folder beside ``bp_folder``, if any. Returns the error count."""
+    folder = os.path.join(os.path.dirname(os.path.normpath(bp_folder)), "tending")
+    if not os.path.isdir(folder):
+        return 0
+    blueprints = load_blueprints(ns, bp_folder)
+    failed, count, claimed = 0, 0, set()
+    paths = []
+    for base, _, files in os.walk(folder):
+        paths.extend(os.path.join(base, f) for f in files if f.endswith(".json"))
+    for path in sorted(paths, key=lambda p: os.path.relpath(p, folder).replace(os.sep, "/")):
+        count += 1
+        rel = os.path.relpath(path, folder)[:-5].replace(os.sep, "/")
+        tid = "%s:%s" % (ns, rel)
+        try:
+            with open(path, encoding="utf-8") as fh:
+                doc = json.load(fh)
+        except (OSError, ValueError) as e:
+            print("ERROR tending %s: could not be read (%s)" % (tid, type(e).__name__))
+            failed += 1
+            continue
+        reason = tending_violation(ns, doc, blueprints, claimed)
+        if reason:
+            print("ERROR tending %s: %s" % (tid, reason))
+            failed += 1
+            continue
+        claimed.update(full_id(b) for b in doc.get("buildings", []))
+        for m in doc.get("machines", []):
+            budget = m.get("budget", 16)
+            if not isinstance(budget, int) or budget < 1 or budget > TENDING_MAX_BUDGET:
+                print("NOTE tending %s: machine %s budget %r is clamped to 1..%d by the game"
+                      % (tid, m.get("block"), budget, TENDING_MAX_BUDGET))
+    print("%d tending file(s) checked for %s, %d error(s)" % (count, ns, failed))
+    return failed
+
+
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
     if argv and argv[0] == "--mod":
@@ -361,6 +485,7 @@ def main(argv=None):
             return 2
         failed = check_mod(argv[1], argv[2])
         failed += check_wonders(argv[1], argv[2])
+        failed += check_tending(argv[1], argv[2])
         return 1 if failed else 0
     bp_dir = argv[0] if argv else DEFAULT_DIR
     research = research_ids_from(bp_dir)
@@ -408,6 +533,7 @@ def main(argv=None):
             failed += 1
     print("%d blueprints, %d errors" % (len(docs), failed))
     failed += check_wonders(OWN, bp_dir)
+    failed += check_tending(OWN, bp_dir)
     return 1 if failed else 0
 
 
