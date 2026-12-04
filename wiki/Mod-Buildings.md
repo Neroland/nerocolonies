@@ -134,9 +134,16 @@ and refuses a layout that places no blocks.
 The [gallery](Gallery.md) puts every mod building in a district of its own, after the ordinary avenues,
 grouped by mod. Each one's label says which mod it comes from.
 
+## Wonders
+
+A mod can also chain its buildings into a [wonder](Wonders.md): a great building raised in phases,
+each phase an ordinary mod building that upgrades to the next. Every phase keeps the rules on this
+page. `check_blueprints.py --mod` checks the mod's `wonders` folder as well.
+
 ## See also
 
 - [Buildings](Buildings.md) — how a colony chooses and places buildings
 - [Content format](Content-Format.md#blueprints) — the blueprint format
+- [Wonders](Wonders.md) — buildings raised in phases
 - [Construction](Construction.md) — supplied builds and the needs list
 - [Gallery](Gallery.md) — the creative showcase

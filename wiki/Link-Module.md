@@ -303,8 +303,9 @@ stopped work or has lost life support, how many need attention.
 ```
 
 `item` is an item id, or `#` and a tag id when any item in a tag will do. `reason` is `starter`
-(a Starter Works material, which only you can supply), `construction`, `food`, `tools` or `repair`
-(materials for [repairs](Repairs.md), since 0.17.0).
+(a Starter Works material, which only you can supply), `construction`, `food`, `tools`, `repair`
+(materials for [repairs](Repairs.md), since 0.17.0) or `wonder` (the bill of the next [wonder](Wonders.md) phase,
+since 0.20.0).
 
 `eta_solo_minutes` is how long the colony's own gatherers will take at their present rate. It is
 omitted when the need will not arrive without help — nothing in the colony gathers that item, it is

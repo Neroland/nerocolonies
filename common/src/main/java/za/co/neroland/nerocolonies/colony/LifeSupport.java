@@ -123,7 +123,7 @@ public final class LifeSupport {
             return colony.lifeSupportOk() ? colony : colony.withLifeSupport(true);
         }
 
-        long required = requiredOxygenMb(colony);
+        long required = requiredOxygenMb(level.getServer(), colony);
         long supplied = required <= 0 ? 0L : drain(level, colony, required);
 
         if (required <= 0 || supplied >= required) {
@@ -163,6 +163,16 @@ public final class LifeSupport {
         }
         double multiplier = ResearchEffects.oxygenEfficiency(colony);
         return Math.max(0L, Math.round(perColonist * (double) colony.population() * multiplier));
+    }
+
+    /**
+     * {@link #requiredOxygenMb(Colony)} lowered by the colony's terraforming wonders (since 0.20.0): each
+     * completed phase lifts its {@code oxygen_relief} share, and a finished wonder (relief 1) leaves no demand at
+     * all. Only with Nerospace present.
+     */
+    public static long requiredOxygenMb(net.minecraft.server.MinecraftServer server, Colony colony) {
+        return za.co.neroland.nerocolonies.content.WonderRules.relievedDemand(requiredOxygenMb(colony),
+                Wonders.relief(server, colony));
     }
 
     /**

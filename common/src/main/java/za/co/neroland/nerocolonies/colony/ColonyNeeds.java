@@ -55,7 +55,12 @@ public final class ColonyNeeds {
     public enum Reason {
         STORAGE, STARTER, CONSTRUCTION, FOOD, TOOLS,
         /** Materials for repairing the colony's buildings (since 0.17.0). Never a morale penalty. */
-        REPAIR;
+        REPAIR,
+        /**
+         * The bill of the next wonder phase, which starts only once all of it is in storage (since 0.20.0).
+         * Never a morale penalty, and last: a wonder never comes before what the colony needs to live.
+         */
+        WONDER;
 
         public String key() {
             return name().toLowerCase(java.util.Locale.ROOT);
@@ -174,11 +179,25 @@ public final class ColonyNeeds {
             }
         }
 
+        // 5. The next wonder phase's bill (since 0.20.0), while it waits for all of it. No morale effect.
+        Blueprint wonderPhase = Construction.awaitingWonderPhase(server, colony, stage);
+        if (wonderPhase != null) {
+            for (ItemTarget material : wonderPhase.materials()) {
+                int have = ColonyStorage.count(server, colony.colonyId(), material);
+                if (have < material.count()) {
+                    needs.add(need(material, material.count(), have, Reason.WONDER, rates, priority, priorityTag));
+                }
+            }
+        }
+
         needs.sort(ORDER);
         return needs;
     }
 
-    /** Priority first, then by reason (starter, construction, food, tools, repair), then by most missing. */
+    /**
+     * Priority first, then by reason (storage, starter, construction, food, tools, repair, wonder), then by most
+     * missing.
+     */
     static final Comparator<Need> ORDER = Comparator
             .comparing((Need n) -> !n.priority())
             .thenComparing(Need::reason)

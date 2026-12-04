@@ -1,0 +1,25 @@
+{
+  "name": "blueprint.examplemod.beacon_tower_2",
+  "category": "landmark",
+  "stage": "thriving",
+  "priority": 900,
+  "max": 1,
+  "level": 2,
+  "palette": {
+    "#": "nerolandcore:starsteel_block",
+    "G": "nerolandcore:plasma_glass_block",
+    "R": "examplemod:relay_core",
+    "_": "minecraft:air"
+  },
+  "layers": [
+    [ "#####", "#####", "#####", "#####", "#####" ],
+    [ "#___#", "#___#", "#_R_#", "#___#", "#___#" ],
+    [ "#G_G#", "G___G", "G_R_G", "G___G", "#G_G#" ],
+    [ "#####", "#####", "#####", "#####", "#####" ]
+  ],
+  "materials": [
+    { "tag": "neroland:materials/starsteel", "count": 72 },
+    { "item": "nerolandcore:plasma_glass_block", "count": 12 },
+    { "item": "examplemod:relay_core", "count": 2 }
+  ]
+}

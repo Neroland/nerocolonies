@@ -1,6 +1,7 @@
 package za.co.neroland.nerocolonies.colony;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -12,6 +13,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Rotation;
 
 import za.co.neroland.nerocolonies.content.Blueprint;
+import za.co.neroland.nerocolonies.content.WonderDefinition;
 
 /**
  * Where everything in the gallery goes, worked out before a single block is placed.
@@ -38,6 +40,10 @@ import za.co.neroland.nerocolonies.content.Blueprint;
  * <p>Mod buildings (since 0.18.0: blueprints another mod ships) get avenues of their own, outside the
  * ordinary ones and inside the ring, sorted by mod, so they read as one "from other mods" district. With
  * none loaded, nothing changes.
+ *
+ * <p>Wonders (since 0.20.0) get a district of their own outside the mod avenues: one row per wonder, its phases
+ * side by side from first to last, so the whole growth of each wonder reads left to right. Wonder phases are
+ * kept out of the ordinary and mod avenues. With no wonders loaded, nothing changes.
  */
 final class GalleryLayout {
 
@@ -118,6 +124,39 @@ final class GalleryLayout {
         return out;
     }
 
+    /**
+     * {@link #exhibits(Map)} without the blueprints {@code excluded} picks out (the wonder phases, which stand in
+     * their own district instead).
+     */
+    static List<Blueprint> exhibits(Map<Identifier, Blueprint> all, Predicate<Identifier> excluded) {
+        List<Blueprint> out = new ArrayList<>(exhibits(all));
+        out.removeIf(blueprint -> excluded.test(blueprint.id()));
+        return out;
+    }
+
+    /**
+     * The wonder district's rows: one per wonder, in wonder id order, holding every phase that has a grid, first
+     * phase first. A wonder with no buildable phase has no row.
+     */
+    static List<List<Blueprint>> wonderRows(Collection<WonderDefinition> wonders, Map<Identifier, Blueprint> all) {
+        List<WonderDefinition> sorted = new ArrayList<>(wonders);
+        sorted.sort(Comparator.comparing((WonderDefinition wonder) -> wonder.id().toString()));
+        List<List<Blueprint>> rows = new ArrayList<>();
+        for (WonderDefinition wonder : sorted) {
+            List<Blueprint> row = new ArrayList<>();
+            for (Identifier phase : wonder.phases()) {
+                Blueprint blueprint = all.get(phase);
+                if (blueprint != null && blueprint.hasGrid()) {
+                    row.add(blueprint);
+                }
+            }
+            if (!row.isEmpty()) {
+                rows.add(List.copyOf(row));
+            }
+        }
+        return rows;
+    }
+
     /** Whether a blueprint belongs on the outer ring. */
     static boolean showpiece(Blueprint blueprint) {
         return blueprint.category() == Blueprint.Category.LANDMARK
@@ -139,6 +178,15 @@ final class GalleryLayout {
      * {@code modBuilding} picks out in their own avenues.
      */
     static Plan plan(List<Blueprint> exhibits, Court court, Predicate<Blueprint> modBuilding) {
+        return plan(exhibits, court, modBuilding, List.of());
+    }
+
+    /**
+     * {@link #plan(List, Court, Predicate)} with a wonder district: each of {@code wonders} is one row of phases,
+     * placed outside the mod avenues and inside the ring.
+     */
+    static Plan plan(List<Blueprint> exhibits, Court court, Predicate<Blueprint> modBuilding,
+            List<List<Blueprint>> wonders) {
         List<Blueprint> ordinary = new ArrayList<>();
         List<Blueprint> showpieces = new ArrayList<>();
         List<Blueprint> mods = new ArrayList<>();
@@ -156,7 +204,7 @@ final class GalleryLayout {
         }
         Plan best = null;
         for (int width = widest; width <= Math.max(widest, WIDEST_AVENUE); width += WIDTH_STEP) {
-            Plan candidate = plan(ordinary, mods, showpieces, court, width);
+            Plan candidate = plan(ordinary, mods, wonders, showpieces, court, width);
             if (best == null || candidate.radius() < best.radius()) {
                 best = candidate;
             }
@@ -165,8 +213,8 @@ final class GalleryLayout {
                 Math.max(court.north(), court.south())) + EDGE) : best;
     }
 
-    private static Plan plan(List<Blueprint> ordinary, List<Blueprint> mods, List<Blueprint> showpieces, Court court,
-            int avenueWidth) {
+    private static Plan plan(List<Blueprint> ordinary, List<Blueprint> mods, List<List<Blueprint>> wonders,
+            List<Blueprint> showpieces, Court court, int avenueWidth) {
         List<Slot> slots = new ArrayList<>();
         int north = court.north();
         int south = court.south();
@@ -177,6 +225,11 @@ final class GalleryLayout {
         List<Blueprint> sortedMods = new ArrayList<>(mods);
         sortedMods.sort(MOD_ORDER);
         avenues.addAll(rows(sortedMods, avenueWidth)); // the mod district, outside the ordinary avenues
+        for (List<Blueprint> wonder : wonders) {
+            if (!wonder.isEmpty()) {
+                avenues.add(wonder); // the wonder district: one unbroken row per wonder, phases in order
+            }
+        }
         for (List<Blueprint> row : avenues) {
             boolean goNorth = north <= south;
             half = Math.max(half, (span(row, false) + 1) / 2);

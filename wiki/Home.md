@@ -70,6 +70,8 @@ Minecraft 1.20.5 on NeoForge requires loader 20.5.21-beta.
   datapack filter.
 - [Mod buildings](Mod-Buildings.md) — buildings other mods add to a colony, why they are always
   supplied, and what a colony forgets when such a mod is removed.
+- [Wonders](Wonders.md) — great buildings raised in phases, the terraform effect that spreads from
+  them, and the wonder file format.
 
 ### Running a server
 
@@ -91,6 +93,7 @@ Minecraft 1.20.5 on NeoForge requires loader 20.5.21-beta.
   packs.
 - [Mod buildings](Mod-Buildings.md#where-the-files-go) — shipping colony buildings from another mod:
   the purity rule and the offline check.
+- [Wonders](Wonders.md#the-wonder-file) — shipping a wonder: its phases, its effect and the rules.
 - [Link module](Link-Module.md) — what a Neroland companion app can see and do.
 - [NeroQuests integration](NeroQuests-Integration.md) — the Colony Chronicle quest chapter, the
   record gates and threshold channels behind it, and the two rewards a quest can send to a colony.

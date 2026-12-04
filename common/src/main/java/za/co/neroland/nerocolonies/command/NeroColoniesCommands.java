@@ -587,6 +587,18 @@ public final class NeroColoniesCommands {
         source.sendSuccess(() -> Component.literal(
                 "  §7allies§r " + roles[0] + " §7chiefs§r " + roles[1] + " §7enemies§r " + roles[2]),
                 false);
+        // Wonders (0.20.0): the phase standing and how far its terraform overlay has spread.
+        for (za.co.neroland.nerocolonies.colony.Wonders.Standing wonder
+                : za.co.neroland.nerocolonies.colony.Wonders.standing(
+                        za.co.neroland.nerocolonies.colony.ColonyConstruction.get(server).peek(id),
+                        ColonyDefinitions.wondersForServer(server), ColonyDefinitions.blueprintsForServer(server))) {
+            za.co.neroland.nerocolonies.colony.ColonyWonders.Progress progress =
+                    za.co.neroland.nerocolonies.colony.ColonyWonders.get(server).find(id, wonder.wonder().id());
+            int ring = progress == null ? 0 : progress.ring();
+            source.sendSuccess(() -> Component.translatable("command.nerocolonies.info.wonder",
+                    Component.translatable(wonder.wonder().nameKey()), wonder.completed(),
+                    wonder.wonder().phaseCount(), ring), false);
+        }
         return Command.SINGLE_SUCCESS;
     }
 

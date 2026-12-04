@@ -220,6 +220,7 @@
   "command.nerocolonies.list.header": "Your colonies (%s):",
   "command.nerocolonies.info.header": "Colony %s (%s)",
   "command.nerocolonies.info.members": "  members with access: %s, owned: %s",
+  "command.nerocolonies.info.wonder": "  wonder %s: phase %s of %s, terraform reach %s blocks",
   "command.nerocolonies.rename.done": "Colony renamed to %s.",
   "command.nerocolonies.export.header": "Your stored NeroColonies data:",
   "command.nerocolonies.export.footer": "That is everything NeroColonies stores about you. See PRIVACY.md.",
@@ -494,6 +495,7 @@
   "gallery.nerocolonies.label.tier": "%s - %s - Level %s",
   "gallery.nerocolonies.label.unlocks": "Unlocks: %s",
   "gallery.nerocolonies.label.mod_building": "Mod building from %s",
+  "gallery.nerocolonies.label.wonder": "Wonder: %s, phase %s of %s",
 
   "gallery.nerocolonies.category.housing": "Housing",
   "gallery.nerocolonies.category.farm": "Farm",

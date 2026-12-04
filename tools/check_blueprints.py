@@ -21,6 +21,12 @@ the game applies when it loads the files: every palette block is ``<modid>:``, `
 
 In the default mode an ``upgrade_to`` outside ``nerocolonies`` (a level another mod ships, 0.19.0+) is
 not checked here: that mod checks its own folder with ``--mod``.
+
+Wonders (0.20.0+): in either mode, the ``wonders`` folder beside the blueprint folder (``<dir>/../wonders``),
+when there is one, is checked too. A wonder's phases are blueprints of its own namespace, in that folder;
+the first is level 1, each upgrades to the next and the last to nothing, none shrinks, none is a Starter
+Works, no phase belongs to two wonders, ``min_stage`` is not ``founding``, and a ``terraform`` effect has one
+step per phase with a radius of 1 to 256 and an ``oxygen_relief`` of 0 to 1, neither falling.
 """
 import json
 import os
@@ -213,13 +219,149 @@ def check_mod(modid, folder):
     return failed
 
 
+MAX_PHASES = 9
+MAX_RADIUS = 256
+MAX_TERRAFORM_STAGE = 3
+
+
+def _dims(doc):
+    layers = doc.get("layers", [])
+    D = max((len(l) for l in layers), default=0)
+    W = max((len(r) for l in layers for r in l), default=0)
+    return W, D, len(layers)
+
+
+def wonder_violation(ns, wid, doc, blueprints, claimed):
+    """The first wonder rule ``doc`` breaks, or None. Mirrors WonderRules.violation and effectViolation.
+
+    ``blueprints`` maps a full blueprint id to its parsed JSON; ``claimed`` holds phases earlier wonders took.
+    """
+    phases = [full_id(p) for p in doc.get("phases", [])]
+    if not phases:
+        return "has no phases"
+    if len(phases) > MAX_PHASES:
+        return "has %d phases (at most %d)" % (len(phases), MAX_PHASES)
+    if doc.get("min_stage", "thriving") not in STAGES:
+        return "bad min_stage %r" % doc.get("min_stage")
+    if doc.get("min_stage", "thriving") == "founding":
+        return "may not be raised while a colony is founding"
+    seen = set()
+    previous = None
+    for i, pid in enumerate(phases):
+        if pid.split(":", 1)[0] != ns:
+            return "phase %s is outside the wonder's namespace %s" % (pid, ns)
+        if pid in seen:
+            return "names phase %s twice" % pid
+        seen.add(pid)
+        if pid in claimed:
+            return "phase %s already belongs to another wonder" % pid
+        bp = blueprints.get(pid)
+        if bp is None:
+            return "phase %s is not a blueprint in this folder" % pid
+        if not bp.get("layers") and not bp.get("structure"):
+            return "phase %s has no layout" % pid
+        if bp.get("stage", "settled") == "founding":
+            return "phase %s is a Starter Works" % pid
+        if i == 0 and bp.get("level", 1) != 1:
+            return "first phase %s is level %s (it must be level 1)" % (pid, bp.get("level"))
+        expected = phases[i + 1] if i + 1 < len(phases) else None
+        actual = full_id(bp["upgrade_to"]) if bp.get("upgrade_to") else None
+        if expected != actual:
+            return "phase %s upgrades to %s, not %s" % (pid, actual or "nothing",
+                                                       expected or "nothing (it is the last phase)")
+        if previous is not None and bp.get("layers"):
+            pw, pd, _ = _dims(previous)
+            w, d, _ = _dims(bp)
+            if w < pw or d < pd:
+                return "phase %s is narrower or shallower than the phase before it" % pid
+        previous = bp
+    effect = doc.get("effect")
+    if effect is not None:
+        etype = str(effect.get("type", "")).strip().lower()
+        if etype.startswith("nerocolonies:"):
+            etype = etype[len("nerocolonies:"):]
+        if etype == "terraform":
+            steps = effect.get("phases", [])
+            if len(steps) != len(phases):
+                return "terraform effect has %d step(s) for %d phase(s)" % (len(steps), len(phases))
+            last_r, last_o = 0, 0.0
+            for n, step in enumerate(steps, 1):
+                r = step.get("radius", 0)
+                o = step.get("oxygen_relief", 0.0)
+                if not isinstance(r, int) or r < 1 or r > MAX_RADIUS:
+                    return "phase %d radius %r is outside 1 to %d" % (n, r, MAX_RADIUS)
+                if r < last_r:
+                    return "phase %d radius falls" % n
+                if not isinstance(o, (int, float)) or not 0.0 <= o <= 1.0:
+                    return "phase %d oxygen relief is outside 0 to 1" % n
+                if o < last_o:
+                    return "phase %d oxygen relief falls" % n
+                st = step.get("stage")
+                if st is not None and (not isinstance(st, int) or st < 0 or st > MAX_TERRAFORM_STAGE):
+                    return "phase %d terraform stage is outside 0 to %d" % (n, MAX_TERRAFORM_STAGE)
+                last_r, last_o = r, o
+        else:
+            print("NOTE %s: unknown effect type %r (the game raises the wonder without an effect)"
+                  % (wid, effect.get("type")))
+    return None
+
+
+def load_blueprints(ns, folder):
+    """Every blueprint JSON under ``folder``, by full id (unreadable files are left out)."""
+    out = {}
+    for base, _, files in os.walk(folder):
+        for f in sorted(files):
+            if f.endswith(".json"):
+                path = os.path.join(base, f)
+                rel = os.path.relpath(path, folder)[:-5].replace(os.sep, "/")
+                try:
+                    with open(path, encoding="utf-8") as fh:
+                        out["%s:%s" % (ns, rel)] = json.load(fh)
+                except (OSError, ValueError):
+                    pass
+    return out
+
+
+def check_wonders(ns, bp_folder):
+    """Checks the ``wonders`` folder beside ``bp_folder``, if any. Returns the error count."""
+    folder = os.path.join(os.path.dirname(os.path.normpath(bp_folder)), "wonders")
+    if not os.path.isdir(folder):
+        return 0
+    blueprints = load_blueprints(ns, bp_folder)
+    failed, count, claimed = 0, 0, set()
+    paths = []
+    for base, _, files in os.walk(folder):
+        paths.extend(os.path.join(base, f) for f in files if f.endswith(".json"))
+    for path in sorted(paths, key=lambda p: os.path.relpath(p, folder).replace(os.sep, "/")):
+        count += 1
+        rel = os.path.relpath(path, folder)[:-5].replace(os.sep, "/")
+        wid = "%s:%s" % (ns, rel)
+        try:
+            with open(path, encoding="utf-8") as fh:
+                doc = json.load(fh)
+        except (OSError, ValueError) as e:
+            print("ERROR wonder %s: could not be read (%s)" % (wid, type(e).__name__))
+            failed += 1
+            continue
+        reason = wonder_violation(ns, wid, doc, blueprints, claimed)
+        if reason:
+            print("ERROR wonder %s: %s" % (wid, reason))
+            failed += 1
+        else:
+            claimed.update(full_id(p) for p in doc.get("phases", []))
+    print("%d wonder(s) checked for %s, %d error(s)" % (count, ns, failed))
+    return failed
+
+
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
     if argv and argv[0] == "--mod":
         if len(argv) != 3:
             print("usage: check_blueprints.py --mod <modid> <dir>")
             return 2
-        return 1 if check_mod(argv[1], argv[2]) else 0
+        failed = check_mod(argv[1], argv[2])
+        failed += check_wonders(argv[1], argv[2])
+        return 1 if failed else 0
     bp_dir = argv[0] if argv else DEFAULT_DIR
     research = research_ids_from(bp_dir)
     files = sorted(f for f in os.listdir(bp_dir) if f.endswith(".json"))
@@ -265,6 +407,7 @@ def main(argv=None):
             print("ERROR %s: %s" % (bid, e))
             failed += 1
     print("%d blueprints, %d errors" % (len(docs), failed))
+    failed += check_wonders(OWN, bp_dir)
     return 1 if failed else 0
 
 

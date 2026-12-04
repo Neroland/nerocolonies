@@ -248,6 +248,15 @@ public final class ColonyTicker {
         //     the beacon, they put up housing, the housing brings more colonists.
         tickConstruction(level, state, updated);
 
+        // 4b-wonder. Wonders (0.20.0): announce a newly completed phase, spread a terraform overlay a little.
+        //           Never loads a chunk; a failure never stops the cycle.
+        try {
+            Wonders.tick(level, updated);
+        } catch (RuntimeException e) {
+            NeroColoniesCommon.LOGGER.warn(
+                    "[NeroColonies] Colony wonder upkeep failed this cycle; the colony tick continued.", e);
+        }
+
         // 4b'. Paths, while nothing is under construction: route one building to the beacon, and lay
         //      the cells no Builder laid. Like construction, a world failure never stops the cycle.
         try {

@@ -4,8 +4,8 @@ Everything NeroColonies saves about a player, where it lives, how long it stays,
 of it. The formal statement is [`PRIVACY.md`](https://github.com/Neroland/nerocolonies/blob/main/PRIVACY.md); this page is the practical version.
 
 > **The short version:** two stores hold player-shaped data — a colony's owner UUID and its access
-> list in one, its Chief and Enemy lists in the other — and neither leaves the server as an id. Five
-> more stores hold items, buildings, counters, paths and work sites and no player data. An optional access log is off by
+> list in one, its Chief and Enemy lists in the other — and neither leaves the server as an id. Six
+> more stores hold items, buildings, counters, paths, work sites and wonders and no player data. An optional access log is off by
 > default. One erase request clears the lot, and every other Nero mod with it.
 
 ## The stores
@@ -154,7 +154,22 @@ The colony's [work sites](Work-Sites.md), keyed by colony id. Up to 64 per colon
 itself works. It is forgotten with the colony, a site is dropped once its building is gone, and the
 retention sweep drops a record whose colony has gone.
 
-### 8. The access log — optional, off by default
+### 8. The wonder store — `nerocolonies:wonders`
+
+Since 0.20.0, the colony's [wonders](Wonders.md), keyed by colony id. Up to 32 per colony, each with:
+
+| Field | What it is |
+| --- | --- |
+| wonder | the wonder's id |
+| dimension and centre | where the wonder's building stands: the centre of its base |
+| phases | how many completed phases have already been announced |
+| ring | how far its terraform overlay has spread, in blocks |
+
+**Nothing player-shaped.** It is forgotten with the colony, a record is dropped (and its overlay rolled
+back) once its building or its wonder is gone, and the retention sweep drops a record whose colony has
+gone.
+
+### 9. The access log — optional, off by default
 
 When `accessLogEnabled` is switched on (it is `false` out of the box), a colony records rows of
 exactly three things:
@@ -271,7 +286,7 @@ A player can appear in NeroColonies' data four ways, and all four are dealt with
 | Value | Behaviour |
 | --- | --- |
 | `transfer_to_server` (**default**) | The colony is handed to the server. It keeps running, ownerless, and operators can administer or reassign it. |
-| `dissolve` | The colony record is deleted outright, and with it, at once, its goods, its build record, its Chief and Enemy lists, its life record and its path network. |
+| `dissolve` | The colony record is deleted outright, and with it, at once, its goods, its build record, its Chief and Enemy lists, its life record, its path network, its work sites and its wonders (their terraform overlays rolled back). |
 
 **Why transfer is the default.** A colony is frequently shared. Deleting a settlement that three
 other players live in because one of them exercised a data-protection right would turn an erasure

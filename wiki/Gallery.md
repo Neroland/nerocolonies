@@ -59,6 +59,11 @@ later installed, the twelve planetary buildings are shown as Nerospace's level I
 district, together with its planetary farms and landmarks; without it they stand in the ordinary
 avenues as level I.
 
+**Wonders.** Each loaded [wonder](Wonders.md) stands in a row of its own after the mod district, every
+phase side by side, first phase to the west. A phase's label adds `Wonder: <name>, phase <n> of <total>`.
+With no wonder loaded the gallery is laid out exactly as before. The gallery's colony never raises an
+overlay or fires a wonder signal.
+
 **The court**, in the middle:
 
 - the colony **beacon**;

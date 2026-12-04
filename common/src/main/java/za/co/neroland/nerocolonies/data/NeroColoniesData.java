@@ -132,6 +132,9 @@ public final class NeroColoniesData {
                     ColonyPaths.NAME);
             SavedDataRecovery.backupNow(overworld, ColonyWorkSites.TYPE, ColonyWorkSites.get(server),
                     ColonyWorkSites.NAME);
+            SavedDataRecovery.backupNow(overworld, za.co.neroland.nerocolonies.colony.ColonyWonders.TYPE,
+                    za.co.neroland.nerocolonies.colony.ColonyWonders.get(server),
+                    za.co.neroland.nerocolonies.colony.ColonyWonders.NAME);
         }
     }
 }

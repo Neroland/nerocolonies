@@ -523,11 +523,36 @@ public final class Construction {
 
     /**
      * Whether {@code blueprint} builds only from materials in colony storage, never from scrap: the Starter
-     * Works while the colony is founding, and every mod building at every stage (since 0.18.0), so the colony
-     * never fabricates another mod's blocks.
+     * Works while the colony is founding, and every mod building and every wonder phase at every stage (since
+     * 0.18.0 and 0.20.0), so the colony never fabricates another mod's blocks and pays for a wonder in full.
      */
     public static boolean supplyOnly(Blueprint blueprint, ColonyStage stage) {
-        return supplyOnly(blueprint, stage, ColonyDefinitions.isModBuilding(blueprint.id()));
+        return supplyOnly(blueprint, stage, billOnly(blueprint.id()));
+    }
+
+    /** Whether this blueprint is built only from its whole bill: a mod building or a wonder phase. */
+    static boolean billOnly(@Nullable Identifier blueprint) {
+        return ColonyDefinitions.isModBuilding(blueprint) || ColonyDefinitions.isWonderPhase(blueprint);
+    }
+
+    /**
+     * Whether a wonder phase may be started here: the colony is at or past the wonder's stage and of a type it
+     * admits, and none of that wonder stands yet ({@code standing}, counted with upgrades). Always true for a
+     * blueprint that is no wonder's phase. Shared by the planner, the upgrade step and the Colony Planner.
+     */
+    static boolean wonderAllows(Colony colony, ColonyStage stage, Blueprint blueprint, int standing) {
+        za.co.neroland.nerocolonies.content.WonderDefinition wonder =
+                ColonyDefinitions.wonderOfPhase(blueprint.id()).orElse(null);
+        if (wonder == null) {
+            return true;
+        }
+        if (!wonder.availableTo(colony.colonyType()) || stage == ColonyStage.FOUNDING
+                || !stage.atLeast(wonder.minStage())) {
+            return false;
+        }
+        // Only the first phase is ever started from nothing; later phases arrive as upgrades of a standing one.
+        return wonder.phaseOf(blueprint.id()) > 1
+                || za.co.neroland.nerocolonies.content.WonderRules.mayStart(wonder, stage, standing);
     }
 
     /** {@link #supplyOnly(Blueprint, ColonyStage)} with the mod-building answer given. Pure; unit-tested. */
@@ -549,8 +574,60 @@ public final class Construction {
      * queue. Always false for any other blueprint.
      */
     static boolean awaitingBill(MinecraftServer server, UUID colonyId, Blueprint blueprint) {
-        boolean modBuilding = ColonyDefinitions.isModBuilding(blueprint.id());
-        return modBuilding && awaitingBill(true, ColonyStorage.hasAll(server, colonyId, blueprint.materials()));
+        boolean billOnly = billOnly(blueprint.id());
+        return billOnly && awaitingBill(true, ColonyStorage.hasAll(server, colonyId, blueprint.materials()));
+    }
+
+    /**
+     * The next wonder phase this colony could start now but for its bill (since 0.20.0): the first phase of a
+     * wonder it may raise, or the phase after the one standing, when the stage, colony type, research and size
+     * limits allow it and colony storage does not yet hold every material. {@code null} when there is none, or
+     * when a wonder phase is being built right now (its materials are then the construction need). This is what
+     * the needs list shows, so a player can hand the bill over.
+     */
+    @Nullable
+    public static Blueprint awaitingWonderPhase(MinecraftServer server, Colony colony, ColonyStage stage) {
+        java.util.Map<Identifier, za.co.neroland.nerocolonies.content.WonderDefinition> wonders =
+                ColonyDefinitions.wondersForServer(server);
+        if (wonders.isEmpty() || stage == ColonyStage.FOUNDING) {
+            return null;
+        }
+        ColonyConstruction.Plan plan = ColonyConstruction.get(server).peek(colony.colonyId());
+        if (plan != null && ColonyDefinitions.isWonderPhase(plan.active())) {
+            return null;
+        }
+        java.util.Map<Identifier, Blueprint> standard = ColonyDefinitions.blueprintsForServer(server);
+        for (za.co.neroland.nerocolonies.content.WonderDefinition wonder : wonders.values()) {
+            int standing = 0;
+            Identifier style = ColonyStyles.styleOf(server, colony.colonyId());
+            if (plan != null) {
+                for (ColonyConstruction.Structure structure : plan.structures()) {
+                    int phase = wonder.phaseOf(structure.blueprint());
+                    if (phase > 0) {
+                        standing = phase;
+                        style = structure.styleOrNull();
+                        break;
+                    }
+                }
+            }
+            if (standing >= wonder.phaseCount()) {
+                continue; // finished
+            }
+            Blueprint base = standard.get(wonder.phases().get(standing));
+            Blueprint next = base == null ? null : ColonyStyles.look(server, base.id(), style);
+            if (next == null || !next.hasGrid() || !stage.atLeast(next.stage())
+                    || !next.availableTo(colony.colonyType()) || !researched(colony, next)
+                    || !wonderAllows(colony, stage, base, standing > 0 ? 1 : 0)
+                    || next.width() > NeroColoniesConfig.MAX_BLUEPRINT_FOOTPRINT.get()
+                    || next.depth() > NeroColoniesConfig.MAX_BLUEPRINT_FOOTPRINT.get()
+                    || next.height() > NeroColoniesConfig.MAX_BLUEPRINT_HEIGHT.get()) {
+                continue;
+            }
+            if (!ColonyStorage.hasAll(server, colony.colonyId(), next.materials())) {
+                return next;
+            }
+        }
+        return null;
     }
 
     /** The construction-speed factor from {@code SPEED} modules in the colony's beacon. */
@@ -699,6 +776,7 @@ public final class Construction {
         WorkSiteWork.forget(colonyId);
         ColonyRepairs.forget(colonyId);
         ColonyOrphans.forget(colonyId);
+        Wonders.forget(server, colonyId); // and rolls back their overlays
         HAND_WORK.remove(colonyId);
     }
 
@@ -828,6 +906,7 @@ public final class Construction {
             if (next == null || !next.hasGrid() || !stage.atLeast(next.stage())
                     || !next.availableTo(colony.colonyType())
                     || !researched(colony, next)
+                    || !wonderAllows(colony, stage, nextBase, 1)
                     || awaitingBill(server, colony.colonyId(), next)) {
                 continue;
             }
@@ -947,6 +1026,10 @@ public final class Construction {
         }
         if (blueprint.level() > 1) {
             return false; // higher levels arrive only as upgrades of the level below
+        }
+        if (!wonderAllows(colony, stage, blueprint,
+                plan.builtCountWithUpgrades(blueprint, ColonyDefinitions.blueprints()))) {
+            return false; // a wonder: its stage and colony types, and one of it per colony
         }
         if (blueprint.width() > NeroColoniesConfig.MAX_BLUEPRINT_FOOTPRINT.get()
                 || blueprint.depth() > NeroColoniesConfig.MAX_BLUEPRINT_FOOTPRINT.get()

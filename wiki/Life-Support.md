@@ -77,6 +77,10 @@ free. Efficiency modules on a generator apply at the generator, to its energy co
 
 A colony with no population, or a server that has set the figure to `0`, needs nothing.
 
+A standing terraform [wonder](Wonders.md#the-terraform-effect) (with Nerospace installed) lowers the
+demand by its completed phase's oxygen relief. A relief of 1, usually the wonder's final phase, means
+the colony needs no oxygen at all.
+
 ## The state machine
 
 ```text

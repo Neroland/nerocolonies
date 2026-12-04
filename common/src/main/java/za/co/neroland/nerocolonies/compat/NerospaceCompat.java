@@ -1,6 +1,9 @@
 package za.co.neroland.nerocolonies.compat;
 
+import net.minecraft.core.BlockPos;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 
 import za.co.neroland.nerocolonies.colony.ColonyType;
@@ -65,6 +68,29 @@ public interface NerospaceCompat {
      * its terraform claim policy here. The no-Nerospace implementation does nothing.
      */
     default void installHooks() {
+    }
+
+    /**
+     * Sets a wonder's terraform overlay (since 0.20.0): one region, named {@code regionId}, a horizontal disc of
+     * {@code radius} blocks around {@code centre} reporting terraform {@code stage}. Applying the same id again
+     * replaces the region. Writes no block and loads no chunk: nothing happens while the centre's chunk is not
+     * loaded.
+     *
+     * @return whether Nerospace now holds that region (false without Nerospace, on a Nerospace without trusted
+     *         overlays, while the centre's chunk is unloaded, or on any failure)
+     */
+    default boolean terraformRing(ServerLevel level, Identifier regionId, BlockPos centre, int radius, int stage) {
+        return false;
+    }
+
+    /** The radius Nerospace holds for this overlay region, or -1 when it holds none (or cannot say). */
+    default int terraformRadius(ServerLevel level, Identifier regionId) {
+        return -1;
+    }
+
+    /** Removes a wonder's overlay region (since 0.20.0). Returns whether one was removed. */
+    default boolean terraformRollback(ServerLevel level, Identifier regionId) {
+        return false;
     }
 
     /** The no-Nerospace implementation: everywhere breathable, nowhere hazardous. */

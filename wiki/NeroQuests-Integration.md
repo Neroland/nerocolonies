@@ -75,6 +75,7 @@ Crossings on Core's threshold event bus, published as `nerocolonies`. The scope 
 | `nerocolonies:population` | The roster crosses 10, 25 or 50, either way | Population / the rung |
 | `nerocolonies:research` | A research node is unlocked | Nodes unlocked |
 | `nerocolonies:exports_shipped` | An export sale completes | Sales made |
+| `nerocolonies:wonder_phase` | A phase of a [wonder](Wonders.md) is completed (0.20.0) | Completed phases |
 
 A crossing never says who. That is why a personal milestone is always a gate and a channel only
 ever drives a world-log quest.

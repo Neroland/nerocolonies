@@ -465,6 +465,19 @@ public final class NeroColoniesConfig {
             "Building cells the repair survey looks at per colony per colony tick (loaded chunks only). "
                     + "0 stops the survey.");
 
+    // --- Wonders (server-authoritative, since 0.20.0) ----------------------------
+
+    public static final ConfigValue<Boolean> WONDER_TERRAFORM_PAST_CLAIM = SCHEMA.bool(
+            "wonderTerraformPastClaim", false, true,
+            "Whether a terraforming wonder's overlay may spread past the colony's claim, up to the radius of "
+                    + "its completed phase. false keeps it inside the claim. Either way it never enters another "
+                    + "colony's claim or outpost, and it needs Nerospace.");
+
+    public static final ConfigValue<Integer> WONDER_RING_STEP_PER_CYCLE = SCHEMA.intRange(
+            "wonderRingStepPerCycle", 2, 0, 16, true,
+            "Blocks a terraforming wonder's overlay spreads outward per colony tick, while the wonder's chunk "
+                    + "is loaded. 0 stops it spreading (what has spread stays).");
+
     // --- Living colony: defence and gratitude (server-authoritative) -------------
 
     public static final ConfigValue<Boolean> GUARDS_ATTACK_ENEMY_PLAYERS = SCHEMA.bool(

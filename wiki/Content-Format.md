@@ -14,6 +14,7 @@ data/<namespace>/nerocolonies/exports/<path>.json
 data/<namespace>/nerocolonies/blueprints/<path>.json
 data/<namespace>/nerocolonies/professions/<path>.json
 data/<namespace>/nerocolonies/styles/<path>.json
+data/<namespace>/nerocolonies/wonders/<path>.json
 ```
 
 **The id is the file path.** `data/mypack/nerocolonies/research/mining/drills.json` is the node
@@ -32,7 +33,8 @@ immediately. Nothing is migrated and nothing needs to be: what a colony stores i
 and every number is derived from the currently loaded definitions on demand.
 
 Building styles, which give a colony's buildings a different look, have their own page:
-[Colony styles](Colony-Styles.md).
+[Colony styles](Colony-Styles.md). So do wonders, great buildings raised in phases (since 0.20.0):
+[Wonders](Wonders.md#the-wonder-file).
 
 Three more things a pack can change live in vanilla locations rather than here: the block tags that
 govern land clearing ([Buildings](Buildings.md#land-clearing)), the item tags that define colony

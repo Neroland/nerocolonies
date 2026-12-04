@@ -39,6 +39,7 @@ import za.co.neroland.nerocolonies.config.NeroColoniesConfig;
 import za.co.neroland.nerocolonies.content.Blueprint;
 import za.co.neroland.nerocolonies.content.ColonyDefinitions;
 import za.co.neroland.nerocolonies.content.ProfessionDefinition;
+import za.co.neroland.nerocolonies.content.WonderDefinition;
 import za.co.neroland.nerocolonies.entity.ColonistEntity;
 import za.co.neroland.nerocolonies.platform.VersionCompat;
 import za.co.neroland.nerocolonies.registry.NeroColoniesBlocks;
@@ -187,13 +188,16 @@ public final class ColonyGallery {
         ColonyDefinitions.refreshIfReloaded(server);
         Map<Identifier, Blueprint> blueprints = ColonyDefinitions.blueprintsForServer(server);
 
-        List<Blueprint> exhibits = GalleryLayout.exhibits(blueprints);
+        // Wonder phases (0.20.0) stand in their own district, every phase side by side, not as chain tops.
+        List<Blueprint> exhibits = GalleryLayout.exhibits(blueprints, ColonyDefinitions::isWonderPhase);
+        List<List<Blueprint>> wonderRows = GalleryLayout.wonderRows(
+                ColonyDefinitions.wondersForServer(server).values(), blueprints);
         Blueprint guardPost = GalleryCourt.smallest(blueprints, ColonyBuildings.ROLE_GUARD);
         Blueprint kennel = GalleryCourt.smallest(blueprints, ColonyBuildings.ROLE_KENNEL);
         GalleryLayout.Court court = GalleryCourt.extent(GalleryCourt.trades(server).size(), guardPost, kennel);
         // Mod buildings (0.18.0) stand in their own avenues; with none loaded the layout is unchanged.
         GalleryLayout.Plan plan = GalleryLayout.plan(exhibits, court,
-                blueprint -> ColonyDefinitions.isModBuilding(blueprint.id()));
+                blueprint -> ColonyDefinitions.isModBuilding(blueprint.id()), wonderRows);
         int radius = plan.radius();
 
         if (find(server) != null) {
@@ -207,8 +211,8 @@ public final class ColonyGallery {
         // stands one block above that.
         BlockPos centre = new BlockPos(feet.getX(), feet.getY() + 1, feet.getZ() - CENTRE_OFFSET);
         int tallest = 6;
-        for (Blueprint blueprint : exhibits) {
-            tallest = Math.max(tallest, blueprint.height());
+        for (GalleryLayout.Slot slot : plan.slots()) {
+            tallest = Math.max(tallest, slot.blueprint().height());
         }
         if (centre.getY() + tallest + 2 > VersionCompat.maxY(level) || feet.getY() <= level.getMinY()) {
             return BuildResult.refused(Outcome.TOO_HIGH, plan);
@@ -389,6 +393,14 @@ public final class ColonyGallery {
                 ? Component.translatable("gallery.nerocolonies.label.mod_building", blueprint.id().getNamespace())
                         .withStyle(ChatFormatting.AQUA)
                 : null;
+        // A wonder phase (0.20.0) says which wonder and which phase it is.
+        WonderDefinition wonder = ColonyDefinitions.wonderOfPhase(blueprint.id()).orElse(null);
+        if (wonder != null) {
+            Component phase = Component.translatable("gallery.nerocolonies.label.wonder",
+                    Component.translatable(wonder.nameKey()), wonder.phaseOf(blueprint.id()), wonder.phaseCount())
+                    .withStyle(ChatFormatting.GOLD);
+            return source == null ? GalleryKit.lines(name, tier, phase) : GalleryKit.lines(name, tier, source, phase);
+        }
         if (blueprint.unlocks().isEmpty()) {
             return source == null ? GalleryKit.lines(name, tier) : GalleryKit.lines(name, tier, source);
         }

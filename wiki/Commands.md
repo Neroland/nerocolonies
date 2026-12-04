@@ -104,9 +104,10 @@ One colony in full:
 - its **stage**, how many **structures** it has built, how many **stuck events** its Nerans have
   reported and how many **births** it has had;
 - how many members have access and whether it still has an owner;
-- how many **Allies**, **Chiefs** and **Enemies** it has.
+- how many **Allies**, **Chiefs** and **Enemies** it has;
+- one line per standing [wonder](Wonders.md): its phase and how far its terraform overlay reaches.
 
-The last two lines are **counts**, not rosters, and that is true for operators as well — see
+The member, access and role lines are **counts**, not rosters, and that is true for operators as well — see
 [Privacy](#privacy) below.
 
 Run with no id while standing inside a claim and it uses that colony (an outpost resolves to its

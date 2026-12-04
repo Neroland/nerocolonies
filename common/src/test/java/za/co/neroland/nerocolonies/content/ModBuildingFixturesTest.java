@@ -48,7 +48,7 @@ class ModBuildingFixturesTest {
         return repoRoot().resolve("common/src/test/resources/data/examplemod/nerocolonies/blueprints");
     }
 
-    private static Map<Identifier, Blueprint> parseAll(String namespace, Path dir) throws IOException {
+    static Map<Identifier, Blueprint> parseAll(String namespace, Path dir) throws IOException {
         Map<Identifier, Blueprint> out = new TreeMap<>((a, b) -> a.toString().compareTo(b.toString()));
         List<Path> files;
         try (Stream<Path> walk = Files.walk(dir)) {
@@ -69,7 +69,7 @@ class ModBuildingFixturesTest {
     @DisplayName("the example mod's buildings parse and keep the purity rule")
     void fixturesPass() throws IOException {
         List<ModBuildingValidator.Result> results = ModBuildingValidator.validateDirectory("examplemod", fixtures());
-        assertEquals(3, results.size());
+        assertEquals(5, results.size());
         for (ModBuildingValidator.Result result : results) {
             assertTrue(result.ok(), result.id() + ": " + result.problems());
         }
