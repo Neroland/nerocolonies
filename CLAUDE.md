@@ -60,8 +60,8 @@
   wait on the needs list (`Reason.WONDER`); `colony/Wonders` + the `ColonyWonders` side store fire
   `nerocolonies:wonder_phase` and, with Nerospace 2.9.0, spread a `terraform` overlay ring by ring
   (`NerospaceTerraforming.applyTrusted`, inside the claim unless `wonderTerraformPastClaim`, never into
-  another claim, never loading a chunk) and relieve oxygen demand in `LifeSupport`. Up to 0.20 verified by the cell builds, `ecjCheck` and the JUnit suite.
-  0.21 adds machine tending (**written, not yet built**): `content/TendingDefinition` files under
+  another claim, never loading a chunk) and relieve oxygen demand in `LifeSupport`.
+  0.21 adds machine tending (up to 0.21 verified by the cell builds, `ecjCheck` and the JUnit suite): `content/TendingDefinition` files under
   `data/<ns>/nerocolonies/tending/` name a mod's buildings and, per machine block they place, inputs and fuel
   (`keep`, `reserve`, face) and outputs, with a per-machine budget per colony cycle; `TendingRules` (pure)
   validates them and holds the arithmetic; loading adds the nineteenth trade, the Engineer

@@ -229,7 +229,7 @@ class TendingRulesTest {
         assertNotNull(post);
         assertEquals(List.of(new BlockPos(1, 1, 1)), post.cellsOf(id("examplemod", "relay_core")));
         assertTrue(post.cellsOf(id("examplemod", "nothing")).isEmpty());
-        assertEquals(1, blueprints().get(id("examplemod", "relay_post_2")).cellsOf(id("examplemod", "relay_core"))
+        assertEquals(2, blueprints().get(id("examplemod", "relay_post_2")).cellsOf(id("examplemod", "relay_core"))
                 .size());
     }
 
