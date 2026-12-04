@@ -79,6 +79,9 @@ stocked with resource seeds, so its Farmers sow only food.
 `Sells exports: up to <items> items every <cycles> colony cycles` label line (since 1.0.0). The gallery's
 colony never sells anything.
 
+**Morale buildings.** A mod building named in a [building morale file](Building-Morale.md) has a
+`Raises morale: +<points>` label line (since 1.0.0). The gallery's colony gains no morale from it.
+
 **The court**, in the middle:
 
 - the colony **beacon**;

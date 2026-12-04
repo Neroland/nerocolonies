@@ -43,6 +43,8 @@ Since 1.0.0 a crops file names a mod's buildings and the crops they teach a colo
 [Colony crops](Colony-Crops.md#the-crops-file).
 Since 1.0.0 an export sales file names a mod's buildings that sell a colony's export buffer on their own:
 [Export sales](Export-Sales.md#the-export-sales-file).
+Since 1.0.0 a building morale file names a mod's buildings that raise a colony's morale:
+[Building morale](Building-Morale.md#the-building-morale-file).
 
 Three more things a pack can change live in vanilla locations rather than here: the block tags that
 govern land clearing ([Buildings](Buildings.md#land-clearing)), the item tags that define colony

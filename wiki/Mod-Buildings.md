@@ -163,6 +163,13 @@ at a time. While a colony has one of those buildings finished, it sells part of 
 every few colony cycles, through the same sale as the beacon's Sell button. See
 [Export sales](Export-Sales.md). `check_blueprints.py --mod` checks the mod's `export_sales` folder as well.
 
+## Building morale
+
+A building morale file (since 1.0.0) names some of a mod's buildings and how many morale points each adds.
+While a colony has one of those buildings finished, its morale target rises by the best one's bonus, never a
+sum, capped by the server. See [Building morale](Building-Morale.md). `check_blueprints.py --mod` checks the
+mod's `morale` folder as well.
+
 ## See also
 
 - [Buildings](Buildings.md) — how a colony chooses and places buildings
@@ -172,5 +179,6 @@ every few colony cycles, through the same sale as the beacon's Sell button. See
 - [Colony power](Colony-Power.md) — power houses that share energy
 - [Colony crops](Colony-Crops.md) — crops a mod building teaches the Farmers
 - [Export sales](Export-Sales.md) — mod buildings that sell the export buffer
+- [Building morale](Building-Morale.md) — mod buildings that raise a colony's morale
 - [Construction](Construction.md) — supplied builds and the needs list
 - [Gallery](Gallery.md) — the creative showcase

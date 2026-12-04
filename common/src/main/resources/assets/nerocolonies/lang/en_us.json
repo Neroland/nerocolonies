@@ -226,6 +226,8 @@
   "command.nerocolonies.info.crops": "  colony crop %s: %s seeds in storage, sown in fields of level %s and up",
   "command.nerocolonies.info.auto_sale": "  export sales: up to %s export items sold on their own every %s colony cycles",
   "command.nerocolonies.info.auto_sale_off": "  export sales: up to %s export items every %s colony cycles, but automatic selling is off on this server",
+  "command.nerocolonies.info.morale_bonus": "  building morale: +%s morale from the colony's best morale building",
+  "command.nerocolonies.info.morale_bonus_off": "  building morale: +%s morale from its buildings, but building morale is off on this server",
   "command.nerocolonies.rename.done": "Colony renamed to %s.",
   "command.nerocolonies.export.header": "Your stored NeroColonies data:",
   "command.nerocolonies.export.footer": "That is everything NeroColonies stores about you. See PRIVACY.md.",
@@ -508,6 +510,7 @@
   "gallery.nerocolonies.label.crops": "Colony crops: %s (Farmers sow them in the field's outer ring)",
   "gallery.nerocolonies.label.crops_entry": "%s from field level %s",
   "gallery.nerocolonies.label.export_sale": "Sells exports: up to %s items every %s colony cycles",
+  "gallery.nerocolonies.label.morale_bonus": "Raises morale: +%s",
 
   "gallery.nerocolonies.category.housing": "Housing",
   "gallery.nerocolonies.category.farm": "Farm",

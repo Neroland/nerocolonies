@@ -25,7 +25,7 @@
   six planetary profiles, the terraform claim policy and link schema 3; 0.8 adds the Storage Crate
   (storage lives in crates and depots), materials drawn as blocks are laid, eating from storage, four
   beacon module slots and real work for every trade. 1.0.0 ships all of the following steps together; the
-  0.12–0.24 labels below are development step labels, never released versions. 0.12 adds tiered buildings on
+  0.12–0.25 labels below are development step labels, never released versions. 0.12 adds tiered buildings on
   reserved plots, the chest-like storage screen, colony renaming and the needs overlay; 0.13 adds Neran-laid paths (`Paths` A* router,
   `PathWork`, the `ColonyPaths` side store, a speed bonus on `nerocolonies:paths`); 0.14 adds
   building-owned work sites (`WorkSites` geometry, `WorkSiteWork`, the `ColonyWorkSites` side store:
@@ -96,6 +96,12 @@
   `ExportBuffer.sell(server, colony, maxItems)`, the one sale path the beacon button and `colony sell` use (same
   owner payee, prices, keys and budgets; no price bonus; never in the sandbox; session memory only);
   `/nerocolonies colony info` reports it. NeroEconomy's Trading Post is the first selling building.
+  0.25 adds building morale: `content/MoraleBonusDefinition` files under `data/<ns>/nerocolonies/morale/` name a
+  mod's buildings and each one's `bonus` (whole morale points, 1..10); `MoraleBonusRules` (pure) validates them and
+  holds the best-not-summed rule and the cap; `colony/ColonyMoraleBonus` (session cache only) gives the best
+  finished building's bonus, cut to `moraleBuildingBonusCap` and off with `moraleBuildingBonus`, never in the
+  sandbox; `Morale.target` adds it next to the research bonus (still clamped); `/nerocolonies colony info`
+  reports it. NeroDecor's Promenade is the first morale building.
   All of 1.0.0 is verified by the cell builds (the 26.3 cells and NeoForge 1.21.1), `ecjCheck` and the JUnit
   suite; not run in a game client. **Nothing has been run in a game client**, so never write that it was.
 - Targets **MC 1.20 through 26.3** (`mc_versions`) on **NeoForge (1.20.2+), MinecraftForge/Forge (all but 1.20.5), and
@@ -158,7 +164,7 @@
   `ColonyConstruction` (builds, finished structures, plans), `ColonyRoles` (Chiefs and Enemies),
   `ColonyLife` (stage, counters, Gratitude Cache, prioritised need, sandbox flag), `ColonyPaths`
   (routed buildings, queued path cells), `ColonyWorkSites` (work sites) and `ColonyWonders`
-  (wonders). Machine tending, colony power, colony crops and export sales add no store: `MachineTending`, `ColonyPower`, `ColonyCrops` and `ExportAutoSale` are session memory. Every dissolve
+  (wonders). Machine tending, colony power, colony crops, export sales and building morale add no store: `MachineTending`, `ColonyPower`, `ColonyCrops`, `ExportAutoSale` and `ColonyMoraleBonus` are session memory. Every dissolve
   path, erasure under the `dissolve` policy included, must forget all of them at once:
   `Construction.forget` drops the build record, the role lists, the life record, the path
   network, the work sites and the wonders (rolling their overlays back), and the goods
@@ -239,7 +245,7 @@
 - Static analysis: `./gradlew :fabric:26.2:ecjCheck` (the VS Code Problems panel, via `tools/ecj.prefs`).
   The task only FAILS on errors.
 - Tests: `./gradlew :neoforge:26.2:test` runs the pure-JVM JUnit suite in `common/src/test/java`
-  (444 tests in 67 classes; also part of every `:neoforge:<mc>:build`). `common` is source-only, so
+  (453 tests in 68 classes; also part of every `:neoforge:<mc>:build`). `common` is source-only, so
   the NeoForge nodes own test execution. Model tests only: no server or client is started. Put the
   pure half of new logic where a test can reach it.
 - A Cowork agent sandbox cannot decompile Minecraft — run builds natively (or via the local gradle MCP)
@@ -293,7 +299,8 @@ za.co.neroland.nerocolonies
 │                                 terraform overlays), MachineTending (tended machines: guard,
 │                                 moves, fallback; session only), ColonyPower (power sharing;
 │                                 session only), ColonyCrops (colony crops; session only),
-│                                 ExportAutoSale (export sales; session only)
+│                                 ExportAutoSale (export sales; session only),
+│                                 ColonyMoraleBonus (building morale; session only)
 ├── content/                      ColonyDefinitions + the six datapack record types + effects;
 │                                 Blueprint, BlockStateText, StructureNbt, ProfessionDefinition,
 │                                 ModBuildingRules (pure) + ModBuildingValidator (mod buildings),
@@ -301,7 +308,8 @@ za.co.neroland.nerocolonies
 │                                 TendingDefinition + TendingRules (pure) (machine tending),
 │                                 PowerRules (pure) (colony power sharing),
 │                                 CropDefinition + CropRules (pure) (colony crops),
-│                                 ExportSaleDefinition + ExportSaleRules (pure) (export sales)
+│                                 ExportSaleDefinition + ExportSaleRules (pure) (export sales),
+│                                 MoraleBonusDefinition + MoraleBonusRules (pure) (building morale)
 ├── registry/ block/ item/ menu/  registration, blocks and block entities, menus (via MenuOpener)
 ├── entity/                       ColonistEntity (the Neran), NeranStatus
 │   └── ai/                       DayCycle, WalkToGoal + the walk goals, WorkGoal, GuardTargetGoal,

@@ -47,6 +47,11 @@ Export sales (1.0.0+): in either mode, the ``export_sales`` folder beside the bl
 (``<dir>/../export_sales``), when there is one, is checked too. Each file names one to 16 buildings, each an object
 with a ``building`` (a blueprint of its own namespace in that folder, not named twice and not named by an earlier
 file) and an ``items_per_sale`` whole number from 1 to 3456.
+
+Building morale (1.0.0+): in either mode, the ``morale`` folder beside the blueprint folder (``<dir>/../morale``),
+when there is one, is checked too. Each file names one to 16 buildings, each an object with a ``building`` (a
+blueprint of its own namespace in that folder, not named twice and not named by an earlier file) and a ``bonus``
+whole number of morale points from 1 to 10.
 """
 import json
 import os
@@ -641,6 +646,69 @@ def check_export_sales(ns, bp_folder):
     return failed
 
 
+MORALE_MAX_BUILDINGS, MORALE_MAX_BONUS = 16, 10
+
+
+def morale_violation(ns, doc, blueprints, claimed):
+    """The first building morale rule ``doc`` breaks, or None. Mirrors MoraleBonusRules.violation."""
+    if not isinstance(doc, dict):
+        return "is not a JSON object"
+    entries = doc.get("buildings", [])
+    if not isinstance(entries, list) or not entries:
+        return "names no building"
+    if len(entries) > MORALE_MAX_BUILDINGS:
+        return "names more than %d buildings" % MORALE_MAX_BUILDINGS
+    seen = set()
+    for entry in entries:
+        if not isinstance(entry, dict) or not isinstance(entry.get("building"), str) or "bonus" not in entry:
+            return "has a building without building and bonus"
+        bid = full_id(entry["building"])
+        if bid.split(":", 1)[0] != ns:
+            return "names building %s outside its own namespace" % bid
+        if bid in seen:
+            return "names building %s twice" % bid
+        seen.add(bid)
+        bonus = entry["bonus"]
+        if not isinstance(bonus, int) or isinstance(bonus, bool) or bonus < 1 or bonus > MORALE_MAX_BONUS:
+            return "building %s: bonus must be 1 to %d" % (bid, MORALE_MAX_BONUS)
+        if bid not in blueprints:
+            return "names building %s, which is not a blueprint in this folder" % bid
+        if bid in claimed:
+            return "names building %s, which an earlier building morale file already names" % bid
+    return None
+
+
+def check_morale(ns, bp_folder):
+    """Checks the ``morale`` folder beside ``bp_folder``, if any. Returns the error count."""
+    folder = os.path.join(os.path.dirname(os.path.normpath(bp_folder)), "morale")
+    if not os.path.isdir(folder):
+        return 0
+    blueprints = load_blueprints(ns, bp_folder)
+    failed, count, claimed = 0, 0, set()
+    paths = []
+    for base, _, files in os.walk(folder):
+        paths.extend(os.path.join(base, f) for f in files if f.endswith(".json"))
+    for path in sorted(paths, key=lambda p: os.path.relpath(p, folder).replace(os.sep, "/")):
+        count += 1
+        rel = os.path.relpath(path, folder)[:-5].replace(os.sep, "/")
+        mid = "%s:%s" % (ns, rel)
+        try:
+            with open(path, encoding="utf-8") as fh:
+                doc = json.load(fh)
+        except (OSError, ValueError) as e:
+            print("ERROR building morale %s: could not be read (%s)" % (mid, type(e).__name__))
+            failed += 1
+            continue
+        reason = morale_violation(ns, doc, blueprints, claimed)
+        if reason:
+            print("ERROR building morale %s: %s" % (mid, reason))
+            failed += 1
+            continue
+        claimed.update(full_id(entry["building"]) for entry in doc["buildings"])
+    print("%d building morale file(s) checked for %s, %d error(s)" % (count, ns, failed))
+    return failed
+
+
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
     if argv and argv[0] == "--mod":
@@ -652,6 +720,7 @@ def main(argv=None):
         failed += check_tending(argv[1], argv[2])
         failed += check_crops(argv[1], argv[2])
         failed += check_export_sales(argv[1], argv[2])
+        failed += check_morale(argv[1], argv[2])
         return 1 if failed else 0
     bp_dir = argv[0] if argv else DEFAULT_DIR
     research = research_ids_from(bp_dir)
@@ -702,6 +771,7 @@ def main(argv=None):
     failed += check_tending(OWN, bp_dir)
     failed += check_crops(OWN, bp_dir)
     failed += check_export_sales(OWN, bp_dir)
+    failed += check_morale(OWN, bp_dir)
     return 1 if failed else 0
 
 

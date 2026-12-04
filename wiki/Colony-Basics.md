@@ -213,6 +213,7 @@ target = moraleBase
        - moraleWeightCrowding     * overcrowding    (0..1)
        - moraleWeightHazard       * planet hazard   (0 or 1)
        + research morale bonuses
+       + building morale bonus    (the best finished morale building's bonus, capped)
 ```
 
 The result is clamped to 0–100. **Every weight is a configuration key**, so a server can make morale
@@ -222,7 +223,9 @@ The food term measures the store against eight cycles of reserve: below that it 
 proportionally, above it there is no further bonus, so hoarding is not a morale strategy. The
 overcrowding term is how far past its housing the colony is packed. The hazard term is the only one
 that can be inert — it is non-zero only when a planet mod reports a hazardous dimension, and is
-exactly zero on Earth and everywhere else.
+exactly zero on Earth and everywhere else. The building term (since 1.0.0) comes from a
+[morale building](Building-Morale.md) another mod adds: only the best one counts, never a sum, cut to
+`moraleBuildingBonusCap`.
 
 Morale then moves toward that target by at most `moraleChangeRate` (default 2.0) points per colony
 cycle and is **never snapped**. One bad cycle cannot collapse a colony, and one repair cannot

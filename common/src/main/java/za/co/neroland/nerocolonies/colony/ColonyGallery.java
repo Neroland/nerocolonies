@@ -436,6 +436,13 @@ public final class ColonyGallery {
                     Math.max(1, za.co.neroland.nerocolonies.config.NeroColoniesConfig.EXPORT_AUTO_SALE_INTERVAL_CYCLES
                             .get())).withStyle(ChatFormatting.GOLD));
         }
+        // A morale building (1.0.0) says how many morale points it adds.
+        za.co.neroland.nerocolonies.content.MoraleBonusDefinition.Entry cheer =
+                ColonyDefinitions.moraleBonusFor(blueprint.id()).orElse(null);
+        if (cheer != null) {
+            lines.add(Component.translatable("gallery.nerocolonies.label.morale_bonus", cheer.bonus())
+                    .withStyle(ChatFormatting.GOLD));
+        }
         return GalleryKit.lines(lines.toArray(new Component[0]));
     }
 

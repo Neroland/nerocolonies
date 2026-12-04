@@ -223,8 +223,8 @@ Per [tended machine](Machine-Tending.md) (since 1.0.0), when an Engineer last te
 cycle last served it and how many items moved this cycle are memory only in the same way. So is
 [colony power](Colony-Power.md) (since 1.0.0): where each colony's power sources and consumers are and
 what each source shared last cycle. So is the list of [colony crops](Colony-Crops.md) (since 1.0.0) a
-colony's buildings bring, and when a colony last made an [automatic export sale](Export-Sales.md) (since
-1.0.0).
+colony's buildings bring, when a colony last made an [automatic export sale](Export-Sales.md) (since
+1.0.0), and the bonus a colony's [morale buildings](Building-Morale.md) give (since 1.0.0).
 
 ### What is *not* stored, anywhere
 

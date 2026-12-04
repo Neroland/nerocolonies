@@ -68,6 +68,7 @@ public final class ColonyDefinitions {
     private static final String TENDING_DIRECTORY = "nerocolonies/tending";
     private static final String CROPS_DIRECTORY = "nerocolonies/crops";
     private static final String EXPORT_SALES_DIRECTORY = "nerocolonies/export_sales";
+    private static final String MORALE_DIRECTORY = "nerocolonies/morale";
     private static final String EXTENSION = ".json";
 
     /** Stands in for "the whole load", which belongs to no single resource. */
@@ -116,6 +117,12 @@ public final class ColonyDefinitions {
 
     /** Each selling building's entry (since 1.0.0), rebuilt with the definitions. */
     private static Map<Identifier, ExportSaleDefinition.Post> exportSaleByBuilding = Map.of();
+
+    /** The loaded building morale files (since 1.0.0), keyed by id. */
+    private static Map<Identifier, MoraleBonusDefinition> moraleBonuses = Map.of();
+
+    /** Each morale building's entry (since 1.0.0), rebuilt with the definitions. */
+    private static Map<Identifier, MoraleBonusDefinition.Entry> moraleBonusByBuilding = Map.of();
 
     /** Housing lookup by block id — the housing sweep's hot path, rebuilt with the definitions. */
     private static Map<Identifier, HousingTier> housingByBlock = Map.of();
@@ -372,6 +379,22 @@ public final class ColonyDefinitions {
         return !exportSaleByBuilding.isEmpty();
     }
 
+    /** The loaded building morale files, keyed by id (since 1.0.0). */
+    public static Map<Identifier, MoraleBonusDefinition> moraleBonuses() {
+        return moraleBonuses;
+    }
+
+    /** A morale building's entry, if any (since 1.0.0). */
+    public static Optional<MoraleBonusDefinition.Entry> moraleBonusFor(
+            @org.jetbrains.annotations.Nullable Identifier blueprint) {
+        return blueprint == null ? Optional.empty() : Optional.ofNullable(moraleBonusByBuilding.get(blueprint));
+    }
+
+    /** Whether any building raises morale in this load (since 1.0.0). */
+    public static boolean anyMoraleBonuses() {
+        return !moraleBonusByBuilding.isEmpty();
+    }
+
     /** Whether the loaded blueprint with this id is a mod building (since 1.0.0). */
     public static boolean isModBuilding(@org.jetbrains.annotations.Nullable Identifier id) {
         return id != null && modBuildings.contains(id);
@@ -420,6 +443,7 @@ public final class ColonyDefinitions {
         Map<Identifier, TendingDefinition> loadedTending = Map.of();
         Map<Identifier, CropDefinition> loadedCrops = Map.of();
         Map<Identifier, ExportSaleDefinition> loadedExportSales = Map.of();
+        Map<Identifier, MoraleBonusDefinition> loadedMoraleBonuses = Map.of();
         Set<Identifier> loadedModBuildings = new HashSet<>();
         boolean failed = false;
         List<ValidationIssue> collected = new ArrayList<>();
@@ -466,6 +490,10 @@ public final class ColonyDefinitions {
             loadedExportSales = validateExportSales(read(resources, EXPORT_SALES_DIRECTORY,
                     ExportSaleDefinition.CODEC, ExportSaleDefinition::withId, "export sales file", collected),
                     loadedBlueprints, loadedModBuildings, collected, ColonyDefinitions::modLoaded);
+            // Building morale (1.0.0) after blueprints: every building a file names must be a loaded mod building.
+            loadedMoraleBonuses = validateMoraleBonuses(read(resources, MORALE_DIRECTORY,
+                    MoraleBonusDefinition.CODEC, MoraleBonusDefinition::withId, "building morale file", collected),
+                    loadedBlueprints, loadedModBuildings, collected, ColonyDefinitions::modLoaded);
             loadedProfessions = validateProfessions(
                     read(resources, PROFESSION_DIRECTORY, ProfessionDefinition.CODEC,
                             ProfessionDefinition::withId, "profession", collected),
@@ -494,6 +522,7 @@ public final class ColonyDefinitions {
             loadedTending = Map.of();
             loadedCrops = Map.of();
             loadedExportSales = Map.of();
+            loadedMoraleBonuses = Map.of();
             loadedModBuildings.clear();
             failed = true;
             collected.clear();
@@ -520,16 +549,19 @@ public final class ColonyDefinitions {
         cropsByBuilding = indexCrops(loadedCrops);
         exportSales = loadedExportSales;
         exportSaleByBuilding = indexExportSales(loadedExportSales);
+        moraleBonuses = loadedMoraleBonuses;
+        moraleBonusByBuilding = indexMoraleBonuses(loadedMoraleBonuses);
         housingByBlock = indexHousingByBlock(loadedHousing);
         blueprintsByPriority = orderBlueprints(loadedBlueprints);
         issues = List.copyOf(collected);
         NeroColoniesCommon.LOGGER.info(
                 "[NeroColonies] Loaded {} job(s), {} research node(s), {} housing tier(s), "
                         + "{} export entr(ies), {} blueprint(s) ({} from other mods), {} profession(s), "
-                        + "{} style(s), {} wonder(s), {} tending file(s), {} crops file(s), {} export sales file(s){}.",
+                        + "{} style(s), {} wonder(s), {} tending file(s), {} crops file(s), {} export sales file(s), "
+                        + "{} building morale file(s){}.",
                 jobs.size(), research.size(), housing.size(), exports.size(), blueprints.size(),
                 modBuildings.size(), professions.size(), styles.size(), wonders.size(), tending.size(), crops.size(),
-                exportSales.size(),
+                exportSales.size(), moraleBonuses.size(),
                 issues.isEmpty() ? "" : " with " + issues.size() + " validation issue(s)");
     }
 
@@ -1132,6 +1164,59 @@ public final class ColonyDefinitions {
         for (ExportSaleDefinition file : loaded.values()) {
             for (ExportSaleDefinition.Post post : file.buildings()) {
                 out.putIfAbsent(post.building(), post);
+            }
+        }
+        return Collections.unmodifiableMap(out);
+    }
+
+    /**
+     * Checks every building morale file against {@link MoraleBonusRules} (since 1.0.0). A file belongs to a mod:
+     * one in the {@code minecraft} or {@code nerocolonies} namespace is dropped with a reason, one in an absent
+     * mod's or a plain datapack's namespace loads nothing. A file that breaks a rule is dropped with the reason.
+     * Files are checked in id order, so which of two files naming one building wins is the same on every server.
+     * Package-private for the tests.
+     */
+    static Map<Identifier, MoraleBonusDefinition> validateMoraleBonuses(Map<Identifier, MoraleBonusDefinition> parsed,
+            Map<Identifier, Blueprint> validBlueprints, Set<Identifier> modBuildings, List<ValidationIssue> collected,
+            java.util.function.Predicate<String> modLoaded) {
+        List<Identifier> ids = new ArrayList<>(parsed.keySet());
+        ids.sort(java.util.Comparator.comparing(Identifier::toString));
+        Map<Identifier, MoraleBonusDefinition> accepted = new LinkedHashMap<>();
+        Set<Identifier> claimed = new HashSet<>();
+        for (Identifier id : ids) {
+            MoraleBonusDefinition file = parsed.get(id);
+            String ns = id.getNamespace();
+            if (!MoraleBonusRules.namespaceLoads(ns, modLoaded)) {
+                if (ModBuildingRules.VANILLA.equals(ns) || ModBuildingRules.OWN.equals(ns)) {
+                    warn(collected, id, "is in the " + ns + " namespace (a building morale file belongs to a mod)",
+                            true);
+                } else {
+                    NeroColoniesCommon.LOGGER.debug(
+                            "[NeroColonies] Building morale file {} is in a namespace no loaded mod has; it loads "
+                                    + "nothing.", id);
+                }
+                continue;
+            }
+            String reason = MoraleBonusRules.violation(file, validBlueprints, modBuildings, claimed);
+            if (reason != null) {
+                warn(collected, id, reason, true);
+                continue;
+            }
+            for (MoraleBonusDefinition.Entry entry : file.buildings()) {
+                claimed.add(entry.building());
+            }
+            accepted.put(id, file);
+        }
+        return Collections.unmodifiableMap(accepted);
+    }
+
+    /** Morale building id to its building morale entry. */
+    static Map<Identifier, MoraleBonusDefinition.Entry> indexMoraleBonuses(
+            Map<Identifier, MoraleBonusDefinition> loaded) {
+        Map<Identifier, MoraleBonusDefinition.Entry> out = new LinkedHashMap<>();
+        for (MoraleBonusDefinition file : loaded.values()) {
+            for (MoraleBonusDefinition.Entry entry : file.buildings()) {
+                out.putIfAbsent(entry.building(), entry);
             }
         }
         return Collections.unmodifiableMap(out);

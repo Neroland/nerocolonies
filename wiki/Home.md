@@ -80,6 +80,8 @@ Minecraft 1.20.5 on NeoForge requires loader 20.5.21-beta.
   the outer ring of their fields, and the crops file format.
 - [Export sales](Export-Sales.md) — buildings another mod adds that sell a colony's export buffer on
   their own, through the beacon's own sale, and the export sales file format.
+- [Building morale](Building-Morale.md) — buildings another mod adds that raise a colony's morale, the
+  best one counting and never a sum, and the building morale file format.
 
 ### Running a server
 

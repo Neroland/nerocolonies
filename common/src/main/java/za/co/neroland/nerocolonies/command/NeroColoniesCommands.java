@@ -572,6 +572,16 @@ public final class NeroColoniesCommands {
         }
         // Colony crops (1.0.0): one line per resource crop its buildings bring, with the seeds in storage.
         ServerLevel cropLevel = server.getLevel(colony.dimension());
+        // Building morale (1.0.0): one line while a finished morale building lifts the morale target.
+        if (cropLevel != null) {
+            int bestMorale = za.co.neroland.nerocolonies.colony.ColonyMoraleBonus.best(cropLevel, colony);
+            if (bestMorale > 0) {
+                int applied = za.co.neroland.nerocolonies.colony.ColonyMoraleBonus.bonus(cropLevel, colony);
+                source.sendSuccess(() -> applied > 0
+                        ? Component.translatable("command.nerocolonies.info.morale_bonus", applied)
+                        : Component.translatable("command.nerocolonies.info.morale_bonus_off", bestMorale), false);
+            }
+        }
         if (cropLevel != null) {
             for (za.co.neroland.nerocolonies.colony.ColonyCrops.Active crop
                     : za.co.neroland.nerocolonies.colony.ColonyCrops.activeFor(cropLevel, colony)) {

@@ -69,6 +69,8 @@ have not changed, so existing config files carry over.
 | `moraleChangeRate` | double | `2.0` | 0.01–100 | yes | Points morale moves toward its target per colony cycle. Morale is never snapped. |
 | `moraleWorkStopThreshold` | double | `20.0` | 0–100 | yes | Below this morale jobs halt and Nerans idle. Nerans are never removed. |
 | `moraleMinMultiplier` | double | `0.25` | 0.0–1.0 | yes | Output multiplier floor at zero morale. Production is a curve down to this, not a cliff. |
+| `moraleBuildingBonus` | boolean | `true` | — | yes | Whether a colony's finished [morale buildings](Building-Morale.md) raise its morale target. `false` turns building morale off. |
+| `moraleBuildingBonusCap` | integer | `10` | 0–10 | yes | The most morale points a colony's buildings may add to its morale target. Only the best morale building counts, never a sum. `0` adds nothing. |
 
 ## Jobs and exports
 

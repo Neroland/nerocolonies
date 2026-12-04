@@ -9,8 +9,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [1.0.0] - 2026-12-04
 
-The first full release. It ships, as one version, everything built since 0.11.0: thirteen steps that were
+The first full release. It ships, as one version, everything built since 0.11.0: fourteen steps that were
 developed one after another and never released on their own. Each has its own section below, newest first.
+
+### Building morale
+
+#### Added
+
+- **Building morale.** A building morale file at `data/<ns>/nerocolonies/morale/<id>.json` names one to 16 mod
+  buildings of its own namespace, each with a `bonus` of 1 to 10 morale points (the 0 to 100 morale scale; a
+  research `morale_bonus` is 1 to 3). Loaded after blueprints; a file in an absent mod's namespace loads nothing,
+  one in `minecraft` or `nerocolonies` is dropped, a broken one is dropped with a reason in `reload-check`.
+  NeroDecor's Promenade is the first.
+- **Buildings that lift spirits.** While a colony has a finished building a building morale file names, its morale
+  target gains the best such building's `bonus`, next to the research morale bonus. Only the best building counts,
+  never a sum. Morale is still clamped to 0 to 100 and still moves toward its target at `moraleChangeRate`. Never in
+  the gallery's sandbox colony.
+- Config: `moraleBuildingBonus` (default `true`) and `moraleBuildingBonusCap` (default 10, 0 to 10; 0 adds
+  nothing).
+- `/nerocolonies colony info` adds one line while a morale building stands; the gallery adds a `Raises morale`
+  label line on a morale building.
+- `tools/check_blueprints.py` checks the `morale` folder beside a blueprints folder, in both modes.
+- `content/MoraleBonusDefinition`, `content/MoraleBonusRules` (pure, unit-tested, with an `examplemod` fixture)
+  and `colony/ColonyMoraleBonus`; wiki page `Building-Morale.md`.
+
+#### Privacy
+
+- Nothing new is stored. A colony's building morale is worked out from its finished buildings, kept in session
+  memory, holds nothing player-shaped and is forgotten with the colony and when the server stops.
 
 ### Export sales
 

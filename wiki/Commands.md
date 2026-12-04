@@ -112,6 +112,8 @@ One colony in full:
   and the smallest field level it is sown in (since 1.0.0).
 - while it has a finished [selling building](Export-Sales.md): how many export items an automatic sale
   takes and every how many colony cycles, or that automatic selling is off on this server (since 1.0.0).
+- while it has a finished [morale building](Building-Morale.md): how many morale points its best morale
+  building adds, or that building morale is off on this server (since 1.0.0).
 
 The member, access and role lines are **counts**, not rosters, and that is true for operators as well — see
 [Privacy](#privacy) below.

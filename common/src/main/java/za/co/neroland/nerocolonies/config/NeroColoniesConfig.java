@@ -179,6 +179,16 @@ public final class NeroColoniesConfig {
             "moraleMinMultiplier", 0.25D, 0.0D, 1.0D, true,
             "Output multiplier floor at zero morale. Production is a curve down to this, not a cliff.");
 
+    public static final ConfigValue<Boolean> MORALE_BUILDING_BONUS = SCHEMA.bool(
+            "moraleBuildingBonus", true, true,
+            "Whether a colony's finished morale buildings (mod buildings a building morale file names, such as "
+                    + "NeroDecor's Promenade) raise its morale target. false turns building morale off.");
+
+    public static final ConfigValue<Integer> MORALE_BUILDING_BONUS_CAP = SCHEMA.intRange(
+            "moraleBuildingBonusCap", 10, 0, 10, true,
+            "The most morale points a colony's buildings may add to its morale target. Only the best morale "
+                    + "building counts, never a sum. 0 adds nothing.");
+
     // --- Jobs and exports (server-authoritative) ----------------------------
 
     public static final ConfigValue<Integer> JOB_SLOTS_PER_COLONY = SCHEMA.intRange(
