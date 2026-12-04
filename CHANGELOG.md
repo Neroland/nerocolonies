@@ -7,11 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [0.24.0] - 2026-12-04
+## [1.0.0] - 2026-12-04
 
-"Export sales." Written, not yet built or run in a game client.
+The first full release. It ships, as one version, everything built since 0.11.0: thirteen steps that were
+developed one after another and never released on their own. Each has its own section below, newest first.
+Built and tested on the 26.3 cells and NeoForge 1.21.1; not run in a game client.
 
-### Added
+### Export sales
+
+
+#### Added
 
 - **Export sales.** An export sales file at `data/<ns>/nerocolonies/export_sales/<id>.json` names one to 16 mod
   buildings of its own namespace, each with an `items_per_sale` of 1 to 3456. Loaded after blueprints; a file in
@@ -30,16 +35,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `content/ExportSaleDefinition`, `content/ExportSaleRules` (pure, unit-tested, with an `examplemod` fixture)
   and `colony/ExportAutoSale`; wiki page `Export-Sales.md`.
 
-### Privacy
+#### Privacy
 
 - Nothing new is stored. When a colony last sold on its own is kept in session memory, holds nothing
   player-shaped and is forgotten with the colony and when the server stops.
 
-## [0.23.0] - 2026-12-04
+### Colony crops
 
-"Colony crops." Built on the 26.3 cells and NeoForge 1.21.1 with the tests and `ecjCheck` green; not run in a game client.
 
-### Added
+#### Added
 
 - **Colony crops.** A crops file at `data/<ns>/nerocolonies/crops/<id>.json` names one to 16 mod buildings of
   its own namespace and one to 16 crops (`seed` item, `crop` block, both of its own namespace; optional
@@ -62,16 +66,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `content/CropDefinition`, `content/CropRules` (pure, unit-tested, with an `examplemod` fixture) and
   `colony/ColonyCrops`; wiki page `Colony-Crops.md`.
 
-### Privacy
+#### Privacy
 
 - Nothing new is stored. Which crops a colony grows is worked out from its buildings, kept in session memory,
   holds nothing player-shaped and is forgotten with the colony and when the server stops.
 
-## [0.22.0] - 2026-12-04
+### Colony power
 
-"Colony power." Written, not yet built or run in a game client.
 
-### Added
+#### Added
 
 - **Colony power sharing.** A tending file's machine rule may carry `"power": { "share": <1..10000000> }`,
   marking its block as a power source. Once each colony cycle the colony draws from every power source of
@@ -93,23 +96,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `tools/check_blueprints.py` checks the `power` field.
 - `content/PowerRules` (pure, unit-tested) and `colony/ColonyPower`; wiki page `Colony-Power.md`.
 
-### Changed
+#### Changed
 
 - A tending rule with only a `power` field is not tended for items, and a file of only such rules adds no
   Engineer. A rule must now list an input, fuel, output or power (the message says so).
 - Oxygen generators file themselves with life support's new power registry whether or not they run, so a
   generator stopped for want of energy can be topped up.
 
-### Privacy
+#### Privacy
 
 - Nothing new is stored. Power sources, consumers and last cycle's report are session memory, hold nothing
   player-shaped and are forgotten with the colony and when the server stops.
 
-## [0.21.0] - 2026-12-04
+### Machine tending
 
-"Machine tending." Written, not yet built or run in a game client.
 
-### Added
+#### Added
 
 - **Machine tending.** A tending file at `data/<ns>/nerocolonies/tending/<id>.json` names one to 16 buildings
   of its own namespace and, for each machine block they place, its inputs, fuel and outputs: per stocked line
@@ -133,20 +135,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `tools/check_blueprints.py` checks the `tending` folder beside a blueprint folder, in both modes.
 - Wiki page `Machine-Tending.md`.
 
-### Changed
+#### Changed
 
 - `ColonyRepairs.classify` moved its pure decision into `RepairRules.classify` (same order and result), so a
   running machine's state change is tested as sound.
 
-### Privacy
+#### Privacy
 
 - Nothing new is stored. What tending remembers per machine is session memory with nothing player-shaped.
 
-## [0.20.0] - 2026-12-04
+### Wonders
 
-"Wonders." Written, not yet built or run in a game client.
 
-### Added
+#### Added
 
 - **Wonders.** A great building raised in phases. A wonder file at
   `data/<ns>/nerocolonies/wonders/<id>.json` names its phases (an upgrade chain of blueprints, phase 1
@@ -170,17 +171,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `tools/check_blueprints.py` checks the `wonders` folder beside a blueprint folder, in both modes.
 - Wiki page `Wonders.md`.
 
-### Changed
+#### Changed
 
 - Needs and the link module's needs section may report the reason `wonder` (appended; no schema change).
 - Requires Nerospace 2.9.0 to compile the optional Nerospace bridge (`nerospace_version`), for the new
   trusted terraform overlay calls. An older Nerospace at runtime simply has no wonder overlays.
 
-## [0.19.0] - 2026-12-04
+### Planetary colonies grow up
 
-"Planetary colonies grow up."
 
-### Added
+#### Added
 
 - **Planetary upgrade chains.** Each of the twelve planetary buildings (Regolith Dome, Sinter Kiln,
   Storm Shelter, Water Works, Cryo Habitat, Methane Plant, Forge Hall, Sulfur Vats, Amber Biolab, Sap
@@ -194,7 +194,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   quietly instead of warning on every reload. A missing level inside the blueprint's own namespace, or
   in a mod that does ship buildings, is still a warning.
 
-### Changed
+#### Changed
 
 - **The purity rule allows NeroColonies blocks.** A mod building may now also place `nerocolonies:`
   blocks and list `nerocolonies:` items as materials, because a building houses Nerans only through
@@ -202,18 +202,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `nerolandcore` and `neroland`. `tools/check_blueprints.py --mod` applies the same rule, and its
   default mode no longer checks an `upgrade_to` outside `nerocolonies`.
 
-### Not in this release
+#### Not in this release
 
 - The Farmer still tends only farmland, so a planetary farm's hydroponic trays are scenery: the farm
   works through its Farm Station (and, on level III, its Hydroponics Station) and teaches the farmer
   trade, but its field site works only on tillable or terraformed ground.
 - A colony type whose planet Nerospace does not map (Europa, Titan) stays a generic colony.
 
-## [0.18.0] - 2026-12-04
+### Other mods can build here too
 
-"Other mods can build here too."
 
-### Added
+#### Added
 
 - **Mod buildings.** Another mod can ship colony buildings as blueprint JSON under
   `data/<modid>/nerocolonies/blueprints/`. A blueprint counts as a mod building when its namespace is
@@ -238,7 +237,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The gallery puts every mod building in a district of its own, after the ordinary avenues, each
   labelled with the mod it comes from.
 
-### Not in this release
+#### Not in this release
 
 - A colony is checked only when it runs a cycle, so one whose beacon stays unloaded keeps its records
   until it next loads.
@@ -246,11 +245,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Structure-backed mod buildings have their blocks checked in game only; the offline check covers their
   materials, stage and upgrade.
 
-## [0.17.0] - 2026-12-03
+### The colony maintains itself
 
-"The colony maintains itself."
 
-### Added
+#### Added
 
 - **Building repairs.** Each colony cycle the colony checks part of its finished buildings against
   their blueprints (`repairSurveyBlocksPerCycle` blocks, default 2048), building by building, in
@@ -279,21 +277,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The gallery's works row has a repairs exhibit: a whole wall beside the same wall with blocks
   missing. `gallery clear` removes it.
 
-### Changed
+#### Changed
 
 - With self-repair on, the Lamplighter no longer forgets a laid path cell the moment it is dug up;
   the repair check decides whether it is laid again.
 
-### Not in this release
+#### Not in this release
 
 - Nothing about repairs is saved: after a restart the survey finds the damage again.
 - No Neran works the gallery's repairs exhibit; the gallery's sandbox colony never surveys or repairs.
 - The colony cycle never repairs on its own: with no Builder or Mason, damage waits.
 - Pen rings were already kept whole; nothing changes for pens.
 
-## [0.16.0] - 2026-12-03
+### Six new trades
 
-### Added
+
+#### Added
 
 - Six new trades, each with real work and a small fallback output for quiet days:
   - **Fisher**, from the new Fishing Hut. It finds a shore cell beside open water (at least three
@@ -331,20 +330,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the three new buildings among the blueprints, and adds a lit path sample beside the path strips.
   `gallery clear` removes all of it.
 
-### Changed
+#### Changed
 
 - The Toolsmith can now make fishing rods and shears for the new trades.
 
-### Not in this release
+#### Not in this release
 
 - Fishing from boats, treasure and junk catches, and loot-table catches: the Fisher rolls a fixed
   fish table.
 - Lamplighters do not light work sites or the space between buildings that has no laid path.
 - The Porter does not move goods between boxes; it only picks up and takes over loads.
 
-## [0.15.0] - 2026-12-03
+### Pens and goods on foot
 
-### Added
+
+#### Added
 
 - Animal pens, a third kind of work site, owned by a Beastkeeper's building. A pen is 7, 9 or 11
   blocks square as the building goes from level 1 to 3, sited on flat, dry ground inside the claim,
@@ -371,20 +371,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   animals inside, and strips of trodden and paved path, each labelled. The sandbox records no work
   sites or paths, and `gallery clear` removes all of it, the animals included.
 
-### Changed
+#### Changed
 
 - A Neran that loses its housing now hands in what it carries before it leaves. A Neran whose colony
   has dissolved drops what it carries (its tool apart) where it stands, so goods are never voided.
 - A Neran that dies or stops working while herding closes the pen gate first.
 
-### Not in this release
+#### Not in this release
 
 - Shearing in pens: the shearing call differs across the supported Minecraft lines, so the
   Beastkeeper does not shear yet.
 
-## [0.14.0] - 2026-12-03
+### Work sites
 
-### Added
+
+#### Added
 
 - Work sites. A Mine Head's quarry and a farm's field now belong to the building rather than to one
   Neran: the site is saved, so it is still there after a restart, and every Miner or Farmer who works
@@ -411,16 +412,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   dropped (the pit or field stays in the world).
 - Wiki page: Work sites.
 
-### Changed
+#### Changed
 
 - New buildings, plots and hand-placed plans keep the usual two-block street gap from a work site, and
   paths no longer run through one (they may run beside it).
 - Miners and Farmers no longer pick a fresh pit or field each session. With `workSitesEnabled=false`,
   or at a workplace that is not inside a building, they still do, as before.
 
-## [0.13.0] - 2026-12-03
+### Neran-laid paths
 
-### Added
+
+#### Added
 
 - Neran-laid paths. From Settled, while nothing is under construction, the colony plans a walking
   route from each finished building's front to the beacon, one building per cycle, nearest first.
@@ -445,14 +447,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   forgotten when the colony dissolves and pruned with it.
 - Wiki page: Paths.
 
-### Changed
+#### Changed
 
 - A Builder with no build cell to work on now lays path cells instead of idling.
 
 
-## [0.12.0] - 2026-12-03
+### Tiered buildings
 
-### Added
+
+#### Added
 
 - Tiered buildings with a reserved plot. A building whose upgrade chain grows is sited on a plot as
   wide and as deep as its biggest level when the ground allows it; otherwise it is built on its own
@@ -480,7 +483,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   screen while you play, refreshed every two seconds. Members only; it lasts for the session. New
   payloads `nerocolonies:needs_watch` (serverbound) and `nerocolonies:needs_hud` (clientbound).
 
-### Changed
+#### Changed
 
 - The beacon's Needs tab is laid out afresh: the list sits closer, the hint follows it on up to two
   lines, "Show colony needs" has a full-width row above the build estimate, and the estimate column
@@ -503,7 +506,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   default footprint limit.
 - Wiki: Buildings (Plots, the new levels), Content format, Progression and Data storage.
 
-### Fixed
+#### Fixed
 
 - The needs overlay is switched off cleanly when the colony it follows no longer exists, instead of
   reading a missing colony.
