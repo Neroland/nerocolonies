@@ -145,7 +145,6 @@ breeds the animals in that pen (under the same cap) instead of the livestock aro
 
 The `nerocolonies:penned` tag is datapack content; add a kind to it and pens herd and keep that kind too.
 
-
 ## When the building goes
 
 A site is dropped once the building it belongs to no longer stands. The ground stays as it is: the pit,
