@@ -7,6 +7,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.24.0] - 2026-12-04
+
+"Export sales." Written, not yet built or run in a game client.
+
+### Added
+
+- **Export sales.** An export sales file at `data/<ns>/nerocolonies/export_sales/<id>.json` names one to 16 mod
+  buildings of its own namespace, each with an `items_per_sale` of 1 to 3456. Loaded after blueprints; a file in
+  an absent mod's namespace loads nothing, one in `minecraft` or `nerocolonies` is dropped, a broken one is
+  dropped with a reason in `reload-check`. NeroEconomy's Trading Post is the first.
+- **Selling without a trip to the beacon.** While a colony has a finished building an export sales file names,
+  the colony cycle sells up to the best such building's `items_per_sale` export items every
+  `exportAutoSaleIntervalCycles` colony cycles. It is the beacon's own sale (`ExportBuffer.sell`, now with an
+  item limit): same prices, same payee (the colony's owner, online or not), same currency path, request keys,
+  daily budgets, sale tally, record gate and threshold channel. A refusal leaves the goods in the buffer for the
+  next try. No price bonus. Never in the gallery's sandbox colony. Nobody is messaged.
+- Config: `exportAutoSale` (default `true`) and `exportAutoSaleIntervalCycles` (default 60, 1 to 10000).
+- `/nerocolonies colony info` adds one line while a selling building stands; the gallery adds a `Sells exports`
+  label line on a selling building.
+- `tools/check_blueprints.py` checks the `export_sales` folder beside a blueprints folder, in both modes.
+- `content/ExportSaleDefinition`, `content/ExportSaleRules` (pure, unit-tested, with an `examplemod` fixture)
+  and `colony/ExportAutoSale`; wiki page `Export-Sales.md`.
+
+### Privacy
+
+- Nothing new is stored. When a colony last sold on its own is kept in session memory, holds nothing
+  player-shaped and is forgotten with the colony and when the server stops.
+
 ## [0.23.0] - 2026-12-04
 
 "Colony crops." Built on the 26.3 cells and NeoForge 1.21.1 with the tests and `ecjCheck` green; not run in a game client.

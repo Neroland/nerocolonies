@@ -78,6 +78,8 @@ Minecraft 1.20.5 on NeoForge requires loader 20.5.21-beta.
   its oxygen generators, and the `power` field of a tending file.
 - [Colony crops](Colony-Crops.md) — crops another mod's buildings teach a colony's Farmers to grow in
   the outer ring of their fields, and the crops file format.
+- [Export sales](Export-Sales.md) — buildings another mod adds that sell a colony's export buffer on
+  their own, through the beacon's own sale, and the export sales file format.
 
 ### Running a server
 

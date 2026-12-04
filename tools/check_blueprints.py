@@ -42,6 +42,11 @@ when there is one, is checked too. Each file names one to 16 buildings, blueprin
 folder and none named by an earlier file, and one to 16 crops, each a ``seed`` item and a ``crop`` block of its own
 namespace, no seed or crop listed twice, a ``min_field_level`` of 1 to 3 (default 3) and a ``keep`` of 1 to 256.
 Whether the seed is an item and the crop a plain crop block without a block entity is checked only by the game.
+
+Export sales (0.24.0+): in either mode, the ``export_sales`` folder beside the blueprint folder
+(``<dir>/../export_sales``), when there is one, is checked too. Each file names one to 16 buildings, each an object
+with a ``building`` (a blueprint of its own namespace in that folder, not named twice and not named by an earlier
+file) and an ``items_per_sale`` whole number from 1 to 3456.
 """
 import json
 import os
@@ -573,6 +578,69 @@ def check_crops(ns, bp_folder):
     return failed
 
 
+EXPORT_SALES_MAX_BUILDINGS, EXPORT_SALES_MAX_ITEMS = 16, 54 * 64
+
+
+def export_sales_violation(ns, doc, blueprints, claimed):
+    """The first export sales rule ``doc`` breaks, or None. Mirrors ExportSaleRules.violation."""
+    if not isinstance(doc, dict):
+        return "is not a JSON object"
+    posts = doc.get("buildings", [])
+    if not isinstance(posts, list) or not posts:
+        return "names no building"
+    if len(posts) > EXPORT_SALES_MAX_BUILDINGS:
+        return "names more than %d buildings" % EXPORT_SALES_MAX_BUILDINGS
+    seen = set()
+    for post in posts:
+        if not isinstance(post, dict) or not isinstance(post.get("building"), str) or "items_per_sale" not in post:
+            return "has a building without building and items_per_sale"
+        bid = full_id(post["building"])
+        if bid.split(":", 1)[0] != ns:
+            return "names building %s outside its own namespace" % bid
+        if bid in seen:
+            return "names building %s twice" % bid
+        seen.add(bid)
+        items = post["items_per_sale"]
+        if not isinstance(items, int) or isinstance(items, bool) or items < 1 or items > EXPORT_SALES_MAX_ITEMS:
+            return "building %s: items_per_sale must be 1 to %d" % (bid, EXPORT_SALES_MAX_ITEMS)
+        if bid not in blueprints:
+            return "names building %s, which is not a blueprint in this folder" % bid
+        if bid in claimed:
+            return "names building %s, which an earlier export sales file already names" % bid
+    return None
+
+
+def check_export_sales(ns, bp_folder):
+    """Checks the ``export_sales`` folder beside ``bp_folder``, if any. Returns the error count."""
+    folder = os.path.join(os.path.dirname(os.path.normpath(bp_folder)), "export_sales")
+    if not os.path.isdir(folder):
+        return 0
+    blueprints = load_blueprints(ns, bp_folder)
+    failed, count, claimed = 0, 0, set()
+    paths = []
+    for base, _, files in os.walk(folder):
+        paths.extend(os.path.join(base, f) for f in files if f.endswith(".json"))
+    for path in sorted(paths, key=lambda p: os.path.relpath(p, folder).replace(os.sep, "/")):
+        count += 1
+        rel = os.path.relpath(path, folder)[:-5].replace(os.sep, "/")
+        sid = "%s:%s" % (ns, rel)
+        try:
+            with open(path, encoding="utf-8") as fh:
+                doc = json.load(fh)
+        except (OSError, ValueError) as e:
+            print("ERROR export sales %s: could not be read (%s)" % (sid, type(e).__name__))
+            failed += 1
+            continue
+        reason = export_sales_violation(ns, doc, blueprints, claimed)
+        if reason:
+            print("ERROR export sales %s: %s" % (sid, reason))
+            failed += 1
+            continue
+        claimed.update(full_id(post["building"]) for post in doc["buildings"])
+    print("%d export sales file(s) checked for %s, %d error(s)" % (count, ns, failed))
+    return failed
+
+
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
     if argv and argv[0] == "--mod":
@@ -583,6 +651,7 @@ def main(argv=None):
         failed += check_wonders(argv[1], argv[2])
         failed += check_tending(argv[1], argv[2])
         failed += check_crops(argv[1], argv[2])
+        failed += check_export_sales(argv[1], argv[2])
         return 1 if failed else 0
     bp_dir = argv[0] if argv else DEFAULT_DIR
     research = research_ids_from(bp_dir)
@@ -632,6 +701,7 @@ def main(argv=None):
     failed += check_wonders(OWN, bp_dir)
     failed += check_tending(OWN, bp_dir)
     failed += check_crops(OWN, bp_dir)
+    failed += check_export_sales(OWN, bp_dir)
     return 1 if failed else 0
 
 

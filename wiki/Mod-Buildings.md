@@ -156,6 +156,13 @@ one of those buildings finished, its Farmers sow those crops in the outer ring o
 seeds in colony storage. See [Colony crops](Colony-Crops.md). `check_blueprints.py --mod` checks the mod's
 `crops` folder as well.
 
+## Export sales
+
+An export sales file (since 0.24.0) names some of a mod's buildings and how many export items each sells
+at a time. While a colony has one of those buildings finished, it sells part of its export buffer on its own
+every few colony cycles, through the same sale as the beacon's Sell button. See
+[Export sales](Export-Sales.md). `check_blueprints.py --mod` checks the mod's `export_sales` folder as well.
+
 ## See also
 
 - [Buildings](Buildings.md) — how a colony chooses and places buildings
@@ -164,5 +171,6 @@ seeds in colony storage. See [Colony crops](Colony-Crops.md). `check_blueprints.
 - [Machine tending](Machine-Tending.md) — keeping a mod building's machines fed
 - [Colony power](Colony-Power.md) — power houses that share energy
 - [Colony crops](Colony-Crops.md) — crops a mod building teaches the Farmers
+- [Export sales](Export-Sales.md) — mod buildings that sell the export buffer
 - [Construction](Construction.md) — supplied builds and the needs list
 - [Gallery](Gallery.md) — the creative showcase

@@ -23,6 +23,7 @@ import za.co.neroland.nerocolonies.compat.EconomyCompat;
 import za.co.neroland.nerocolonies.config.NeroColoniesConfig;
 import za.co.neroland.nerocolonies.content.ColonyDefinitions;
 import za.co.neroland.nerocolonies.content.ExportEntry;
+import za.co.neroland.nerocolonies.content.ExportSaleRules;
 import za.co.neroland.nerocolonies.progression.ColonyGates;
 
 /**
@@ -238,6 +239,19 @@ public final class ExportBuffer {
      * success. With no real provider the sale is refused before anything is touched.
      */
     public static SaleResult sell(MinecraftServer server, Colony colony) {
+        return sell(server, colony, Integer.MAX_VALUE);
+    }
+
+    /**
+     * {@link #sell(MinecraftServer, Colony)}, taking at most {@code maxItems} items from the buffer. The one sale
+     * path: the beacon's Sell button and the {@code sell} command pass no limit, and a selling building's automatic
+     * sale (0.24.0, {@link ExportAutoSale}) passes its {@code items_per_sale}. Same prices, same payee, same
+     * currency path and request keys either way.
+     */
+    public static SaleResult sell(MinecraftServer server, Colony colony, int maxItems) {
+        if (maxItems <= 0) {
+            return SaleResult.of(SaleResult.Status.NOTHING_TO_SELL);
+        }
         if (!colony.hasOwner()) {
             return SaleResult.of(SaleResult.Status.NO_OWNER);
         }
@@ -264,9 +278,9 @@ public final class ExportBuffer {
         long paid = 0L;
         String refusal = null;
 
-        while (true) {
+        while (sold < maxItems) {
             List<Take> takes = new ArrayList<>();
-            double value = assemble(lots, items, cap, takes);
+            double value = assemble(lots, items, cap, maxItems - sold, takes);
             if (takes.isEmpty()) {
                 break;
             }
@@ -308,7 +322,7 @@ public final class ExportBuffer {
             paid += credits;
             stores.touch();
             if (!budgeted) {
-                break; // one deposit covers the whole buffer
+                break; // one deposit covers the whole sale
             }
         }
 
@@ -328,15 +342,20 @@ public final class ExportBuffer {
     }
 
     /**
-     * Fills one payout from the lots, in slot order, without going over {@code cap} credits. A lot
-     * whose single unit is worth more than {@code cap} is skipped (it can never be paid in one
-     * payout) and stays in the buffer.
+     * Fills one payout from the lots, in slot order, without going over {@code cap} credits or
+     * {@code unitsLeft} items. A lot whose single unit is worth more than {@code cap} is skipped (it
+     * can never be paid in one payout) and stays in the buffer.
      *
      * @return the payout's value; {@code takes} receives what it covers
      */
-    private static double assemble(List<Lot> lots, NonNullList<ItemStack> items, double cap, List<Take> takes) {
+    private static double assemble(List<Lot> lots, NonNullList<ItemStack> items, double cap, int unitsLeft,
+            List<Take> takes) {
         double value = 0.0D;
+        int left = unitsLeft;
         for (Lot lot : lots) {
+            if (left <= 0) {
+                break; // the sale's item limit is reached
+            }
             int available = items.get(lot.slot()).getCount();
             if (available <= 0) {
                 continue;
@@ -351,9 +370,11 @@ public final class ExportBuffer {
                 double room = cap - value;
                 units = (int) Math.min(available, Math.floor((room + 1.0E-9D) / lot.unitPrice()));
             }
+            units = ExportSaleRules.limit(units, left);
             if (units <= 0) {
                 break; // this payout is full
             }
+            left -= units;
             takes.add(new Take(lot.slot(), units));
             value += units * Math.max(0.0D, lot.unitPrice());
         }

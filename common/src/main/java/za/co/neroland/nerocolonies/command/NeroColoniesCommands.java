@@ -592,6 +592,18 @@ public final class NeroColoniesCommands {
                         + ExportBuffer.usableSlots()
                         + " §7worth§r " + ExportBuffer.previewValue(server, colony)
                         + " §7outposts§r " + colony.outpostIds().size()), false);
+        // Export sales (0.24.0): one line while a finished selling building sells the buffer on its own.
+        if (cropLevel != null) {
+            int perSale = za.co.neroland.nerocolonies.colony.ExportAutoSale.itemsPerSale(cropLevel, colony);
+            if (perSale > 0) {
+                int every = Math.max(1,
+                        za.co.neroland.nerocolonies.config.NeroColoniesConfig.EXPORT_AUTO_SALE_INTERVAL_CYCLES.get());
+                boolean on = za.co.neroland.nerocolonies.colony.ExportAutoSale.enabled(server, colony);
+                source.sendSuccess(() -> Component.translatable(on
+                        ? "command.nerocolonies.info.auto_sale" : "command.nerocolonies.info.auto_sale_off",
+                        perSale, every), false);
+            }
+        }
         ColonyStage stage = ColonyProgress.stage(server, colony);
         ColonyLife.Life life = ColonyLife.get(server).life(id);
         int structures = Construction.structuresBuilt(server, id);

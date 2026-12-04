@@ -207,6 +207,17 @@ public final class NeroColoniesConfig {
                     + "larger value is halved automatically when NeroEconomy refuses it. A sale stops at "
                     + "the first refused payout and the unpaid goods stay in the buffer.");
 
+    public static final ConfigValue<Boolean> EXPORT_AUTO_SALE = SCHEMA.bool(
+            "exportAutoSale", true, true,
+            "Whether a colony with a finished selling building (a mod building an export sales file names, such "
+                    + "as NeroEconomy's Trading Post) sells its export buffer on its own, through the same sale "
+                    + "as the beacon's Sell button. false turns it off; selling by hand still works.");
+
+    public static final ConfigValue<Integer> EXPORT_AUTO_SALE_INTERVAL_CYCLES = SCHEMA.intRange(
+            "exportAutoSaleIntervalCycles", 60, 1, 10000, true,
+            "Colony cycles between a colony's automatic export sales. Each sale takes at most the selling "
+                    + "building's items_per_sale.");
+
     public static final ConfigValue<Integer> STAGE_REWARD_CREDITS = SCHEMA.intRange(
             "stageRewardCredits", 0, 0, 1000, true,
             "A one-off credit reward paid to a colony's owner each time the colony reaches a new stage "

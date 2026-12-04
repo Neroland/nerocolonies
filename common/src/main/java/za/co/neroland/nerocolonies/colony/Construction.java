@@ -779,6 +779,7 @@ public final class Construction {
         MachineTending.forget(colonyId); // session memory only
         ColonyPower.forget(colonyId); // session memory only, and the generator sightings
         ColonyCrops.forget(colonyId); // session memory only
+        ExportAutoSale.forget(colonyId); // session memory only
         Wonders.forget(server, colonyId); // and rolls back their overlays
         HAND_WORK.remove(colonyId);
     }

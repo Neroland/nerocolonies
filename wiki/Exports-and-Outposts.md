@@ -50,6 +50,12 @@ retried payout is recognised and never paid twice.
 **Without NeroEconomy** the whole buffer is paid in one deposit through Core's currency API, and the
 goods leave only when Core reports that the deposit succeeded.
 
+### Selling without a trip to the beacon
+
+Since 0.24.0 a mod building named in an export sales file (NeroEconomy's Trading Post, for one) sells
+part of the buffer on its own every few colony cycles. It is this same sale, limited to the building's
+`items_per_sale` items, paying the same owner at the same prices. See [Export sales](Export-Sales.md).
+
 A sale can end five ways:
 
 | Outcome | Meaning |
@@ -167,3 +173,4 @@ survive is dropped rather than adopted.
 - [Content format](Content-Format.md) — the export entry schema
 - [Colony basics](Colony-Basics.md) — claims, dissolving, and the colony tick
 - [Config](Config.md) — `exportBufferSlots`, `exportValueMultiplier`, the outpost keys
+- [Export sales](Export-Sales.md) — buildings that sell the buffer on their own

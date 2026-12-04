@@ -41,6 +41,8 @@ Since 0.22.0 a tending rule may carry a `power` field that makes its block a pow
 [Colony power](Colony-Power.md#marking-a-power-source).
 Since 0.23.0 a crops file names a mod's buildings and the crops they teach a colony's Farmers:
 [Colony crops](Colony-Crops.md#the-crops-file).
+Since 0.24.0 an export sales file names a mod's buildings that sell a colony's export buffer on their own:
+[Export sales](Export-Sales.md#the-export-sales-file).
 
 Three more things a pack can change live in vanilla locations rather than here: the block tags that
 govern land clearing ([Buildings](Buildings.md#land-clearing)), the item tags that define colony

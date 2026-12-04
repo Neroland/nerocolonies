@@ -428,6 +428,14 @@ public final class ColonyGallery {
         if (crops != null && !crops.crops().isEmpty()) {
             lines.add(cropsLine(crops));
         }
+        // A selling building (0.24.0) says how much of the export buffer it sells on its own.
+        za.co.neroland.nerocolonies.content.ExportSaleDefinition.Post sale =
+                ColonyDefinitions.exportSaleFor(blueprint.id()).orElse(null);
+        if (sale != null) {
+            lines.add(Component.translatable("gallery.nerocolonies.label.export_sale", sale.itemsPerSale(),
+                    Math.max(1, za.co.neroland.nerocolonies.config.NeroColoniesConfig.EXPORT_AUTO_SALE_INTERVAL_CYCLES
+                            .get())).withStyle(ChatFormatting.GOLD));
+        }
         return GalleryKit.lines(lines.toArray(new Component[0]));
     }
 

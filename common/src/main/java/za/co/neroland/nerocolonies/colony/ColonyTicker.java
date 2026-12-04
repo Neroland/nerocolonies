@@ -293,6 +293,15 @@ public final class ColonyTicker {
                     "[NeroColonies] Colony power sharing failed this cycle; the colony tick continued.", e);
         }
 
+        // 4b-sale. Export sales (0.24.0): a colony with a finished selling building sells part of its export
+        //          buffer every few cycles, through the beacon's own sale. Never in the sandbox.
+        try {
+            ExportAutoSale.tick(level, updated);
+        } catch (RuntimeException e) {
+            NeroColoniesCommon.LOGGER.warn(
+                    "[NeroColonies] Colony export sale failed this cycle; the colony tick continued.", e);
+        }
+
         // 4c. The colony tick's half of every trade: gathered goods, tools, meals, the cache, guardians.
         updated = Professions.produce(level, updated);
 

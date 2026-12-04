@@ -75,6 +75,10 @@ The machines stand in it as placed blocks; the gallery's colony never feeds them
 `Colony crops: <seed> from field level <level>` label line (since 0.23.0). The gallery's colony is not
 stocked with resource seeds, so its Farmers sow only food.
 
+**Selling buildings.** A mod building named in an [export sales file](Export-Sales.md) has a
+`Sells exports: up to <items> items every <cycles> colony cycles` label line (since 0.24.0). The gallery's
+colony never sells anything.
+
 **The court**, in the middle:
 
 - the colony **beacon**;

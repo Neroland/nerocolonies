@@ -67,6 +67,7 @@ public final class ColonyDefinitions {
     private static final String WONDER_DIRECTORY = "nerocolonies/wonders";
     private static final String TENDING_DIRECTORY = "nerocolonies/tending";
     private static final String CROPS_DIRECTORY = "nerocolonies/crops";
+    private static final String EXPORT_SALES_DIRECTORY = "nerocolonies/export_sales";
     private static final String EXTENSION = ".json";
 
     /** Stands in for "the whole load", which belongs to no single resource. */
@@ -109,6 +110,12 @@ public final class ColonyDefinitions {
 
     /** Each crops building's crops file (since 0.23.0), rebuilt with the definitions. */
     private static Map<Identifier, CropDefinition> cropsByBuilding = Map.of();
+
+    /** The loaded export sales files (since 0.24.0), keyed by id. */
+    private static Map<Identifier, ExportSaleDefinition> exportSales = Map.of();
+
+    /** Each selling building's entry (since 0.24.0), rebuilt with the definitions. */
+    private static Map<Identifier, ExportSaleDefinition.Post> exportSaleByBuilding = Map.of();
 
     /** Housing lookup by block id — the housing sweep's hot path, rebuilt with the definitions. */
     private static Map<Identifier, HousingTier> housingByBlock = Map.of();
@@ -349,6 +356,22 @@ public final class ColonyDefinitions {
         return !cropsByBuilding.isEmpty();
     }
 
+    /** The loaded export sales files, keyed by id (since 0.24.0). */
+    public static Map<Identifier, ExportSaleDefinition> exportSales() {
+        return exportSales;
+    }
+
+    /** A selling building's export sales entry, if any (since 0.24.0). */
+    public static Optional<ExportSaleDefinition.Post> exportSaleFor(
+            @org.jetbrains.annotations.Nullable Identifier blueprint) {
+        return blueprint == null ? Optional.empty() : Optional.ofNullable(exportSaleByBuilding.get(blueprint));
+    }
+
+    /** Whether any building sells exports on its own in this load (since 0.24.0). */
+    public static boolean anyExportSales() {
+        return !exportSaleByBuilding.isEmpty();
+    }
+
     /** Whether the loaded blueprint with this id is a mod building (since 0.18.0). */
     public static boolean isModBuilding(@org.jetbrains.annotations.Nullable Identifier id) {
         return id != null && modBuildings.contains(id);
@@ -396,6 +419,7 @@ public final class ColonyDefinitions {
         Map<Identifier, WonderDefinition> loadedWonders = Map.of();
         Map<Identifier, TendingDefinition> loadedTending = Map.of();
         Map<Identifier, CropDefinition> loadedCrops = Map.of();
+        Map<Identifier, ExportSaleDefinition> loadedExportSales = Map.of();
         Set<Identifier> loadedModBuildings = new HashSet<>();
         boolean failed = false;
         List<ValidationIssue> collected = new ArrayList<>();
@@ -438,6 +462,10 @@ public final class ColonyDefinitions {
             loadedCrops = validateCrops(read(resources, CROPS_DIRECTORY, CropDefinition.CODEC,
                     CropDefinition::withId, "crops file", collected), loadedBlueprints, loadedModBuildings, collected,
                     ColonyDefinitions::modLoaded, ColonyDefinitions::itemExists, ColonyDefinitions::plantable);
+            // Export sales (0.24.0) after blueprints: every building a file names must be a loaded mod building.
+            loadedExportSales = validateExportSales(read(resources, EXPORT_SALES_DIRECTORY,
+                    ExportSaleDefinition.CODEC, ExportSaleDefinition::withId, "export sales file", collected),
+                    loadedBlueprints, loadedModBuildings, collected, ColonyDefinitions::modLoaded);
             loadedProfessions = validateProfessions(
                     read(resources, PROFESSION_DIRECTORY, ProfessionDefinition.CODEC,
                             ProfessionDefinition::withId, "profession", collected),
@@ -465,6 +493,7 @@ public final class ColonyDefinitions {
             loadedWonders = Map.of();
             loadedTending = Map.of();
             loadedCrops = Map.of();
+            loadedExportSales = Map.of();
             loadedModBuildings.clear();
             failed = true;
             collected.clear();
@@ -489,15 +518,18 @@ public final class ColonyDefinitions {
         tendingByBuilding = indexTending(loadedTending);
         crops = loadedCrops;
         cropsByBuilding = indexCrops(loadedCrops);
+        exportSales = loadedExportSales;
+        exportSaleByBuilding = indexExportSales(loadedExportSales);
         housingByBlock = indexHousingByBlock(loadedHousing);
         blueprintsByPriority = orderBlueprints(loadedBlueprints);
         issues = List.copyOf(collected);
         NeroColoniesCommon.LOGGER.info(
                 "[NeroColonies] Loaded {} job(s), {} research node(s), {} housing tier(s), "
                         + "{} export entr(ies), {} blueprint(s) ({} from other mods), {} profession(s), "
-                        + "{} style(s), {} wonder(s), {} tending file(s), {} crops file(s){}.",
+                        + "{} style(s), {} wonder(s), {} tending file(s), {} crops file(s), {} export sales file(s){}.",
                 jobs.size(), research.size(), housing.size(), exports.size(), blueprints.size(),
                 modBuildings.size(), professions.size(), styles.size(), wonders.size(), tending.size(), crops.size(),
+                exportSales.size(),
                 issues.isEmpty() ? "" : " with " + issues.size() + " validation issue(s)");
     }
 
@@ -1048,6 +1080,58 @@ public final class ColonyDefinitions {
         for (CropDefinition file : loaded.values()) {
             for (Identifier building : file.buildings()) {
                 out.putIfAbsent(building, file);
+            }
+        }
+        return Collections.unmodifiableMap(out);
+    }
+
+    /**
+     * Checks every export sales file against {@link ExportSaleRules} (since 0.24.0). A file belongs to a mod: one in
+     * the {@code minecraft} or {@code nerocolonies} namespace is dropped with a reason, one in an absent mod's or a
+     * plain datapack's namespace loads nothing. A file that breaks a rule is dropped with the reason. Files are
+     * checked in id order, so which of two files naming one building wins is the same on every server.
+     * Package-private for the tests.
+     */
+    static Map<Identifier, ExportSaleDefinition> validateExportSales(Map<Identifier, ExportSaleDefinition> parsed,
+            Map<Identifier, Blueprint> validBlueprints, Set<Identifier> modBuildings, List<ValidationIssue> collected,
+            java.util.function.Predicate<String> modLoaded) {
+        List<Identifier> ids = new ArrayList<>(parsed.keySet());
+        ids.sort(java.util.Comparator.comparing(Identifier::toString));
+        Map<Identifier, ExportSaleDefinition> accepted = new LinkedHashMap<>();
+        Set<Identifier> claimed = new HashSet<>();
+        for (Identifier id : ids) {
+            ExportSaleDefinition file = parsed.get(id);
+            String ns = id.getNamespace();
+            if (!ExportSaleRules.namespaceLoads(ns, modLoaded)) {
+                if (ModBuildingRules.VANILLA.equals(ns) || ModBuildingRules.OWN.equals(ns)) {
+                    warn(collected, id, "is in the " + ns + " namespace (an export sales file belongs to a mod)",
+                            true);
+                } else {
+                    NeroColoniesCommon.LOGGER.debug(
+                            "[NeroColonies] Export sales file {} is in a namespace no loaded mod has; it loads "
+                                    + "nothing.", id);
+                }
+                continue;
+            }
+            String reason = ExportSaleRules.violation(file, validBlueprints, modBuildings, claimed);
+            if (reason != null) {
+                warn(collected, id, reason, true);
+                continue;
+            }
+            for (ExportSaleDefinition.Post post : file.buildings()) {
+                claimed.add(post.building());
+            }
+            accepted.put(id, file);
+        }
+        return Collections.unmodifiableMap(accepted);
+    }
+
+    /** Selling building id to its export sales entry. */
+    static Map<Identifier, ExportSaleDefinition.Post> indexExportSales(Map<Identifier, ExportSaleDefinition> loaded) {
+        Map<Identifier, ExportSaleDefinition.Post> out = new LinkedHashMap<>();
+        for (ExportSaleDefinition file : loaded.values()) {
+            for (ExportSaleDefinition.Post post : file.buildings()) {
+                out.putIfAbsent(post.building(), post);
             }
         }
         return Collections.unmodifiableMap(out);

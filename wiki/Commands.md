@@ -110,6 +110,8 @@ One colony in full:
   shared and how many blocks that reached, or that it is empty (since 0.22.0). No positions.
 - one line per [colony crop](Colony-Crops.md) its buildings bring: the seed, how many are in colony storage
   and the smallest field level it is sown in (since 0.23.0).
+- while it has a finished [selling building](Export-Sales.md): how many export items an automatic sale
+  takes and every how many colony cycles, or that automatic selling is off on this server (since 0.24.0).
 
 The member, access and role lines are **counts**, not rosters, and that is true for operators as well — see
 [Privacy](#privacy) below.
@@ -262,7 +264,8 @@ in that colony's research lists.
 ### `colony sell <colony>`
 
 Runs the same sale the beacon's Sell button does. It refuses, without taking anything, when the
-colony has no owner to pay or when no economy mod is installed to pay with.
+colony has no owner to pay or when no economy mod is installed to pay with. A colony with a finished
+[selling building](Export-Sales.md) also makes this sale on its own, a few items at a time.
 
 ### `admin list [<dimension>]`
 
