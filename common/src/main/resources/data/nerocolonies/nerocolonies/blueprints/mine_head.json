@@ -5,6 +5,7 @@
   "priority": 4,
   "max": 1,
   "level": 1,
+  "upgrade_to": "nerocolonies:mine_head_2",
   "unlocks": ["nerocolonies:miner"],
   "capacity": {"housing": 0, "storage": 0, "jobs": 2},
   "palette": {

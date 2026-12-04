@@ -1,0 +1,12 @@
+{
+  "name": "profession.nerocolonies.porter",
+  "behaviour": "nerocolonies:porter",
+  "stations": [],
+  "priority": 32,
+  "per_building": 2,
+  "max_per_colony": 4,
+  "xp_per_level": 100,
+  "max_level": 5,
+  "work_radius": 24,
+  "outputs": []
+}

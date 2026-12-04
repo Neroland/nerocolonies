@@ -15,6 +15,7 @@ it is the same on every loader.
 | `/nerocolonies colony list` | anyone | Your colonies: id, name, dimension, morale, population |
 | `/nerocolonies colony info [<colony>]` | member | One colony in detail. With no id, the one you are standing in |
 | `/nerocolonies colony workers` | member | What each loaded Neran of the colony you stand in is working as, and why it might be idle |
+| `/nerocolonies colony repairs` | member | How many blocks of the colony you stand in wait for repair, and how many wait for materials |
 | `/nerocolonies colony rename <colony> <name>` | owner | Renames a colony |
 | `/nerocolonies colony role ally add <colony> <player>` | owner or Chief | Makes a player an Ally |
 | `/nerocolonies colony role ally remove <colony> <player>` | owner or Chief | Removes an Ally. Removing one who is a Chief takes the owner |
@@ -103,9 +104,18 @@ One colony in full:
 - its **stage**, how many **structures** it has built, how many **stuck events** its Nerans have
   reported and how many **births** it has had;
 - how many members have access and whether it still has an owner;
-- how many **Allies**, **Chiefs** and **Enemies** it has.
+- how many **Allies**, **Chiefs** and **Enemies** it has;
+- one line per standing [wonder](Wonders.md): its phase and how far its terraform overlay reaches;
+- one line per [power source](Colony-Power.md) the colony reached last cycle: its block, how much energy it
+  shared and how many blocks that reached, or that it is empty (since 1.0.0). No positions.
+- one line per [colony crop](Colony-Crops.md) its buildings bring: the seed, how many are in colony storage
+  and the smallest field level it is sown in (since 1.0.0).
+- while it has a finished [selling building](Export-Sales.md): how many export items an automatic sale
+  takes and every how many colony cycles, or that automatic selling is off on this server (since 1.0.0).
+- while it has a finished [morale building](Building-Morale.md): how many morale points its best morale
+  building adds, or that building morale is off on this server (since 1.0.0).
 
-The last two lines are **counts**, not rosters, and that is true for operators as well — see
+The member, access and role lines are **counts**, not rosters, and that is true for operators as well — see
 [Privacy](#privacy) below.
 
 Run with no id while standing inside a claim and it uses that colony (an outpost resolves to its
@@ -118,6 +128,12 @@ a labourer: builder at a site, the station's trade at a job station, forester ot
 how far it is from its workplace, its part of the day, whether its AI is asleep (no member nearby)
 and its status. Useful when a Neran seems idle: Nerans only work in the `work` part of the day, and
 only while a colony member is near.
+
+### `colony repairs`
+
+Counts for the colony you are standing in: how many damaged blocks are queued for repair and how many
+of them wait for materials in storage. Counts only, never positions. With `selfRepairEnabled` off it
+says so. See [Repairs](Repairs.md).
 
 ### `colony rename`
 
@@ -250,7 +266,8 @@ in that colony's research lists.
 ### `colony sell <colony>`
 
 Runs the same sale the beacon's Sell button does. It refuses, without taking anything, when the
-colony has no owner to pay or when no economy mod is installed to pay with.
+colony has no owner to pay or when no economy mod is installed to pay with. A colony with a finished
+[selling building](Export-Sales.md) also makes this sale on its own, a few items at a time.
 
 ### `admin list [<dimension>]`
 
@@ -265,7 +282,7 @@ The command to run after `/reload`. It re-reads the colony content if the datapa
 and reports how much of each kind loaded, then what was rejected. The report has this shape:
 
 ```text
-Colony content: 4 job(s), 8 research node(s), 3 housing tier(s), 3 export entr(ies), 51 blueprint(s).
+Colony content: 4 job(s), 8 research node(s), 3 housing tier(s), 3 export entr(ies), 60 blueprint(s).
 Professions: 12.
 Building styles: 2.
 No validation issues.

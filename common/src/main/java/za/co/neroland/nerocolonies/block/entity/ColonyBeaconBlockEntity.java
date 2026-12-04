@@ -362,6 +362,8 @@ public class ColonyBeaconBlockEntity extends AbstractMachineBlockEntity
             colonies.put(ticked);
             colony = ticked;
         }
+        // Players who switched on "Show colony needs" for this colony get a fresh list now and then.
+        za.co.neroland.nerocolonies.network.NeedsHud.push(serverLevel, colony);
 
         if (--this.refreshCountdown <= 0) {
             this.refreshCountdown = REFRESH_INTERVAL_TICKS;

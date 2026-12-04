@@ -1,11 +1,11 @@
 # Data storage
 
 Everything NeroColonies saves about a player, where it lives, how long it stays, and how to get rid
-of it. The formal statement is [`../PRIVACY.md`](../PRIVACY.md); this page is the practical version.
+of it. The formal statement is [`PRIVACY.md`](https://github.com/Neroland/nerocolonies/blob/main/PRIVACY.md); this page is the practical version.
 
 > **The short version:** two stores hold player-shaped data — a colony's owner UUID and its access
-> list in one, its Chief and Enemy lists in the other — and neither leaves the server as an id. Three
-> more stores hold items, buildings and counters and no player data. An optional access log is off by
+> list in one, its Chief and Enemy lists in the other — and neither leaves the server as an id. Six
+> more stores hold items, buildings, counters, paths, work sites and wonders and no player data. An optional access log is off by
 > default. One erase request clears the lot, and every other Nero mod with it.
 
 ## The stores
@@ -60,9 +60,11 @@ What each colony has built and is building:
 
 - a count per blueprint id;
 - every **finished building**: its blueprint, the position of its corner, which way it faces and its
-  level, and the building style it was built in. Up to 512 per colony;
+  level, the building style it was built in and, for a building whose upgrades grow, the corner and
+  size of its plot. Up to 512 per colony;
 - the **building under way**: blueprint, corner, facing, how far down the build order it has got,
-  banked fabrication credit, whether its materials were paid for and whether it is an upgrade;
+  banked fabrication credit, whether its materials were paid for, whether it is an upgrade and its
+  plot, if it has one;
 - the **queue of hand-placed plans**: blueprint, corner and facing for each. Up to 16 per colony.
 
 Enough to resume a half-built structure after a restart, to know where the colony's buildings stand,
@@ -115,7 +117,59 @@ it. The cache holds items.
 When a colony is dissolved, whatever is in its Gratitude Cache drops at the beacon along with the
 colony's storage (and, like storage, is discarded if that chunk is not loaded).
 
-### 6. The access log — optional, off by default
+### 6. The path store — `nerocolonies:paths`
+
+The colony's [path network](Paths.md), keyed by colony id:
+
+| Field | What it is |
+| --- | --- |
+| routed buildings | the corner position of each finished building whose route to the beacon is planned |
+| unreachable buildings | corners no route was found for, tried again when the colony's building count changes |
+| pending cells | ground blocks still to be laid, in route order. Up to 4096 per colony |
+| trodden cells | dirt-path blocks the colony laid, kept so they can be paved once it is Thriving. Up to 4096 per colony |
+| building count | how many buildings the colony had when the unreachable list was last cleared |
+| laid cells | path blocks the colony laid itself, kept so a Lamplighter knows which paths to light. Up to 4096 per colony |
+| lights | where the colony's Lamplighters set a light (a fence post with a lantern, or a torch), so the spacing holds and a light knocked down is set again. Up to 1024 per colony |
+
+**Nothing player-shaped.** Every position is ground inside the colony's own claim that the colony
+itself plans to change; nobody's movements are recorded. It is forgotten with the colony, and the
+retention sweep drops a record whose colony has gone.
+
+### 7. The work-site store — `nerocolonies:work_sites`
+
+The colony's [work sites](Work-Sites.md), keyed by colony id. Up to 64 per colony, each with:
+
+| Field | What it is |
+| --- | --- |
+| kind | `quarry`, `field` or `pen` |
+| building | the corner position of the building the site belongs to |
+| reserve | the ground set aside for the site: its corner and size |
+| level | the size in use, 1 to 3 |
+| dig progress | how far down the quarry's dig order the Miners are |
+| fence progress | how many fence posts and lights are done |
+| exhausted | whether the quarry is dug out at its biggest size |
+| retiring ring | for a pen that has just grown: the smallest level whose old fence is still standing |
+
+**Nothing player-shaped.** Every position is ground inside the colony's own claim that the colony
+itself works. It is forgotten with the colony, a site is dropped once its building is gone, and the
+retention sweep drops a record whose colony has gone.
+
+### 8. The wonder store — `nerocolonies:wonders`
+
+Since 1.0.0, the colony's [wonders](Wonders.md), keyed by colony id. Up to 32 per colony, each with:
+
+| Field | What it is |
+| --- | --- |
+| wonder | the wonder's id |
+| dimension and centre | where the wonder's building stands: the centre of its base |
+| phases | how many completed phases have already been announced |
+| ring | how far its terraform overlay has spread, in blocks |
+
+**Nothing player-shaped.** It is forgotten with the colony, a record is dropped (and its overlay rolled
+back) once its building or its wonder is gone, and the retention sweep drops a record whose colony has
+gone.
+
+### 9. The access log — optional, off by default
 
 When `accessLogEnabled` is switched on (it is `false` out of the box), a colony records rows of
 exactly three things:
@@ -155,8 +209,22 @@ Guardian wolves and golems carry an entity tag naming their colony id, and nothi
 
 ### Kept in memory only
 
-One thing is held per player while the server runs and is never written to disk: which building a
-member has selected with the Colony Planner. It is forgotten when they log out.
+Two things are held per player while the server runs and are never written to disk, exported or
+logged: which building a member has selected with the Colony Planner, and which colony's needs they
+asked to see on screen. Each is forgotten
+when they log out, and all of them when the server stops.
+
+Per colony, the [repair](Repairs.md) queue (positions of damaged blocks in the colony's own
+buildings, at most 512), where the repair survey has got to and when each work-site ring was last
+checked are also memory only: nothing about a player, never saved, forgotten when the colony is
+dissolved and when the server stops.
+
+Per [tended machine](Machine-Tending.md) (since 1.0.0), when an Engineer last tended it, which colony
+cycle last served it and how many items moved this cycle are memory only in the same way. So is
+[colony power](Colony-Power.md) (since 1.0.0): where each colony's power sources and consumers are and
+what each source shared last cycle. So is the list of [colony crops](Colony-Crops.md) (since 1.0.0) a
+colony's buildings bring, when a colony last made an [automatic export sale](Export-Sales.md) (since
+1.0.0), and the bonus a colony's [morale buildings](Building-Morale.md) give (since 1.0.0).
 
 ### What is *not* stored, anywhere
 
@@ -225,7 +293,7 @@ A player can appear in NeroColonies' data four ways, and all four are dealt with
 | Value | Behaviour |
 | --- | --- |
 | `transfer_to_server` (**default**) | The colony is handed to the server. It keeps running, ownerless, and operators can administer or reassign it. |
-| `dissolve` | The colony record is deleted outright, and with it, at once, its goods, its build record, its Chief and Enemy lists and its life record. |
+| `dissolve` | The colony record is deleted outright, and with it, at once, its goods, its build record, its Chief and Enemy lists, its life record, its path network, its work sites and its wonders (their terraform overlays rolled back). |
 
 **Why transfer is the default.** A colony is frequently shared. Deleting a settlement that three
 other players live in because one of them exercised a data-protection right would turn an erasure
@@ -254,7 +322,7 @@ Two mechanisms:
   then **every hour** while the server runs, it deletes access-log rows older than
   `accessLogRetentionDays` (default 7). The start-of-session pass also removes colony and outpost
   records whose beacon block is gone, and outposts whose parent colony no longer exists, and then
-  drops any build record, role lists or life record whose colony no longer exists. It never loads a
+  drops any build record, role lists, life record or path network whose colony no longer exists. It never loads a
   chunk: a colony in an unloaded chunk is left alone entirely, because an absent chunk is not
   evidence of anything.
 - **Core's retention sweep.** Core calls the shared erasure hook above for players inactive longer
@@ -315,7 +383,7 @@ Crash reporting is a separate thing entirely, contains no player data, and is op
 
 ## See also
 
-- [`../PRIVACY.md`](../PRIVACY.md) — the formal statement
+- [`PRIVACY.md`](https://github.com/Neroland/nerocolonies/blob/main/PRIVACY.md) — the formal statement
 - [Roles and defence](Roles-and-Defence.md) — what the role lists are for
 - [Colony basics](Colony-Basics.md) — the colony record in play
 - [Commands](Commands.md) — `data export`, `data erase`

@@ -107,6 +107,7 @@ public final class ColonyIntents {
                     payload.argument());
             case ColonyIntentPayload.OP_DELIVER -> deliver(level, player, colony);
             case ColonyIntentPayload.OP_SET_STYLE -> setStyle(server, player, colony, payload.argument());
+            case ColonyIntentPayload.OP_RENAME -> rename(server, player, colony, payload.argument());
             case ColonyIntentPayload.OP_SELL_EXPORTS -> sell(server, player, colony);
             case ColonyIntentPayload.OP_TOGGLE_EXPORT -> toggleExport(level, player, pos);
             default -> {
@@ -283,7 +284,30 @@ public final class ColonyIntents {
         return false;
     }
 
-    /** Shares the Gratitude Cache with Allies, or stops. Owner (or operator) only. */
+    /**
+     * Renames the colony. Owner (or operator) only, the same rule as
+     * {@code /nerocolonies colony rename}; the name is cleaned the same way and never logged. A name
+     * that cleans down to nothing is ignored rather than turned into the default.
+     */
+    private static void rename(MinecraftServer server, ServerPlayer player, Colony colony, String argument) {
+        ColonyPermissions.Role actor = ColonyPermissions.effectiveRole(player, colony);
+        if (!ColonyPermissions.allows(actor, ColonyPermissions.Action.OWNER_SETTINGS, false)) {
+            tell(player, ColonyMembership.Result.NOT_ALLOWED);
+            return;
+        }
+        if (argument == null || argument.isBlank()) {
+            return;
+        }
+        String name = Colony.sanitiseName(argument);
+        if (name.isBlank() || name.equals(colony.name())) {
+            return;
+        }
+        ColonyState.get(server).put(colony.withName(name));
+        ColonySync.refresh(server, colony.colonyId());
+        NeedsHud.refresh(server, colony.colonyId());
+        player.sendSystemMessage(Component.translatable("command.nerocolonies.rename.done", name));
+    }
+
     private static void setStyle(MinecraftServer server, ServerPlayer player, Colony colony, String argument) {
         Identifier style = Identifier.tryParse(argument == null ? "" : argument.trim());
         if (style == null) {
@@ -296,6 +320,7 @@ public final class ColonyIntents {
         }
     }
 
+    /** Shares the Gratitude Cache with Allies, or stops. Owner (or operator) only. */
     private static void cacheShare(MinecraftServer server, ServerPlayer player, Colony colony,
             String argument) {
         boolean shared;

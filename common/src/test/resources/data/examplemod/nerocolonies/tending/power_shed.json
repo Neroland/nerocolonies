@@ -1,0 +1,6 @@
+{
+  "buildings": [ "examplemod:power_shed" ],
+  "machines": [
+    { "block": "examplemod:battery", "power": { "share": 4000 } }
+  ]
+}

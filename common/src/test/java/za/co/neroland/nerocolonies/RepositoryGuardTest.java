@@ -99,7 +99,8 @@ class RepositoryGuardTest {
             }
         }
         assertTrue(offenders.isEmpty(), "Nerospace imported outside compat/nerospace: " + offenders);
-        assertEquals(2, inBridge, "the bridge and the claim policy are the Nerospace-typed classes");
+        assertEquals(3, inBridge,
+                "the bridge, the claim policy and the wonder overlay are the Nerospace-typed classes");
     }
 
     @Test

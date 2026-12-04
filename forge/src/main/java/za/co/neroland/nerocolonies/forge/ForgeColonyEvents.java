@@ -12,7 +12,6 @@ import net.minecraftforge.event.server.ServerStartedEvent;
 import net.minecraftforge.event.server.ServerStoppedEvent;
 
 import za.co.neroland.nerocolonies.colony.ColonyDefence;
-import za.co.neroland.nerocolonies.colony.ColonyPlanner;
 import za.co.neroland.nerocolonies.command.NeroColoniesCommands;
 import za.co.neroland.nerocolonies.lifecycle.ServerStateReset;
 
@@ -47,7 +46,7 @@ public final class ForgeColonyEvents {
         LivingDeathEvent.BUS.addListener(death);
         // The planner's in-memory selection does not outlive the session.
         PlayerEvent.PlayerLoggedOutEvent.BUS.addListener(event ->
-                ColonyPlanner.forget(event.getEntity().getUUID()));
+                ServerStateReset.playerLeft(event.getEntity().getUUID()));
     }
     //?} else {
     /*public static void register() {
@@ -60,7 +59,7 @@ public final class ForgeColonyEvents {
                 ColonyDefence.onLivingDeath(event.getEntity(), event.getSource());
         MinecraftForge.EVENT_BUS.addListener(death);
         MinecraftForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedOutEvent event) ->
-                ColonyPlanner.forget(event.getEntity().getUUID()));
+                ServerStateReset.playerLeft(event.getEntity().getUUID()));
     }
     *///?}
 }

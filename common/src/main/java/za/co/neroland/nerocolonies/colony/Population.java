@@ -108,6 +108,7 @@ public final class Population {
             // arrival first, founders only once everyone else has gone.
             present.sort(DEPARTURE_ORDER);
             for (int i = present.size() - 1; i >= target; i--) {
+                present.get(i).returnInventoryToStorage(); // its tool and any goods it carried stay
                 present.get(i).discard();
             }
             present = new ArrayList<>(present.subList(0, Math.max(0, target)));

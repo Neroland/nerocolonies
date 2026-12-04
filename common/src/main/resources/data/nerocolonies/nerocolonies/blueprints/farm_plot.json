@@ -5,6 +5,7 @@
   "priority": 20,
   "max": 2,
   "level": 1,
+  "upgrade_to": "nerocolonies:farm_plot_2",
   "unlocks": ["nerocolonies:farmer"],
   "capacity": {"housing": 0, "storage": 0, "jobs": 2},
   "palette": {

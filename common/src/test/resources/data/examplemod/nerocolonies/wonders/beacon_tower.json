@@ -1,0 +1,12 @@
+{
+  "phases": [ "examplemod:beacon_tower_1", "examplemod:beacon_tower_2" ],
+  "min_stage": "thriving",
+  "colony_types": [ "lunar_outpost" ],
+  "effect": {
+    "type": "terraform",
+    "phases": [
+      { "radius": 8, "oxygen_relief": 0.5 },
+      { "radius": 24, "oxygen_relief": 1.0, "stage": 3 }
+    ]
+  }
+}

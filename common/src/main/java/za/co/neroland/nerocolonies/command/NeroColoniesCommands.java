@@ -173,6 +173,9 @@ public final class NeroColoniesCommands {
                         .then(Commands.literal("workers")
                                 .executes(ctx -> runSafely(ctx.getSource(), "colony workers",
                                         () -> workers(ctx.getSource()))))
+                        .then(Commands.literal("repairs")
+                                .executes(ctx -> runSafely(ctx.getSource(), "colony repairs",
+                                        () -> repairs(ctx.getSource()))))
                         .then(Commands.literal("info")
                                 .executes(ctx -> runSafely(ctx.getSource(), "colony info",
                                         () -> info(ctx.getSource(), null)))
@@ -493,6 +496,28 @@ public final class NeroColoniesCommands {
         return nerans.size();
     }
 
+    /** {@code /nerocolonies colony repairs}: how many cells await repair here, and how many wait for materials. */
+    private static int repairs(CommandSourceStack source) {
+        Colony colony = colonyHere(source);
+        if (colony == null) {
+            source.sendFailure(Component.translatable("command.nerocolonies.colony.none_here"));
+            return 0;
+        }
+        if (!mayView(source, colony)) {
+            source.sendFailure(Component.translatable("command.nerocolonies.colony.no_access"));
+            return 0;
+        }
+        if (!za.co.neroland.nerocolonies.config.NeroColoniesConfig.SELF_REPAIR_ENABLED.get()) {
+            source.sendSuccess(() -> Component.translatable("command.nerocolonies.repairs.off"), false);
+            return 0;
+        }
+        za.co.neroland.nerocolonies.colony.ColonyRepairs.Counts counts =
+                za.co.neroland.nerocolonies.colony.ColonyRepairs.counts(colony.colonyId());
+        source.sendSuccess(() -> Component.translatable("command.nerocolonies.repairs.summary",
+                counts.queued(), counts.waiting()), false);
+        return counts.queued();
+    }
+
     private static int info(CommandSourceStack source, @Nullable String rawId) {
         MinecraftServer server = source.getServer();
         if (server == null) {
@@ -536,6 +561,38 @@ public final class NeroColoniesCommands {
         source.sendSuccess(() -> Component.literal(
                 "  §7life support§r " + LifeSupport.stateOf(colony)
                         + " §7generators§r " + LifeSupport.generatorCount(id)), false);
+        // Colony power (1.0.0): one line per power source, by block name; never a position.
+        for (za.co.neroland.nerocolonies.colony.ColonyPower.Report power
+                : za.co.neroland.nerocolonies.colony.ColonyPower.lastCycle(id)) {
+            Component block = Component.translatable("block." + power.block().getNamespace() + "."
+                    + power.block().getPath().replace('/', '.'));
+            source.sendSuccess(() -> Component.translatable(power.empty()
+                    ? "command.nerocolonies.info.power_empty" : "command.nerocolonies.info.power",
+                    block, power.shared(), power.consumers()), false);
+        }
+        // Colony crops (1.0.0): one line per resource crop its buildings bring, with the seeds in storage.
+        ServerLevel cropLevel = server.getLevel(colony.dimension());
+        // Building morale (1.0.0): one line while a finished morale building lifts the morale target.
+        if (cropLevel != null) {
+            int bestMorale = za.co.neroland.nerocolonies.colony.ColonyMoraleBonus.best(cropLevel, colony);
+            if (bestMorale > 0) {
+                int applied = za.co.neroland.nerocolonies.colony.ColonyMoraleBonus.bonus(cropLevel, colony);
+                source.sendSuccess(() -> applied > 0
+                        ? Component.translatable("command.nerocolonies.info.morale_bonus", applied)
+                        : Component.translatable("command.nerocolonies.info.morale_bonus_off", bestMorale), false);
+            }
+        }
+        if (cropLevel != null) {
+            for (za.co.neroland.nerocolonies.colony.ColonyCrops.Active crop
+                    : za.co.neroland.nerocolonies.colony.ColonyCrops.activeFor(cropLevel, colony)) {
+                Component seed = Component.translatable("item." + crop.seedId().getNamespace() + "."
+                        + crop.seedId().getPath().replace('/', '.'));
+                int stored = za.co.neroland.nerocolonies.colony.ColonyStorage.count(server, id, crop.target(1));
+                int minField = crop.rule().minFieldLevel();
+                source.sendSuccess(() -> Component.translatable("command.nerocolonies.info.crops",
+                        seed, stored, minField), false);
+            }
+        }
         source.sendSuccess(() -> Component.literal(
                 "  §7job slots§r " + JobBoard.activeCount(id) + " / " + ResearchEffects.jobSlots(colony)
                         + " §7stations§r " + JobBoard.stationCount(id)
@@ -545,6 +602,18 @@ public final class NeroColoniesCommands {
                         + ExportBuffer.usableSlots()
                         + " §7worth§r " + ExportBuffer.previewValue(server, colony)
                         + " §7outposts§r " + colony.outpostIds().size()), false);
+        // Export sales (1.0.0): one line while a finished selling building sells the buffer on its own.
+        if (cropLevel != null) {
+            int perSale = za.co.neroland.nerocolonies.colony.ExportAutoSale.itemsPerSale(cropLevel, colony);
+            if (perSale > 0) {
+                int every = Math.max(1,
+                        za.co.neroland.nerocolonies.config.NeroColoniesConfig.EXPORT_AUTO_SALE_INTERVAL_CYCLES.get());
+                boolean on = za.co.neroland.nerocolonies.colony.ExportAutoSale.enabled(server, colony);
+                source.sendSuccess(() -> Component.translatable(on
+                        ? "command.nerocolonies.info.auto_sale" : "command.nerocolonies.info.auto_sale_off",
+                        perSale, every), false);
+            }
+        }
         ColonyStage stage = ColonyProgress.stage(server, colony);
         ColonyLife.Life life = ColonyLife.get(server).life(id);
         int structures = Construction.structuresBuilt(server, id);
@@ -562,6 +631,18 @@ public final class NeroColoniesCommands {
         source.sendSuccess(() -> Component.literal(
                 "  §7allies§r " + roles[0] + " §7chiefs§r " + roles[1] + " §7enemies§r " + roles[2]),
                 false);
+        // Wonders (1.0.0): the phase standing and how far its terraform overlay has spread.
+        for (za.co.neroland.nerocolonies.colony.Wonders.Standing wonder
+                : za.co.neroland.nerocolonies.colony.Wonders.standing(
+                        za.co.neroland.nerocolonies.colony.ColonyConstruction.get(server).peek(id),
+                        ColonyDefinitions.wondersForServer(server), ColonyDefinitions.blueprintsForServer(server))) {
+            za.co.neroland.nerocolonies.colony.ColonyWonders.Progress progress =
+                    za.co.neroland.nerocolonies.colony.ColonyWonders.get(server).find(id, wonder.wonder().id());
+            int ring = progress == null ? 0 : progress.ring();
+            source.sendSuccess(() -> Component.translatable("command.nerocolonies.info.wonder",
+                    Component.translatable(wonder.wonder().nameKey()), wonder.completed(),
+                    wonder.wonder().phaseCount(), ring), false);
+        }
         return Command.SINGLE_SUCCESS;
     }
 

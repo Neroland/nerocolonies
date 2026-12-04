@@ -1,0 +1,7 @@
+{
+  "stage": "settled",
+  "upgrade_to": "nerocolonies:neran_cottage_2",
+  "palette": { "#": "examplemod:relay_core" },
+  "layers": [ [ "###" ] ],
+  "materials": [ { "item": "examplemod:relay_core", "count": 3 } ]
+}

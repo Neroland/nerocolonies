@@ -69,6 +69,14 @@ public final class ServerStateReset {
         JobBoard.reset();
         Population.clearCaches();
         za.co.neroland.nerocolonies.colony.ColonyBuildings.clearCaches();
+        za.co.neroland.nerocolonies.colony.WorkSiteWork.clearCaches();
+        za.co.neroland.nerocolonies.colony.ColonyRepairs.clearCaches();
+        za.co.neroland.nerocolonies.colony.ColonyOrphans.clearCaches();
+        za.co.neroland.nerocolonies.colony.MachineTending.clearCaches();
+        za.co.neroland.nerocolonies.colony.ColonyPower.clearCaches();
+        za.co.neroland.nerocolonies.colony.ColonyCrops.clearCaches();
+        za.co.neroland.nerocolonies.colony.ExportAutoSale.clearCaches();
+        za.co.neroland.nerocolonies.colony.ColonyMoraleBonus.clearCaches();
         za.co.neroland.nerocolonies.colony.ColonyDefence.reset();
         za.co.neroland.nerocolonies.colony.ColonyPlanner.reset();
         za.co.neroland.nerocolonies.colony.GratitudeCache.reset();
@@ -76,6 +84,16 @@ public final class ServerStateReset {
         ColonySync.forgetServer();
         ColonyDefinitions.forgetServer();
         ColonyLinkEvents.reset();
+        za.co.neroland.nerocolonies.network.NeedsHud.clear();
         currentServer = null;
+    }
+
+    /**
+     * Drops what is held in memory for one player who has left the server: the Colony Planner's
+     * selection and the needs overlay they had on. Loaders call it from their disconnect event.
+     */
+    public static void playerLeft(java.util.UUID player) {
+        za.co.neroland.nerocolonies.colony.ColonyPlanner.forget(player);
+        za.co.neroland.nerocolonies.network.NeedsHud.forget(player);
     }
 }

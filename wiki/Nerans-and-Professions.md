@@ -1,7 +1,7 @@
 # Nerans and professions
 
 The people of a colony are called **Nerans**. This page covers who they are, how they spend a day,
-what the symbols over their heads mean, and the twelve trades a colony hands out.
+what the symbols over their heads mean, and the nineteen trades a colony hands out.
 
 In commands and datapacks the entity id is still `nerocolonies:colonist`, and a few configuration
 keys keep the old word (`colonistsPerColony`, `founderColonistCount`). Everywhere else they are
@@ -58,7 +58,10 @@ you are within 12 blocks.
 | --- | --- | --- |
 | `⚒` | Working | At its workplace, working, with its trade's tool |
 | `❓` | No tool | At its workplace but without its trade's tool. It gathers at half the rate until the colony can give it one |
-| `⇄` | Hauling | Carrying goods: food to the beacon, or a tool to a Neran who lacks one |
+| `⇄` | Hauling | Carrying goods: food to the beacon, a tool to a Neran who lacks one, or what it gathered to a Storage Crate or Colony Depot |
+| `⇉` | Herding | A Beastkeeper driving an animal into its pen |
+| `≈` | Fishing | A Fisher at the water, waiting for a bite |
+| `✚` | Repairing | A Builder or Mason putting back a damaged block of a colony building (see [Repairs](Repairs.md)) |
 | `⚔` | Guarding | A Guard on patrol or in a fight |
 | `☺` | Social | Heading for the gathering place |
 | `♨` | Hungry | Heading for its meal while the colony's food stock is empty |
@@ -126,7 +129,7 @@ a member is near. Setting `aiActiveRadius` to `0` makes every Neran quiet all th
 
 ## Trades
 
-A colony has twelve trades. A trade is opened by buildings: each finished building opens a number of
+A colony has nineteen trades. A trade is opened by buildings: each finished building opens a number of
 places in every trade it unlocks, up to the trade's maximum for one colony.
 
 | Trade | Opened by | Tool | Gathers each cycle | Places per building | Colony maximum |
@@ -134,15 +137,22 @@ places in every trade it unlocks, up to the trade's maximum for one colony.
 | Farmer | Homestead Farm, Farm Plot, Greenhouse, Windmill, Crystal Biodome, Hydroponic Spire | `minecraft:iron_hoe` | `minecraft:wheat`, `minecraft:potato`, `minecraft:carrot`, `minecraft:wheat_seeds` (50% chance) | 2 | 8 |
 | Forester | Lumber Yard | `minecraft:iron_axe` | `minecraft:oak_log`, `minecraft:stick` (40% chance) | 2 | 8 |
 | Miner | Mine Head, Quarry Terrace | `minecraft:iron_pickaxe` | 2 × `minecraft:cobblestone`, `minecraft:coal`, `minecraft:raw_iron` (30% chance) | 2 | 8 |
+| Fisher | Fishing Hut | `minecraft:fishing_rod` | `minecraft:cod` (30% chance) | 2 | 6 |
 | Builder | Founder's Lodge, Workshop Hall | `minecraft:iron_shovel` | — | 2 | 8 |
 | Cook | Canteen | — | — | 2 | 8 |
+| Miller | Mill | — | `minecraft:bread` (15% chance) | 2 | 4 |
 | Hauler | Hauler's Depot | — | — | 2 | 8 |
+| Porter | Hauler's Depot | — | — | 2 | 4 |
+| Mason | Mason's Yard | — | 2 × `minecraft:stone_bricks` (20% chance) | 2 | 4 |
 | Toolsmith | Toolsmith's Forge | — | — | 2 | 8 |
 | Guard | Watch Post, Barracks, Watchtower, Watchtower II, Watchtower III, Colony Citadel | `minecraft:iron_sword` | — | 3 | 8 |
 | Beastkeeper | Kennel, Golem Forge | — | `minecraft:bone` (5% chance) | 2 | 8 |
+| Rancher | Kennel | `minecraft:shears` | `minecraft:white_wool` (15% chance) | 1 | 4 |
 | Researcher | Research Cabin, Observatory, Grand Archive | `minecraft:book` | `minecraft:redstone`, `minecraft:glass` (10% chance) | 2 | 8 |
 | Quartermaster | Gratitude Cache Pavilion | — | — | 1 | 2 |
+| Lamplighter | Planning Hall | — | `minecraft:torch` (5% chance) | 1 | 2 |
 | Medic | Med Bay | — | — | 2 | 8 |
+| Engineer | A [mod building](Mod-Buildings.md) whose machines are [tended](Machine-Tending.md) (since 1.0.0) | — | — | 1 | 4 |
 
 The table is in the order places are filled. Every colony cycle:
 
@@ -180,7 +190,8 @@ tradesperson without the tool is given one from colony storage if there is one, 
 a Toolsmith, has one made from storage.
 
 A tool a Toolsmith makes costs its real recipe: an iron hoe or sword two iron ingots, an axe or
-pickaxe three, a shovel one, each with its sticks; a book three paper and a leather. A trade tool
+pickaxe three, a shovel one, each with its sticks; a book three paper and a leather; a fishing rod three sticks and two string;
+shears two iron ingots. A trade tool
 added by a datapack that is not one of these costs one iron ingot.
 
 A Neran with its tool holds it in its hand. One without shows `❓` at work and gathers at half the
@@ -240,41 +251,87 @@ full), and every block it changes follows the colony's land rules:
   furnaces, machines);
 - never into a cell where somebody is standing;
 - fields and quarries are never laid out on or beside the colony's own buildings or the building
-  site.
+  site; at a building, they are that building's [work site](Work-Sites.md).
 
 | Trade | What it does |
 | --- | --- |
-| Farmer | Harvests ripe crops and replants them, around its workplace (the farm buildings' farmland) and in its own field. Lays out a 9 × 9 field on flat grass or dirt near the workplace, puts a water source in the middle if there is no water in it, tills it to farmland and sows it from the colony's wheat seeds, carrots, potatoes and beetroot seeds. With no seed in storage it cuts wild grass for some. Every few strokes it breeds livestock near its workplace, like a Beastkeeper |
+| Farmer | Harvests ripe crops and replants them, around its workplace (the farm buildings' farmland) and in its building's field. Lays out the field (9 × 9, growing to 11 × 11 and 13 × 13 as the building is upgraded) on flat grass or dirt near the building, puts a water source in the middle if there is no water in it, tills it to farmland and sows it from the colony's wheat seeds, carrots, potatoes and beetroot seeds. With no seed in storage it cuts wild grass for some. Since 1.0.0 it also sows, harvests and replants [colony crops](Colony-Crops.md) in the field's outer ring when the colony has a building that teaches them. Every few strokes it breeds livestock: in the colony's animal pen when there is one within 48 blocks, otherwise near its workplace, like a Beastkeeper |
 | Forester | Walks to the nearest tree in the claim (up to 20 blocks from its workplace), fells the whole tree one log at a time, replants a sapling of the same kind from storage where the trunk stood, and gathers the saplings, sticks and apples the leaves drop |
-| Miner | Digs a 5 × 5 quarry beside its workplace (from two blocks out), a layer at a time, up to 16 blocks deep. The rim is left as a spiral stair so it can walk down and back out |
-| Builder | Stands at the building site and works the block being laid next. Builders near the site speed the build (see below) |
+| Miner | Digs its building's quarry beside the building, a layer at a time, up to 16 blocks deep: 5 × 5, growing to 7 × 7 and 9 × 9 as the building is upgraded. The rim is left as a spiral stair so it can walk down and back out |
+| Builder | Stands at the building site and works the block being laid next. Builders near the site speed the build (see below). With nothing under construction it first [repairs](Repairs.md) damaged blocks of the colony's buildings, then lays the colony's [paths](Paths.md), one block per stroke |
 | Hauler | Carries food from colony storage to the beacon's food supply slots when the colony's rations are short, and takes stored tools to Nerans who lack them |
 | Cook | Cooks raw meat, fish, potatoes and kelp from colony storage, and bakes bread from three wheat. With nothing to cook it carries food to the beacon like a Hauler |
 | Toolsmith | Makes the trade tool a Neran lacks at its forge, from colony storage, and hands it over |
 | Researcher | Works at the colony's research station (or its own building) and prepares the next research: for research the colony could take next but cannot yet pay for, it turns what storage holds into what the cost is missing |
 | Quartermaster | Walks between the colony's crates and depots, the beacon and the Gratitude Cache pavilion, merging part stacks and closing gaps in colony storage so its goods take fewer slots |
 | Guard | Walks between the colony's guard posts, and fights |
-| Beastkeeper | Heals the colony's wounded guardian wolves and golems, and breeds the colony's livestock: two grown animals of a kind in the claim are fed their breeding food from colony storage, up to 12 head of a kind within 16 blocks. Tamed animals and guardians are left alone |
+| Beastkeeper | Heals the colony's wounded guardian wolves and golems. Then it keeps its building's [animal pen](Work-Sites.md#animal-pens): fences it with a closed gate, herds cows, sheep, pigs and chickens from the claim into it one at a time, breeds them up to the pen's cap (6, 10 or 14 of a kind by level), culls one grown animal of a kind that is over the cap, and gathers what lies in the pen. Without a pen it breeds the colony's livestock where it stands: two grown animals of a kind in the claim are fed their breeding food from colony storage, up to 12 head of a kind within 16 blocks. Tame or owned animals, guardians, animals on a lead, named animals and ridden animals are left alone; an untamed, ownerless tamable animal of a kind in `nerocolonies:penned` is kept like any other |
 | Medic | Heals the nearest wounded Neran of its own colony |
+| Fisher | Looks for a shore cell it can stand on beside open water near its hut: at least three connected source water cells with air above, inside the claim. It stands there (status `≈` Fishing) and lands one fish every 20 to 40 seconds: cod (60%), salmon (25%), pufferfish (13%) or tropical fish (2%). The catch is carried on foot. It changes no block; with no water in reach it stands its post and looks again now and then |
+| Rancher | Works its Kennel's [animal pen](Work-Sites.md#animal-pens) from outside the fence: picks up items lying in the pen, shears a sheep that has wool, and milks one cow per round when an empty bucket is in colony storage (the bucket is taken, a milk bucket stored). Babies, named, tame or owned, leashed and ridden animals are left alone. It never fences or sites a pen: that is the Beastkeeper's |
+| Miller | At its Mill, turns wheat into bread (three to a loaf), bones into bone meal and sugar cane into sugar, one batch at a time. It always leaves 16 wheat, 4 bones and 8 sugar cane in storage, and stops making a product at 64 |
+| Mason | At its Mason's Yard, first makes the colony style's paving block when it can be made from something the colony gathers (sandstone from sand, smooth stone, bricks or stone), then cobblestone into stone bricks, stone into smooth stone and four clay balls into bricks. It always leaves 64 cobblestone in storage for building and paving, and makes no more than 128 of a product. With nothing to make it [repairs](Repairs.md) damaged blocks of the colony's buildings |
+| Lamplighter | Walks the [paths](Paths.md#lighting) the colony has laid and sets a light beside roughly every eighth cell, from colony storage: a fence post with a lantern when storage holds both, otherwise a torch |
+| Engineer | Keeps the colony's [tended machines](Machine-Tending.md) running, one machine at a time: takes the inputs and fuel a machine is short of from colony storage (never below a line's reserve), walks them over, puts them in through the machine's faces, takes out what the machine made and walks that to a Storage Crate or Colony Depot. It only moves items and never changes a machine. Without an Engineer, or while it is not working, the colony cycle moves the same items directly |
+| Porter | Picks up loose items lying in the claim near its depot (at least five seconds old, not in an animal pen, and not within four blocks of a player), and takes over the load of a Miner, Farmer or Forester carrying 16 or more items so they can keep working. It never takes their tool. Both count as productive work |
 
 Details that matter:
 
 - **Fields.** A field is taken only where at least 60% of its cells are grass, dirt or farmland with
   nothing but air or plants above them. The water goes in only where it cannot spill: solid ground
-  below and on all four sides. A Farmer keeps 16 carrots and 16 potatoes back from the Cook and the
-  Hauler as seed.
+  below and on all four sides. A field has one water source, in the middle, at every size, so on the
+  wider fields the outer rows are not kept moist by it. A Farmer keeps 16 carrots and 16 potatoes back
+  from the Cook and the Hauler as seed.
 - **Trees.** A tree is at most 64 connected logs standing on dirt with natural leaves on it. Logs with
   only player-placed leaves, or a mass of more than 64 logs, are someone's build and are left alone,
   as are logs inside the colony's own buildings or the building site. Keep log builds of your own out
   of the claim, give them placed leaves, or add their blocks to `nerocolonies:protected`.
-- **Quarries.** A quarry is sited 5 to 16 blocks from the Miner's workplace, where at least 60% of its
-  top layer is quarryable. A Miner breaks only blocks in the `nerocolonies:quarryable` tag (stone,
-  deepslate, netherrack and the like, ores, dirt, sand, gravel, clay; a datapack can change it) and
-  never a block with water or lava in or beside it. A finished quarry is left as it is, and the Miner
-  starts another. A quarry is an open pit: mind the edge.
+- **Quarries.** A quarry is sited near its building, where at least 60% of its top layer is quarryable.
+  A Miner breaks only blocks in the `nerocolonies:quarryable` tag (stone, deepslate, netherrack and the
+  like, ores, dirt, sand, gravel, clay; a datapack can change it) and never a block with water or lava
+  in or beside it. A quarry dug out at its biggest size is left as it is and marked exhausted: its
+  Miners stand their post and the colony's fallback production carries on. A quarry is an open pit:
+  mind the edge (its Miners fence it when they have the fences).
+- **Work sites.** A building's quarry or field is saved and shared by everyone who works there, and
+  its workers fence and light it when they have nothing else to do. See [Work sites](Work-Sites.md).
+  With `workSitesEnabled` off, or at a workplace that is not inside a building, each Miner and Farmer
+  keeps a pit or field of its own for the session instead, and a Miner whose pit is finished starts
+  another.
 - **Carrying.** A Hauler or Cook takes goods out of colony storage exactly as they are and puts them
   into the beacon's supply slots or the other Neran's inventory. Anything it cannot deliver goes back
   to colony storage; nothing is lost and nothing is copied.
+- **Goods on foot.** See [below](#goods-on-foot).
+- **Workshops.** The Miller and the Mason take a batch's inputs out of storage only when the product
+  is known to fit, so nothing is lost if storage is full.
+
+### Goods on foot
+
+When the colony has a Storage Crate or Colony Depot in the dimension, a Miner, Farmer or Forester does
+not send what it gathers straight to storage. The stone and ore it digs, the crops it harvests, the
+grass it cuts and the logs it fells go into its nine-slot carry inventory, and it walks the load to the
+nearest crate or depot (status `⇄` Hauling) and hands it in there:
+
+- when its inventory has no free slot for the next drop;
+- when it carries 32 items or more; or
+- when it has nothing else to do in its round.
+
+A Farmer replants a harvested crop from the seed in its pocket before taking any from storage. The rest
+is unchanged: the goods end up in the same colony storage, the work still counts as productive work, and
+the colony's fallback production is untouched.
+
+Nothing is ever lost on the way. A drop that does not fit the inventory goes straight into storage. A
+walk that takes more than two minutes or gets nowhere is given up, and the load goes straight into
+storage where the Neran stands; so does a load whose colony has no box in the dimension, and so does
+whatever a Neran carries when its working day ends. A Neran's own tool is never handed in. A Neran that
+dies, changes trade or leaves for lost housing returns everything it carries to colony storage; a Neran
+whose colony is dissolved drops what it carried on the ground. With `carryGoodsOnFoot` off, or with no
+crate or depot standing, every drop goes straight to storage as it did before.
+
+A Fisher, a Rancher and a Porter carry their goods the same way. A Porter also takes loads over: when a
+Miner, Farmer or Forester carries 16 items or more and is not already walking them in, a Porter walks to
+it and the stacks move into the Porter's inventory exactly (what does not fit stays with the gatherer).
+With `porterEnabled` off the Porter stands its post.
+
 - **Researchers prepare, they do not choose.** They refine sand to glass, raw iron, copper and gold to
   ingots, sugar cane to paper, paper and leather to books, cobblestone to stone, stone to smooth stone
   and oak logs to charcoal, one batch at a time and only while the next research is short of it.
@@ -295,7 +352,7 @@ Some trades do more than gather.
 
 | Trade | What it does on the colony cycle |
 | --- | --- |
-| **Builder** | Every Builder is sent to the building site. Each one standing within 8 blocks of the site's access spot adds 50% to the build speed, up to four of them. With no Builders, one idle adult stands at the site instead and adds nothing |
+| **Builder** | Every Builder is sent to the building site. Each one standing within 8 blocks of the site's access spot adds 50% to the build speed, up to four of them. With no Builders, one idle adult stands at the site instead and adds nothing. Between buildings, Builders lay the colony's [paths](Paths.md); in a cycle when none of them laid a path block, the colony lays a few itself (`pathCellsPerCycle`) |
 | **Hauler** | While at work, carries tools over by hand instead of the colony issuing them. Construction materials are still paid from colony storage directly |
 | **Toolsmith** | Lets the colony make a missing tool from the tool's cost when no Toolsmith is at work |
 | **Cook** | In the daytime, each Cook takes one item of colony food from colony storage and adds 3 rations to the food stock |

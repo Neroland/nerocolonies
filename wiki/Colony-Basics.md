@@ -102,6 +102,12 @@ The colony's people are **Nerans**. Each one belongs to one colony, has a home a
 has buildings that open trades — a trade, a workplace and a tool. They keep a daily round of work, a
 midday meal, an evening together and a night at home, open and close doors, and may carry a name.
 
+Nerans open wooden doors themselves. They also walk through doors from other mods that open for them on their own:
+a mod lists such a door in the block tag `nerocolonies:neran_doors` (shipped empty; NeroSecurity adds its Security
+and Blast Doors), and Nerans then plan their paths through it and wait at it until it opens. NeroColonies also adds
+its Nerans to NeroSecurity's `nerosecurity:door_residents` entity type tag, so a NeroSecurity door opens for them
+inside the colony's claim. Other mods can add their doors to the tag, and a data pack can add or remove entries.
+
 A Neran carries **nothing player-shaped at all**. It does not know who owns its colony.
 
 Most Nerans never fight. **Guards** do: they attack hostile mobs, and players the colony has marked
@@ -194,8 +200,9 @@ A server-wide ceiling, `maxLoadedColonists` (default 300), bounds the total acro
 
 New arrivals appear within six blocks of the beacon on solid, dry ground that is not inside the
 structure being built, preferring a spot that can walk to the beacon; if there is nowhere to stand,
-the colony simply tries again next cycle. New colonies are named `Colony N`; rename yours with
-`/nerocolonies colony rename`.
+the colony simply tries again next cycle. New colonies are named `Colony N`. The owner renames
+one with the **Rename** button beside the stage at the top of the beacon screen (type the new name,
+then press **Save** or Enter; Esc cancels), or with `/nerocolonies colony rename`.
 
 The beacon's People tab says why nobody is arriving when nobody is. The lines it can show are listed
 on [Progression](Progression.md#people-tab-why-nobody-is-arriving).
@@ -212,6 +219,7 @@ target = moraleBase
        - moraleWeightCrowding     * overcrowding    (0..1)
        - moraleWeightHazard       * planet hazard   (0 or 1)
        + research morale bonuses
+       + building morale bonus    (the best finished morale building's bonus, capped)
 ```
 
 The result is clamped to 0–100. **Every weight is a configuration key**, so a server can make morale
@@ -221,7 +229,9 @@ The food term measures the store against eight cycles of reserve: below that it 
 proportionally, above it there is no further bonus, so hoarding is not a morale strategy. The
 overcrowding term is how far past its housing the colony is packed. The hazard term is the only one
 that can be inert — it is non-zero only when a planet mod reports a hazardous dimension, and is
-exactly zero on Earth and everywhere else.
+exactly zero on Earth and everywhere else. The building term (since 1.0.0) comes from a
+[morale building](Building-Morale.md) another mod adds: only the best one counts, never a sum, cut to
+`moraleBuildingBonusCap`.
 
 Morale then moves toward that target by at most `moraleChangeRate` (default 2.0) points per colony
 cycle and is **never snapped**. One bad cycle cannot collapse a colony, and one repair cannot

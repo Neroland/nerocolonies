@@ -21,9 +21,9 @@ Minecraft 1.20.5 on NeoForge requires loader 20.5.21-beta.
 - **Five stages** — Founding, Settled, Growing, Thriving and Metropolis. A Founding colony builds
   its four **Starter Works** (a lodge, a farm, a lumber yard and a mine head) only from materials
   you deliver. After that it builds, gathers and grows by itself, slowly at first and then faster.
-- **Nerans** — the colony's people. Each takes one of twelve data-driven **trades** (Farmer,
-  Forester, Miner, Builder, Hauler, Cook, Toolsmith, Guard, Beastkeeper, Researcher, Quartermaster,
-  Medic), earns experience in it, carries its tool and keeps a daily schedule of work, a meal, an
+- **Nerans** — the colony's people. Each takes one of nineteen data-driven **trades** (Farmer,
+  Forester, Miner, Fisher, Builder, Hauler, Porter, Cook, Miller, Mason, Toolsmith, Guard, Beastkeeper,
+  Rancher, Researcher, Quartermaster, Lamplighter, Medic, Engineer), earns experience in it, carries its tool and keeps a daily schedule of work, a meal, an
   evening at the plaza and sleep. They are **never removed as a punishment**.
 - **The needs list** — the colony says what it is short of (building materials, food, tools) and
   how long it would take to gather alone. Hand items over at a **Needs Board** to speed it up, or
@@ -32,12 +32,13 @@ Minecraft 1.20.5 on NeoForge requires loader 20.5.21-beta.
   arrivals gated on food and life support, and from the Growing stage **children** born when there
   is food, a free bed and good morale; from then on newcomers arrive less often, so the colony
   grows mostly from within. Two **founders** arrive with the beacon so the loop can start.
-- **Construction** — the colony builds itself from **51 blueprints**, from cottages and a granary
+- **Construction** — the colony builds itself from **57 blueprints**, from cottages and a granary
   to a citadel, an observatory and an arcology tower. It picks a structure, finds a site inside its
   own claim, clears the natural blocks in the way into colony storage, turns the building to face
   the beacon and lays it a few blocks per cycle. Bring the materials and it builds at full speed;
   leave it alone and it fabricates from scrap at a quarter rate. It never builds outside the claim
-  and never breaks a protected block or a block entity. Some buildings upgrade in place.
+  and never breaks a protected block or a block entity. Some buildings upgrade in place, and the
+  farm, lumber yard and mine head grow into a plot set aside for them.
 - **Colony Planner** — the owner and Chiefs can place an unlocked building by hand: preview the
   footprint, confirm, and the plan jumps the colony's own queue.
 - **Roles and defence** — an owner, **Chiefs** (may plan and manage members), **Allies** (may use

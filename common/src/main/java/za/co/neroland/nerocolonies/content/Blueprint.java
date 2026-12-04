@@ -343,6 +343,16 @@ public record Blueprint(
                 structure, rotate, types);
     }
 
+    /**
+     * The same blueprint opening these trades (since 1.0.0: a tending file adds the Engineer to the buildings it
+     * names when content loads; nothing about the file on disk changes).
+     */
+    public Blueprint withUnlocks(List<Identifier> newUnlocks) {
+        return new Blueprint(id, name, category, priority, max, research, palette, layout,
+                materials, width, depth, height, stage, upgradeTo, level, newUnlocks, capacity, roles,
+                structure, rotate, colonyTypes);
+    }
+
     /** Whether a colony of this type may build this blueprint (the {@code colony_types} filter). */
     public boolean availableTo(za.co.neroland.nerocolonies.colony.ColonyType type) {
         return za.co.neroland.nerocolonies.colony.ColonyType.admits(this.colonyTypes, type);
@@ -432,6 +442,26 @@ public record Blueprint(
         return cells;
     }
 
+    /**
+     * Every cell whose palette entry is the block {@code blockId} (any state), in unrotated blueprint coordinates,
+     * bottom layer first. Pure: reads the palette text only, so it needs no registry (since 1.0.0, for the
+     * machines a tending file names).
+     */
+    public List<BlockPos> cellsOf(Identifier blockId) {
+        List<BlockPos> cells = new ArrayList<>();
+        for (int y = 0; y < this.height; y++) {
+            for (int z = 0; z < this.depth; z++) {
+                for (int x = 0; x < this.width; x++) {
+                    String text = paletteText(x, y, z);
+                    if (text != null && blockId.equals(BlockStateText.blockId(text))) {
+                        cells.add(new BlockPos(x, y, z));
+                    }
+                }
+            }
+        }
+        return cells;
+    }
+
     /** Every clear cell, in unrotated blueprint coordinates. */
     public List<BlockPos> clearCells() {
         List<BlockPos> cells = new ArrayList<>();
@@ -511,6 +541,22 @@ public record Blueprint(
             case CLOCKWISE_180 -> new BlockPos(width - 1 - x, cell.getY(), depth - 1 - z);
             case COUNTERCLOCKWISE_90 -> new BlockPos(z, cell.getY(), width - 1 - x);
             default -> cell;
+        };
+    }
+
+    /**
+     * The inverse of {@link #rotate(BlockPos, int, int, Rotation)}: the unrotated cell that lands at
+     * {@code offset} inside a {@code width × depth} footprint (its unrotated size) turned by
+     * {@code rotation}. Y is unchanged. Pure; unit-tested.
+     */
+    public static BlockPos unrotate(BlockPos offset, int width, int depth, Rotation rotation) {
+        int x = offset.getX();
+        int z = offset.getZ();
+        return switch (rotation) {
+            case CLOCKWISE_90 -> new BlockPos(z, offset.getY(), depth - 1 - x);
+            case CLOCKWISE_180 -> new BlockPos(width - 1 - x, offset.getY(), depth - 1 - z);
+            case COUNTERCLOCKWISE_90 -> new BlockPos(width - 1 - z, offset.getY(), x);
+            default -> offset;
         };
     }
 

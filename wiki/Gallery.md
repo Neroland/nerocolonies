@@ -49,6 +49,39 @@ running west to east, sorted by stage and then category, the earliest stages nea
 all facing it. Landmarks and Metropolis buildings stand round the outer ring. Each has a floating
 label: its name, its stage, category and level, and the trades it opens.
 
+**Mod buildings.** Buildings added by other mods ([Mod buildings](Mod-Buildings.md)), landmarks
+included, stand in a district of their own: extra avenues after the ordinary ones, grouped by mod.
+Their label has one more line, `Mod building from <modid>`. With no such mod installed the gallery is
+laid out exactly as before.
+
+A chain shows its top level even when that level comes from another mod. With Nerospace 2.8.0 or
+later installed, the twelve planetary buildings are shown as Nerospace's level III, in the Nerospace
+district, together with its planetary farms and landmarks; without it they stand in the ordinary
+avenues as level I.
+
+**Wonders.** Each loaded [wonder](Wonders.md) stands in a row of its own after the mod district, every
+phase side by side, first phase to the west. A phase's label adds `Wonder: <name>, phase <n> of <total>`.
+With no wonder loaded the gallery is laid out exactly as before. The gallery's colony never raises an
+overlay or fires a wonder signal.
+
+**Tended machines.** A mod building whose machines are [tended](Machine-Tending.md) has one more label
+line, `Tended machines: <machines> (Nerans keep them fed)`, and the Engineer among the trades it opens.
+The machines stand in it as placed blocks; the gallery's colony never feeds them.
+
+**Power sources.** A mod building whose tending file marks [power sources](Colony-Power.md) has a
+`Shares power: <block> up to <share>` label line (since 1.0.0). The gallery's colony never shares power.
+
+**Colony crops.** A mod building named in a [crops file](Colony-Crops.md) has a
+`Colony crops: <seed> from field level <level>` label line (since 1.0.0). The gallery's colony is not
+stocked with resource seeds, so its Farmers sow only food.
+
+**Selling buildings.** A mod building named in an [export sales file](Export-Sales.md) has a
+`Sells exports: up to <items> items every <cycles> colony cycles` label line (since 1.0.0). The gallery's
+colony never sells anything.
+
+**Morale buildings.** A mod building named in a [building morale file](Building-Morale.md) has a
+`Raises morale: +<points>` label line (since 1.0.0). The gallery's colony gains no morale from it.
+
 **The court**, in the middle:
 
 - the colony **beacon**;
@@ -56,7 +89,10 @@ label: its name, its stage, category and level, and the trades it opens.
   **Chief's Planning Table**, each labelled;
 - **a stall for every trade** (up to 24), with one Neran of that trade holding its tool at a small
   work area: ripe wheat for the Farmer, trunks for the Forester, a wounded patient for the Medic, a
-  wounded guardian wolf for the Beastkeeper, a half-built site for the Builder;
+  wounded guardian wolf for the Beastkeeper, a half-built site for the Builder, a small pond for the
+  Fisher, a fenced sheep for the Rancher, a grindstone and hay for the Miller, a stonecutter and
+  cobblestone for the Mason, a short lit path for the Lamplighter, barrels for the Porter and a furnace,
+  hopper and barrel for the Engineer;
 - **the door house**: a Neran whose home is inside and whose workplace is outside, so it uses the
   door at dawn and dusk;
 - **the maze**: a workplace sealed behind glass at the end of a maze. The Neran walks the maze, fails
@@ -65,6 +101,16 @@ label: its name, its stage, category and level, and the trades it opens.
 - **the claim edge**: a Neran held just outside the claim on the south strip;
 - **the guard demonstration**: hostile mobs sealed in a glass pen and frozen in place, a guard
   post with a Guard, and a kennel yard with guardian wolves.
+- **work sites and paths**, in a row along the south of the court, each labelled: a level-3
+  [quarry](Work-Sites.md) cut a few layers into a stone mound (fenced, lit, with the gap by the top of
+  its stair), a level-3 field (tilled, watered in the middle, sown, fenced and lit), a level-3
+  [animal pen](Work-Sites.md#animal-pens) (a whole fence with its closed gate, lights, and a few cows,
+  sheep, pigs and chickens inside), a strip each of trodden and paved [path](Paths.md), and a lit path
+  with a fence-post lantern every eighth cell, as a Lamplighter sets them. South of the path strips,
+  the [repairs](Repairs.md) exhibit: a stone-brick wall as built, beside the same wall with a few
+  blocks missing, the damage a colony's Builders and Masons put back from storage. They show
+  how these look; nobody works them. The quarry stands on the floor, so nothing is dug into the ground
+  below it.
 
 ## `gallery release`
 
@@ -80,8 +126,9 @@ or `Nothing in the gallery is waiting to be released.`
 
 ## `gallery clear`
 
-Removes the gallery: every block from the floor upwards across the whole floor, every label, mob and
-Neran the gallery put there, any items lying on it, and every record kept for it.
+Removes the gallery: every block from the floor upwards across the whole floor (the work-site and path
+exhibits included), every label, mob, animal and Neran the gallery put there, any items lying on it, and
+every record kept for it.
 
 - It finds the gallery from its own records, so it works after a restart.
 - It **never loads a chunk**. If part of the floor is not loaded, the loaded part is cleared and you
@@ -106,6 +153,10 @@ record, and the beacon is what drives a colony. So the sandbox has none of the f
 | Housing sweep, arrivals, departures, births | The Nerans you see are the ones it was built with |
 | Trade assignment, simulated gathering, job stations | Nobody changes trade and nothing accumulates in storage |
 | Construction, upgrades | The half-built site in the Builder's stall stays half built |
+| Work sites and paths | It records none. The quarry, field, pen and paths on show are placed blocks only, and its Miner, Farmer and Beastkeeper work the old way |
+| Repair survey | Nothing is checked or repaired; the damaged wall on show stays damaged |
+| Machine tending | No machine is fed or emptied |
+| Colony power | No energy is shared |
 | Food, morale, life support | Nothing decays |
 | Gratitude Cache stocking | The cache holds its opening rolls and no more |
 | Stage advance, progression gates, threshold events | No quest or progression trigger in another mod ever fires for it |
@@ -134,5 +185,6 @@ access list and no role lists. Replies and log lines are counts and sizes.
 
 - [Buildings](Buildings.md) — the buildings on show
 - [Nerans and professions](Nerans-and-Professions.md) — what the stalls demonstrate
+- [Work sites](Work-Sites.md) and [Paths](Paths.md) — the exhibits along the south of the court
 - [Roles and defence](Roles-and-Defence.md) — the rule the guard demonstration follows
 - [Commands](Commands.md) — the rest of the `/nerocolonies` tree

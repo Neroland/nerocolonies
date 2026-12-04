@@ -1,0 +1,6 @@
+{
+  "buildings": [
+    { "building": "examplemod:relay_post", "items_per_sale": 32 },
+    { "building": "examplemod:relay_post_2", "items_per_sale": 64 }
+  ]
+}

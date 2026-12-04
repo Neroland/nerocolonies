@@ -38,7 +38,9 @@ import za.co.neroland.nerocolonies.colony.GalleryKit.Tally;
 import za.co.neroland.nerocolonies.config.NeroColoniesConfig;
 import za.co.neroland.nerocolonies.content.Blueprint;
 import za.co.neroland.nerocolonies.content.ColonyDefinitions;
+import za.co.neroland.nerocolonies.content.PowerRules;
 import za.co.neroland.nerocolonies.content.ProfessionDefinition;
+import za.co.neroland.nerocolonies.content.WonderDefinition;
 import za.co.neroland.nerocolonies.entity.ColonistEntity;
 import za.co.neroland.nerocolonies.platform.VersionCompat;
 import za.co.neroland.nerocolonies.registry.NeroColoniesBlocks;
@@ -187,11 +189,16 @@ public final class ColonyGallery {
         ColonyDefinitions.refreshIfReloaded(server);
         Map<Identifier, Blueprint> blueprints = ColonyDefinitions.blueprintsForServer(server);
 
-        List<Blueprint> exhibits = GalleryLayout.exhibits(blueprints);
+        // Wonder phases (1.0.0) stand in their own district, every phase side by side, not as chain tops.
+        List<Blueprint> exhibits = GalleryLayout.exhibits(blueprints, ColonyDefinitions::isWonderPhase);
+        List<List<Blueprint>> wonderRows = GalleryLayout.wonderRows(
+                ColonyDefinitions.wondersForServer(server).values(), blueprints);
         Blueprint guardPost = GalleryCourt.smallest(blueprints, ColonyBuildings.ROLE_GUARD);
         Blueprint kennel = GalleryCourt.smallest(blueprints, ColonyBuildings.ROLE_KENNEL);
         GalleryLayout.Court court = GalleryCourt.extent(GalleryCourt.trades(server).size(), guardPost, kennel);
-        GalleryLayout.Plan plan = GalleryLayout.plan(exhibits, court);
+        // Mod buildings (1.0.0) stand in their own avenues; with none loaded the layout is unchanged.
+        GalleryLayout.Plan plan = GalleryLayout.plan(exhibits, court,
+                blueprint -> ColonyDefinitions.isModBuilding(blueprint.id()), wonderRows);
         int radius = plan.radius();
 
         if (find(server) != null) {
@@ -205,8 +212,8 @@ public final class ColonyGallery {
         // stands one block above that.
         BlockPos centre = new BlockPos(feet.getX(), feet.getY() + 1, feet.getZ() - CENTRE_OFFSET);
         int tallest = 6;
-        for (Blueprint blueprint : exhibits) {
-            tallest = Math.max(tallest, blueprint.height());
+        for (GalleryLayout.Slot slot : plan.slots()) {
+            tallest = Math.max(tallest, slot.blueprint().height());
         }
         if (centre.getY() + tallest + 2 > VersionCompat.maxY(level) || feet.getY() <= level.getMinY()) {
             return BuildResult.refused(Outcome.TOO_HIGH, plan);
@@ -382,9 +389,65 @@ public final class ColonyGallery {
                 Component.translatable("stage.nerocolonies." + blueprint.stage().key()),
                 Component.translatable("gallery.nerocolonies.category." + blueprint.category().serialised()),
                 blueprint.level());
-        if (blueprint.unlocks().isEmpty()) {
-            return GalleryKit.lines(name, tier);
+        // A mod building says which mod it came from: a namespace, content and never player data.
+        Component source = ColonyDefinitions.isModBuilding(blueprint.id())
+                ? Component.translatable("gallery.nerocolonies.label.mod_building", blueprint.id().getNamespace())
+                        .withStyle(ChatFormatting.AQUA)
+                : null;
+        // A wonder phase (1.0.0) says which wonder and which phase it is.
+        WonderDefinition wonder = ColonyDefinitions.wonderOfPhase(blueprint.id()).orElse(null);
+        if (wonder != null) {
+            Component phase = Component.translatable("gallery.nerocolonies.label.wonder",
+                    Component.translatable(wonder.nameKey()), wonder.phaseOf(blueprint.id()), wonder.phaseCount())
+                    .withStyle(ChatFormatting.GOLD);
+            return source == null ? GalleryKit.lines(name, tier, phase) : GalleryKit.lines(name, tier, source, phase);
         }
+        // A tended building (1.0.0) names the machines its Engineers keep fed; a power building (1.0.0) names
+        // the blocks the colony draws energy from and shares.
+        za.co.neroland.nerocolonies.content.TendingDefinition file =
+                ColonyDefinitions.tendingFor(blueprint.id()).orElse(null);
+        PowerRules.Label label = file == null ? PowerRules.Label.NONE : PowerRules.label(file);
+        List<Component> lines = new java.util.ArrayList<>();
+        lines.add(name);
+        lines.add(tier);
+        if (source != null) {
+            lines.add(source);
+        }
+        if (!blueprint.unlocks().isEmpty()) {
+            lines.add(unlocksLine(server, blueprint));
+        }
+        if (!label.tended().isEmpty()) {
+            lines.add(tendingLine(label.tended()));
+        }
+        if (!label.power().isEmpty()) {
+            lines.add(powerLine(label.power()));
+        }
+        // A crops building (1.0.0) names the resource crops its colony's Farmers learn to grow.
+        za.co.neroland.nerocolonies.content.CropDefinition crops =
+                ColonyDefinitions.cropsFor(blueprint.id()).orElse(null);
+        if (crops != null && !crops.crops().isEmpty()) {
+            lines.add(cropsLine(crops));
+        }
+        // A selling building (1.0.0) says how much of the export buffer it sells on its own.
+        za.co.neroland.nerocolonies.content.ExportSaleDefinition.Post sale =
+                ColonyDefinitions.exportSaleFor(blueprint.id()).orElse(null);
+        if (sale != null) {
+            lines.add(Component.translatable("gallery.nerocolonies.label.export_sale", sale.itemsPerSale(),
+                    Math.max(1, za.co.neroland.nerocolonies.config.NeroColoniesConfig.EXPORT_AUTO_SALE_INTERVAL_CYCLES
+                            .get())).withStyle(ChatFormatting.GOLD));
+        }
+        // A morale building (1.0.0) says how many morale points it adds.
+        za.co.neroland.nerocolonies.content.MoraleBonusDefinition.Entry cheer =
+                ColonyDefinitions.moraleBonusFor(blueprint.id()).orElse(null);
+        if (cheer != null) {
+            lines.add(Component.translatable("gallery.nerocolonies.label.morale_bonus", cheer.bonus())
+                    .withStyle(ChatFormatting.GOLD));
+        }
+        return GalleryKit.lines(lines.toArray(new Component[0]));
+    }
+
+    /** The "opens trades" label line. */
+    private static Component unlocksLine(MinecraftServer server, Blueprint blueprint) {
         Map<Identifier, ProfessionDefinition> trades = ColonyDefinitions.professionsForServer(server);
         MutableComponent names = Component.empty();
         boolean first = true;
@@ -397,8 +460,61 @@ public final class ColonyGallery {
             names.append(trade == null ? Component.literal(unlock.toString())
                     : Component.translatable(trade.nameKey()));
         }
-        return GalleryKit.lines(name, tier,
-                Component.translatable("gallery.nerocolonies.label.unlocks", names).withStyle(ChatFormatting.GREEN));
+        return Component.translatable("gallery.nerocolonies.label.unlocks", names).withStyle(ChatFormatting.GREEN);
+    }
+
+    /** A block's display name from its id. */
+    private static Component blockName(Identifier block) {
+        return Component.translatable("block." + block.getNamespace() + "." + block.getPath().replace('/', '.'));
+    }
+
+    /** The "tended machines" label line. */
+    private static Component tendingLine(List<Identifier> tended) {
+        MutableComponent machines = Component.empty();
+        boolean first = true;
+        for (Identifier block : tended) {
+            if (!first) {
+                machines.append(", ");
+            }
+            first = false;
+            machines.append(blockName(block));
+        }
+        return Component.translatable("gallery.nerocolonies.label.tending", machines)
+                .withStyle(ChatFormatting.YELLOW);
+    }
+
+    /** The "colony crops" label line (1.0.0): each crop by its seed's name and the smallest field it needs. */
+    private static Component cropsLine(za.co.neroland.nerocolonies.content.CropDefinition file) {
+        MutableComponent crops = Component.empty();
+        boolean first = true;
+        for (za.co.neroland.nerocolonies.content.CropDefinition.Crop crop : file.crops()) {
+            if (!first) {
+                crops.append(", ");
+            }
+            first = false;
+            crops.append(Component.translatable("gallery.nerocolonies.label.crops_entry",
+                    Component.translatable("item." + crop.seed().getNamespace() + "."
+                            + crop.seed().getPath().replace('/', '.')),
+                    crop.minFieldLevel()));
+        }
+        return Component.translatable("gallery.nerocolonies.label.crops", crops)
+                .withStyle(ChatFormatting.GREEN);
+    }
+
+    /** The "shares power" label line (1.0.0): each power source and its share per colony cycle. */
+    private static Component powerLine(List<PowerRules.Share> power) {
+        MutableComponent sources = Component.empty();
+        boolean first = true;
+        for (PowerRules.Share share : power) {
+            if (!first) {
+                sources.append(", ");
+            }
+            first = false;
+            sources.append(Component.translatable("gallery.nerocolonies.label.power_entry", blockName(share.block()),
+                    share.share()));
+        }
+        return Component.translatable("gallery.nerocolonies.label.power", sources)
+                .withStyle(ChatFormatting.AQUA);
     }
 
     /**

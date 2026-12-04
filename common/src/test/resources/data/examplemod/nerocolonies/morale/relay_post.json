@@ -1,0 +1,6 @@
+{
+  "buildings": [
+    { "building": "examplemod:relay_post", "bonus": 2 },
+    { "building": "examplemod:relay_post_2", "bonus": 4 }
+  ]
+}

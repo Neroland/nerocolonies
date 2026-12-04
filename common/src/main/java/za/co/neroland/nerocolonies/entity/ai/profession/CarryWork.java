@@ -89,7 +89,7 @@ final class CarryWork {
         return switch (memory.carry) {
             case FOOD -> deliverFood(level, neran, colony);
             case TOOL -> deliverTool(level, neran, colony);
-            case NONE -> returnHome(level, neran, colony);
+            case NONE, GOODS -> returnHome(level, neran, colony);
         };
     }
 

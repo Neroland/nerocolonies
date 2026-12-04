@@ -1,0 +1,80 @@
+{
+  "name": "blueprint.nerocolonies.farm_plot_3",
+  "category": "farm",
+  "stage": "thriving",
+  "priority": 22,
+  "max": 2,
+  "level": 3,
+  "unlocks": ["nerocolonies:farmer"],
+  "capacity": {"housing": 0, "storage": 0, "jobs": 2},
+  "palette": {
+    "*": "minecraft:lantern[hanging=false]",
+    "C": "minecraft:cobblestone",
+    "F": "minecraft:farmland[moisture=7]",
+    "W": "minecraft:water",
+    "Y": "minecraft:hay_block[axis=y]",
+    "_": "minecraft:air",
+    "a": "minecraft:composter",
+    "b": "minecraft:oak_log[axis=y]",
+    "c": "nerocolonies:farm_station",
+    "f": "minecraft:oak_fence"
+  },
+  "layers": [
+    [
+      "CCCCCCCCCCCCC",
+      "CCFFFFFFFFCCC",
+      "CFFFFFWFFFFFC",
+      "CFFFFFFFFFFFC",
+      "CFFFFFFFFFFFC",
+      "CFFFFFFFFFFFC",
+      "CWFFFFWFFFFWC",
+      "CFFFFFFFFFFFC",
+      "CFFFCFFFFFFFC",
+      "CFFFFFFFFFFFC",
+      "CFFFFFWFFFFFC",
+      "CFFFFFFFFFFFC",
+      "CCCCCCCCCCCCC"
+    ],
+    [
+      "bfffffffffffb",
+      "fa________YYf",
+      "f___________f",
+      "f___________f",
+      "f___________f",
+      "f___________f",
+      "f___________f",
+      "f___________f",
+      "f___c_______f",
+      "f___________f",
+      "f___________f",
+      "f___________f",
+      "bfffff_fffffb"
+    ],
+    [
+      "*...........*",
+      ".__________Y.",
+      ".___________.",
+      ".___________.",
+      ".___________.",
+      ".___________.",
+      ".___________.",
+      ".___________.",
+      ".___________.",
+      ".___________.",
+      ".___________.",
+      ".___________.",
+      "*....._.....*"
+    ]
+  ],
+  "materials": [
+    {"item": "minecraft:dirt", "count": 51},
+    {"item": "minecraft:cobblestone", "count": 24},
+    {"tag": "minecraft:planks", "count": 20},
+    {"item": "minecraft:lantern", "count": 4},
+    {"item": "minecraft:hay_block", "count": 2},
+    {"tag": "minecraft:logs", "count": 2},
+    {"item": "minecraft:composter", "count": 1},
+    {"item": "nerocolonies:farm_station", "count": 1}
+  ],
+  "rotate": true
+}

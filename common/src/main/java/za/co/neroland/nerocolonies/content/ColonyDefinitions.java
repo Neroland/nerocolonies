@@ -64,6 +64,11 @@ public final class ColonyDefinitions {
     private static final String BLUEPRINT_DIRECTORY = "nerocolonies/blueprints";
     private static final String PROFESSION_DIRECTORY = "nerocolonies/professions";
     private static final String STYLE_DIRECTORY = "nerocolonies/styles";
+    private static final String WONDER_DIRECTORY = "nerocolonies/wonders";
+    private static final String TENDING_DIRECTORY = "nerocolonies/tending";
+    private static final String CROPS_DIRECTORY = "nerocolonies/crops";
+    private static final String EXPORT_SALES_DIRECTORY = "nerocolonies/export_sales";
+    private static final String MORALE_DIRECTORY = "nerocolonies/morale";
     private static final String EXTENSION = ".json";
 
     /** Stands in for "the whole load", which belongs to no single resource. */
@@ -90,6 +95,34 @@ public final class ColonyDefinitions {
     private static Map<Identifier, Blueprint> blueprints = Map.of();
     private static Map<Identifier, ProfessionDefinition> professions = Map.of();
     private static Map<Identifier, ColonyStyle> styles = Map.of();
+    private static Map<Identifier, WonderDefinition> wonders = Map.of();
+
+    /** The loaded tending files (since 1.0.0), keyed by id. */
+    private static Map<Identifier, TendingDefinition> tending = Map.of();
+
+    /** Each tended building's tending file (since 1.0.0), rebuilt with the definitions. */
+    private static Map<Identifier, TendingDefinition> tendingByBuilding = Map.of();
+
+    /** Each wonder phase blueprint's wonder (since 1.0.0), rebuilt with the definitions. */
+    private static Map<Identifier, WonderDefinition> wonderByPhase = Map.of();
+
+    /** The loaded colony crops files (since 1.0.0), keyed by id. */
+    private static Map<Identifier, CropDefinition> crops = Map.of();
+
+    /** Each crops building's crops file (since 1.0.0), rebuilt with the definitions. */
+    private static Map<Identifier, CropDefinition> cropsByBuilding = Map.of();
+
+    /** The loaded export sales files (since 1.0.0), keyed by id. */
+    private static Map<Identifier, ExportSaleDefinition> exportSales = Map.of();
+
+    /** Each selling building's entry (since 1.0.0), rebuilt with the definitions. */
+    private static Map<Identifier, ExportSaleDefinition.Post> exportSaleByBuilding = Map.of();
+
+    /** The loaded building morale files (since 1.0.0), keyed by id. */
+    private static Map<Identifier, MoraleBonusDefinition> moraleBonuses = Map.of();
+
+    /** Each morale building's entry (since 1.0.0), rebuilt with the definitions. */
+    private static Map<Identifier, MoraleBonusDefinition.Entry> moraleBonusByBuilding = Map.of();
 
     /** Housing lookup by block id — the housing sweep's hot path, rebuilt with the definitions. */
     private static Map<Identifier, HousingTier> housingByBlock = Map.of();
@@ -100,6 +133,16 @@ public final class ColonyDefinitions {
      * because the planner walks it on every colony tick that has a free build slot.
      */
     private static List<Blueprint> blueprintsByPriority = List.of();
+
+    /**
+     * The loaded blueprints that are mod buildings (since 1.0.0): namespace not {@code nerocolonies} or
+     * {@code minecraft} and the id of a loaded mod. Derived at load from the id alone; see
+     * {@link ModBuildingRules}.
+     */
+    private static Set<Identifier> modBuildings = Set.of();
+
+    /** Whether the last load threw and left no content active (orphan cleanup must then stand still). */
+    private static boolean loadFailed;
 
     /** What the last load complained about, in the order it complained. Replaced wholesale. */
     private static List<ValidationIssue> issues = List.of();
@@ -265,6 +308,121 @@ public final class ColonyDefinitions {
         return styles;
     }
 
+    /** The loaded wonders, keyed by id (since 1.0.0). */
+    public static Map<Identifier, WonderDefinition> wonders() {
+        return wonders;
+    }
+
+    /** The loaded wonders for this server, loading first if needed. */
+    public static synchronized Map<Identifier, WonderDefinition> wondersForServer(MinecraftServer server) {
+        ensureLoaded(server);
+        return wonders;
+    }
+
+    public static Optional<WonderDefinition> wonder(@org.jetbrains.annotations.Nullable Identifier id) {
+        return id == null ? Optional.empty() : Optional.ofNullable(wonders.get(id));
+    }
+
+    /** The wonder whose phase this blueprint is, if any (since 1.0.0). */
+    public static Optional<WonderDefinition> wonderOfPhase(@org.jetbrains.annotations.Nullable Identifier blueprint) {
+        return blueprint == null ? Optional.empty() : Optional.ofNullable(wonderByPhase.get(blueprint));
+    }
+
+    /** Whether the loaded blueprint with this id is a phase of a loaded wonder (since 1.0.0). */
+    public static boolean isWonderPhase(@org.jetbrains.annotations.Nullable Identifier blueprint) {
+        return blueprint != null && wonderByPhase.containsKey(blueprint);
+    }
+
+    /** The loaded tending files, keyed by id (since 1.0.0). */
+    public static Map<Identifier, TendingDefinition> tending() {
+        return tending;
+    }
+
+    /** The tending file for a building, if its machines are tended (since 1.0.0). */
+    public static Optional<TendingDefinition> tendingFor(@org.jetbrains.annotations.Nullable Identifier blueprint) {
+        return blueprint == null ? Optional.empty() : Optional.ofNullable(tendingByBuilding.get(blueprint));
+    }
+
+    /** Whether any building's machines are tended in this load (since 1.0.0). */
+    public static boolean anyTending() {
+        return !tendingByBuilding.isEmpty();
+    }
+
+    /** The loaded colony crops files, keyed by id (since 1.0.0). */
+    public static Map<Identifier, CropDefinition> crops() {
+        return crops;
+    }
+
+    /** The crops file a building brings, if any (since 1.0.0). */
+    public static Optional<CropDefinition> cropsFor(@org.jetbrains.annotations.Nullable Identifier blueprint) {
+        return blueprint == null ? Optional.empty() : Optional.ofNullable(cropsByBuilding.get(blueprint));
+    }
+
+    /** Whether any building brings colony crops in this load (since 1.0.0). */
+    public static boolean anyCrops() {
+        return !cropsByBuilding.isEmpty();
+    }
+
+    /** The loaded export sales files, keyed by id (since 1.0.0). */
+    public static Map<Identifier, ExportSaleDefinition> exportSales() {
+        return exportSales;
+    }
+
+    /** A selling building's export sales entry, if any (since 1.0.0). */
+    public static Optional<ExportSaleDefinition.Post> exportSaleFor(
+            @org.jetbrains.annotations.Nullable Identifier blueprint) {
+        return blueprint == null ? Optional.empty() : Optional.ofNullable(exportSaleByBuilding.get(blueprint));
+    }
+
+    /** Whether any building sells exports on its own in this load (since 1.0.0). */
+    public static boolean anyExportSales() {
+        return !exportSaleByBuilding.isEmpty();
+    }
+
+    /** The loaded building morale files, keyed by id (since 1.0.0). */
+    public static Map<Identifier, MoraleBonusDefinition> moraleBonuses() {
+        return moraleBonuses;
+    }
+
+    /** A morale building's entry, if any (since 1.0.0). */
+    public static Optional<MoraleBonusDefinition.Entry> moraleBonusFor(
+            @org.jetbrains.annotations.Nullable Identifier blueprint) {
+        return blueprint == null ? Optional.empty() : Optional.ofNullable(moraleBonusByBuilding.get(blueprint));
+    }
+
+    /** Whether any building raises morale in this load (since 1.0.0). */
+    public static boolean anyMoraleBonuses() {
+        return !moraleBonusByBuilding.isEmpty();
+    }
+
+    /** Whether the loaded blueprint with this id is a mod building (since 1.0.0). */
+    public static boolean isModBuilding(@org.jetbrains.annotations.Nullable Identifier id) {
+        return id != null && modBuildings.contains(id);
+    }
+
+    /** The ids of the loaded mod buildings. */
+    public static Set<Identifier> modBuildings() {
+        return modBuildings;
+    }
+
+    /**
+     * Whether the last load produced usable content: it did not fail and at least one blueprint survived.
+     * Forgetting buildings whose blueprint is gone is only safe when this holds; a load that failed, or one
+     * that found no blueprints at all, says nothing about which mods are installed.
+     */
+    public static boolean contentHealthy() {
+        return !loadFailed && !blueprints.isEmpty();
+    }
+
+    /** The platform's answer to "is this mod loaded?", asked only while content loads. */
+    private static boolean modLoaded(String namespace) {
+        try {
+            return za.co.neroland.nerocolonies.platform.Services.PLATFORM.isModLoaded(namespace);
+        } catch (RuntimeException | LinkageError e) {
+            return false; // treated as a plain datapack namespace: today's behaviour
+        }
+    }
+
     // --- loading ------------------------------------------------------------
 
     private static void load(MinecraftServer server) {
@@ -281,6 +439,13 @@ public final class ColonyDefinitions {
         Map<Identifier, Blueprint> loadedBlueprints = Map.of();
         Map<Identifier, ProfessionDefinition> loadedProfessions = Map.of();
         Map<Identifier, ColonyStyle> loadedStyles = Map.of();
+        Map<Identifier, WonderDefinition> loadedWonders = Map.of();
+        Map<Identifier, TendingDefinition> loadedTending = Map.of();
+        Map<Identifier, CropDefinition> loadedCrops = Map.of();
+        Map<Identifier, ExportSaleDefinition> loadedExportSales = Map.of();
+        Map<Identifier, MoraleBonusDefinition> loadedMoraleBonuses = Map.of();
+        Set<Identifier> loadedModBuildings = new HashSet<>();
+        boolean failed = false;
         List<ValidationIssue> collected = new ArrayList<>();
         try {
             ResourceManager resources = server.getResourceManager();
@@ -310,7 +475,25 @@ public final class ColonyDefinitions {
                     cleanColonyTypes(read(resources, BLUEPRINT_DIRECTORY, Blueprint.CODEC, Blueprint::withId,
                             "blueprint", collected), Blueprint::colonyTypes, Blueprint::withColonyTypes,
                             collected),
-                    loadedResearch, collected);
+                    loadedResearch, collected, ColonyDefinitions::modLoaded, loadedModBuildings);
+            // Tending (1.0.0) after blueprints and before professions and styles: a tended building opens the
+            // Engineer, so its looks (styles) and the profession check see the trade.
+            loadedTending = validateTending(read(resources, TENDING_DIRECTORY, TendingDefinition.CODEC,
+                    TendingDefinition::withId, "tending file", collected), loadedBlueprints, collected,
+                    ColonyDefinitions::modLoaded);
+            loadedBlueprints = withEngineer(loadedBlueprints, loadedTending);
+            // Colony crops (1.0.0) after blueprints: every building a file names must be a loaded mod building.
+            loadedCrops = validateCrops(read(resources, CROPS_DIRECTORY, CropDefinition.CODEC,
+                    CropDefinition::withId, "crops file", collected), loadedBlueprints, loadedModBuildings, collected,
+                    ColonyDefinitions::modLoaded, ColonyDefinitions::itemExists, ColonyDefinitions::plantable);
+            // Export sales (1.0.0) after blueprints: every building a file names must be a loaded mod building.
+            loadedExportSales = validateExportSales(read(resources, EXPORT_SALES_DIRECTORY,
+                    ExportSaleDefinition.CODEC, ExportSaleDefinition::withId, "export sales file", collected),
+                    loadedBlueprints, loadedModBuildings, collected, ColonyDefinitions::modLoaded);
+            // Building morale (1.0.0) after blueprints: every building a file names must be a loaded mod building.
+            loadedMoraleBonuses = validateMoraleBonuses(read(resources, MORALE_DIRECTORY,
+                    MoraleBonusDefinition.CODEC, MoraleBonusDefinition::withId, "building morale file", collected),
+                    loadedBlueprints, loadedModBuildings, collected, ColonyDefinitions::modLoaded);
             loadedProfessions = validateProfessions(
                     read(resources, PROFESSION_DIRECTORY, ProfessionDefinition.CODEC,
                             ProfessionDefinition::withId, "profession", collected),
@@ -318,7 +501,13 @@ public final class ColonyDefinitions {
             // Styles after blueprints: each look is applied to the blueprint it names.
             loadedStyles = validateStyles(resources,
                     read(resources, STYLE_DIRECTORY, ColonyStyle.CODEC, ColonyStyle::withId, "style", collected),
-                    loadedBlueprints, collected);
+                    loadedBlueprints, loadedModBuildings, collected);
+            // Wonders after blueprints: every phase must be a blueprint that survived.
+            loadedWonders = validateWonders(
+                    cleanColonyTypes(read(resources, WONDER_DIRECTORY, WonderDefinition.CODEC,
+                            WonderDefinition::withId, "wonder", collected), WonderDefinition::colonyTypes,
+                            WonderDefinition::withColonyTypes, collected),
+                    loadedBlueprints, collected, ColonyDefinitions::modLoaded);
         } catch (RuntimeException e) {
             NeroColoniesCommon.LOGGER.warn(
                     "[NeroColonies] Colony content load failed; no colony content is active.", e);
@@ -329,6 +518,13 @@ public final class ColonyDefinitions {
             loadedBlueprints = Map.of();
             loadedProfessions = Map.of();
             loadedStyles = Map.of();
+            loadedWonders = Map.of();
+            loadedTending = Map.of();
+            loadedCrops = Map.of();
+            loadedExportSales = Map.of();
+            loadedMoraleBonuses = Map.of();
+            loadedModBuildings.clear();
+            failed = true;
             collected.clear();
             // The exception's own message can carry a filesystem path, so only its type is kept for
             // the operator-facing report; the full trace stays in the log line above.
@@ -340,16 +536,32 @@ public final class ColonyDefinitions {
         housing = loadedHousing;
         exports = loadedExports;
         blueprints = loadedBlueprints;
+        loadedModBuildings.retainAll(loadedBlueprints.keySet());
+        modBuildings = Set.copyOf(loadedModBuildings);
+        loadFailed = failed;
         professions = loadedProfessions;
         styles = loadedStyles;
+        wonders = loadedWonders;
+        wonderByPhase = indexWonderPhases(loadedWonders);
+        tending = loadedTending;
+        tendingByBuilding = indexTending(loadedTending);
+        crops = loadedCrops;
+        cropsByBuilding = indexCrops(loadedCrops);
+        exportSales = loadedExportSales;
+        exportSaleByBuilding = indexExportSales(loadedExportSales);
+        moraleBonuses = loadedMoraleBonuses;
+        moraleBonusByBuilding = indexMoraleBonuses(loadedMoraleBonuses);
         housingByBlock = indexHousingByBlock(loadedHousing);
         blueprintsByPriority = orderBlueprints(loadedBlueprints);
         issues = List.copyOf(collected);
         NeroColoniesCommon.LOGGER.info(
                 "[NeroColonies] Loaded {} job(s), {} research node(s), {} housing tier(s), "
-                        + "{} export entr(ies), {} blueprint(s), {} profession(s), {} style(s){}.",
+                        + "{} export entr(ies), {} blueprint(s) ({} from other mods), {} profession(s), "
+                        + "{} style(s), {} wonder(s), {} tending file(s), {} crops file(s), {} export sales file(s), "
+                        + "{} building morale file(s){}.",
                 jobs.size(), research.size(), housing.size(), exports.size(), blueprints.size(),
-                professions.size(), styles.size(),
+                modBuildings.size(), professions.size(), styles.size(), wonders.size(), tending.size(), crops.size(),
+                exportSales.size(), moraleBonuses.size(),
                 issues.isEmpty() ? "" : " with " + issues.size() + " validation issue(s)");
     }
 
@@ -644,7 +856,8 @@ public final class ColonyDefinitions {
      */
     private static Map<Identifier, Blueprint> validateBlueprints(ResourceManager resources,
             Map<Identifier, Blueprint> parsed, Map<Identifier, ResearchNode> validResearch,
-            List<ValidationIssue> collected) {
+            List<ValidationIssue> collected, java.util.function.Predicate<String> modLoaded,
+            Set<Identifier> modBuildingsOut) {
         Map<Identifier, Blueprint> accepted = new LinkedHashMap<>();
         for (Blueprint declared : parsed.values()) {
             Blueprint blueprint = declared;
@@ -656,6 +869,10 @@ public final class ColonyDefinitions {
                     continue;
                 }
                 blueprint = declared.withGrid(grid.result().get());
+            }
+            // Mod buildings (1.0.0): another mod's blueprint, of its own, Core and NeroColonies blocks only.
+            if (!acceptModBuilding(blueprint, modLoaded, collected, modBuildingsOut)) {
+                continue;
             }
             // Colony-type content may name another mod's blocks and items on purpose; reported quietly.
             boolean typeFiltered = !blueprint.colonyTypes().isEmpty();
@@ -680,15 +897,358 @@ public final class ColonyDefinitions {
             }
             accepted.put(blueprint.id(), blueprint);
         }
+        // Namespaces that ship blueprints: a level another mod provides (1.0.0) is expected to be missing
+        // when that mod is absent or ships none, and is then noted quietly instead of warned about.
+        Set<String> blueprintNamespaces = new HashSet<>();
+        for (Identifier id : accepted.keySet()) {
+            blueprintNamespaces.add(id.getNamespace());
+        }
         for (Blueprint blueprint : accepted.values()) {
             blueprint.upgradeTo().ifPresent(next -> {
-                if (!accepted.containsKey(next)) {
-                    warn(collected, blueprint.id(), "upgrades to unknown blueprint " + next
-                            + " (it simply has no upgrade)", false);
+                Blueprint successor = accepted.get(next);
+                if (successor == null) {
+                    noteMissing(collected, blueprint.id(), "upgrades to unknown blueprint " + next
+                            + " (it simply has no upgrade)", ModBuildingRules.absentOptionalTarget(
+                                    blueprint.id(), next, modLoaded, blueprintNamespaces));
+                } else if (za.co.neroland.nerocolonies.colony.Plots.shrinks(blueprint, successor)) {
+                    warn(collected, blueprint.id(), "upgrades to " + next + ", which is narrower or shallower ("
+                            + successor.width() + " x " + successor.depth() + " against " + blueprint.width()
+                            + " x " + blueprint.depth() + "; it simply has no upgrade)", false);
                 }
             });
         }
         return Collections.unmodifiableMap(accepted);
+    }
+
+    /**
+     * Applies the mod-building rules to one blueprint (see {@link ModBuildingRules}). A blueprint that is not
+     * a mod building passes untouched; a mod building that keeps the rules passes and is recorded in
+     * {@code modBuildingsOut}; one that breaks them is dropped with the reason. Package-private for the tests.
+     *
+     * @return whether the blueprint stays
+     */
+    static boolean acceptModBuilding(Blueprint blueprint, java.util.function.Predicate<String> modLoaded,
+            List<ValidationIssue> collected, Set<Identifier> modBuildingsOut) {
+        if (!ModBuildingRules.isModBuilding(blueprint.id(), modLoaded)) {
+            return true;
+        }
+        String reason = ModBuildingRules.violation(blueprint);
+        if (reason != null) {
+            warn(collected, blueprint.id(), reason, true);
+            return false;
+        }
+        modBuildingsOut.add(blueprint.id());
+        return true;
+    }
+
+    /**
+     * Checks every wonder against {@link WonderRules} (since 1.0.0). A wonder in a namespace that is neither
+     * NeroColonies' nor a loaded mod's loads nothing: one in {@code minecraft} is dropped with a reason, an absent
+     * mod's or a plain datapack's is skipped quietly. A wonder that breaks a rule is dropped with the reason; one
+     * whose effect type is unknown is kept without its effect. Wonders are checked in id order, so which of two
+     * wonders naming the same phase wins is the same on every server. Package-private for the tests.
+     */
+    static Map<Identifier, WonderDefinition> validateWonders(Map<Identifier, WonderDefinition> parsed,
+            Map<Identifier, Blueprint> validBlueprints, List<ValidationIssue> collected,
+            java.util.function.Predicate<String> modLoaded) {
+        List<Identifier> ids = new ArrayList<>(parsed.keySet());
+        ids.sort(java.util.Comparator.comparing(Identifier::toString));
+        Map<Identifier, WonderDefinition> accepted = new LinkedHashMap<>();
+        Set<Identifier> claimed = new HashSet<>();
+        for (Identifier id : ids) {
+            WonderDefinition wonder = parsed.get(id);
+            String ns = id.getNamespace();
+            if (!WonderRules.namespaceLoads(ns, modLoaded)) {
+                if (ModBuildingRules.VANILLA.equals(ns)) {
+                    warn(collected, id, "is in the minecraft namespace (a wonder belongs to NeroColonies or a mod)",
+                            true);
+                } else {
+                    // An absent mod's wonder, or a plain datapack namespace: nothing to raise.
+                    NeroColoniesCommon.LOGGER.debug(
+                            "[NeroColonies] Wonder {} is in a namespace no loaded mod has; it loads nothing.", id);
+                }
+                continue;
+            }
+            String reason = WonderRules.violation(wonder, validBlueprints, claimed);
+            if (reason == null) {
+                reason = WonderRules.effectViolation(wonder);
+            }
+            if (reason != null) {
+                warn(collected, id, reason, true);
+                continue;
+            }
+            if (WonderRules.unknownEffect(wonder)) {
+                warn(collected, id, "has unknown effect type '" + wonder.effect().get().type()
+                        + "' (the wonder is raised without an effect)", false);
+                wonder = wonder.withoutEffect();
+            }
+            claimed.addAll(wonder.phases());
+            accepted.put(id, wonder);
+        }
+        return Collections.unmodifiableMap(accepted);
+    }
+
+    /**
+     * Checks every tending file against {@link TendingRules} (since 1.0.0). The namespace rule is the wonder's:
+     * {@code minecraft} is dropped with a reason, an absent mod's or a plain datapack's namespace loads nothing.
+     * A file that breaks a rule is dropped with the reason; a budget out of range is clamped and reported. Files
+     * are checked in id order, so which of two files naming one building wins is the same on every server.
+     * Package-private for the tests.
+     */
+    static Map<Identifier, TendingDefinition> validateTending(Map<Identifier, TendingDefinition> parsed,
+            Map<Identifier, Blueprint> validBlueprints, List<ValidationIssue> collected,
+            java.util.function.Predicate<String> modLoaded) {
+        List<Identifier> ids = new ArrayList<>(parsed.keySet());
+        ids.sort(java.util.Comparator.comparing(Identifier::toString));
+        Map<Identifier, TendingDefinition> accepted = new LinkedHashMap<>();
+        Set<Identifier> claimed = new HashSet<>();
+        for (Identifier id : ids) {
+            TendingDefinition file = parsed.get(id);
+            String ns = id.getNamespace();
+            if (!TendingRules.namespaceLoads(ns, modLoaded)) {
+                if (ModBuildingRules.VANILLA.equals(ns)) {
+                    warn(collected, id,
+                            "is in the minecraft namespace (a tending file belongs to NeroColonies or a mod)", true);
+                } else {
+                    NeroColoniesCommon.LOGGER.debug(
+                            "[NeroColonies] Tending file {} is in a namespace no loaded mod has; it loads nothing.", id);
+                }
+                continue;
+            }
+            String reason = TendingRules.violation(file, validBlueprints,
+                    (blueprint, block) -> blueprint == null ? 0 : blueprint.cellsOf(block).size(), claimed);
+            if (reason != null) {
+                warn(collected, id, reason, true);
+                continue;
+            }
+            for (TendingDefinition.Machine machine : file.machines()) {
+                if (TendingRules.budgetClamped(machine)) {
+                    warn(collected, id, "machine " + machine.block() + ": budget " + machine.budget()
+                            + " clamped to " + machine.clampedBudget(), false);
+                }
+            }
+            claimed.addAll(file.buildings());
+            accepted.put(id, file);
+        }
+        return Collections.unmodifiableMap(accepted);
+    }
+
+    /** Tended building id to its tending file. */
+    static Map<Identifier, TendingDefinition> indexTending(Map<Identifier, TendingDefinition> loaded) {
+        Map<Identifier, TendingDefinition> out = new LinkedHashMap<>();
+        for (TendingDefinition file : loaded.values()) {
+            for (Identifier building : file.buildings()) {
+                out.putIfAbsent(building, file);
+            }
+        }
+        return Collections.unmodifiableMap(out);
+    }
+
+    /**
+     * The blueprints with the Engineer added to every tended building's {@code unlocks} (since 1.0.0), so the
+     * trade's places, workplaces, link counts and gallery labels all come from the one unlock list. Derived at
+     * load; the files on disk and the blueprint codec are untouched. Package-private for the tests.
+     */
+    static Map<Identifier, Blueprint> withEngineer(Map<Identifier, Blueprint> blueprints,
+            Map<Identifier, TendingDefinition> loaded) {
+        if (loaded.isEmpty()) {
+            return blueprints;
+        }
+        Set<Identifier> tended = new HashSet<>(TendingRules.tendedBuildings(loaded.values()));
+        Map<Identifier, Blueprint> out = new LinkedHashMap<>();
+        for (Map.Entry<Identifier, Blueprint> entry : blueprints.entrySet()) {
+            Blueprint blueprint = entry.getValue();
+            if (tended.contains(entry.getKey()) && !blueprint.unlocks().contains(TendingRules.ENGINEER)) {
+                List<Identifier> unlocks = new ArrayList<>(blueprint.unlocks());
+                unlocks.add(TendingRules.ENGINEER);
+                blueprint = blueprint.withUnlocks(unlocks);
+            }
+            out.put(entry.getKey(), blueprint);
+        }
+        return Collections.unmodifiableMap(out);
+    }
+
+    /**
+     * Checks every colony crops file against {@link CropRules} (since 1.0.0). A file belongs to a mod: one in the
+     * {@code minecraft} or {@code nerocolonies} namespace is dropped with a reason, one in an absent mod's or a
+     * plain datapack's namespace loads nothing. A file that breaks a rule is dropped with the reason. Files are
+     * checked in id order, so which of two files naming one building wins is the same on every server.
+     * Package-private for the tests.
+     */
+    static Map<Identifier, CropDefinition> validateCrops(Map<Identifier, CropDefinition> parsed,
+            Map<Identifier, Blueprint> validBlueprints, Set<Identifier> modBuildings, List<ValidationIssue> collected,
+            java.util.function.Predicate<String> modLoaded, java.util.function.Predicate<Identifier> itemExists,
+            java.util.function.Predicate<Identifier> plantable) {
+        List<Identifier> ids = new ArrayList<>(parsed.keySet());
+        ids.sort(java.util.Comparator.comparing(Identifier::toString));
+        Map<Identifier, CropDefinition> accepted = new LinkedHashMap<>();
+        Set<Identifier> claimed = new HashSet<>();
+        for (Identifier id : ids) {
+            CropDefinition file = parsed.get(id);
+            String ns = id.getNamespace();
+            if (!CropRules.namespaceLoads(ns, modLoaded)) {
+                if (ModBuildingRules.VANILLA.equals(ns) || ModBuildingRules.OWN.equals(ns)) {
+                    warn(collected, id, "is in the " + ns + " namespace (a crops file belongs to a mod)", true);
+                } else {
+                    NeroColoniesCommon.LOGGER.debug(
+                            "[NeroColonies] Crops file {} is in a namespace no loaded mod has; it loads nothing.", id);
+                }
+                continue;
+            }
+            String reason = CropRules.violation(file, validBlueprints, modBuildings, itemExists, plantable, claimed);
+            if (reason != null) {
+                warn(collected, id, reason, true);
+                continue;
+            }
+            claimed.addAll(file.buildings());
+            accepted.put(id, file);
+        }
+        return Collections.unmodifiableMap(accepted);
+    }
+
+    /** Crops building id to its crops file. */
+    static Map<Identifier, CropDefinition> indexCrops(Map<Identifier, CropDefinition> loaded) {
+        Map<Identifier, CropDefinition> out = new LinkedHashMap<>();
+        for (CropDefinition file : loaded.values()) {
+            for (Identifier building : file.buildings()) {
+                out.putIfAbsent(building, file);
+            }
+        }
+        return Collections.unmodifiableMap(out);
+    }
+
+    /**
+     * Checks every export sales file against {@link ExportSaleRules} (since 1.0.0). A file belongs to a mod: one in
+     * the {@code minecraft} or {@code nerocolonies} namespace is dropped with a reason, one in an absent mod's or a
+     * plain datapack's namespace loads nothing. A file that breaks a rule is dropped with the reason. Files are
+     * checked in id order, so which of two files naming one building wins is the same on every server.
+     * Package-private for the tests.
+     */
+    static Map<Identifier, ExportSaleDefinition> validateExportSales(Map<Identifier, ExportSaleDefinition> parsed,
+            Map<Identifier, Blueprint> validBlueprints, Set<Identifier> modBuildings, List<ValidationIssue> collected,
+            java.util.function.Predicate<String> modLoaded) {
+        List<Identifier> ids = new ArrayList<>(parsed.keySet());
+        ids.sort(java.util.Comparator.comparing(Identifier::toString));
+        Map<Identifier, ExportSaleDefinition> accepted = new LinkedHashMap<>();
+        Set<Identifier> claimed = new HashSet<>();
+        for (Identifier id : ids) {
+            ExportSaleDefinition file = parsed.get(id);
+            String ns = id.getNamespace();
+            if (!ExportSaleRules.namespaceLoads(ns, modLoaded)) {
+                if (ModBuildingRules.VANILLA.equals(ns) || ModBuildingRules.OWN.equals(ns)) {
+                    warn(collected, id, "is in the " + ns + " namespace (an export sales file belongs to a mod)",
+                            true);
+                } else {
+                    NeroColoniesCommon.LOGGER.debug(
+                            "[NeroColonies] Export sales file {} is in a namespace no loaded mod has; it loads "
+                                    + "nothing.", id);
+                }
+                continue;
+            }
+            String reason = ExportSaleRules.violation(file, validBlueprints, modBuildings, claimed);
+            if (reason != null) {
+                warn(collected, id, reason, true);
+                continue;
+            }
+            for (ExportSaleDefinition.Post post : file.buildings()) {
+                claimed.add(post.building());
+            }
+            accepted.put(id, file);
+        }
+        return Collections.unmodifiableMap(accepted);
+    }
+
+    /** Selling building id to its export sales entry. */
+    static Map<Identifier, ExportSaleDefinition.Post> indexExportSales(Map<Identifier, ExportSaleDefinition> loaded) {
+        Map<Identifier, ExportSaleDefinition.Post> out = new LinkedHashMap<>();
+        for (ExportSaleDefinition file : loaded.values()) {
+            for (ExportSaleDefinition.Post post : file.buildings()) {
+                out.putIfAbsent(post.building(), post);
+            }
+        }
+        return Collections.unmodifiableMap(out);
+    }
+
+    /**
+     * Checks every building morale file against {@link MoraleBonusRules} (since 1.0.0). A file belongs to a mod:
+     * one in the {@code minecraft} or {@code nerocolonies} namespace is dropped with a reason, one in an absent
+     * mod's or a plain datapack's namespace loads nothing. A file that breaks a rule is dropped with the reason.
+     * Files are checked in id order, so which of two files naming one building wins is the same on every server.
+     * Package-private for the tests.
+     */
+    static Map<Identifier, MoraleBonusDefinition> validateMoraleBonuses(Map<Identifier, MoraleBonusDefinition> parsed,
+            Map<Identifier, Blueprint> validBlueprints, Set<Identifier> modBuildings, List<ValidationIssue> collected,
+            java.util.function.Predicate<String> modLoaded) {
+        List<Identifier> ids = new ArrayList<>(parsed.keySet());
+        ids.sort(java.util.Comparator.comparing(Identifier::toString));
+        Map<Identifier, MoraleBonusDefinition> accepted = new LinkedHashMap<>();
+        Set<Identifier> claimed = new HashSet<>();
+        for (Identifier id : ids) {
+            MoraleBonusDefinition file = parsed.get(id);
+            String ns = id.getNamespace();
+            if (!MoraleBonusRules.namespaceLoads(ns, modLoaded)) {
+                if (ModBuildingRules.VANILLA.equals(ns) || ModBuildingRules.OWN.equals(ns)) {
+                    warn(collected, id, "is in the " + ns + " namespace (a building morale file belongs to a mod)",
+                            true);
+                } else {
+                    NeroColoniesCommon.LOGGER.debug(
+                            "[NeroColonies] Building morale file {} is in a namespace no loaded mod has; it loads "
+                                    + "nothing.", id);
+                }
+                continue;
+            }
+            String reason = MoraleBonusRules.violation(file, validBlueprints, modBuildings, claimed);
+            if (reason != null) {
+                warn(collected, id, reason, true);
+                continue;
+            }
+            for (MoraleBonusDefinition.Entry entry : file.buildings()) {
+                claimed.add(entry.building());
+            }
+            accepted.put(id, file);
+        }
+        return Collections.unmodifiableMap(accepted);
+    }
+
+    /** Morale building id to its building morale entry. */
+    static Map<Identifier, MoraleBonusDefinition.Entry> indexMoraleBonuses(
+            Map<Identifier, MoraleBonusDefinition> loaded) {
+        Map<Identifier, MoraleBonusDefinition.Entry> out = new LinkedHashMap<>();
+        for (MoraleBonusDefinition file : loaded.values()) {
+            for (MoraleBonusDefinition.Entry entry : file.buildings()) {
+                out.putIfAbsent(entry.building(), entry);
+            }
+        }
+        return Collections.unmodifiableMap(out);
+    }
+
+    /** Whether an item with this id exists in this launch (asked only while content loads). */
+    private static boolean itemExists(Identifier id) {
+        return net.minecraft.core.registries.BuiltInRegistries.ITEM.containsKey(id);
+    }
+
+    /**
+     * Whether a block with this id exists and is a plain crop: a vanilla {@code CropBlock} (so the Farmer can tell
+     * when it is ripe) with no block entity (the colony never places or breaks a block entity).
+     */
+    private static boolean plantable(Identifier id) {
+        if (!net.minecraft.core.registries.BuiltInRegistries.BLOCK.containsKey(id)) {
+            return false;
+        }
+        net.minecraft.world.level.block.Block block = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(id);
+        return block instanceof net.minecraft.world.level.block.CropBlock
+                && !(block instanceof net.minecraft.world.level.block.EntityBlock);
+    }
+
+    /** Phase blueprint id to its wonder. */
+    static Map<Identifier, WonderDefinition> indexWonderPhases(Map<Identifier, WonderDefinition> loaded) {
+        Map<Identifier, WonderDefinition> out = new LinkedHashMap<>();
+        for (WonderDefinition wonder : loaded.values()) {
+            for (Identifier phase : wonder.phases()) {
+                out.putIfAbsent(phase, wonder);
+            }
+        }
+        return Collections.unmodifiableMap(out);
     }
 
     /**
@@ -700,7 +1260,7 @@ public final class ColonyDefinitions {
      */
     private static Map<Identifier, ColonyStyle> validateStyles(ResourceManager resources,
             Map<Identifier, ColonyStyle> parsed, Map<Identifier, Blueprint> validBlueprints,
-            List<ValidationIssue> collected) {
+            Set<Identifier> modBuildingIds, List<ValidationIssue> collected) {
         List<Identifier> ids = new ArrayList<>(parsed.keySet());
         ids.sort(java.util.Comparator.comparing(Identifier::toString));
         Map<Identifier, ColonyStyle> accepted = new LinkedHashMap<>();
@@ -719,6 +1279,11 @@ public final class ColonyDefinitions {
                     warn(collected, styleId, "restyles unknown blueprint " + baseId + " (ignored)", false);
                     continue;
                 }
+                if (modBuildingIds.contains(baseId) && !baseId.getNamespace().equals(styleId.getNamespace())) {
+                    warn(collected, styleId, "restyles mod building " + baseId
+                            + ", which only its own mod may restyle (it keeps its standard look)", false);
+                    continue;
+                }
                 var grid = look.usesStructure()
                         ? StructureNbt.load(resources, look.structure().get())
                         : Blueprint.grid(look.palette(), look.layers());
@@ -734,6 +1299,12 @@ public final class ColonyDefinitions {
                     continue;
                 }
                 Blueprint variant = applied.result().get();
+                String impure = modBuildingIds.contains(baseId) ? ModBuildingRules.violation(variant) : null;
+                if (impure != null) {
+                    warn(collected, styleId, "building " + baseId + " " + impure + " (it keeps its standard look)",
+                            false);
+                    continue;
+                }
                 for (Identifier missing : variant.missingBlocks()) {
                     warn(collected, styleId, "building " + baseId + " names unregistered block " + missing
                             + " (those cells are left empty)", false);
@@ -761,8 +1332,8 @@ public final class ColonyDefinitions {
                 List<Identifier> baseIds = new ArrayList<>(validBlueprints.keySet());
                 baseIds.sort(java.util.Comparator.comparing(Identifier::toString));
                 for (Identifier baseId : baseIds) {
-                    if (style.looks().containsKey(baseId)) {
-                        continue;
+                    if (style.looks().containsKey(baseId) || modBuildingIds.contains(baseId)) {
+                        continue; // a block swap never reaches into a mod building (its purity rule)
                     }
                     Blueprint base = validBlueprints.get(baseId);
                     Blueprint swapped = ColonyStyle.swapBlocks(base, style.blocks());
@@ -804,7 +1375,9 @@ public final class ColonyDefinitions {
                     break;
                 }
             }
-            if (!unlockable) {
+            // The Engineer (1.0.0) is opened by tending files, not by a blueprint's own unlocks: without a mod
+            // that ships one it simply has no workplace, which is no fault of the content.
+            if (!unlockable && !TendingRules.ENGINEER.equals(profession.id())) {
                 warn(collected, profession.id(),
                         "is unlocked by no blueprint and can never be assigned", false);
             }

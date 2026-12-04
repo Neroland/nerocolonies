@@ -5,6 +5,7 @@
   "priority": 46,
   "max": 1,
   "level": 1,
+  "upgrade_to": "nerospace:martian_water_works_2",
   "capacity": { "housing": 0, "storage": 0, "jobs": 1 },
   "colony_types": [ "martian_settlement" ],
   "palette": {

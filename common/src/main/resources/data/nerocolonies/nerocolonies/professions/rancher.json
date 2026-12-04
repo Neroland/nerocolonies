@@ -1,0 +1,19 @@
+{
+  "name": "profession.nerocolonies.rancher",
+  "behaviour": "nerocolonies:rancher",
+  "tool": "minecraft:shears",
+  "stations": [],
+  "priority": 46,
+  "per_building": 1,
+  "max_per_colony": 4,
+  "xp_per_level": 100,
+  "max_level": 5,
+  "work_radius": 10,
+  "outputs": [
+    {
+      "item": "minecraft:white_wool",
+      "count": 1
+    }
+  ],
+  "output_chance": 0.15
+}

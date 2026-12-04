@@ -10,15 +10,18 @@ import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
 
 import za.co.neroland.nerocolonies.colony.WorkAccounting;
+import za.co.neroland.nerocolonies.colony.WorkSiteWork;
 
 /**
  * What one Neran remembers about its work for this session: where its field or quarry is, which tree
- * it is felling, what it is carrying and for whom, and when it last did productive work.
+ * it is felling, what it is carrying and for whom, which animal it is herding into its pen, where it
+ * fishes, when it last milked, how far along the paths it has lit, and when it last did productive work.
  *
  * <p><b>Never saved.</b> It holds positions the colony already owns and timings, nothing about any
  * player. After a restart a Neran simply finds its field, quarry or tree again (the searches are
- * deterministic); goods it was carrying are still in its saved nine-slot inventory and go back to
- * colony storage on its next working call.
+ * deterministic); goods it was carrying are still in its saved nine-slot inventory and are walked to
+ * storage (or, failing that, stored directly) on its next working call. A herd in progress is simply
+ * forgotten: the animal stays where it is, and the pen's gate is shut by the next Beastkeeper call.
  */
 public final class WorkMemory {
 
@@ -29,7 +32,9 @@ public final class WorkMemory {
         /** Food for the beacon's supply slots. */
         FOOD,
         /** A trade tool for {@link #recipient}. */
-        TOOL
+        TOOL,
+        /** What a Miner, Farmer or Forester gathered, on its way to a Storage Crate or Colony Depot. */
+        GOODS
     }
 
     /** How long a walk target keeps the extended leash after it was last set. */
@@ -57,6 +62,14 @@ public final class WorkMemory {
     long quarryRetryAt;
     final List<BlockPos> finishedQuarries = new ArrayList<>();
 
+    /**
+     * Miner and Farmer with work sites on: where this Neran's search for its building's site has got to,
+     * and how many calls it has waited on a fence cell somebody stands in. The site itself is the
+     * building's and is saved ({@code colony/ColonyWorkSites}); only these cursors are session state.
+     */
+    final WorkSiteWork.Search siteSearch = new WorkSiteWork.Search();
+    int dressStall;
+
     /** Forester: the logs of the tree being felled, its trunk base cells, and the search cursor. */
     final List<BlockPos> tree = new ArrayList<>();
     final List<BlockPos> stumps = new ArrayList<>();
@@ -70,6 +83,51 @@ public final class WorkMemory {
     @Nullable
     UUID recipient;
     long carryStartedAt;
+
+    /** Goods on foot: whether a walk to storage is under way, and calls it has gone without moving. */
+    boolean goodsTrip;
+    int goodsStall;
+    @Nullable
+    BlockPos goodsLast;
+
+    /** Beastkeeper: the animal being herded into the pen, since when, and the pen's gate. */
+    @Nullable
+    UUID herded;
+    long herdStartedAt;
+    @Nullable
+    BlockPos penGate;
+
+    /** Fisher: its shore spot, the water it fishes, the search cursor, and the cast in progress. */
+    @Nullable
+    BlockPos fishSpot;
+    @Nullable
+    BlockPos fishWater;
+    int fishCursor;
+    long fishRetryAt;
+    long castAt = WorkAccounting.NEVER;
+    int castWait;
+
+    /** Rancher: when it last milked a cow. */
+    long lastMilk = WorkAccounting.NEVER;
+
+    /** Lamplighter: where the walk along the laid path cells has got to. */
+    int lampCursor;
+
+    /** Builder and Mason: the queued repair cell being walked to, and calls spent without reaching it. */
+    @Nullable
+    BlockPos repairCell;
+    int repairStall;
+
+    /**
+     * Engineer (since 1.0.0): the machine being walked to with its inputs, calls spent there without moving,
+     * and which machine to look at next.
+     */
+    @Nullable
+    BlockPos tendMachine;
+    int tendStall;
+    @Nullable
+    BlockPos tendLast;
+    int tendCursor;
 
     /** Calls spent walking to the current cell without reaching it (forester, miner). */
     int stall;
@@ -107,6 +165,8 @@ public final class WorkMemory {
         this.quarrySearchCursor = 0;
         this.quarryRetryAt = 0L;
         this.finishedQuarries.clear();
+        this.siteSearch.reset();
+        this.dressStall = 0;
         this.tree.clear();
         this.stumps.clear();
         this.treeSapling = null;
@@ -114,8 +174,28 @@ public final class WorkMemory {
         this.treeRetryAt = 0L;
         this.carry = Carry.NONE;
         this.recipient = null;
+        this.goodsTrip = false;
+        this.goodsStall = 0;
+        this.goodsLast = null;
+        this.herded = null;
+        this.herdStartedAt = 0L;
+        this.penGate = null;
         this.station = null;
         this.stationRetryAt = 0L;
+        this.fishSpot = null;
+        this.fishWater = null;
+        this.fishCursor = 0;
+        this.fishRetryAt = 0L;
+        this.castAt = WorkAccounting.NEVER;
+        this.castWait = 0;
+        this.lastMilk = WorkAccounting.NEVER;
+        this.lampCursor = 0;
+        this.repairCell = null;
+        this.repairStall = 0;
+        this.tendMachine = null;
+        this.tendStall = 0;
+        this.tendLast = null;
+        this.tendCursor = 0;
         this.roundCursor = 0;
         this.stall = 0;
         this.orderOf = null;

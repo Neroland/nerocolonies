@@ -25,7 +25,7 @@ The role store (`nerocolonies:roles`), where a player can appear two ways:
 - **A colony's Chief list** — up to 64 UUIDs.
 - **A colony's Enemy list** — up to 64 UUIDs.
 
-The other three stores hold no player data at all. The colony's goods live in
+The other stores hold no player data at all. The colony's goods live in
 `nerocolonies:stores`, which holds **item stacks only**, keyed by colony id. Which Storage Crates
 and Colony Depots hold them is recorded in `nerocolonies:storage_blocks`: dimensions and block
 positions only, keyed by colony id, forgotten with the colony. While a Neran works it remembers its
@@ -41,6 +41,25 @@ retributions, and how many export payouts it has had), the items in its Gratitud
 that cache is shared, the one need that has been prioritised, and the building style the colony builds
 in (who chose it is not recorded). Like the other two it is keyed by colony id, contains **no player data
 whatsoever**, and is out of scope for a data request.
+
+`nerocolonies:paths` holds each colony's path network: the corner positions of the buildings it has
+planned a route for, the ground blocks it is still to lay or to pave, the path cells it has laid and
+the positions of the lights its Lamplighters set beside them. Every position is ground
+inside the colony's own claim; nobody's movements are recorded. It is keyed by colony id, contains
+**no player data**, and is forgotten with the colony.
+
+`nerocolonies:work_sites` holds each colony's work sites (its quarries, fields and animal pens): the kind
+of site, the corner of the building it belongs to, the ground set aside for it, its level, how far the dig
+and the fence are done, whether a quarry is dug out, and for a pen that has just grown, which old fence is
+still standing. Every position is ground inside the colony's own claim. It is keyed by colony id, contains
+**no player data**, and is forgotten with the colony. The animal a Beastkeeper is herding is session
+memory on the Neran only, never saved.
+
+`nerocolonies:wonders` (since 1.0.0) holds each colony's wonders: the wonder's id, the dimension and the
+centre of its building, how many of its phases have been announced and how far its terraform overlay has
+spread. It is keyed by colony id, contains **no player data**, and is forgotten with the colony (its overlay
+rolled back). The threshold event a completed phase fires carries the colony id and a count, never a
+person.
 
 Colony **research** is stored on the colony record as a set of node ids. It is colony-local rather
 than per-player, is shared by everyone with access to the colony, and is discarded when the colony
@@ -127,6 +146,11 @@ A few things need a player's id or name for a moment and keep nothing:
   previewed it, is held in server memory under the player's id so that a second use can confirm
   the first. It is dropped when the player leaves and when the server stops, and is never saved,
   logged or sent anywhere.
+- **The needs overlay.** Which colony's needs a player asked to see on screen is held in server
+  memory under the player's id (one entry) so the overlay stays up to date. Only members may watch a
+  colony's needs, re-checked on every update. It is dropped when the player leaves and when the
+  server stops, and is never saved, logged or exported. The overlay is sent the colony's name and
+  needs, nothing about any player.
 - **A name typed to change a role.** In the beacon's role editor a typed name is matched against
   the players who are online and then dropped: it is not stored, logged or echoed back, and the
   answer says what happened without naming anybody. A command accepts an online player's name or a
@@ -253,7 +277,7 @@ memberships removed, Chief and Enemy listings removed and rows deleted.
 | Value | Behaviour |
 | --- | --- |
 | `transfer_to_server` (**default**) | The colony is handed to the server. It keeps running, ownerless, and operators can administer or reassign it. Its name is replaced with a neutral `Colony N`, because a name its owner chose can contain their name. |
-| `dissolve` | The colony record is deleted outright, and with it, at once, its goods, build record, life record and role lists. |
+| `dissolve` | The colony record is deleted outright, and with it, at once, its goods, build record, life record, path network and role lists. |
 
 **Why transfer is the default.** A colony is frequently shared. Deleting a settlement that three
 other players live in because one of them exercised a data-protection right would turn an erasure

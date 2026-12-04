@@ -19,12 +19,13 @@ import za.co.neroland.nerocolonies.entity.ColonistEntity;
 import za.co.neroland.nerocolonies.entity.NeranStatus;
 
 /**
- * The twelve work behaviours, bound to professions by id in their data files.
+ * The nineteen work behaviours, bound to professions by id in their data files.
  *
  * <p>Each behaviour is called every second or so while a Neran is at work in working hours. It does
  * one real piece of its trade (harvest or sow or till one cell, fell one log, dig one block, cook one
- * dish, carry one load, refine one batch, tidy the store, heal one patient), walks towards the next
- * one, or tends its post, and returns whether it did work (which earns experience). The block-changing
+ * dish, carry one load, refine one batch, tidy the store, heal one patient, land one fish, shear one sheep,
+ * mill or dress one batch, set one path light, pick up one loose item, feed or empty one machine), walks
+ * towards the next one, or tends its post, and returns whether it did work (which earns experience). The block-changing
  * trades follow the colony's land rules: inside the claim, re-checked per cell, never a protected block
  * or a block entity, never into a cell somebody occupies, every drop to colony storage. Trades that put
  * goods in storage mark the Neran's productive time, and the colony tick then skips its rolled outputs
@@ -40,7 +41,14 @@ import za.co.neroland.nerocolonies.entity.NeranStatus;
  *   <li>{@link ToolWork} — Toolsmith</li>
  *   <li>{@link StudyWork} — Researcher</li>
  *   <li>{@link StoreWork} — Quartermaster</li>
- *   <li>Guard, Beastkeeper and Medic below.</li>
+ *   <li>{@link PenWork} — Beastkeeper (its animal pen; healing guardians is below)</li>
+ *   <li>{@link FishWork} — Fisher (since 1.0.0)</li>
+ *   <li>{@link RanchWork} — Rancher (since 1.0.0)</li>
+ *   <li>{@link WorkshopWork} — Miller and Mason (since 1.0.0)</li>
+ *   <li>{@link LampWork} — Lamplighter (since 1.0.0)</li>
+ *   <li>{@link PorterWork} — Porter (since 1.0.0)</li>
+ *   <li>{@link TendWork} — Engineer (since 1.0.0; moves items only, never changes a block)</li>
+ *   <li>Guard and Medic below.</li>
  * </ul>
  */
 public final class ProfessionBehaviours {
@@ -75,6 +83,13 @@ public final class ProfessionBehaviours {
         register("researcher", StudyWork::work);
         register("quartermaster", StoreWork::work);
         register("medic", ProfessionBehaviours::heal);
+        register("fisher", FishWork::work);
+        register("rancher", RanchWork::work);
+        register("miller", WorkshopWork::mill);
+        register("mason", WorkshopWork::masonry);
+        register("lamplighter", LampWork::work);
+        register("porter", PorterWork::work);
+        register("engineer", TendWork::work);
     }
 
     private ProfessionBehaviours() {
@@ -119,7 +134,10 @@ public final class ProfessionBehaviours {
 
     // --- beastkeeper --------------------------------------------------------------
 
-    /** Feed (heal) the colony's wolves and golems near the kennel or forge. */
+    /**
+     * Feed (heal) the colony's wolves and golems near the kennel or forge; then keep the building's animal
+     * pen ({@link PenWork}), or without one, breed livestock where it stands ({@link BreedWork}).
+     */
     private static boolean tendBeasts(ServerLevel level, ColonistEntity neran, Colony colony,
             ProfessionDefinition profession, BlockPos anchor) {
         int radius = profession.workRadius();
@@ -133,18 +151,29 @@ public final class ProfessionBehaviours {
                 return false;
             }
         }
-        // No one to patch up: breed the colony's livestock.
+        // No one to patch up: keep the building's pen (herd, breed, cull, gather) when it has one.
+        Boolean pen = PenWork.beastkeeper(level, neran, colony, profession, anchor);
+        if (pen != null) {
+            return pen;
+        }
+        // No pen: breed the colony's livestock where it stands, as before.
         if (BreedWork.work(level, neran, colony, anchor)) {
             return true;
         }
         return neran.blockPosition().distSqr(anchor) <= (double) radius * radius;
     }
 
-    /** The Farmer: the field first; every few strokes, breed any livestock near the workplace. */
+    /**
+     * The Farmer: the field first; every few strokes, breed livestock: in the colony's nearest pen when it
+     * has one, else near the workplace.
+     */
     private static boolean farm(ServerLevel level, ColonistEntity neran, Colony colony,
             ProfessionDefinition profession, BlockPos anchor) {
-        if ((level.getGameTime() / 20L) % 5L == 0L && BreedWork.work(level, neran, colony, anchor)) {
-            return true;
+        if ((level.getGameTime() / 20L) % 5L == 0L) {
+            Boolean pen = PenWork.farmer(level, neran, colony, anchor); // the colony's pen, when it has one
+            if (pen != null ? pen : BreedWork.work(level, neran, colony, anchor)) {
+                return true;
+            }
         }
         return FieldWork.work(level, neran, colony, profession, anchor);
     }

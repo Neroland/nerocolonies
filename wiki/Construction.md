@@ -148,16 +148,19 @@ is there, and an unsupplied Starter Work gains nothing.
 ## The needs list
 
 A colony keeps a list of what it is short of. The list is never stored: it is worked out afresh each
-time anyone looks, from three things.
+time anyone looks, from these things.
 
 | Source | What appears |
 | --- | --- |
 | **Construction** | The unpaid materials of the building under way — or, while Founding with nothing started, of the next Starter Work |
 | **Food** | The shortfall when the food stock plus the food in colony storage is below ten cycles of what the colony eats |
 | **Tools** | One line per kind of tool that tradespeople are missing and colony storage cannot cover |
+| **Repairs** | Materials for damaged blocks of finished buildings that colony storage cannot cover (since 1.0.0, see [Repairs](Repairs.md)). Never a morale effect |
+| **Machines** | Inputs and fuel a [tended machine](Machine-Tending.md) wants while colony storage is at or below the line's reserve (since 1.0.0). Never a morale effect |
+| **Crops** | The `keep` of each [colony crop](Colony-Crops.md) the colony's fields may grow while storage holds none of their seeds and none is growing (since 1.0.0). Never a morale effect |
 
 A need you have prioritised comes first; after that, Starter Works materials, other construction
-materials, food, then tools.
+materials, food, tools, repairs, machines, then crops.
 
 ### Two estimates
 
@@ -178,6 +181,10 @@ count Builders on site, so a staffed site finishes sooner than it says.
 - **The beacon's Needs tab** shows the next milestone, the whole needs list (up to eight lines, each
   with how much the colony has, how much it wants and an estimate), and the build estimate. Hover a
   line to read it in full if its name was shortened.
+- **While you play**: press **Show colony needs** on the Needs tab and the top six needs stay in a
+  small panel in the top-left corner of the screen, refreshed every two seconds. Press **Hide colony
+  needs** to close it. It is for one colony at a time, only for its members, and it switches off
+  when you leave the world or server or stop being a member.
 - **A Needs Board** (`nerocolonies:needs_board`) prints the list in chat when a member uses it
   empty-handed, up to eight lines.
 - **A companion app** — see [Link module](Link-Module.md).
@@ -197,8 +204,15 @@ you use; what each adds is room:
 | Colony Depot | 18 slots |
 | `CAPACITY` module in the beacon | 9 slots (only while the colony has a crate or depot) |
 
-Storage tops out at 270 slots. Its screen shows one page of 54 slots at a time, with page buttons
-when there is more. A colony with no crate or depot has **no storage**: its first need is a crate,
+Storage tops out at 270 slots. A crate or depot opens like a chest, on its own slots: three rows
+for a crate, two for a depot, titled `Storage Crate 2 (this one)`. The arrows in the title bar look
+into the colony's other crates and depots, then the room its capacity modules add (`Beacon
+modules`), then anything left in slots that are no longer unlocked (`Over capacity`, which you can
+take from but not put into). Click the `2 / 6` between the arrows to go back to the box you opened.
+Every box shows part of the same shared stock, in the order the colony found them, so a crate's
+slots can change when an earlier crate is broken and the goods are repacked. Under the slots a bar shows how full storage is
+(`48 / 108 slots used`); it turns amber at 90% and red when full, and hovering it shows how many
+slots are unlocked and how many more crates and depots could add. A colony with no crate or depot has **no storage**: its first need is a crate,
 it cannot be handed materials, and its Starter Works wait. Colonies that grow on their own build
 depots into some of their buildings (the Depot Shed and Hauler's Depot), which count too.
 

@@ -11,9 +11,11 @@ import za.co.neroland.nerolandcore.data.SavedDataRecovery;
 import za.co.neroland.nerocolonies.NeroColoniesCommon;
 import za.co.neroland.nerocolonies.colony.ColonyConstruction;
 import za.co.neroland.nerocolonies.colony.ColonyLife;
+import za.co.neroland.nerocolonies.colony.ColonyPaths;
 import za.co.neroland.nerocolonies.colony.ColonyRoles;
 import za.co.neroland.nerocolonies.colony.ColonyState;
 import za.co.neroland.nerocolonies.colony.ColonyStores;
+import za.co.neroland.nerocolonies.colony.ColonyWorkSites;
 import za.co.neroland.nerocolonies.config.NeroColoniesConfig;
 
 /**
@@ -126,6 +128,13 @@ public final class NeroColoniesData {
                     ColonyConstruction.get(server), ColonyConstruction.NAME);
             SavedDataRecovery.backupNow(overworld, ColonyLife.TYPE, ColonyLife.get(server),
                     ColonyLife.NAME);
+            SavedDataRecovery.backupNow(overworld, ColonyPaths.TYPE, ColonyPaths.get(server),
+                    ColonyPaths.NAME);
+            SavedDataRecovery.backupNow(overworld, ColonyWorkSites.TYPE, ColonyWorkSites.get(server),
+                    ColonyWorkSites.NAME);
+            SavedDataRecovery.backupNow(overworld, za.co.neroland.nerocolonies.colony.ColonyWonders.TYPE,
+                    za.co.neroland.nerocolonies.colony.ColonyWonders.get(server),
+                    za.co.neroland.nerocolonies.colony.ColonyWonders.NAME);
         }
     }
 }

@@ -1,0 +1,18 @@
+{
+  "name": "profession.nerocolonies.mason",
+  "behaviour": "nerocolonies:mason",
+  "stations": [],
+  "priority": 33,
+  "per_building": 2,
+  "max_per_colony": 4,
+  "xp_per_level": 100,
+  "max_level": 5,
+  "work_radius": 10,
+  "outputs": [
+    {
+      "item": "minecraft:stone_bricks",
+      "count": 2
+    }
+  ],
+  "output_chance": 0.2
+}

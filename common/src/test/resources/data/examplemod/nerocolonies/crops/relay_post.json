@@ -1,0 +1,7 @@
+{
+  "buildings": [ "examplemod:relay_post", "examplemod:relay_post_2" ],
+  "crops": [
+    { "seed": "examplemod:star_seed", "crop": "examplemod:star_crop", "keep": 16 },
+    { "seed": "examplemod:dust_seed", "crop": "examplemod:dust_crop", "min_field_level": 1, "keep": 8 }
+  ]
+}

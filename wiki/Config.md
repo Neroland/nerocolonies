@@ -15,7 +15,7 @@ have not changed, so existing config files carry over.
 
 | Key | Type | Default | Server-authoritative | Purpose |
 | --- | --- | --- | --- | --- |
-| `telemetryEnabled` | boolean | `true` | **no** — client-local | Send anonymous, NeroColonies-only crash reports (Sentry, EU servers): stack trace, mod/MC/loader/OS/Java versions, your other installed mods, this mod's config, an anonymous per-launch session marker. No IP, username, UUID, world data, colony ownership or chat; file paths scrubbed of your account name. **On by default**; set `false` in `config/nerocolonies.properties` to opt out of all of it. See [Telemetry](Telemetry.md) and [`../PRIVACY.md`](../PRIVACY.md). Read once at bootstrap, so a change takes effect on restart. |
+| `telemetryEnabled` | boolean | `true` | **no** — client-local | Send anonymous, NeroColonies-only crash reports (Sentry, EU servers): stack trace, mod/MC/loader/OS/Java versions, your other installed mods, this mod's config, an anonymous per-launch session marker. No IP, username, UUID, world data, colony ownership or chat; file paths scrubbed of your account name. **On by default**; set `false` in `config/nerocolonies.properties` to opt out of all of it. See [Telemetry](Telemetry.md) and [`PRIVACY.md`](https://github.com/Neroland/nerocolonies/blob/main/PRIVACY.md). Read once at bootstrap, so a change takes effect on restart. |
 
 ## Claims and caps
 
@@ -69,6 +69,8 @@ have not changed, so existing config files carry over.
 | `moraleChangeRate` | double | `2.0` | 0.01–100 | yes | Points morale moves toward its target per colony cycle. Morale is never snapped. |
 | `moraleWorkStopThreshold` | double | `20.0` | 0–100 | yes | Below this morale jobs halt and Nerans idle. Nerans are never removed. |
 | `moraleMinMultiplier` | double | `0.25` | 0.0–1.0 | yes | Output multiplier floor at zero morale. Production is a curve down to this, not a cliff. |
+| `moraleBuildingBonus` | boolean | `true` | — | yes | Whether a colony's finished [morale buildings](Building-Morale.md) raise its morale target. `false` turns building morale off. |
+| `moraleBuildingBonusCap` | integer | `10` | 0–10 | yes | The most morale points a colony's buildings may add to its morale target. Only the best morale building counts, never a sum. `0` adds nothing. |
 
 ## Jobs and exports
 
@@ -79,6 +81,8 @@ have not changed, so existing config files carry over.
 | `exportBufferSlots` | integer | `18` | 1–54 | yes | Slots in the beacon's export buffer. Overflow blocks further export production rather than voiding items. |
 | `exportValueMultiplier` | double | `1.0` | 0–1,000 | yes | Scalar on the credits paid when an export entry is sold from the export table. Not applied to a NeroEconomy market bid. |
 | `exportPayoutChunk` | integer | `1000` | 1–1,000,000 | yes | With NeroEconomy, the largest single payout an export sale is split into. Keep it at or below NeroEconomy's `siblingMaxSinglePayout`; a larger value is halved automatically when refused. |
+| `exportAutoSale` | boolean | `true` | — | yes | Whether a colony with a finished [selling building](Export-Sales.md) sells its export buffer on its own. `false` turns it off; selling by hand still works. |
+| `exportAutoSaleIntervalCycles` | integer | `60` | 1–10000 | yes | Colony cycles between a colony's automatic export sales. |
 | `stageRewardCredits` | integer | `0` | 0–1,000 | yes | One-off credit reward to the owner when a colony reaches a new stage. Needs NeroEconomy; `0` turns it off. |
 
 ## Autonomous construction
@@ -125,6 +129,65 @@ See [Buildings](Buildings.md).
 | `landClearingEnabled` | boolean | `true` | — | yes | Whether a colony clears natural blocks (tag `nerocolonies:clearable`) from a building site. Drops go to colony storage. It never touches `nerocolonies:protected`, a block with a block entity, or another finished structure. |
 | `maxConcurrentPlans` | integer | `4` | 0–16 | yes | How many hand-placed building plans a colony may have queued at once. `0` stops new plans being queued. |
 
+## Wonders
+
+See [Wonders](Wonders.md#the-terraform-effect). Both keys only matter with Nerospace installed and a
+terraform wonder standing.
+
+| Key | Type | Default | Range | Server-authoritative | Purpose |
+| --- | --- | --- | --- | --- | --- |
+| `wonderTerraformPastClaim` | boolean | `true` | — | yes | Whether a terraform wonder's overlay may reach past the colony's own claim. It never enters another colony's claim or outpost either way. |
+| `wonderRingStepPerCycle` | integer | `2` | 0–16 | yes | Blocks a terraform wonder's overlay spreads per colony cycle. `0` holds every overlay where it is. |
+
+## Colony power
+
+See [Colony power](Colony-Power.md).
+
+| Key | Type | Default | Range | Server-authoritative | Purpose |
+| --- | --- | --- | --- | --- | --- |
+| `colonyPowerSharing` | boolean | `true` | — | yes | Whether colonies share energy from their power sources with their other buildings and oxygen generators. |
+| `colonyPowerPerCycle` | integer | `200000` | 0–100000000 | yes | The most energy one colony shares in one colony cycle, over all its power sources. `0` stops sharing. |
+
+## Paths
+
+See [Paths](Paths.md).
+
+| Key | Type | Default | Range | Server-authoritative | Purpose |
+| --- | --- | --- | --- | --- | --- |
+| `pathsEnabled` | boolean | `true` | — | yes | Whether colonies plan and lay paths from their buildings to the beacon, from the Settled stage and while nothing is under construction. `false` stops new path work; paths already laid stay. |
+| `pathCellsPerCycle` | integer | `4` | 0–32 | yes | Path cells the colony lays per colony cycle when no Builder laid one during that cycle. `0` leaves all path laying to the Builders. |
+| `pathSpeedBonusPercent` | integer | `20` | 0–50 | yes | How much faster, in percent, a Neran walks on a colony path inside its own claim. Never applies to players. `0` turns the bonus off. |
+| `lamplighterEnabled` | boolean | `true` | — | yes | Whether Lamplighters set lights (a fence post with a lantern, or a torch, from colony storage) beside roughly every eighth path cell the colony laid. `false` stops new lights; lights already set stay. Needs `pathsEnabled`. |
+
+## Work sites
+
+See [Work sites](Work-Sites.md).
+
+| Key | Type | Default | Range | Server-authoritative | Purpose |
+| --- | --- | --- | --- | --- | --- |
+| `workSitesEnabled` | boolean | `true` | — | yes | Whether Miners and Farmers who work at a building share one quarry or field that belongs to it, sized by the building's level and kept clear of other construction and paths. `false` sends them back to the old one-worker sites; recorded sites stay recorded. |
+| `workSiteDressing` | boolean | `true` | — | yes | Whether a site's own workers fence it and light its corners with fences, lanterns and torches from colony storage, when they have nothing else to do there. |
+| `animalPensEnabled` | boolean | `true` | — | yes | Whether Beastkeepers keep an animal pen at their building: they fence it with a closed gate, herd the claim's cows, sheep, pigs and chickens into it, breed them up to the pen's cap and gather what lies in it. `false` sends them back to breeding where they stand; recorded pens stay recorded. Needs `workSitesEnabled`. |
+| `penCulling` | boolean | `true` | — | yes | Whether a Beastkeeper culls one grown animal of a kind that is over its pen's cap (never a young or named one, never below two grown animals). |
+
+## Goods on foot
+
+See [Nerans and professions](Nerans-and-Professions.md#goods-on-foot).
+
+| Key | Type | Default | Range | Server-authoritative | Purpose |
+| --- | --- | --- | --- | --- | --- |
+| `carryGoodsOnFoot` | boolean | `true` | — | yes | Whether Miners, Farmers and Foresters carry what they gather to the nearest Storage Crate or Colony Depot on foot. `false` puts every drop straight into colony storage, as before 1.0.0. Fishers, Ranchers and Porters carry the same way. |
+| `porterEnabled` | boolean | `true` | — | yes | Whether Porters pick up loose items in the claim and take over the loads of Miners, Farmers and Foresters carrying 16 items or more. `false` leaves Porters standing at their post. |
+
+## Self-repair
+
+See [Repairs](Repairs.md).
+
+| Key | Type | Default | Range | Server-authoritative | Purpose |
+| --- | --- | --- | --- | --- | --- |
+| `selfRepairEnabled` | boolean | `true` | — | yes | Whether colonies check their finished buildings for damage and their Builders and Masons repair it from colony storage, and whether dug-up path cells, fallen path lights and missing quarry and field fences are put right. `false` stops the checks and the repairs; nothing already queued is repaired. |
+| `repairSurveyBlocksPerCycle` | integer | `2048` | 0–65536 | yes | Blueprint blocks a colony checks against the world per colony cycle, building by building, in loaded chunks only. Lower it on a busy server; `0` stops finding new damage. |
+
 ## Defence, the cache and names
 
 | Key | Type | Default | Range | Server-authoritative | Purpose |
@@ -148,7 +211,7 @@ See [Buildings](Buildings.md).
 
 | Key | Type | Default | Range | Server-authoritative | Purpose |
 | --- | --- | --- | --- | --- | --- |
-| `accessLogEnabled` | boolean | `false` | — | yes | **Off by default.** When on, a colony records `{player UUID, action, timestamp}` rows for administrative review — never chat, never IP, never coordinates. Rows expire after `accessLogRetentionDays`. See [`../PRIVACY.md`](../PRIVACY.md). |
+| `accessLogEnabled` | boolean | `false` | — | yes | **Off by default.** When on, a colony records `{player UUID, action, timestamp}` rows for administrative review — never chat, never IP, never coordinates. Rows expire after `accessLogRetentionDays`. See [`PRIVACY.md`](https://github.com/Neroland/nerocolonies/blob/main/PRIVACY.md). |
 | `accessLogRetentionDays` | integer | `7` | 1–365 | yes | How long an access-log row is kept before the retention sweep deletes it. |
 | `erasureOwnedColonyPolicy` | string | `transfer_to_server` | `transfer_to_server` / `dissolve` | yes | What happens to colonies owned by a player who requests erasure: `transfer_to_server` (the colony keeps running, ownerless — a co-op server is not griefed) or `dissolve` (the colony record is deleted). |
 

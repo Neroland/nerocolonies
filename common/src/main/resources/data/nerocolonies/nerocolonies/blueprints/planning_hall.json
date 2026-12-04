@@ -5,8 +5,9 @@
   "priority": 43,
   "max": 1,
   "level": 1,
+  "unlocks": ["nerocolonies:lamplighter"],
   "roles": ["planning"],
-  "capacity": {"housing": 0, "storage": 0, "jobs": 0},
+  "capacity": {"housing": 0, "storage": 0, "jobs": 1},
   "palette": {
     "#": "minecraft:stone_bricks",
     "*": "minecraft:lantern[hanging=false]",

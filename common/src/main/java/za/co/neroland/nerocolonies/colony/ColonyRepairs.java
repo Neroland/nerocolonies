@@ -1,0 +1,560 @@
+package za.co.neroland.nerocolonies.colony;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.state.BlockState;
+
+import org.jetbrains.annotations.Nullable;
+
+import za.co.neroland.nerocolonies.config.NeroColoniesConfig;
+import za.co.neroland.nerocolonies.content.Blueprint;
+import za.co.neroland.nerocolonies.content.ItemTarget;
+
+/**
+ * Self-maintenance (since 1.0.0): the colony notices damage to what it built and its Nerans repair it from
+ * colony storage. The decisions are {@link RepairRules}' (pure); the queue is a {@link RepairQueue}.
+ *
+ * <h2>Buildings</h2>
+ *
+ * <p>Each colony cycle a budgeted survey ({@code repairSurveyBlocksPerCycle} cells) walks the colony's finished
+ * buildings round-robin against their blueprints, in the style each was built in, continuing where it stopped.
+ * Only loaded chunks are read (nothing is ever loaded for it); a building under upgrade, or one whose plot is the
+ * active construction site, is passed over, and so is every cell inside the active site. A damaged cell (see
+ * {@link RepairRules#decide}) goes on the colony's repair queue; a queued cell found sound or changed by somebody
+ * else leaves it.
+ *
+ * <p>Builders (when nothing is under construction, before paths) and Masons (when their workshop has no batch)
+ * repair one queued cell per stroke, walking into reach first: the cell is checked again, one item of its
+ * material is taken from colony storage (the blueprint's matching material, else the block's own item, see
+ * {@link RepairRules#material}), and the block is laid through {@link Construction#layBlock}, the build loop's own
+ * placement. A cell whose material is not in store stays queued and shows on the Needs list.
+ *
+ * <h2>Paths, lights and work-site rings</h2>
+ *
+ * <p>A small share of the colony's laid path cells is checked each cycle: a dug-up cell that is path ground again
+ * goes back on the pending list (laid by {@link PathWork#lay} as before), anything else leaves the laid list. Lights
+ * that no longer stand leave the lit list, so the Lamplighter sets them again. Quarry and field rings are checked by
+ * their own workers at most once a colony cycle ({@link #ringCheckDue}).
+ *
+ * <h2>State</h2>
+ *
+ * <p>All of it is session memory: the queue (at most {@value #MAX_QUEUE} cells per colony), the survey cursor
+ * and the ring-check times. Nothing is saved; after a restart the survey finds the damage again. Cleared with the
+ * other JVM-lifetime caches ({@code ServerStateReset}) and when a colony is forgotten.
+ *
+ * <p><b>Privacy (POPIA/GDPR):</b> nothing player-shaped is read or stored.
+ */
+public final class ColonyRepairs {
+
+    /** Most cells queued for repair per colony. */
+    public static final int MAX_QUEUE = 512;
+
+    /** Laid path cells checked per colony cycle. */
+    static final int PATH_CHECKS_PER_CYCLE = 32;
+
+    /** Path lights checked per colony cycle. */
+    static final int LIGHT_CHECKS_PER_CYCLE = 16;
+
+    /** Most work-site ring check times remembered per colony. */
+    private static final int MAX_RING_ENTRIES = 4 * ColonyWorkSites.MAX_SITES;
+
+    /** Queued cells a Neran looks through for the nearest one it can repair now. */
+    private static final int NEXT_CELL_SCAN = 64;
+
+    private static final Map<UUID, State> STATES = new java.util.concurrent.ConcurrentHashMap<>();
+
+    private ColonyRepairs() {
+    }
+
+    /** One colony's repair memory. Never saved. */
+    static final class State {
+
+        final RepairQueue queue = new RepairQueue(MAX_QUEUE);
+        /** The material each queued cell takes, by cell. */
+        final Map<Long, ItemTarget> materials = new HashMap<>();
+        /** Material labels storage held none of at the last check: their cells wait. */
+        final java.util.Set<String> empty = new java.util.HashSet<>();
+        /** What the queue is short of, from the last colony cycle. */
+        List<Shortfall> shortfalls = List.of();
+        RepairRules.Cursor cursor = RepairRules.Cursor.START;
+        int pathCursor;
+        int lightCursor;
+        /** When each work site's ring was last checked, by the site's reserve corner. */
+        final Map<Long, Long> ringChecked = new HashMap<>();
+
+        void drop(long cell) {
+            this.queue.remove(cell);
+            this.materials.remove(cell);
+        }
+    }
+
+    /**
+     * A material the repair queue needs more of than colony storage holds: {@code needed} for every queued
+     * cell that takes it, {@code missing} of them not in store.
+     */
+    public record Shortfall(ItemTarget target, int needed, int missing) {
+    }
+
+    /** Counts for {@code /nerocolonies colony repairs}: cells queued, and how many of them wait for materials. */
+    public record Counts(int queued, int waiting) {
+    }
+
+    /** Forgets a dissolved colony's repair memory. */
+    public static void forget(UUID colonyId) {
+        STATES.remove(colonyId);
+    }
+
+    /** Clears every colony's repair memory. Called when the server stops. */
+    public static void clearCaches() {
+        STATES.clear();
+    }
+
+    private static State state(UUID colonyId) {
+        return STATES.computeIfAbsent(colonyId, key -> new State());
+    }
+
+    /** Whether this colony maintains itself now: self-repair on, its own dimension, not the gallery sandbox. */
+    public static boolean enabled(ServerLevel level, Colony colony) {
+        MinecraftServer server = level.getServer();
+        return server != null && NeroColoniesConfig.SELF_REPAIR_ENABLED.get()
+                && level.dimension().equals(colony.dimension())
+                && !ColonyLife.isSandbox(server, colony.colonyId());
+    }
+
+    // --- the colony cycle ------------------------------------------------------------
+
+    /** One colony cycle: survey the buildings, recount the materials, check paths and lights. */
+    public static void tick(ServerLevel level, Colony colony) {
+        if (!enabled(level, colony)) {
+            return;
+        }
+        State st = state(colony.colonyId());
+        survey(level, colony, st);
+        recount(level.getServer(), colony, st);
+        checkPaths(level, colony, st);
+        checkLights(level, colony, st);
+    }
+
+    /** The budgeted survey: buildings round-robin, cells in build order. */
+    static void survey(ServerLevel level, Colony colony, State st) {
+        MinecraftServer server = level.getServer();
+        ColonyConstruction.Plan plan = ColonyConstruction.get(server).peek(colony.colonyId());
+        if (plan == null) {
+            return;
+        }
+        List<ColonyConstruction.Structure> structures = plan.structures();
+        int budget = RepairRules.surveyBudget(NeroColoniesConfig.REPAIR_SURVEY_BLOCKS_PER_CYCLE.get(),
+                st.queue.size(), MAX_QUEUE);
+        if (structures.isEmpty() || budget <= 0) {
+            return;
+        }
+        boolean building = plan.active() != null;
+        RepairRules.Cursor cursor = RepairRules.normalise(st.cursor, structures.size());
+        // The look and build order of the building under the cursor, for this cycle only (a reload or a
+        // style change is picked up next cycle).
+        int lookIndex = -1;
+        Blueprint look = null;
+        List<BlockPos> order = List.of();
+        int steps = 0;
+        int hops = 0;
+        while (steps < budget && hops <= structures.size() && !st.queue.isFull()) {
+            ColonyConstruction.Structure structure = structures.get(cursor.structure());
+            if (lookIndex != cursor.structure()) {
+                lookIndex = cursor.structure();
+                look = skipped(plan, structure) ? null
+                        : ColonyStyles.look(server, structure.blueprint(), structure.styleOrNull());
+                order = look == null || !look.hasGrid() ? List.of() : look.buildOrder();
+            }
+            steps++;
+            if (look == null || cursor.cell() >= order.size()) {
+                cursor = RepairRules.nextStructure(cursor, structures.size());
+                hops++;
+                continue;
+            }
+            BlockPos cell = order.get(cursor.cell());
+            BlockPos pos = structure.origin().offset(look.rotate(cell, structure.rotation()));
+            if (!level.isLoaded(pos)) {
+                cursor = RepairRules.nextStructure(cursor, structures.size()); // away: try it on a later lap
+                hops++;
+                continue;
+            }
+            if (colony.contains(pos) && !(building && Construction.insideActiveSite(server, colony.colonyId(), pos))) {
+                BlockState expected = look.stateAt(cell.getX(), cell.getY(), cell.getZ(), structure.rotation());
+                if (expected != null) {
+                    examine(level, st, look, structure, pos, expected);
+                }
+            }
+            RepairRules.Cursor next = RepairRules.nextCell(cursor, order.size(), structures.size());
+            if (next.structure() != cursor.structure()) {
+                hops++;
+            }
+            cursor = next;
+        }
+        st.cursor = cursor;
+    }
+
+    /** Queues a damaged cell, or takes a cell that is sound (or somebody else's now) off the queue. */
+    private static void examine(ServerLevel level, State st, Blueprint look, ColonyConstruction.Structure structure,
+            BlockPos pos, BlockState expected) {
+        long key = pos.asLong();
+        RepairRules.Verdict verdict = RepairRules.decide(true, classify(level, pos, level.getBlockState(pos), expected));
+        if (verdict != RepairRules.Verdict.REPAIR) {
+            st.drop(key);
+            return;
+        }
+        if (st.queue.contains(key)) {
+            return;
+        }
+        ItemTarget material = materialFor(look, expected);
+        if (material != null && st.queue.offer(key, structure.origin().asLong())) {
+            st.materials.put(key, material);
+        }
+    }
+
+    /** What a cell holds, as {@link RepairRules} sees it. */
+    static RepairRules.Found classify(ServerLevel level, BlockPos pos, BlockState found, BlockState expected) {
+        if (found.is(expected.getBlock())) {
+            return RepairRules.Found.SAME; // any state: a tended machine running is never damage
+        }
+        boolean guarded = found.is(Construction.PROTECTED) || found.hasBlockEntity()
+                || level.getBlockEntity(pos) != null;
+        return RepairRules.classify(false, found.isAir(), found.is(BlockTags.FIRE), guarded,
+                !found.getFluidState().isEmpty() && found.canBeReplaced(),
+                found.canBeReplaced() || (found.is(Construction.VEGETATION) && !found.is(BlockTags.LOGS)));
+    }
+
+    /**
+     * The one item a repaired block takes: one of the blueprint's material that the block's item matches, else
+     * one of the block's own item, else null (the block has no item; the cell is left).
+     */
+    @Nullable
+    static ItemTarget materialFor(Blueprint look, BlockState expected) {
+        Item item = expected.getBlock().asItem();
+        boolean hasItem = item != Items.AIR;
+        ItemTarget match = null;
+        if (hasItem) {
+            ItemStack stack = new ItemStack(item);
+            for (ItemTarget material : look.materials()) {
+                if (material.matches(stack)) {
+                    match = material;
+                    break;
+                }
+            }
+        }
+        return switch (RepairRules.material(match != null, hasItem)) {
+            case BLUEPRINT -> match == null ? null : new ItemTarget(match.item(), match.tag(), 1);
+            case OWN_ITEM -> WorkSiteWork.itemFor(expected.getBlock());
+            case NONE -> null;
+        };
+    }
+
+    /** A building passed over by the survey: under upgrade, or standing on the active site's plot. */
+    private static boolean skipped(ColonyConstruction.Plan plan, ColonyConstruction.Structure structure) {
+        if (plan.active() == null) {
+            return false;
+        }
+        ColonyConstruction.Structure target = plan.upgradeTarget();
+        if (target != null && target.origin().equals(structure.origin())) {
+            return true;
+        }
+        ColonyConstruction.PlotRect activePlot = plan.activePlot();
+        ColonyConstruction.PlotRect plot = structure.plotOrNull();
+        return activePlot != null && activePlot.equals(plot);
+    }
+
+    /** Tallies the queue's materials against colony storage: which labels have none, and what is short. */
+    private static void recount(MinecraftServer server, Colony colony, State st) {
+        Map<String, ItemTarget> targets = new LinkedHashMap<>();
+        Map<String, Integer> needed = new HashMap<>();
+        for (ItemTarget material : st.materials.values()) {
+            String label = material.label();
+            targets.putIfAbsent(label, material);
+            needed.merge(label, 1, Integer::sum);
+        }
+        st.empty.clear();
+        List<Shortfall> shortfalls = new ArrayList<>();
+        for (Map.Entry<String, ItemTarget> entry : targets.entrySet()) {
+            int want = needed.getOrDefault(entry.getKey(), 0);
+            int have = ColonyStorage.count(server, colony.colonyId(), entry.getValue());
+            if (have <= 0) {
+                st.empty.add(entry.getKey());
+            }
+            if (have < want) {
+                ItemTarget target = entry.getValue();
+                shortfalls.add(new Shortfall(new ItemTarget(target.item(), target.tag(), want), want, want - have));
+            }
+        }
+        st.shortfalls = List.copyOf(shortfalls);
+    }
+
+    // --- paths and lights ----------------------------------------------------------------
+
+    /** A few laid path cells: a damaged one that is path ground again is queued again; anything else is let go. */
+    private static void checkPaths(ServerLevel level, Colony colony, State st) {
+        MinecraftServer server = level.getServer();
+        if (!NeroColoniesConfig.PATHS_ENABLED.get()) {
+            return;
+        }
+        ColonyPaths store = ColonyPaths.get(server);
+        ColonyPaths.Network network = store.peek(colony.colonyId());
+        if (network == null || network.laid().isEmpty()) {
+            return;
+        }
+        List<ColonyConstruction.PlotRect> areas = Construction.groundAreas(server, colony.colonyId());
+        List<Long> laid = network.laid();
+        boolean changed = false;
+        int index = Math.floorMod(st.pathCursor, laid.size());
+        for (int n = 0; n < PATH_CHECKS_PER_CYCLE && !laid.isEmpty(); n++) {
+            if (index >= laid.size()) {
+                index = 0;
+            }
+            BlockPos cell = BlockPos.of(laid.get(index));
+            if (!level.isLoaded(cell)) {
+                index++;
+                continue;
+            }
+            boolean isPath = level.getBlockState(cell).is(PathWork.PATHS);
+            boolean allowed = colony.contains(cell) && !PathWork.insideAreas(areas, cell.getX(), cell.getZ());
+            int delta = 0;
+            boolean layable = false;
+            BlockPos ground = cell;
+            if (!isPath && allowed) {
+                ground = new BlockPos(cell.getX(), Construction.groundAt(level, cell.getX(), cell.getZ()) - 1,
+                        cell.getZ());
+                delta = ground.getY() - cell.getY();
+                layable = PathWork.layable(level, ground);
+            }
+            RepairRules.PathVerdict verdict = RepairRules.pathVerdict(isPath, allowed, delta, layable);
+            if (verdict == RepairRules.PathVerdict.KEEP) {
+                index++;
+                continue;
+            }
+            if (verdict == RepairRules.PathVerdict.REQUEUE && !network.addPending(ground.asLong())
+                    && network.pendingRoom() <= 0) {
+                index++; // the pending list is full: try again later
+                continue;
+            }
+            laid.remove(index); // laid again (and remembered again) by PathWork.lay, or let go
+            changed = true;
+        }
+        st.pathCursor = index;
+        if (changed) {
+            store.touch();
+        }
+    }
+
+    /** A few recorded path lights: one that no longer stands leaves the list, so the Lamplighter sets it again. */
+    private static void checkLights(ServerLevel level, Colony colony, State st) {
+        ColonyPaths store = ColonyPaths.get(level.getServer());
+        ColonyPaths.Network network = store.peek(colony.colonyId());
+        if (network == null || network.lit().isEmpty()) {
+            return;
+        }
+        List<Long> lit = network.lit();
+        boolean changed = false;
+        int index = Math.floorMod(st.lightCursor, lit.size());
+        for (int n = 0; n < LIGHT_CHECKS_PER_CYCLE && !lit.isEmpty(); n++) {
+            if (index >= lit.size()) {
+                index = 0;
+            }
+            if (PathLighting.lightGone(level, lit.get(index))) {
+                lit.remove(index);
+                changed = true;
+            } else {
+                index++;
+            }
+        }
+        st.lightCursor = index;
+        if (changed) {
+            store.touch();
+        }
+    }
+
+    // --- work-site rings ------------------------------------------------------------------
+
+    /**
+     * Whether a quarry or field ring may be checked for missing fences and lights now: self-repair is on and the
+     * site's ring was not checked within the last colony cycle. Records the check.
+     */
+    public static boolean ringCheckDue(ServerLevel level, Colony colony, long siteKey) {
+        if (!enabled(level, colony)) {
+            return false;
+        }
+        State st = state(colony.colonyId());
+        long now = level.getGameTime();
+        Long last = st.ringChecked.get(siteKey);
+        if (last != null && now >= last && now - last < Math.max(20, NeroColoniesConfig.colonyTickInterval())) {
+            return false;
+        }
+        if (st.ringChecked.size() >= MAX_RING_ENTRIES) {
+            st.ringChecked.clear();
+        }
+        st.ringChecked.put(siteKey, now);
+        return true;
+    }
+
+    // --- the Nerans' strokes --------------------------------------------------------------
+
+    /** What one repair stroke did. */
+    public enum Result {
+        /** The block was put back. */
+        REPAIRED,
+        /** Not now: away, somebody in the way, or no material in store. The cell stays queued. */
+        WAIT,
+        /** The cell is no longer the colony's to repair (sound, changed, gone). It left the queue. */
+        DROPPED
+    }
+
+    /**
+     * The queued cell nearest {@code near} that may be repaired now (loaded, its material in store), among the
+     * first {@value #NEXT_CELL_SCAN} queued; or null.
+     */
+    @Nullable
+    public static BlockPos nextCell(ServerLevel level, Colony colony, BlockPos near) {
+        if (!enabled(level, colony) || Construction.workBlocker(colony) != null) {
+            return null;
+        }
+        State st = STATES.get(colony.colonyId());
+        if (st == null || st.queue.isEmpty()) {
+            return null;
+        }
+        BlockPos best = null;
+        double bestDistance = Double.MAX_VALUE;
+        for (Long packed : st.queue.first(NEXT_CELL_SCAN)) {
+            ItemTarget material = st.materials.get(packed);
+            if (material == null || st.empty.contains(material.label())) {
+                continue;
+            }
+            BlockPos cell = BlockPos.of(packed);
+            if (!level.isLoaded(cell)) {
+                continue;
+            }
+            double distance = cell.distSqr(near);
+            if (distance < bestDistance) {
+                bestDistance = distance;
+                best = cell;
+            }
+        }
+        return best;
+    }
+
+    /** A queued cell nobody could reach goes to the back of the queue. */
+    public static void defer(Colony colony, BlockPos cell) {
+        State st = STATES.get(colony.colonyId());
+        if (st != null) {
+            st.queue.moveToBack(cell.asLong());
+        }
+    }
+
+    /**
+     * Repairs one queued cell, re-checking everything first: the building still stands and is not being rebuilt,
+     * the cell is in the claim and off the active site, it is still damaged, nobody stands in it, and its
+     * material is in store. The caller has walked the Neran into reach.
+     */
+    public static Result repair(ServerLevel level, Colony colony, BlockPos pos) {
+        MinecraftServer server = level.getServer();
+        if (server == null || !enabled(level, colony) || Construction.workBlocker(colony) != null) {
+            return Result.WAIT;
+        }
+        State st = STATES.get(colony.colonyId());
+        long key = pos.asLong();
+        Long origin = st == null ? null : st.queue.originOf(key);
+        if (st == null || origin == null) {
+            return Result.DROPPED;
+        }
+        if (!level.isLoaded(pos)) {
+            return Result.WAIT;
+        }
+        ColonyConstruction.Plan plan = ColonyConstruction.get(server).peek(colony.colonyId());
+        Target target = plan == null ? null : target(server, plan, origin, pos);
+        if (target == null || !colony.contains(pos) || Construction.insideActiveSite(server, colony.colonyId(), pos)) {
+            st.drop(key);
+            return Result.DROPPED;
+        }
+        BlockState found = level.getBlockState(pos);
+        if (RepairRules.decide(true, classify(level, pos, found, target.expected())) != RepairRules.Verdict.REPAIR) {
+            st.drop(key);
+            return Result.DROPPED;
+        }
+        if (Construction.occupied(level, pos)) {
+            return Result.WAIT; // never place a block into anybody
+        }
+        ItemTarget material = materialFor(target.look(), target.expected());
+        if (material == null) {
+            st.drop(key);
+            return Result.DROPPED;
+        }
+        if (!ColonyStorage.consume(server, colony.colonyId(), List.of(material))) {
+            st.empty.add(material.label()); // waits until the next count finds some in store
+            return Result.WAIT;
+        }
+        Construction.layBlock(level, colony, pos, found, target.expected());
+        st.drop(key);
+        return Result.REPAIRED;
+    }
+
+    /** A queued cell's building look and the state its blueprint expects there. */
+    private record Target(Blueprint look, BlockState expected) {
+    }
+
+    @Nullable
+    private static Target target(MinecraftServer server, ColonyConstruction.Plan plan, long origin, BlockPos pos) {
+        for (ColonyConstruction.Structure structure : plan.structures()) {
+            if (structure.origin().asLong() != origin) {
+                continue;
+            }
+            if (skipped(plan, structure)) {
+                return null;
+            }
+            Blueprint look = ColonyStyles.look(server, structure.blueprint(), structure.styleOrNull());
+            if (look == null || !look.hasGrid()) {
+                return null;
+            }
+            int rx = pos.getX() - structure.origin().getX();
+            int ry = pos.getY() - structure.origin().getY();
+            int rz = pos.getZ() - structure.origin().getZ();
+            if (rx < 0 || ry < 0 || rz < 0 || rx >= look.width(structure.rotation())
+                    || rz >= look.depth(structure.rotation()) || ry >= look.height()) {
+                return null;
+            }
+            BlockPos cell = Blueprint.unrotate(new BlockPos(rx, ry, rz), look.width(), look.depth(),
+                    structure.rotation());
+            BlockState expected = look.stateAt(cell.getX(), cell.getY(), cell.getZ(), structure.rotation());
+            return expected == null ? null : new Target(look, expected);
+        }
+        return null;
+    }
+
+    // --- readouts ---------------------------------------------------------------------------
+
+    /** What the repair queue is short of, as of the last colony cycle. Empty when nothing waits. */
+    public static List<Shortfall> shortfalls(UUID colonyId) {
+        State st = STATES.get(colonyId);
+        return st == null ? List.of() : st.shortfalls;
+    }
+
+    /** Cells queued and cells waiting for materials, for the colony's members. Counts only. */
+    public static Counts counts(UUID colonyId) {
+        State st = STATES.get(colonyId);
+        if (st == null) {
+            return new Counts(0, 0);
+        }
+        int waiting = 0;
+        for (Shortfall shortfall : st.shortfalls) {
+            waiting += shortfall.missing();
+        }
+        return new Counts(st.queue.size(), Math.min(waiting, st.queue.size()));
+    }
+}

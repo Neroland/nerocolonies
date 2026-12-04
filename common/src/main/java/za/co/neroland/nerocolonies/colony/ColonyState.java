@@ -536,6 +536,8 @@ public final class ColonyState extends SavedData {
                 ColonyConstruction.get(server).forget(colony.colonyId());
                 ColonyRoles.get(server).forget(colony.colonyId());
                 ColonyLife.get(server).forget(colony.colonyId());
+                ColonyPaths.get(server).forget(colony.colonyId());
+                ColonyWorkSites.get(server).forget(colony.colonyId());
                 orphans++;
             }
         }
@@ -562,6 +564,9 @@ public final class ColonyState extends SavedData {
         ColonyConstruction.get(server).retainOnly(java.util.Set.copyOf(this.byId.keySet()));
         ColonyRoles.get(server).retainOnly(java.util.Set.copyOf(this.byId.keySet()));
         ColonyLife.get(server).retainOnly(java.util.Set.copyOf(this.byId.keySet()));
+        ColonyPaths.get(server).retainOnly(java.util.Set.copyOf(this.byId.keySet()));
+        ColonyWorkSites.get(server).retainOnly(java.util.Set.copyOf(this.byId.keySet()));
+        Wonders.retainOnly(server, java.util.Set.copyOf(this.byId.keySet()));
 
         if (expiredRows > 0 || orphans > 0 || orphanedOutposts > 0) {
             // Counts only — never which colonies or which players (POPIA/GDPR).

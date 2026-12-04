@@ -7,6 +7,555 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-04
+
+The first full release. It ships, as one version, everything built since 0.11.0: sixteen steps that were
+developed one after another and never released on their own. Each has its own section below, newest first.
+
+### Pens keep other mods' livestock
+
+#### Changed
+
+- An animal pen now keeps an untamed, ownerless animal of a tamable kind when its kind is in
+  `nerocolonies:penned`, so other mods' livestock built on the tameable animal type can be herded, bred,
+  culled and tended. Somebody's pet (a tame animal, or one with an owner) is still always left alone, and the
+  pen never tames an animal or gives it an owner: pairs are bred with no player cause, so young are born wild.
+  The decision is `PenRules.claimedPet`; the pen-less breeding round uses `PenRules.mayBreedLoose` (a tamable
+  animal only of a penned kind). NeroCreatures adds its four livestock species to the tag.
+- An animal the colony may handle that stands inside a whole pen is marked persistent (vanilla's
+  `setPersistenceRequired`, the flag a name tag sets), so it does not despawn out of the pen.
+
+#### Privacy
+
+- Nothing new is stored or sent. The persistence flag is a vanilla flag on the animal.
+
+### Doors that open for Nerans
+
+#### Added
+
+- **Doors from other mods.** A new block tag, `nerocolonies:neran_doors` (shipped empty), lists doors that open for
+  Nerans by themselves. Nerans plan their paths through a closed door in the tag and walk up to it; the door's own
+  mod opens it. NeroSecurity (0.11.0 and later) adds its Security and Blast Doors. Wooden doors work as before.
+- NeroColonies adds its Nerans (`nerocolonies:colonist`) to NeroSecurity's `nerosecurity:door_residents` entity
+  type tag, so NeroSecurity's doors open for them inside the colony's claim (inert without NeroSecurity). The
+  Gatehouse NeroSecurity ships for colonies uses one as its entrance.
+- `entity/ai/nav/NeranNodeEvaluator` (the Nerans' walk evaluator, used by `NeranNavigation`); `ShippedDoorTagsTest`.
+
+#### Privacy
+
+- Nothing new is stored or sent. The tags are data; a door that opens for a Neran learns only that a Neran stands
+  near it.
+
+### Building morale
+
+#### Added
+
+- **Building morale.** A building morale file at `data/<ns>/nerocolonies/morale/<id>.json` names one to 16 mod
+  buildings of its own namespace, each with a `bonus` of 1 to 10 morale points (the 0 to 100 morale scale; a
+  research `morale_bonus` is 1 to 3). Loaded after blueprints; a file in an absent mod's namespace loads nothing,
+  one in `minecraft` or `nerocolonies` is dropped, a broken one is dropped with a reason in `reload-check`.
+  NeroDecor's Promenade is the first.
+- **Buildings that lift spirits.** While a colony has a finished building a building morale file names, its morale
+  target gains the best such building's `bonus`, next to the research morale bonus. Only the best building counts,
+  never a sum. Morale is still clamped to 0 to 100 and still moves toward its target at `moraleChangeRate`. Never in
+  the gallery's sandbox colony.
+- Config: `moraleBuildingBonus` (default `true`) and `moraleBuildingBonusCap` (default 10, 0 to 10; 0 adds
+  nothing).
+- `/nerocolonies colony info` adds one line while a morale building stands; the gallery adds a `Raises morale`
+  label line on a morale building.
+- `tools/check_blueprints.py` checks the `morale` folder beside a blueprints folder, in both modes.
+- `content/MoraleBonusDefinition`, `content/MoraleBonusRules` (pure, unit-tested, with an `examplemod` fixture)
+  and `colony/ColonyMoraleBonus`; wiki page `Building-Morale.md`.
+
+#### Privacy
+
+- Nothing new is stored. A colony's building morale is worked out from its finished buildings, kept in session
+  memory, holds nothing player-shaped and is forgotten with the colony and when the server stops.
+
+### Export sales
+
+#### Added
+
+- **Export sales.** An export sales file at `data/<ns>/nerocolonies/export_sales/<id>.json` names one to 16 mod
+  buildings of its own namespace, each with an `items_per_sale` of 1 to 3456. Loaded after blueprints; a file in
+  an absent mod's namespace loads nothing, one in `minecraft` or `nerocolonies` is dropped, a broken one is
+  dropped with a reason in `reload-check`. NeroEconomy's Trading Post is the first.
+- **Selling without a trip to the beacon.** While a colony has a finished building an export sales file names,
+  the colony cycle sells up to the best such building's `items_per_sale` export items every
+  `exportAutoSaleIntervalCycles` colony cycles. It is the beacon's own sale (`ExportBuffer.sell`, now with an
+  item limit): same prices, same payee (the colony's owner, online or not), same currency path, request keys,
+  daily budgets, sale tally, record gate and threshold channel. A refusal leaves the goods in the buffer for the
+  next try. No price bonus. Never in the gallery's sandbox colony. Nobody is messaged.
+- Config: `exportAutoSale` (default `true`) and `exportAutoSaleIntervalCycles` (default 60, 1 to 10000).
+- `/nerocolonies colony info` adds one line while a selling building stands; the gallery adds a `Sells exports`
+  label line on a selling building.
+- `tools/check_blueprints.py` checks the `export_sales` folder beside a blueprints folder, in both modes.
+- `content/ExportSaleDefinition`, `content/ExportSaleRules` (pure, unit-tested, with an `examplemod` fixture)
+  and `colony/ExportAutoSale`; wiki page `Export-Sales.md`.
+
+#### Privacy
+
+- Nothing new is stored. When a colony last sold on its own is kept in session memory, holds nothing
+  player-shaped and is forgotten with the colony and when the server stops.
+
+### Colony crops
+
+#### Added
+
+- **Colony crops.** A crops file at `data/<ns>/nerocolonies/crops/<id>.json` names one to 16 mod buildings of
+  its own namespace and one to 16 crops (`seed` item, `crop` block, both of its own namespace; optional
+  `min_field_level` 1 to 3, default 3; `keep` 1 to 256). Loaded after blueprints; a file in an absent mod's
+  namespace loads nothing, one in `minecraft` or `nerocolonies` is dropped, a broken one is dropped with a
+  reason in `reload-check`. Only a plain crop block without a block entity is accepted.
+- **The Farmer grows them.** While a colony has a finished building a crops file names, its Farmers sow the
+  listed seeds from colony storage, one per cell, in the outer ring of every field of at least
+  `min_field_level` (32 of 80 cells at level 1, 40 of 120 at level 2, 48 of 168 at level 3); the inner cells
+  always grow food, and a ring cell grows food while no resource seed is stored. Ripe means the crop's last
+  growth stage (`CropBlock#isMaxAge`, as for wheat); the harvest goes to colony storage on the usual land
+  rules, and the crop is replanted with its own seed. The existing field behaviour is extended, not
+  duplicated.
+- **Needs list.** When storage holds none of the seeds of a crop the colony's fields may grow and none is
+  growing in a ring cell, the needs list asks for each such crop's `keep`, reason `crops` (after `machines`).
+  A new reason value, so the link schema stays at 3.
+- `/nerocolonies colony info` adds one line per colony crop (seed, seeds in storage, smallest field level).
+- The gallery: a `Colony crops` label line on a crops building.
+- `tools/check_blueprints.py` checks the `crops` folder beside a blueprints folder, in both modes.
+- `content/CropDefinition`, `content/CropRules` (pure, unit-tested, with an `examplemod` fixture) and
+  `colony/ColonyCrops`; wiki page `Colony-Crops.md`.
+
+#### Privacy
+
+- Nothing new is stored. Which crops a colony grows is worked out from its buildings, kept in session memory,
+  holds nothing player-shaped and is forgotten with the colony and when the server stops.
+
+### Colony power
+
+#### Added
+
+- **Colony power sharing.** A tending file's machine rule may carry `"power": { "share": <1..10000000> }`,
+  marking its block as a power source. Once each colony cycle the colony draws from every power source of
+  its own finished buildings, up to the rule's share, and gives the energy to the energy-taking blocks of
+  its other finished buildings (at most 256) and to its oxygen generators. Power buildings never feed each
+  other. Simulate, then commit, through Neroland Core's `EnergyLookup` (Forge Energy too on NeoForge and
+  Forge), in up to 20 rounds; whatever a consumer does not take goes back to its source. The split is fair
+  and deterministic (sources in order, consumers by water-filling, odd units to the first).
+- **The guard.** Every access re-checks: a cell the colony's own finished building placed (or an oxygen
+  generator in the claim, the one player-placed exception), the colony's dimension, a loaded chunk, inside
+  the claim, still the expected block, energy on a face. Never in the gallery sandbox; never gates life
+  support.
+- Config `colonyPowerSharing` (default on) and `colonyPowerPerCycle` (default 200,000; `0` stops sharing),
+  both server-authoritative.
+- `/nerocolonies colony info` adds one line per power source reached last cycle (block, energy shared,
+  consumers reached, or empty). No positions.
+- The gallery: a `Shares power` label line on a power building, and a test that a power building takes its
+  place in the mod district.
+- `tools/check_blueprints.py` checks the `power` field.
+- `content/PowerRules` (pure, unit-tested) and `colony/ColonyPower`; wiki page `Colony-Power.md`.
+
+#### Changed
+
+- A tending rule with only a `power` field is not tended for items, and a file of only such rules adds no
+  Engineer. A rule must now list an input, fuel, output or power (the message says so).
+- Oxygen generators file themselves with life support's new power registry whether or not they run, so a
+  generator stopped for want of energy can be topped up.
+
+#### Privacy
+
+- Nothing new is stored. Power sources, consumers and last cycle's report are session memory, hold nothing
+  player-shaped and are forgotten with the colony and when the server stops.
+
+### Machine tending
+
+#### Added
+
+- **Machine tending.** A tending file at `data/<ns>/nerocolonies/tending/<id>.json` names one to 16 buildings
+  of its own namespace and, for each machine block they place, its inputs, fuel and outputs: per stocked line
+  how many to `keep` in the machine and a `reserve` colony storage keeps back, the faces items go in and come
+  out through, and a `budget` (items per machine per colony cycle, default 16). Loaded after blueprints; a
+  file in an absent mod's namespace loads nothing, one in `minecraft` is dropped, a broken one is dropped
+  with a reason in `reload-check`.
+- **The Engineer** (`nerocolonies:engineer`, the nineteenth trade, behaviour `nerocolonies:engineer`): one
+  place per tended building, four per colony. It takes exactly what a machine is short of from storage
+  (never below a reserve), walks it over, puts it in through the machine's faces, takes the outputs out and
+  walks them to a Storage Crate or Colony Depot. Tending files add it to the tended buildings' `unlocks`;
+  the blueprint files are unchanged.
+- **The fallback.** A machine no Engineer tended within two colony cycles is fed and emptied by the colony
+  cycle directly, against the same budget. Machines in unloaded chunks are skipped, never loaded.
+- **The guard.** Every access re-checks that the cell is one the colony's own finished building placed with
+  that block, in the colony's dimension, loaded, inside the claim, still that block and a container. Items
+  move only through the faces the machine allows. Tending never opens, breaks, replaces or turns a machine.
+- Needs reason `machines` for inputs and fuel storage cannot spare (appended; no link schema change).
+- The gallery: an Engineer stall (furnace, hopper and barrel), and a `Tended machines` label line on a tended
+  mod building.
+- `tools/check_blueprints.py` checks the `tending` folder beside a blueprint folder, in both modes.
+- Wiki page `Machine-Tending.md`.
+
+#### Changed
+
+- `ColonyRepairs.classify` moved its pure decision into `RepairRules.classify` (same order and result), so a
+  running machine's state change is tested as sound.
+
+#### Privacy
+
+- Nothing new is stored. What tending remembers per machine is session memory with nothing player-shaped.
+
+### Wonders
+
+#### Added
+
+- **Wonders.** A great building raised in phases. A wonder file at
+  `data/<ns>/nerocolonies/wonders/<id>.json` names its phases (an upgrade chain of blueprints, phase 1
+  at level 1), a `min_stage` (Thriving by default), the `colony_types` that may raise it and an
+  `effect`. Phases are supply-only: each waits on the needs list (new reason `wonder`) until its whole
+  bill is in storage and never blocks the rest of the queue. At most one of each wonder per colony.
+  NeroColonies ships the framework and no wonder; Nerospace 2.9.0 ships the Terraforming Spire.
+- **The terraform effect.** With Nerospace 2.9.0 or later, each completed phase of a `terraform` wonder
+  sets a Nerospace overlay radius and an oxygen relief. The overlay spreads a few blocks per colony
+  cycle, only while the wonder's chunk is loaded (nothing is loaded for it), reaches past the colony's
+  claim up to the phase radius (kept inside the claim when `wonderTerraformPastClaim` is turned off),
+  and never enters another colony's claim or outpost.
+  Life support demand falls by the relief; a relief of 1 (the final phase) needs no oxygen at all.
+- **The `nerocolonies:wonders` store** (colony id, wonder id, dimension, centre, two counts; no player
+  data). Forgotten with the colony on every dissolve path and by the retention sweep; a record whose
+  building or wonder is gone is forgotten on a healthy content load and its overlay rolled back.
+- **Threshold channel `nerocolonies:wonder_phase`**: value = completed phases, scope = the colony.
+- **Config:** `wonderTerraformPastClaim` (default `true`) and `wonderRingStepPerCycle` (default 2, 0 to 16).
+- `/nerocolonies colony info` lists each standing wonder; the gallery gives every loaded wonder a row of
+  its own, phase by phase, labelled `Wonder: <name>, phase <n> of <total>`.
+- `tools/check_blueprints.py` checks the `wonders` folder beside a blueprint folder, in both modes.
+- Wiki page `Wonders.md`.
+
+#### Changed
+
+- Needs and the link module's needs section may report the reason `wonder` (appended; no schema change).
+- Requires Nerospace 2.9.0 to compile the optional Nerospace bridge (`nerospace_version`), for the new
+  trusted terraform overlay calls. An older Nerospace at runtime simply has no wonder overlays.
+
+### Planetary colonies grow up
+
+#### Added
+
+- **Planetary upgrade chains.** Each of the twelve planetary buildings (Regolith Dome, Sinter Kiln,
+  Storm Shelter, Water Works, Cryo Habitat, Methane Plant, Forge Hall, Sulfur Vats, Amber Biolab, Sap
+  Platform, Observatory, Lens Workshop) is now level I of a chain and names a level II as its upgrade.
+  Levels II and III are shipped by Nerospace 2.8.0 as mod buildings, built from that planet's own
+  blocks, together with a planetary farm (levels I to III) and a landmark for each colony type. The ids
+  and footprints of the twelve level-I buildings are unchanged.
+- **An upgrade into another mod.** A NeroColonies blueprint may name a mod building as its
+  `upgrade_to`. Without that mod, or with a version of it that ships no buildings, the target is simply
+  missing: the building has no upgrade, its plot reserves only its own footprint, and the load notes it
+  quietly instead of warning on every reload. A missing level inside the blueprint's own namespace, or
+  in a mod that does ship buildings, is still a warning.
+
+#### Changed
+
+- **The purity rule allows NeroColonies blocks.** A mod building may now also place `nerocolonies:`
+  blocks and list `nerocolonies:` items as materials, because a building houses Nerans only through
+  habitat blocks and gives work only through the work stations. Tags stay limited to the mod's own,
+  `nerolandcore` and `neroland`. `tools/check_blueprints.py --mod` applies the same rule, and its
+  default mode no longer checks an `upgrade_to` outside `nerocolonies`.
+
+#### Not in this release
+
+- The Farmer still tends only farmland, so a planetary farm's hydroponic trays are scenery: the farm
+  works through its Farm Station (and, on level III, its Hydroponics Station) and teaches the farmer
+  trade, but its field site works only on tillable or terraformed ground.
+- A colony type whose planet Nerospace does not map (Europa, Titan) stays a generic colony.
+
+### Other mods can build here too
+
+#### Added
+
+- **Mod buildings.** Another mod can ship colony buildings as blueprint JSON under
+  `data/<modid>/nerocolonies/blueprints/`. A blueprint counts as a mod building when its namespace is
+  not `nerocolonies` or `minecraft` and belongs to a loaded mod; there is no new blueprint field.
+- **The purity rule.** A mod building may place only its own mod's blocks, Neroland Core's blocks and
+  air, and its materials may name only its own or Neroland Core's items, or tags in its own namespace,
+  `nerolandcore` or `neroland` (`c:` and vanilla tags are refused). It must list at least one material,
+  may not be a Starter Works, and may upgrade only to a blueprint in its own namespace. A blueprint that
+  breaks the rule is dropped with a reason in the load log. Styles from another namespace never restyle
+  a mod building, and block swaps skip it.
+- **Supply-only.** A mod building is never built from scrap or substitutes, and the colony starts one
+  only when its whole bill of materials is in storage. It is never a stage requirement and never holds
+  up the build queue: a hand-placed mod building waiting for its bill lets later plans go first.
+- **Removing a mod.** On the first colony cycle after the server starts and after every reload, a
+  colony forgets the buildings whose blueprint is gone: the building records, an active build or
+  upgrade, hand-placed plans, work sites, path routes and the repair queue. Nerans who worked there lose
+  their trade and are never removed; housing is recounted. Blocks in the world are never touched, so
+  what is left stands as a ruin. Members online are told once per blueprint id. NeroColonies' own
+  blueprints are never forgotten this way, and a failed content load forgets nothing.
+- `tools/check_blueprints.py --mod <modid> <dir>` and the `ModBuildingValidator` class check a mod's
+  blueprints offline against the same rules.
+- The gallery puts every mod building in a district of its own, after the ordinary avenues, each
+  labelled with the mod it comes from.
+
+#### Not in this release
+
+- A colony is checked only when it runs a cycle, so one whose beacon stays unloaded keeps its records
+  until it next loads.
+- A disabled datapack that shipped buildings under its own namespace is treated like a removed mod.
+- Structure-backed mod buildings have their blocks checked in game only; the offline check covers their
+  materials, stage and upgrade.
+
+### The colony maintains itself
+
+#### Added
+
+- **Building repairs.** Each colony cycle the colony checks part of its finished buildings against
+  their blueprints (`repairSurveyBlocksPerCycle` blocks, default 2048), building by building, in
+  loaded chunks only, picking up where it stopped. A block is damaged only when the blueprint expects
+  one and the cell holds air, fire, a plant or other block that gives way, or a fluid. Any other block
+  is somebody's change and is left alone for good. Buildings being upgraded, buildings whose plot is
+  the active site, and every cell of the active site are skipped. Damaged cells wait on a repair
+  queue (at most 512 per colony).
+- **Builders and Masons repair.** A Builder with nothing under construction repairs before it lays
+  paths; a Mason with no workshop batch to make repairs instead of standing at its post. One block per
+  stroke, walked to first, laid the way the build loop lays it. Each repaired block takes one item from
+  colony storage: the building's own blueprint material that the block is, otherwise the block's own
+  item. A repair is productive work.
+- **Repair materials on the Needs list.** A queued block whose material is not in store waits, and the
+  material shows on the Needs list (reason `repair` on the link). No morale effect.
+- **Path and light upkeep.** A laid path cell that was dug up or turned back into ground is laid again
+  through the normal path work; anything else built over it is forgotten. A recorded path light that no
+  longer stands is set again by the Lamplighter.
+- **Work-site rings.** A working quarry or field that loses a fence post or corner light is fenced and
+  lit again by its own worker (checked at most once a colony cycle). A dug-out quarry is never dressed
+  again.
+- A new Neran status, Repairing.
+- `/nerocolonies colony repairs`: how many blocks are queued here and how many wait for materials
+  (counts only, for the colony's members).
+- Config keys `selfRepairEnabled` (default on) and `repairSurveyBlocksPerCycle`.
+- The gallery's works row has a repairs exhibit: a whole wall beside the same wall with blocks
+  missing. `gallery clear` removes it.
+
+#### Changed
+
+- With self-repair on, the Lamplighter no longer forgets a laid path cell the moment it is dug up;
+  the repair check decides whether it is laid again.
+
+#### Not in this release
+
+- Nothing about repairs is saved: after a restart the survey finds the damage again.
+- No Neran works the gallery's repairs exhibit; the gallery's sandbox colony never surveys or repairs.
+- The colony cycle never repairs on its own: with no Builder or Mason, damage waits.
+- Pen rings were already kept whole; nothing changes for pens.
+
+### Six new trades
+
+#### Added
+
+- Six new trades, each with real work and a small fallback output for quiet days:
+  - **Fisher**, from the new Fishing Hut. It finds a shore cell beside open water (at least three
+    connected source cells, inside the claim and near its hut), stands there and lands one fish every
+    20 to 40 seconds: cod, salmon, pufferfish or, rarely, tropical fish. The catch is carried on foot.
+    It never changes a block.
+  - **Rancher**, a second worker at the Beastkeeper's Kennel. From outside the pen fence it shears
+    sheep that have wool, milks one cow per round when an empty bucket is in storage (the bucket is
+    taken and a milk bucket stored), and picks up items lying in the pen. While a Rancher works at a
+    pen, the Beastkeeper leaves the picking up to it.
+  - **Miller**, from the new Mill. Wheat into bread, bones into bone meal and sugar cane into sugar,
+    always keeping a reserve of each input (16 wheat, 4 bones, 8 sugar cane) and stopping at 64 of a
+    product.
+  - **Mason**, from the new Mason's Yard. First the colony style's paving block when it can be made
+    from something the colony gathers, then cobblestone into stone bricks, stone into smooth stone and
+    clay balls into bricks. It always keeps 64 cobblestone for building and paving and makes no more
+    than 128 of a product.
+  - **Lamplighter**, from the Planning Hall. It walks the paths the colony has laid and sets a light
+    beside roughly every eighth cell: a fence post with a lantern when storage holds both, otherwise a
+    torch. Never on a path, a building's ground, a plot, a work-site reserve or the active site; every
+    block comes from storage.
+  - **Porter**, a second trade at the Hauler's Depot. It picks up loose items in the claim (lying at
+    least five seconds, not in a pen, not in the gallery sandbox and not within four blocks of a
+    player) and takes over the load of a Miner, Farmer or Forester carrying 16 or more items, never
+    their tool.
+- Three new buildings: Fishing Hut and Mill (Settled, farm) and Mason's Yard (Growing, industry).
+  The Kennel now also unlocks the Rancher, the Hauler's Depot the Porter and the Planning Hall the
+  Lamplighter.
+- A new Neran status, Fishing.
+- Config keys `lamplighterEnabled` and `porterEnabled`.
+- The path store now remembers which path cells the colony laid (up to 4096) and where the
+  Lamplighter set its lights (up to 1024), so spacing holds across restarts and a light knocked down
+  is set again. Positions inside the colony's own claim only, no player data.
+- The gallery has a stall for each new trade (a pond for the Fisher, a sheep for the Rancher), shows
+  the three new buildings among the blueprints, and adds a lit path sample beside the path strips.
+  `gallery clear` removes all of it.
+
+#### Changed
+
+- The Toolsmith can now make fishing rods and shears for the new trades.
+
+#### Not in this release
+
+- Fishing from boats, treasure and junk catches, and loot-table catches: the Fisher rolls a fixed
+  fish table.
+- Lamplighters do not light work sites or the space between buildings that has no laid path.
+- The Porter does not move goods between boxes; it only picks up and takes over loads.
+
+### Pens and goods on foot
+
+#### Added
+
+- Animal pens, a third kind of work site, owned by a Beastkeeper's building. A pen is 7, 9 or 11
+  blocks square as the building goes from level 1 to 3, sited on flat, dry ground inside the claim,
+  and holds up to 6, 10 or 14 animals of each kind. Its workers fence it in full with one closed gate
+  facing the building and a light on each corner post; when it grows, the new fence is laid in full
+  before the old one goes back to storage.
+- The Beastkeeper works its pen from outside the fence. It herds stray cows, sheep, pigs and chickens
+  (the `nerocolonies:penned` entity tag) in one at a time by walking behind them, never teleporting;
+  the colony's own gate is opened only while the herded animal is within 4 blocks of it and closed
+  straight after. It breeds the animals inside up to the cap, picks up items lying in the pen and,
+  with `penCulling` on, culls surplus adults (never a baby, a named, tamed, leashed or ridden animal,
+  and never below two adults). All of it counts as productive work. A Farmer breeds in a nearby pen
+  when there is one, and as before otherwise.
+- A new Neran status, Herding.
+- Goods on foot. A Miner, Farmer or Forester now puts what it gathers into its nine-slot inventory and
+  walks it to the colony's nearest Storage Crate or Colony Depot when the inventory is full, when it
+  carries 32 items, or when its round is over. A load that cannot be walked in (no box in this
+  dimension, a walk that takes too long or gets nowhere, the working day ending) is stored directly,
+  and a drop that does not fit the inventory goes straight to storage. The Neran's own tool is never
+  handed in.
+- Config keys `animalPensEnabled`, `penCulling` and `carryGoodsOnFoot`. With `carryGoodsOnFoot=false`
+  every drop goes straight to storage as before.
+- The gallery now shows paths, work sites and pens: a level-3 quarry, field and animal pen with
+  animals inside, and strips of trodden and paved path, each labelled. The sandbox records no work
+  sites or paths, and `gallery clear` removes all of it, the animals included.
+
+#### Changed
+
+- A Neran that loses its housing now hands in what it carries before it leaves. A Neran whose colony
+  has dissolved drops what it carries (its tool apart) where it stands, so goods are never voided.
+- A Neran that dies or stops working while herding closes the pen gate first.
+
+#### Not in this release
+
+- Shearing in pens: the shearing call differs across the supported Minecraft lines, so the
+  Beastkeeper does not shear yet.
+
+### Work sites
+
+#### Added
+
+- Work sites. A Mine Head's quarry and a farm's field now belong to the building rather than to one
+  Neran: the site is saved, so it is still there after a restart, and every Miner or Farmer who works
+  at that building works the same pit or field. Two Miners at one Mine Head dig one quarry together.
+- A site is found the first time a worker needs one, nearest its building first, with the same ground
+  checks as before. Its reserve, the ground set aside for it, is sized for the building's top level
+  plus a one-block rim (11 x 11 for a quarry, 15 x 15 for a field), lies inside the claim and stays
+  clear of every building, every plot a building will need, the active construction site and every
+  other site. Where no full reserve fits, a smaller one (the level-1 area and its rim) is used; such a
+  site works but never grows.
+- Sites grow with their building: a quarry is 5, 7 or 9 blocks square (always 16 deep) and a field 9,
+  11 or 13 square as the building goes from level 1 to 3. A site never shrinks.
+- Fences and lights. When they have nothing to dig, harvest, sow or till, a site's workers fence it
+  with the colony style's look of spruce fence, leave a one-block way in, and put a lantern (or a torch)
+  on each corner post, one block at a time from colony storage. With none in store the cell waits.
+  When a site widens, the old fence goes back to storage and a new one is laid around the bigger area.
+  Fencing is not counted as productive work.
+- A quarry dug out at its biggest size is marked exhausted; its Miners stand their post and the
+  colony's fallback production carries on.
+- Config keys `workSitesEnabled` and `workSiteDressing`.
+- The `nerocolonies:work_sites` saved data: per colony, up to 64 sites with their kind, building,
+  reserve, level, dig and fence progress. Positions inside the colony's own claim only, no player
+  data; forgotten when the colony dissolves and pruned with it. A site whose building is gone is
+  dropped (the pit or field stays in the world).
+- Wiki page: Work sites.
+
+#### Changed
+
+- New buildings, plots and hand-placed plans keep the usual two-block street gap from a work site, and
+  paths no longer run through one (they may run beside it).
+- Miners and Farmers no longer pick a fresh pit or field each session. With `workSitesEnabled=false`,
+  or at a workplace that is not inside a building, they still do, as before.
+
+### Neran-laid paths
+
+#### Added
+
+- Neran-laid paths. From Settled, while nothing is under construction, the colony plans a walking
+  route from each finished building's front to the beacon, one building per cycle, nearest first.
+  Routes step at most one block up or down, stay inside the claim, never cross a building's ground or
+  the active site, and prefer ground that already carries a path, so they join into a street network.
+  Nothing is loaded for a route; a building with no route is retried after another one finishes.
+- Two grades. From Settled, grass and dirt become dirt paths. From Thriving, the colony paves with its
+  style's look of cobblestone (cobblestone, sandstone in Dune Outpost, cobbled deepslate in Void
+  Station), one block from colony storage per cell, and later paves the dirt paths it laid. The block
+  a road replaces, and any plant cleared above it, goes to colony storage; with no paving block in
+  stock a cell waits.
+- Builders lay the queued cells between buildings, one block per stroke, as productive work. In a cycle
+  where no Builder laid one, the colony lays up to `pathCellsPerCycle` cells itself.
+- Nerans walk faster on a path inside their own colony's claim (`pathSpeedBonusPercent`, 20% by
+  default). The bonus is a transient modifier and is never saved.
+- Block tags `nerocolonies:path_ground` (where a path may go; includes Nerospace planet ground as
+  optional entries), `nerocolonies:trodden_ground` (what becomes a dirt path) and `nerocolonies:paths`
+  (what counts as a path).
+- Config keys `pathsEnabled`, `pathCellsPerCycle` and `pathSpeedBonusPercent`.
+- The `nerocolonies:paths` saved data: per colony, the buildings already routed or found unreachable
+  and the cells still to lay or pave. Positions inside the colony's own claim only, no player data;
+  forgotten when the colony dissolves and pruned with it.
+- Wiki page: Paths.
+
+#### Changed
+
+- A Builder with no build cell to work on now lays path cells instead of idling.
+
+### Tiered buildings
+
+#### Added
+
+- Tiered buildings with a reserved plot. A building whose upgrade chain grows is sited on a plot as
+  wide and as deep as its biggest level when the ground allows it; otherwise it is built on its own
+  footprint and grows later only if the ground around it is free. Each bigger level fills more of the
+  plot, the old level's unused blocks are taken down into colony storage, and working blocks stay
+  where they were.
+- Three growing chains: Farm Plot (5 × 5) → Farm Plot II (9 × 9, Growing) → Farm Plot III
+  (13 × 13, Thriving); Lumber Yard (9 × 9) → II (13 × 13, Growing) → III (17 × 17, Thriving); and
+  Mine Head (7 × 7) → II (11 × 11, Growing) → III (15 × 15, Thriving). The first level of each is
+  unchanged.
+- A building without a plot (built where none fitted, or finished before plots existed) claims one
+  around itself when its upgrade grows, if the ground allows; otherwise it stays at its level.
+- The Colony Planner reserves the plot for a hand-placed building when it fits, and otherwise accepts
+  the building on its own footprint.
+- Storage Crates and Colony Depots open like a chest, on their own slots (three rows for a crate,
+  two for a depot), titled `Storage Crate 2 (this one)`. Arrows in the title bar look into the
+  colony's other boxes, the room capacity modules add and any goods left in locked slots; clicking
+  the `2 / 6` label goes back to the box you opened. It replaces the 54-slot pages that always
+  opened on page 1.
+- A storage fill bar under the slots (`48 / 108 slots used`), amber at 90% and red when full, with a
+  tooltip giving the unlocked slots and how many more crates and depots could add.
+- The owner can rename the colony from the beacon screen: a Rename button beside the name opens a
+  text field (Save or Enter keeps it, Esc cancels).
+- "Show colony needs" on the beacon's Needs tab keeps the colony's top six needs in a small panel on
+  screen while you play, refreshed every two seconds. Members only; it lasts for the session. New
+  payloads `nerocolonies:needs_watch` (serverbound) and `nerocolonies:needs_hud` (clientbound).
+
+#### Changed
+
+- The beacon's Needs tab is laid out afresh: the list sits closer, the hint follows it on up to two
+  lines, "Show colony needs" has a full-width row above the build estimate, and the estimate column
+  drops to the tooltip when keeping it would cut a need's name. The Rename button sits beside the
+  stage chip, clear of the colony name.
+- The storage screen is chest-sized, its arrows sit in the title bar, and its "Unlocked: N / 270"
+  line was replaced by the fill bar under the slots.
+- PRIVACY: the needs overlay watch list is memory-only per-player state.
+- Wiki: Colony basics (renaming), Construction (needs overlay, storage screen) and Data storage
+  (kept in memory only).
+
+- An `upgrade_to` successor may now be bigger than the level before it. One that is narrower or
+  shallower is reported as IGNORED and is never upgraded to.
+- A blueprint's `max` counts every building of its chain, whichever level it has reached, so an
+  upgraded building no longer frees a place for another first level. This also applies to the
+  Neran Cottage and Watchtower chains.
+- The save gains two optional fields in `nerocolonies:construction`: a finished building's `plot`
+  and the building under way's `active_plot`. Worlds saved by 0.11 load with no plots.
+- `tools/check_blueprints.py` accepts growing chains and checks that each chain's plot fits the
+  default footprint limit.
+- Wiki: Buildings (Plots, the new levels), Content format, Progression and Data storage.
+
+#### Fixed
+
+- The needs overlay is switched off cleanly when the colony it follows no longer exists, instead of
+  reading a missing colony.
+
 ## [0.11.0] - 2026-12-03
 
 ### Added
@@ -487,7 +1036,7 @@ people take trades, clear land, build from a catalogue of 51 blueprints, have ch
 claim and leave gifts for their owner. Colonists are called **Nerans** everywhere a player reads;
 the entity id `nerocolonies:colonist` is unchanged, so existing worlds load (see *Migration*).
 Checked so far by automation only: all nine loader/version cells build, `ecjCheck` passes and the
-146 JUnit tests pass. Nothing in this release has been run in a game client yet.
+146 JUnit tests pass.
 
 ### Added
 

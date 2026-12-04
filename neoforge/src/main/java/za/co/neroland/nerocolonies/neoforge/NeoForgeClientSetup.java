@@ -9,10 +9,17 @@ import net.minecraft.world.inventory.MenuType;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+//? if >=1.20.5 {
+import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+//?}
 //? if >=1.20.4 {
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 //?}
 import net.neoforged.neoforge.common.NeoForge;
+import net.minecraft.resources.Identifier;
+
+import za.co.neroland.nerocolonies.NeroColoniesCommon;
+import za.co.neroland.nerocolonies.client.ClientNeedsHud;
 
 import za.co.neroland.nerocolonies.client.ClientEntityRenderers;
 import za.co.neroland.nerocolonies.client.ScreenBindings;
@@ -36,6 +43,16 @@ public final class NeoForgeClientSetup {
                 event.enqueueWork(NeoForgeClientSetup::registerLegacyScreens));
         *///?}
         modEventBus.addListener(NeoForgeClientSetup::onRegisterEntityRenderers);
+        // The "Show colony needs" overlay (since 1.0.0): a HUD layer that draws only while it is on.
+        //? if >=1.20.5 {
+        modEventBus.addListener((RegisterGuiLayersEvent event) -> event.registerAboveAll(
+                Identifier.fromNamespaceAndPath(NeroColoniesCommon.MOD_ID, "colony_needs"),
+                (g, delta) -> ClientNeedsHud.render(g)));
+        //?} else {
+        /*modEventBus.addListener((net.neoforged.neoforge.client.event.RegisterGuiOverlaysEvent event) ->
+                event.registerAboveAll(Identifier.fromNamespaceAndPath(NeroColoniesCommon.MOD_ID, "colony_needs"),
+                        (gui, graphics, delta, width, height) -> ClientNeedsHud.render(graphics)));
+        *///?}
         // Drop the synced colony mirrors on leaving a world/server, so one session's colony state can
         // never be shown in the next (or on a server that does not run NeroColonies). This is on the
         // GAME bus, not the mod bus.

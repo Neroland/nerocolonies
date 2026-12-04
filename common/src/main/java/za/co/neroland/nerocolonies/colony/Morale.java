@@ -19,12 +19,15 @@ import za.co.neroland.nerocolonies.config.NeroColoniesConfig;
  *        - w_crowd   * overcrowding
  *        - w_hazard  * hazardPenalty
  *        + researchMoraleBonus
+ *        + buildingMoraleBonus
  * }</pre>
  *
  * <p><b>Every weight is a config key.</b> That is not a hedge — it is the answer to a question the
  * design notes left open, and it means a server can make morale a gentle nudge or the whole game
- * without a code change. Morale then moves toward the target by {@code moraleChangeRate} per colony
- * cycle and is <b>never snapped</b>, so a single bad tick cannot collapse a colony and a single
+ * without a code change. The building term is the best finished morale building's bonus (a mod
+ * building a building morale file names, {@link ColonyMoraleBonus}), capped by
+ * {@code moraleBuildingBonusCap} and never summed. Morale then moves toward the target by
+ * {@code moraleChangeRate} per colony cycle and is <b>never snapped</b>, so a single bad tick cannot collapse a colony and a single
  * repair cannot instantly redeem one.
  *
  * <h2>The two outputs, and the failure curve</h2>
@@ -71,6 +74,7 @@ public final class Morale {
         value -= NeroColoniesConfig.MORALE_WEIGHT_CROWDING.get() * overcrowding(colony, capacity);
         value -= NeroColoniesConfig.MORALE_WEIGHT_HAZARD.get() * hazardPenalty(level);
         value += ResearchEffects.moraleBonus(colony);
+        value += ColonyMoraleBonus.bonus(level, colony);
         return Math.clamp(value, 0.0D, 100.0D);
     }
 

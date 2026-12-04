@@ -1,0 +1,18 @@
+{
+  "name": "profession.nerocolonies.miller",
+  "behaviour": "nerocolonies:miller",
+  "stations": [],
+  "priority": 27,
+  "per_building": 2,
+  "max_per_colony": 4,
+  "xp_per_level": 100,
+  "max_level": 5,
+  "work_radius": 10,
+  "outputs": [
+    {
+      "item": "minecraft:bread",
+      "count": 1
+    }
+  ],
+  "output_chance": 0.15
+}

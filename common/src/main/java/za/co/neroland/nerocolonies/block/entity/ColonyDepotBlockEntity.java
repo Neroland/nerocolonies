@@ -1,5 +1,7 @@
 package za.co.neroland.nerocolonies.block.entity;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 import net.minecraft.core.BlockPos;
@@ -37,6 +39,7 @@ import za.co.neroland.nerocolonies.colony.ColonyStores;
 import za.co.neroland.nerocolonies.colony.Outpost;
 import za.co.neroland.nerocolonies.item.ColonyUpgradeItem;
 import za.co.neroland.nerocolonies.menu.ColonyStorageMenu;
+import za.co.neroland.nerocolonies.menu.StorageSections;
 import za.co.neroland.nerocolonies.registry.NeroColoniesBlockEntities;
 
 /**
@@ -75,7 +78,9 @@ public class ColonyDepotBlockEntity extends AbstractMachineBlockEntity
 
     public static final int DATA_USABLE_SLOTS = 0;
     public static final int DATA_BOUND = 1;
-    public static final int DATA_SIZE = 2;
+    /** Unlocked slots that hold something (since 1.0.0; at most {@value #SLOTS}, so it fits a 16-bit slot). */
+    public static final int DATA_USED_SLOTS = 2;
+    public static final int DATA_SIZE = 3;
 
     @Nullable
     private UUID colonyId;
@@ -88,6 +93,7 @@ public class ColonyDepotBlockEntity extends AbstractMachineBlockEntity
             return switch (index) {
                 case DATA_USABLE_SLOTS -> ColonyDepotBlockEntity.this.usableSlots();
                 case DATA_BOUND -> ColonyDepotBlockEntity.this.colonyId == null ? 0 : 1;
+                case DATA_USED_SLOTS -> ColonyDepotBlockEntity.this.usedSlots();
                 default -> 0;
             };
         }
@@ -157,6 +163,22 @@ public class ColonyDepotBlockEntity extends AbstractMachineBlockEntity
         return view == null ? 0 : view.usableSlots();
     }
 
+    /** How many of the unlocked slots hold something (0 while unbound). */
+    public int usedSlots() {
+        ColonyContainer view = view();
+        if (view == null) {
+            return 0;
+        }
+        int usable = Math.min(view.usableSlots(), view.getContainerSize());
+        int used = 0;
+        for (int slot = 0; slot < usable; slot++) {
+            if (!view.getItem(slot).isEmpty()) {
+                used++;
+            }
+        }
+        return used;
+    }
+
     /** The colony-storage window, or {@code null} while the depot stands on unclaimed ground. */
     @Nullable
     private ColonyContainer view() {
@@ -221,7 +243,36 @@ public class ColonyDepotBlockEntity extends AbstractMachineBlockEntity
 
     @Override
     public AbstractContainerMenu createMenu(int containerId, Inventory playerInventory, Player player) {
-        return new ColonyStorageMenu(containerId, playerInventory, this, this.data);
+        return new ColonyStorageMenu(containerId, playerInventory, this, this.data, this::sections);
+    }
+
+    /**
+     * The colony's storage cut into its boxes, with this one marked, so the menu opens on this box
+     * like a chest and can page through the others.
+     */
+    private StorageSections.Layout sections() {
+        ColonyContainer view = view();
+        if (view == null || this.level == null || this.level.getServer() == null) {
+            return StorageSections.plan(List.of(), -1, 0, 0, SLOTS);
+        }
+        List<ColonyStorageBlocks.Box> boxes = ColonyStorageBlocks.get(this.level.getServer()).boxes(this.colonyId);
+        List<Boolean> crates = new ArrayList<>(boxes.size());
+        int here = -1;
+        for (int i = 0; i < boxes.size(); i++) {
+            ColonyStorageBlocks.Box box = boxes.get(i);
+            crates.add(box.crate());
+            if (box.dimension().equals(this.level.dimension()) && box.pos().equals(this.worldPosition)) {
+                here = i;
+            }
+        }
+        int occupied = 0;
+        for (int slot = view.getContainerSize() - 1; slot >= 0; slot--) {
+            if (!view.getItem(slot).isEmpty()) {
+                occupied = slot + 1;
+                break;
+            }
+        }
+        return StorageSections.plan(crates, here, view.usableSlots(), occupied, view.getContainerSize());
     }
 
     // --- container (a window onto colony storage) ---------------------------

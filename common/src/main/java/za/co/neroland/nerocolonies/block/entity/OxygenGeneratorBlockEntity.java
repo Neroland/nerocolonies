@@ -225,6 +225,8 @@ public class OxygenGeneratorBlockEntity extends AbstractMachineBlockEntity
             if (this.colonyId != null && this.gas.getAmount() > 0) {
                 LifeSupport.register(this.colonyId, serverLevel, pos);
             }
+            // Running or not (1.0.0): colony power sharing tops up a generator that stopped for want of energy.
+            LifeSupport.sight(this.colonyId, serverLevel, pos);
         }
     }
 
@@ -260,6 +262,7 @@ public class OxygenGeneratorBlockEntity extends AbstractMachineBlockEntity
         UUID resolved = colony == null ? null : colony.colonyId();
         if (this.colonyId != null && !this.colonyId.equals(resolved)) {
             LifeSupport.unregister(this.colonyId, pos);
+            LifeSupport.unsight(this.colonyId, pos);
         }
         this.colonyId = resolved;
     }
@@ -268,6 +271,7 @@ public class OxygenGeneratorBlockEntity extends AbstractMachineBlockEntity
     public void setRemoved() {
         if (this.colonyId != null) {
             LifeSupport.unregister(this.colonyId, this.worldPosition);
+            LifeSupport.unsight(this.colonyId, this.worldPosition);
         }
         super.setRemoved();
     }

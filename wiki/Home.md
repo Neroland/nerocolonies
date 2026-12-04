@@ -42,13 +42,19 @@ Minecraft 1.20.5 on NeoForge requires loader 20.5.21-beta.
 - [Progression](Progression.md) — the five stages, the Starter Works, the growth curve, births and
   children, and what to check when a colony has stopped growing.
 - [Nerans and professions](Nerans-and-Professions.md) — the Neran's day, status symbols, names,
-  doors and stuck recovery, and the twelve trades.
+  doors and stuck recovery, and the nineteen trades.
 - [Buildings](Buildings.md) — how a colony chooses and places buildings, the Colony Planner,
   upgrades, land clearing, and a reference table of every shipped building.
 - [Colony styles](Colony-Styles.md) — choosing how a colony's buildings look, and making your own
   style from a structure block save.
 - [Construction](Construction.md) — founders, the build loop, supplied versus fabricated builds, and
   the needs list.
+- [Paths](Paths.md) — the walking routes a colony plans from its buildings to the beacon, the
+  trodden and paved grades, and the Nerans' speed on them.
+- [Work sites](Work-Sites.md) — the quarries and fields that belong to a building, how they grow with
+  it, the ground kept clear for them, and their fences and lights.
+- [Repairs](Repairs.md) — how a colony notices damage to its buildings, paths and work-site rings,
+  and how its Builders and Masons put it right from storage.
 - [Roles and defence](Roles-and-Defence.md) — Owner, Chief, Ally and Enemy, who may do what, guards
   and guardian animals, and the retribution rule.
 - [Gratitude cache](Gratitude-Cache.md) — the colony's gifts to its owner.
@@ -62,6 +68,20 @@ Minecraft 1.20.5 on NeoForge requires loader 20.5.21-beta.
 - [Planetary colonies](Planetary-Colonies.md) — the six colony types a colony founded on a planet
   takes, their buildings, jobs and research, terraforming inside a claim, and the `colony_types`
   datapack filter.
+- [Mod buildings](Mod-Buildings.md) — buildings other mods add to a colony, why they are always
+  supplied, and what a colony forgets when such a mod is removed.
+- [Wonders](Wonders.md) — great buildings raised in phases, the terraform effect that spreads from
+  them, and the wonder file format.
+- [Machine tending](Machine-Tending.md) — machines inside mod buildings that a colony keeps fed, the
+  Engineer, the fallback on the colony cycle, and the tending file format.
+- [Colony power](Colony-Power.md) — power houses that share energy with a colony's other buildings and
+  its oxygen generators, and the `power` field of a tending file.
+- [Colony crops](Colony-Crops.md) — crops another mod's buildings teach a colony's Farmers to grow in
+  the outer ring of their fields, and the crops file format.
+- [Export sales](Export-Sales.md) — buildings another mod adds that sell a colony's export buffer on
+  their own, through the beacon's own sale, and the export sales file format.
+- [Building morale](Building-Morale.md) — buildings another mod adds that raise a colony's morale, the
+  best one counting and never a sum, and the building morale file format.
 
 ### Running a server
 
@@ -81,6 +101,9 @@ Minecraft 1.20.5 on NeoForge requires loader 20.5.21-beta.
   exports, blueprints and professions, with worked examples, and what happens to bad content.
 - [Colony styles](Colony-Styles.md#making-a-style-step-by-step) — a tutorial for building-style
   packs.
+- [Mod buildings](Mod-Buildings.md#where-the-files-go) — shipping colony buildings from another mod:
+  the purity rule and the offline check.
+- [Wonders](Wonders.md#the-wonder-file) — shipping a wonder: its phases, its effect and the rules.
 - [Link module](Link-Module.md) — what a Neroland companion app can see and do.
 - [NeroQuests integration](NeroQuests-Integration.md) — the Colony Chronicle quest chapter, the
   record gates and threshold channels behind it, and the two rewards a quest can send to a colony.
@@ -106,9 +129,9 @@ the public query surface answers boolean questions ("is this claimed?", "may thi
 here?"); neither returns an identity. The one place member names are shown is the beacon's Roles
 tab, to somebody who may manage that colony's members. An optional access log is **off by default**.
 Research is colony-local, not personal. See [Data storage](Data-Storage.md) for the practical
-version and [`../PRIVACY.md`](../PRIVACY.md) for the formal statement. Crash reporting is opt-out,
+version and [`PRIVACY.md`](https://github.com/Neroland/nerocolonies/blob/main/PRIVACY.md) for the formal statement. Crash reporting is opt-out,
 PII-free and covers this mod's own crashes only ([Telemetry](Telemetry.md)).
 
 ## See also
 
-- [Changelog](../CHANGELOG.md)
+- [Changelog](https://github.com/Neroland/nerocolonies/blob/main/CHANGELOG.md)

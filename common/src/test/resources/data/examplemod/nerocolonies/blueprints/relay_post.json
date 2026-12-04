@@ -1,0 +1,26 @@
+{
+  "name": "blueprint.examplemod.relay_post",
+  "category": "industry",
+  "stage": "settled",
+  "priority": 400,
+  "max": 1,
+  "level": 1,
+  "upgrade_to": "examplemod:relay_post_2",
+  "palette": {
+    "#": "nerolandcore:starsteel_block",
+    "R": "examplemod:relay_core",
+    "G": "nerolandcore:plasma_glass_block",
+    "_": "minecraft:air"
+  },
+  "layers": [
+    [ "###", "###", "###" ],
+    [ "#G#", "GRG", "#_#" ],
+    [ "#G#", "G_G", "#_#" ],
+    [ "###", "###", "###" ]
+  ],
+  "materials": [
+    { "tag": "nerolandcore:materials/starsteel", "count": 20 },
+    { "item": "nerolandcore:plasma_glass_block", "count": 6 },
+    { "item": "examplemod:relay_core", "count": 1 }
+  ]
+}

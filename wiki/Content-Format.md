@@ -14,6 +14,8 @@ data/<namespace>/nerocolonies/exports/<path>.json
 data/<namespace>/nerocolonies/blueprints/<path>.json
 data/<namespace>/nerocolonies/professions/<path>.json
 data/<namespace>/nerocolonies/styles/<path>.json
+data/<namespace>/nerocolonies/wonders/<path>.json
+data/<namespace>/nerocolonies/tending/<path>.json
 ```
 
 **The id is the file path.** `data/mypack/nerocolonies/research/mining/drills.json` is the node
@@ -32,7 +34,17 @@ immediately. Nothing is migrated and nothing needs to be: what a colony stores i
 and every number is derived from the currently loaded definitions on demand.
 
 Building styles, which give a colony's buildings a different look, have their own page:
-[Colony styles](Colony-Styles.md).
+[Colony styles](Colony-Styles.md). So do wonders, great buildings raised in phases (since 1.0.0):
+[Wonders](Wonders.md#the-wonder-file). So does machine tending, which tells a colony how to keep the
+machines inside a mod building fed (since 1.0.0): [Machine tending](Machine-Tending.md#the-tending-file).
+Since 1.0.0 a tending rule may carry a `power` field that makes its block a power source:
+[Colony power](Colony-Power.md#marking-a-power-source).
+Since 1.0.0 a crops file names a mod's buildings and the crops they teach a colony's Farmers:
+[Colony crops](Colony-Crops.md#the-crops-file).
+Since 1.0.0 an export sales file names a mod's buildings that sell a colony's export buffer on their own:
+[Export sales](Export-Sales.md#the-export-sales-file).
+Since 1.0.0 a building morale file names a mod's buildings that raise a colony's morale:
+[Building morale](Building-Morale.md#the-building-morale-file).
 
 Three more things a pack can change live in vanilla locations rather than here: the block tags that
 govern land clearing ([Buildings](Buildings.md#land-clearing)), the item tags that define colony
@@ -303,7 +315,7 @@ A blueprint is one building a colony can put up. An example that uses every fiel
 | `priority` | integer | `100` | Lower is built first. 0–10,000 |
 | `max` | integer | `4` | How many of this structure one colony may build. 0–64; `0` disables the blueprint |
 | `level` | integer | `1` | 1–9. A blueprint above level 1 is never chosen or planned on its own; it is reached only as an upgrade |
-| `upgrade_to` | blueprint id | none | The blueprint this one is upgraded into. It must have the same width and depth |
+| `upgrade_to` | blueprint id | none | The blueprint this one is upgraded into. It may be the same size or bigger, never narrower or shallower |
 | `unlocks` | list of profession ids | `[]` | Trades this building opens places in |
 | `roles` | list of strings | `[]` | What the building is for. See below |
 | `capacity` | object | all `0` | `housing`, `storage` and `jobs`: what the building is meant to offer. Descriptive only — see below |
@@ -313,6 +325,9 @@ A blueprint is one building a colony can put up. An example that uses every fiel
 | `structure` | structure id | none | A vanilla structure file to take the layout from. Used only when `layers` is absent |
 | `materials` | list of item targets | `[]` | What the colony pays, once, to build at full speed. An empty list always builds at full speed |
 | `rotate` | boolean | `true` | Whether the colony may turn the building so its front faces the beacon |
+
+A blueprint in another mod's namespace is a mod building and follows extra rules: see
+[Mod buildings](Mod-Buildings.md).
 
 ### The layout
 
@@ -381,10 +396,18 @@ with it using the game's own rotation, so stairs, doors and logs stay correct. S
   colony becomes Settled when each has been built once. A pack with no `founding` blueprints has no
   such gate. See [Progression](Progression.md).
 - To make an upgrade chain, give the first building `"level": 1` and `"upgrade_to"` its successor,
-  and give the successor `"level": 2` and the **same width and depth**. The successor's own `stage`
-  and `research` decide when the upgrade may happen. A successor with a different footprint is never
-  upgraded to.
-- `max` counts the first level only; an upgrade does not use up any of it.
+  and give the successor `"level": 2`. The successor's own `stage` and `research` decide when the
+  upgrade may happen. A successor may keep the footprint or grow; one that is narrower or shallower
+  than the level before it is never upgraded to.
+- A chain that grows reserves a plot as wide and as deep as its biggest level where the ground
+  allows; otherwise the first level is built on its own footprint and grows later only if there is
+  room around it. Levels are placed centred on the plot's width and flush with its front (the side
+  the door faces, `+Z` before turning), so design each level with its front row at the front and keep
+  working blocks on the same plot cell in every level. The walk along `upgrade_to` stops after nine
+  levels, at a repeat, or at a level past `maxBlueprintFootprint` or `maxBlueprintHeight`. See
+  [Plots](Buildings.md#plots).
+- `max` counts every building of the chain, whichever level it has reached, so an upgrade never lets
+  the colony build another first level.
 
 ### Roles, unlocks and capacity
 
@@ -469,13 +492,15 @@ A profession is a Neran trade. The shipped `nerocolonies:farmer`:
 | `outputs` | list of item amounts | `[]` | — | what one Neran gathers on a successful roll; a Neran that gathered for real in the last two colony cycles does not roll |
 | `output_chance` | double | `1.0` | 0–64 | chance of that per daytime colony cycle; above 1 means whole extra batches |
 
-**Numbers and bindings are data; behaviours are code.** `behaviour` names one of the twelve
+**Numbers and bindings are data; behaviours are code.** `behaviour` names one of the nineteen
 behaviours compiled into the mod: `nerocolonies:farmer`, `forester`, `miner`, `builder`, `hauler`,
-`cook`, `toolsmith`, `guard`, `beastkeeper`, `researcher`, `quartermaster` and `medic`. An unknown id
+`cook`, `toolsmith`, `guard`, `beastkeeper`, `researcher`, `quartermaster`, `medic`, `fisher`,
+`rancher`, `miller`, `mason`, `lamplighter`, `porter` and `engineer`. An unknown id
 falls back to standing at the workplace.
 
 A profession is opened by any blueprint that lists it in `unlocks`. One that no blueprint unlocks
-loads, is reported, and is never assigned.
+loads, is reported, and is never assigned. The one exception is `nerocolonies:engineer`, which
+[tending files](Machine-Tending.md) open rather than a blueprint's own `unlocks`.
 
 **The special trades are tied to the profession's id, not to its behaviour.** Fighting belongs to
 `nerocolonies:guard`; the site speed bonus to `nerocolonies:builder`; meals, tool-making, the morale
@@ -522,13 +547,16 @@ ids and codec messages only, and never a filesystem path.
 | Blueprint | `research` names a node that did not load | IGNORED — the blueprint stays and can never be built |
 | Blueprint | A material is not present in this launch | IGNORED — the blueprint can never be supplied, so it always builds from scrap. A Starter Work in that state cannot be built by a Founding colony at all |
 | Blueprint | `upgrade_to` names a blueprint that did not load | IGNORED — it simply has no upgrade |
+| Blueprint | `upgrade_to` names a blueprint that is narrower or shallower | IGNORED — it simply has no upgrade |
 | Blueprint | `unlocks` names a profession that did not load | IGNORED |
 | Profession | The tool is not a registered item | IGNORED — Nerans of that trade work empty-handed |
 | Profession | An output is not a registered item | IGNORED — that output is skipped |
 | Profession | No blueprint unlocks it | IGNORED — it can never be assigned |
+| Tending | In the `minecraft` namespace, or any rule on [Machine tending](Machine-Tending.md#what-is-checked) broken | DROPPED |
+| Tending | A `budget` outside 1 to 256 | IGNORED — the budget is clamped |
 
 The report also gives the number of definitions of each kind that loaded. Content is validated in
-the order housing, jobs, exports, research, blueprints, professions, so each kind is checked against
+the order housing, jobs, exports, research, blueprints, tending, professions, so each kind is checked against
 what actually survived before it.
 
 ## See also

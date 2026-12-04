@@ -5,9 +5,9 @@
   "priority": 55,
   "max": 1,
   "level": 1,
-  "unlocks": ["nerocolonies:beastkeeper"],
+  "unlocks": ["nerocolonies:beastkeeper", "nerocolonies:rancher"],
   "roles": ["kennel"],
-  "capacity": {"housing": 0, "storage": 0, "jobs": 1},
+  "capacity": {"housing": 0, "storage": 0, "jobs": 2},
   "palette": {
     "*": "minecraft:lantern[hanging=false]",
     "Y": "minecraft:hay_block[axis=y]",

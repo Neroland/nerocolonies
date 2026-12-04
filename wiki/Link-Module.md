@@ -303,7 +303,11 @@ stopped work or has lost life support, how many need attention.
 ```
 
 `item` is an item id, or `#` and a tag id when any item in a tag will do. `reason` is `starter`
-(a Starter Works material, which only you can supply), `construction`, `food` or `tools`.
+(a Starter Works material, which only you can supply), `construction`, `food`, `tools`, `repair`
+(materials for [repairs](Repairs.md), since 1.0.0), `wonder` (the bill of the next [wonder](Wonders.md) phase,
+since 1.0.0), `machines` (an input or fuel a [tended machine](Machine-Tending.md) wants while storage is at its
+reserve, since 1.0.0) or `crops` (seeds for a [colony crop](Colony-Crops.md) while storage holds none and none is
+growing, since 1.0.0). A new `reason` value is not a shape change, so the schema stays at 3.
 
 `eta_solo_minutes` is how long the colony's own gatherers will take at their present rate. It is
 omitted when the need will not arrive without help — nothing in the colony gathers that item, it is
@@ -615,6 +619,6 @@ usable as quest-objective triggers. Switch them off with `thresholdEventsEnabled
 - Erasure needs no separate wiring: every read goes to the live colony index, so a player erased
   through Core's shared hook immediately reads as belonging to nothing.
 
-See [`../PRIVACY.md`](../PRIVACY.md) and [Data storage](Data-Storage.md).
+See [`PRIVACY.md`](https://github.com/Neroland/nerocolonies/blob/main/PRIVACY.md) and [Data storage](Data-Storage.md).
 
 **Maps.** With a map mod that reads Neroland Core's map registry, your colonies' borders, buildings and outposts appear as map layers (Storage Crates and depots for owners and Chiefs only); nobody else's colony is ever shown.

@@ -63,6 +63,12 @@ in it is player-shaped.
 A generator whose chunk is merely unloaded is skipped rather than dropped: an absent chunk is not
 evidence of anything.
 
+Since 1.0.0 every generator in a claim also files itself with the colony's
+[power sharing](Colony-Power.md) on the same cadence, whether or not it runs, so a colony with a power
+house can top up a generator that stopped for want of energy. Sharing only adds energy: life support
+never waits on it, and a colony without a power house runs on its generators' own grid power as before.
+That registry expires the same way and is not persisted either.
+
 ## The demand
 
 Per colony cycle:
@@ -76,6 +82,10 @@ compounds into the multiplier, which is floored at 0.1 — no amount of research
 free. Efficiency modules on a generator apply at the generator, to its energy cost, not here.
 
 A colony with no population, or a server that has set the figure to `0`, needs nothing.
+
+A standing terraform [wonder](Wonders.md#the-terraform-effect) (with Nerospace installed) lowers the
+demand by its completed phase's oxygen relief. A relief of 1, usually the wonder's final phase, means
+the colony needs no oxygen at all.
 
 ## The state machine
 
@@ -161,5 +171,6 @@ Multipliers compound, floored at 0.1 of the base burn. See
 
 - [Colony basics](Colony-Basics.md) — morale, population and the colony cycle
 - [Jobs & research](Jobs-and-Research.md) — unlocking the efficiency nodes
+- [Colony power](Colony-Power.md) — power houses that top up the generators
 - [Config](Config.md) — `oxygenMbPerColonistPerCycle`, `oxygenGeneratorEnergyPerTick`,
   `lifeSupportGraceTicks`, `moraleWeightLifeSupport`

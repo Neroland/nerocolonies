@@ -1,0 +1,80 @@
+{
+  "name": "blueprint.nerocolonies.masons_yard",
+  "category": "industry",
+  "stage": "growing",
+  "priority": 40,
+  "max": 1,
+  "level": 1,
+  "unlocks": ["nerocolonies:mason"],
+  "capacity": {"housing": 0, "storage": 0, "jobs": 2},
+  "palette": {
+    "#": "minecraft:stone_bricks",
+    "*": "minecraft:lantern[hanging=false]",
+    "C": "minecraft:cobblestone",
+    "_": "minecraft:air",
+    "a": "minecraft:bricks",
+    "b": "minecraft:cobblestone_wall",
+    "c": "minecraft:smithing_table",
+    "d": "minecraft:spruce_log[axis=y]",
+    "h": "minecraft:spruce_slab[type=bottom]",
+    "i": "minecraft:stonecutter"
+  },
+  "layers": [
+    [
+      "#########",
+      "#########",
+      "#########",
+      "#########",
+      "#########",
+      "#########",
+      "#########"
+    ],
+    [
+      "dbbdbbbbb",
+      "bic___CCb",
+      "d__d__CCb",
+      "b_______b",
+      "b_____##b",
+      "b______ab",
+      "bbbb_bbbb"
+    ],
+    [
+      "d__d____*",
+      "_______C_",
+      "d__d_____",
+      "_________",
+      "_________",
+      "_________",
+      "*________"
+    ],
+    [
+      "d__d_____",
+      "_________",
+      "d__d_____",
+      "_________",
+      "_________",
+      "_________",
+      "_________"
+    ],
+    [
+      "hhhh.....",
+      "hhhh.....",
+      "hhhh.....",
+      ".........",
+      ".........",
+      ".........",
+      "........."
+    ]
+  ],
+  "materials": [
+    {"item": "minecraft:stone_bricks", "count": 30},
+    {"item": "minecraft:cobblestone", "count": 14},
+    {"tag": "minecraft:logs", "count": 6},
+    {"tag": "minecraft:planks", "count": 6},
+    {"item": "minecraft:lantern", "count": 2},
+    {"item": "minecraft:bricks", "count": 1},
+    {"item": "minecraft:smithing_table", "count": 1},
+    {"item": "minecraft:stonecutter", "count": 1}
+  ],
+  "rotate": true
+}

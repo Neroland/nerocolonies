@@ -17,6 +17,7 @@ import net.minecraftforge.eventbus.api.IEventBus;
 *///?}
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 
+import za.co.neroland.nerocolonies.NeroColoniesCommon;
 import za.co.neroland.nerocolonies.client.ClientEntityRenderers;
 import za.co.neroland.nerocolonies.client.ScreenBindings;
 import za.co.neroland.nerocolonies.network.ColonyNetwork;
@@ -54,6 +55,7 @@ public final class ForgeClientSetup {
         *///?} else {
         /*modBusGroup.addListener(ForgeClientSetup::onRegisterEntityRenderers);
         *///?}
+        registerNeedsHud(modBusGroup);
         // Drop the synced colony mirrors on leaving a world/server. Forge 26.x has no global event
         // bus — each event class owns a static BUS — and a statement-bodied lambda keeps the
         // Consumer/Predicate overloads unambiguous.
@@ -64,6 +66,36 @@ public final class ForgeClientSetup {
         //?} else {
         /*MinecraftForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) ->
                 ColonyNetwork.clearClientCaches());
+        *///?}
+    }
+
+    /**
+     * The "Show colony needs" overlay (since 1.0.0). Forge 1.20.6+ draws it as a GUI overlay layer; the
+     * event class is looked up first so a Forge build without it logs once and runs without the
+     * overlay rather than failing to load. Older Forge draws it after the GUI.
+     */
+    //? if >=1.21.6 {
+    private static void registerNeedsHud(BusGroup modBusGroup) {
+    //?} else {
+    /*private static void registerNeedsHud(IEventBus modBusGroup) {
+    *///?}
+        //? if >=1.20.5 {
+        try {
+            Class.forName(ForgeHudOverlays.EVENT_CLASS, false, ForgeClientSetup.class.getClassLoader());
+        } catch (ClassNotFoundException | LinkageError e) {
+            NeroColoniesCommon.LOGGER.warn("[NeroColonies] This Forge build has no GUI overlay layer event; the"
+                    + " colony needs overlay is disabled. Update Forge to the latest build for your version.");
+            return;
+        }
+        try {
+            ForgeHudOverlays.register(modBusGroup);
+        } catch (LinkageError e) {
+            NeroColoniesCommon.LOGGER.warn("[NeroColonies] Could not register the colony needs overlay on this"
+                    + " Forge build ({}).", e.getClass().getSimpleName());
+        }
+        //?} else {
+        /*MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.client.event.RenderGuiEvent.Post event) ->
+                za.co.neroland.nerocolonies.client.ClientNeedsHud.render(event.getGuiGraphics()));
         *///?}
     }
 

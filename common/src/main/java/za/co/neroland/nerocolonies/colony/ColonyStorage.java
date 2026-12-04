@@ -284,6 +284,45 @@ public final class ColonyStorage {
     }
 
     /**
+     * Takes up to {@code max} items that {@code target} selects out of colony storage, all of one kind (the first
+     * matching stack's item and components) and at most one stack's worth, and returns them (since 1.0.0, for
+     * machine tending). Exact: what is returned left storage, and nothing else did. Empty when storage holds none.
+     */
+    public static ItemStack take(MinecraftServer server, UUID colonyId, ItemTarget target, int max) {
+        if (max <= 0) {
+            return ItemStack.EMPTY;
+        }
+        ColonyStores stores = ColonyStores.get(server);
+        NonNullList<ItemStack> items = stores.store(colonyId).storage();
+        ItemStack out = ItemStack.EMPTY;
+        int cap = max;
+        for (int slot = 0; slot < items.size() && out.getCount() < cap; slot++) {
+            ItemStack stack = items.get(slot);
+            if (!target.matches(stack)) {
+                continue;
+            }
+            if (!out.isEmpty() && !ItemStack.isSameItemSameComponents(out, stack)) {
+                continue;
+            }
+            cap = Math.min(max, stack.getMaxStackSize()); // one stack's worth at most
+            int take = Math.min(cap - out.getCount(), stack.getCount());
+            if (out.isEmpty()) {
+                out = stack.copyWithCount(take);
+            } else {
+                out.grow(take);
+            }
+            stack.shrink(take);
+            if (stack.isEmpty()) {
+                items.set(slot, ItemStack.EMPTY);
+            }
+        }
+        if (!out.isEmpty()) {
+            stores.touch();
+        }
+        return out;
+    }
+
+    /**
      * Inserts a stack into the colony's working stock, merging into partial stacks first.
      *
      * @return the number of items that did <b>not</b> fit; zero means everything went in

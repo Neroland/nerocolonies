@@ -3,9 +3,11 @@ package za.co.neroland.nerocolonies.entity.ai.nav;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.pathfinder.PathFinder;
 
 /**
- * Neran ground navigation: opens and passes wooden doors, floats in water rather than drowning on a
+ * Neran ground navigation: opens and passes wooden doors, plans through the doors other mods list in
+ * {@code nerocolonies:neran_doors} ({@link NeranNodeEvaluator}), floats in water rather than drowning on a
  * path, and searches a little harder than a vanilla mob so a path across a busy colony is found
  * instead of truncated. Everything else is vanilla.
  */
@@ -21,5 +23,13 @@ public class NeranNavigation extends GroundPathNavigation {
         this.setCanFloat(true);
         this.setMaxVisitedNodesMultiplier(VISITED_NODES_MULTIPLIER);
         this.getNodeEvaluator().setCanPassDoors(true);
+    }
+
+    /** Vanilla's ground path finder over {@link NeranNodeEvaluator} (called from the super constructor). */
+    @Override
+    protected PathFinder createPathFinder(int maxVisitedNodes) {
+        this.nodeEvaluator = new NeranNodeEvaluator();
+        this.nodeEvaluator.setCanPassDoors(true);
+        return new PathFinder(this.nodeEvaluator, maxVisitedNodes);
     }
 }

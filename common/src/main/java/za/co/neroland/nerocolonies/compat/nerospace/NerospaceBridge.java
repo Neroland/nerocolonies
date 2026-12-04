@@ -4,7 +4,10 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
+import net.minecraft.core.BlockPos;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 
 import org.jetbrains.annotations.Nullable;
@@ -18,8 +21,8 @@ import za.co.neroland.nerocolonies.colony.ColonyType;
 import za.co.neroland.nerocolonies.compat.NerospaceCompat;
 
 /**
- * The compile-time Nerospace bridge: with {@link NerospaceClaimPolicy}, the only code in NeroColonies that
- * imports {@code za.co.neroland.nerospace}. Nerospace is {@code compileOnly} and optional: this class is listed
+ * The compile-time Nerospace bridge: with {@link NerospaceClaimPolicy} and {@link NerospaceWonderTerraform}, the
+ * only code in NeroColonies that imports {@code za.co.neroland.nerospace}. Nerospace is {@code compileOnly} and optional: this class is listed
  * in {@code META-INF/services/za.co.neroland.nerocolonies.compat.NerospaceCompat}, instantiated by
  * {@code CompatRegistry} only after the loader reports {@code nerospace} present, and left out of a build with
  * {@code nerospace_compat=false} (every colony is then {@link ColonyType#GENERIC}).
@@ -27,8 +30,10 @@ import za.co.neroland.nerocolonies.compat.NerospaceCompat;
  * <h2>The supported surface, and only it</h2>
  *
  * <p>{@code za.co.neroland.nerospace.api} only: {@code NerospacePlanets.byDimension} and {@code traits}, the
- * traits record's {@code airless()}, {@code hazard()} and (2.0+) {@code colonyProfile()}, and
- * {@code NerospaceTerraforming.setClaimPolicy}. Nothing outside the api package is touched.
+ * traits record's {@code airless()}, {@code hazard()} and (2.0+) {@code colonyProfile()},
+ * {@code NerospaceTerraforming.setClaimPolicy}, and (2.9+, for wonders, through {@link NerospaceWonderTerraform})
+ * {@code NerospaceTerraforming.applyTrusted}, {@code rollbackTrusted} and {@code region}. Nothing outside the api
+ * package is touched.
  *
  * <h2>Failure</h2>
  *
@@ -46,6 +51,7 @@ public final class NerospaceBridge implements NerospaceCompat {
 
     private volatile boolean live = true;
     private volatile boolean profiles = true;
+    private volatile boolean overlays = true;
 
     /** For {@link java.util.ServiceLoader}. Touches nothing in Nerospace. */
     public NerospaceBridge() {
@@ -84,6 +90,59 @@ public final class NerospaceBridge implements NerospaceCompat {
                     "[NeroColonies] This Nerospace has no terraform claim hook ({}); colony claims do not "
                             + "govern overlay terraforming.", e.getClass().getSimpleName());
         }
+    }
+
+    @Override
+    public boolean terraformRing(ServerLevel level, Identifier regionId, BlockPos centre, int radius, int stage) {
+        if (!this.overlays || level == null || regionId == null || centre == null || radius < 1) {
+            return false;
+        }
+        try {
+            return NerospaceWonderTerraform.apply(level, regionId, centre, radius, stage);
+        } catch (LinkageError e) {
+            noOverlays(e);
+            return false;
+        } catch (RuntimeException e) {
+            return false;
+        }
+    }
+
+    @Override
+    public int terraformRadius(ServerLevel level, Identifier regionId) {
+        if (!this.overlays || level == null || regionId == null) {
+            return -1;
+        }
+        try {
+            return NerospaceWonderTerraform.radius(level, regionId);
+        } catch (LinkageError e) {
+            noOverlays(e);
+            return -1;
+        } catch (RuntimeException e) {
+            return -1;
+        }
+    }
+
+    @Override
+    public boolean terraformRollback(ServerLevel level, Identifier regionId) {
+        if (!this.overlays || level == null || regionId == null) {
+            return false;
+        }
+        try {
+            return NerospaceWonderTerraform.rollback(level, regionId);
+        } catch (LinkageError e) {
+            noOverlays(e);
+            return false;
+        } catch (RuntimeException e) {
+            return false;
+        }
+    }
+
+    /** A Nerospace before 2.9.0 has no trusted overlay calls: say so once and stop asking. */
+    private void noOverlays(LinkageError e) {
+        this.overlays = false;
+        NeroColoniesCommon.LOGGER.info(
+                "[NeroColonies] This Nerospace has no trusted terraform overlays ({}); wonders still relieve "
+                        + "oxygen demand but spread no overlay.", e.getClass().getSimpleName());
     }
 
     private Traits lookup(@Nullable ResourceKey<Level> dimension) {

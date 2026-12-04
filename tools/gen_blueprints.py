@@ -440,7 +440,7 @@ def homestead_farm():
 
 
 @bp("lumber_yard", category="industry", stage="founding", priority=3, max=1,
-    unlocks=["forester"], capacity={"jobs": 2})
+    upgrade_to="lumber_yard_2", unlocks=["forester"], capacity={"jobs": 2})
 def lumber_yard():
     b = B()
     b.floor(0, 0, 8, 8, "grass_block")
@@ -466,7 +466,7 @@ def lumber_yard():
 
 
 @bp("mine_head", category="industry", stage="founding", priority=4, max=1,
-    unlocks=["miner"], capacity={"jobs": 2})
+    upgrade_to="mine_head_2", unlocks=["miner"], capacity={"jobs": 2})
 def mine_head():
     b = B()
     b.floor(0, 0, 6, 6, "cobblestone")
@@ -492,6 +492,202 @@ def mine_head():
     b.opening(2, 2, 6)
     b.opening(4, 4, 6)
     return b
+
+
+# ---- Growing chains -------------------------------------------------------------------------------
+#
+# A chain whose levels grow: each level is wider and deeper than the one before. The colony sets aside a
+# plot for the largest level when it sites the first, and each level sits in that plot centred on X and
+# flush with the front (+Z). So a cell (x, z) of a level of width w and depth d stands where the next
+# level, of width w' and depth d', has its cell (x + (w' - w) / 2, z + (d' - d)). Every working block and
+# the entrance keep that position from level to level; the helpers below take that shift as (ox, oz).
+
+
+def mine_frame(b, ox, oz):
+    """The Mine Head's shaft and headframe, as level I lays it, shifted by (ox, oz)."""
+    b.set(ox + 3, 0, oz + 3, "gravel")
+    b.corners(ox + 2, oz + 2, ox + 4, oz + 4, 1, 5, log("spruce"))
+    for x in rng(ox + 2, ox + 4):
+        b.set(x, 6, oz + 2, log("spruce", "x"))
+        b.set(x, 6, oz + 4, log("spruce", "x"))
+    b.set(ox + 2, 6, oz + 3, log("spruce", "z"))
+    b.set(ox + 4, 6, oz + 3, log("spruce", "z"))
+    b.set(ox + 3, 6, oz + 3, log("spruce", "x"))
+    b.set(ox + 3, 5, oz + 3, HANG)
+    b.posts([(ox + 3, oz + 1)], 1, 4, "cobblestone")
+    for y in rng(1, 4):
+        b.set(ox + 3, y, oz + 2, ladder("south"))
+    b.set(ox + 1, 1, oz + 5, LANTERN)
+    b.set(ox + 5, 1, oz + 5, LANTERN)
+
+
+def mine_head_level(level):
+    n = {2: 11, 3: 15}[level]
+    ox, oz = (n - 7) // 2, n - 7
+    cx = n // 2
+    b = B()
+    b.floor(0, 0, n - 1, n - 1, "cobblestone")
+    b.clear(1, 1, 1, n - 2, 4, n - 1)
+    wall = "cobblestone_wall" if level == 2 else "stone_brick_wall"
+    for x in rng(0, n - 1):
+        b.set(x, 1, 0, wall)
+    for z in rng(0, n - 2):
+        b.set(0, 1, z, wall)
+        b.set(n - 1, 1, z, wall)
+    b.posts([(0, n - 1), (n - 1, n - 1)], 1, 2, log("spruce"))
+    b.set(0, 3, n - 1, LANTERN)
+    b.set(n - 1, 3, n - 1, LANTERN)
+    mine_frame(b, ox, oz)
+    for z in rng(oz + 3, n - 1):
+        b.set(cx, 1, z, "rail[shape=north_south]")
+    # spoil heaps in the back corners
+    b.fill(1, 1, 1, 2, 1, 2, "gravel")
+    b.set(1, 2, 1, "gravel")
+    b.fill(n - 3, 1, 1, n - 2, 1, 2, "cobblestone")
+    # a lean-to tool store on the west side
+    b.walls(1, oz - 1, 3, oz + 1, 1, 2, "spruce_planks")
+    b.fill(1, 3, oz - 1, 3, 3, oz + 1, "spruce_slab[type=bottom]")
+    b.clear(2, 1, oz, 3, 2, oz)
+    b.set(2, 1, oz, "smithing_table")
+    if level == 3:
+        # a second, deeper shaft and an ore cart line on the east side
+        b.set(n - 4, 0, oz + 3, "gravel")
+        b.corners(n - 5, oz + 2, n - 3, oz + 4, 1, 4, log("spruce"))
+        b.fill(n - 5, 5, oz + 2, n - 3, 5, oz + 4, "spruce_slab[type=bottom]")
+        b.set(n - 4, 4, oz + 3, HANG)
+        for z in rng(oz + 5, n - 2):
+            b.set(n - 4, 1, z, "rail[shape=north_south]")
+        b.set(cx - 2, 1, n - 3, LANTERN)
+        b.set(cx + 2, 1, n - 3, LANTERN)
+    b.opening(cx - 1, cx - 1, n - 1)
+    b.opening(cx + 1, cx + 1, n - 1)
+    return b
+
+
+@bp("mine_head_2", category="industry", stage="growing", priority=45, max=1, level=2,
+    upgrade_to="mine_head_3", unlocks=["miner"], capacity={"jobs": 2})
+def mine_head_2():
+    return mine_head_level(2)
+
+
+@bp("mine_head_3", category="industry", stage="thriving", priority=75, max=1, level=3,
+    unlocks=["miner"], capacity={"jobs": 2})
+def mine_head_3():
+    return mine_head_level(3)
+
+
+def lumber_saplings(level):
+    """Sapling spots: level I's three, each level's carried forward, plus one new row behind."""
+    if level == 1:
+        return [(2, 2), (6, 2), (2, 5)]
+    n = {2: 13, 3: 17}[level]
+    shift = 2, 4                      # each level grows by 4 on both axes
+    spots = [(x + shift[0], z + shift[1]) for (x, z) in lumber_saplings(level - 1)]
+    spots += [(x, 2) for x in range(2, n - 2, 4)]
+    return spots
+
+
+def lumber_yard_level(level):
+    n = {2: 13, 3: 17}[level]
+    ox, oz = (n - 9) // 2, n - 9
+    cx = n // 2
+    b = B()
+    b.floor(0, 0, n - 1, n - 1, "grass_block")
+    for z in (0, n - 1):
+        for x in rng(0, n - 1):
+            b.set(x, 0, z, log("oak", "x"))
+    for x in (0, n - 1):
+        for z in rng(1, n - 2):
+            b.set(x, 0, z, log("oak", "z"))
+    b.clear(1, 1, 1, n - 2, 3, n - 2)
+    # saplings where the level before planted them, and a new row behind
+    for (x, z) in lumber_saplings(level):
+        b.set(x, 0, z, "dirt")
+        b.set(x, 1, z, "oak_sapling[stage=0]")
+    b.walls(0, 0, n - 1, n - 1, 1, 1, "oak_fence")
+    b.corners(0, 0, n - 1, n - 1, 1, 1, log("oak"))
+    b.set(0, 2, 0, LANTERN)
+    b.set(n - 1, 2, 0, LANTERN)
+    b.opening(cx, cx, n - 1)
+    # chopping block and log pile where level I has them
+    b.set(ox + 6, 1, oz + 6, log("oak", "y"))
+    b.fill(ox + 4, 1, oz + 7, ox + 7, 1, oz + 7, log("oak", "x"))
+    b.fill(ox + 5, 2, oz + 7, ox + 6, 2, oz + 7, log("oak", "x"))
+    b.set(ox + 4, 1, oz + 7, AIR)
+    b.set(ox + 7, 1, oz + 5, LANTERN)
+    # a second log pile and a sawhorse on the west side
+    b.fill(1, 1, n - 4, 3, 1, n - 4, log("spruce", "x"))
+    b.fill(1, 2, n - 4, 2, 2, n - 4, log("spruce", "x"))
+    b.set(1, 1, n - 6, "oak_fence")
+    b.set(3, 1, n - 6, "oak_fence")
+    b.fill(1, 2, n - 6, 3, 2, n - 6, "oak_slab[type=bottom]")
+    if level == 3:
+        b.set(n - 2, 1, n - 2, "composter")
+        b.set(n - 2, 1, n - 3, "composter")
+        b.set(cx - 3, 1, n - 2, LANTERN)
+        b.set(cx + 3, 1, n - 2, LANTERN)
+    return b
+
+
+@bp("lumber_yard_2", category="industry", stage="growing", priority=44, max=1, level=2,
+    upgrade_to="lumber_yard_3", unlocks=["forester"], capacity={"jobs": 2})
+def lumber_yard_2():
+    return lumber_yard_level(2)
+
+
+@bp("lumber_yard_3", category="industry", stage="thriving", priority=74, max=1, level=3,
+    unlocks=["forester"], capacity={"jobs": 2})
+def lumber_yard_3():
+    return lumber_yard_level(3)
+
+
+def farm_plot_level(level):
+    n = {2: 9, 3: 13}[level]
+    ox, oz = (n - 5) // 2, n - 5
+    cx = n // 2
+    b = B()
+    b.floor(0, 0, n - 1, n - 1, "cobblestone")
+    b.floor(1, 1, n - 2, n - 2, "farmland[moisture=7]")
+    b.clear(1, 1, 1, n - 2, 2, n - 2)
+    # water where level I has it, and enough more to keep every row of farmland wet
+    water = [(ox + 2, oz + 2)]
+    for z in range(oz + 2 - 4, 0, -4):
+        water.append((cx, z))
+    if level == 3:
+        water += [(1, cx), (n - 2, cx)]
+    for (x, z) in water:
+        b.set(x, 0, z, "water")
+    b.walls(0, 0, n - 1, n - 1, 1, 1, "oak_fence")
+    b.corners(0, 0, n - 1, n - 1, 1, 1, log("oak"))
+    b.set(0, 2, 0, LANTERN)
+    b.set(n - 1, 2, 0, LANTERN)
+    b.opening(cx, cx, n - 1)
+    b.set(cx, 0, n - 1, "cobblestone")
+    # the Farm Station stays where level I put it
+    b.set(ox, 0, oz, "cobblestone")
+    b.set(ox, 1, oz, nc("farm_station"))
+    if level == 3:
+        b.fill(n - 3, 0, 1, n - 2, 0, 1, "cobblestone")
+        b.set(1, 0, 1, "cobblestone")
+        b.set(n - 2, 1, 1, "hay_block[axis=y]")
+        b.set(n - 3, 1, 1, "hay_block[axis=y]")
+        b.set(n - 2, 2, 1, "hay_block[axis=y]")
+        b.set(1, 1, 1, "composter")
+        b.set(0, 2, n - 1, LANTERN)
+        b.set(n - 1, 2, n - 1, LANTERN)
+    return b
+
+
+@bp("farm_plot_2", category="farm", stage="growing", priority=21, max=2, level=2,
+    upgrade_to="farm_plot_3", unlocks=["farmer"], capacity={"jobs": 2})
+def farm_plot_2():
+    return farm_plot_level(2)
+
+
+@bp("farm_plot_3", category="farm", stage="thriving", priority=22, max=2, level=3,
+    unlocks=["farmer"], capacity={"jobs": 2})
+def farm_plot_3():
+    return farm_plot_level(3)
 
 
 # ---- Settled ----------------------------------------------------------------------------------
@@ -585,7 +781,7 @@ def toolsmiths_forge():
 
 
 @bp("haulers_depot", category="storage", stage="settled", priority=31, max=1,
-    unlocks=["hauler"], capacity={"storage": 54, "jobs": 2})
+    unlocks=["hauler", "porter"], capacity={"storage": 54, "jobs": 4})
 def haulers_depot():
     b = B()
     cottage(b, 1, 0, 9, 7, 4, wall="spruce_planks", base="cobblestone", roof="oak",
@@ -647,7 +843,7 @@ def well_plaza():
 
 
 @bp("kennel", category="defence", stage="settled", priority=55, max=1, roles=["kennel"],
-    unlocks=["beastkeeper"], capacity={"jobs": 1})
+    unlocks=["beastkeeper", "rancher"], capacity={"jobs": 2})
 def kennel():
     b = B()
     b.floor(0, 0, 8, 6, "grass_block")
@@ -664,6 +860,70 @@ def kennel():
     b.set(7, 1, 1, "cauldron")
     b.set(8, 2, 0, LANTERN)
     b.set(5, 1, 1, "hay_block[axis=x]")
+    return b
+
+
+# ---- 1.0.0 trades -----------------------------------------------------------------------------
+
+@bp("fishing_hut", category="farm", stage="settled", priority=47, max=1,
+    unlocks=["fisher"], capacity={"jobs": 2})
+def fishing_hut():
+    b = B()
+    cottage(b, 0, 0, 6, 5, 3, wall="spruce_planks", base="cobblestone", roof="spruce",
+            post=log("spruce"), door_x=2)
+    b.set(1, 1, 1, "cauldron")
+    b.set(4, 1, 1, "hay_block[axis=x]")
+    b.set(4, 1, 3, LANTERN)
+    # A rack of rods and drying lines along the front, on a plank deck.
+    b.floor(0, 5, 5, 6, "spruce_planks")
+    b.clear(0, 1, 5, 5, 3, 6)
+    b.posts([(0, 6), (5, 6)], 1, 2, "spruce_fence")
+    b.set(0, 3, 6, LANTERN)
+    b.set(5, 3, 6, LANTERN)
+    return b
+
+
+@bp("mill", category="farm", stage="settled", priority=48, max=1,
+    unlocks=["miller"], capacity={"jobs": 2})
+def mill():
+    b = B()
+    cottage(b, 0, 0, 7, 6, 4, wall="birch_planks", base="stone_bricks", roof="dark_oak",
+            post=log("dark_oak"))
+    b.set(3, 1, 2, "grindstone[face=floor,facing=south]")
+    b.set(1, 1, 1, "hay_block[axis=y]")
+    b.set(1, 2, 1, "hay_block[axis=y]")
+    b.set(5, 1, 1, "composter")
+    b.set(5, 1, 3, LANTERN)
+    # Sails on the back gable: a cross of white wool on a dark oak hub.
+    b.set(3, 6, -1, log("dark_oak", "z"))
+    for d in (1, 2):
+        b.set(3, 6 + d, -1, "white_wool")
+        b.set(3, 6 - d, -1, "white_wool")
+        b.set(3 + d, 6, -1, "white_wool")
+        b.set(3 - d, 6, -1, "white_wool")
+    return b
+
+
+@bp("masons_yard", category="industry", stage="growing", priority=40, max=1,
+    unlocks=["mason"], capacity={"jobs": 2})
+def masons_yard():
+    b = B("stone_bricks")
+    b.floor(0, 0, 8, 6, "stone_bricks")
+    b.clear(0, 1, 0, 8, 3, 6)
+    b.walls(0, 0, 8, 6, 1, 1, "cobblestone_wall")
+    b.opening(4, 4, 6)
+    # A lean-to shed along the back with the cutting bench.
+    b.corners(0, 0, 3, 2, 1, 3, log("spruce"))
+    b.fill(0, 4, 0, 3, 4, 2, "spruce_slab[type=bottom]")
+    b.set(1, 1, 1, "stonecutter")
+    b.set(2, 1, 1, "smithing_table")
+    # Stock piles: cobble waiting, bricks done.
+    b.fill(6, 1, 1, 7, 1, 2, "cobblestone")
+    b.set(7, 2, 1, "cobblestone")
+    b.fill(6, 1, 4, 7, 1, 4, "stone_bricks")
+    b.set(7, 1, 5, "bricks")
+    b.set(8, 2, 0, LANTERN)
+    b.set(0, 2, 6, LANTERN)
     return b
 
 
@@ -703,7 +963,8 @@ def gratitude_cache_pavilion():
     return b
 
 
-@bp("planning_hall", category="civic", stage="settled", priority=43, max=1, roles=["planning"])
+@bp("planning_hall", category="civic", stage="settled", priority=43, max=1, roles=["planning"],
+    unlocks=["lamplighter"], capacity={"jobs": 1})
 def planning_hall():
     b = B()
     cottage(b, 1, 0, 9, 7, 4, wall="oak_planks", base="stone_bricks", roof="dark_oak",
@@ -756,7 +1017,7 @@ def habitat_pod():
 
 
 @bp("farm_plot", category="farm", stage="settled", priority=20, max=2, unlocks=["farmer"],
-    capacity={"jobs": 2})
+    upgrade_to="farm_plot_2", capacity={"jobs": 2})
 def farm_plot():
     b = B()
     b.floor(0, 0, 4, 4, "farmland[moisture=7]")
@@ -1847,13 +2108,18 @@ def materials_for(states):
 
 
 PROFESSIONS = ["farmer", "forester", "miner", "builder", "hauler", "cook", "toolsmith", "guard",
-               "beastkeeper", "researcher", "quartermaster", "medic"]
+               "beastkeeper", "researcher", "quartermaster", "medic", "fisher", "rancher", "miller",
+               "mason", "lamplighter", "porter", "engineer"]
 
 NAME_OVERRIDES = {
     "toolsmiths_forge": "Toolsmith's Forge", "haulers_depot": "Hauler's Depot",
     "founders_lodge": "Founder's Lodge", "neran_cottage_2": "Neran Cottage II",
     "neran_cottage_3": "Neran Cottage III", "watchtower_2": "Watchtower II",
     "watchtower_3": "Watchtower III", "med_bay": "Med Bay",
+    "farm_plot_2": "Farm Plot II", "farm_plot_3": "Farm Plot III",
+    "mine_head_2": "Mine Head II", "mine_head_3": "Mine Head III",
+    "lumber_yard_2": "Lumber Yard II", "lumber_yard_3": "Lumber Yard III",
+    "masons_yard": "Mason's Yard",
 }
 
 PROFESSION_NAMES = {p: p.replace("_", " ").title() for p in PROFESSIONS}

@@ -1,6 +1,8 @@
 package za.co.neroland.nerocolonies.colony;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -57,6 +59,13 @@ public final class LifeSupport {
     /** Registered generators: colony id -> packed position -> game time last seen. */
     private static final Map<UUID, Map<Long, Long>> SOURCES = new ConcurrentHashMap<>();
 
+    /**
+     * Every generator standing in a colony's claim, running or not (since 1.0.0): colony id -> packed position ->
+     * game time last seen. Colony power sharing ({@link ColonyPower}) reads it to find generators that want
+     * energy, including the ones that stopped for want of it. Session state, nothing player-shaped.
+     */
+    private static final Map<UUID, Map<Long, Long>> SIGHTED = new ConcurrentHashMap<>();
+
     /** Remaining DEGRADED grace per colony, in ticks. Session state (see the class notes). */
     private static final Map<UUID, Integer> GRACE = new ConcurrentHashMap<>();
 
@@ -81,6 +90,42 @@ public final class LifeSupport {
                 .put(pos.asLong(), level.getGameTime());
     }
 
+    /**
+     * Notes that a generator stands in this colony's claim, whether or not it is running (since 1.0.0). Called
+     * from the generator's tick on the registration cadence.
+     */
+    public static void sight(UUID colonyId, ServerLevel level, BlockPos pos) {
+        if (colonyId == null) {
+            return;
+        }
+        SIGHTED.computeIfAbsent(colonyId, key -> new ConcurrentHashMap<>()).put(pos.asLong(), level.getGameTime());
+    }
+
+    /**
+     * The generators seen in this colony's claim within the registration lifetime, in position order (since
+     * 1.0.0). Stale sightings are pruned as they are met.
+     */
+    public static List<BlockPos> generatorsSighted(UUID colonyId, long gameTime) {
+        Map<Long, Long> positions = SIGHTED.get(colonyId);
+        if (positions == null || positions.isEmpty()) {
+            return List.of();
+        }
+        List<Long> fresh = new ArrayList<>();
+        for (Map.Entry<Long, Long> entry : new LinkedHashMap<>(positions).entrySet()) {
+            if (gameTime - entry.getValue() > SOURCE_TTL_TICKS) {
+                positions.remove(entry.getKey());
+            } else {
+                fresh.add(entry.getKey());
+            }
+        }
+        fresh.sort(Long::compare);
+        List<BlockPos> out = new ArrayList<>(fresh.size());
+        for (long packed : fresh) {
+            out.add(BlockPos.of(packed));
+        }
+        return out;
+    }
+
     /** Drops a generator immediately (broken, or it stopped running). */
     public static void unregister(UUID colonyId, BlockPos pos) {
         if (colonyId == null) {
@@ -95,9 +140,29 @@ public final class LifeSupport {
         }
     }
 
+    /** Forgets that a generator stands in a colony's claim (it was broken or now stands in another claim). */
+    public static void unsight(UUID colonyId, BlockPos pos) {
+        if (colonyId == null) {
+            return;
+        }
+        Map<Long, Long> positions = SIGHTED.get(colonyId);
+        if (positions != null) {
+            positions.remove(pos.asLong());
+            if (positions.isEmpty()) {
+                SIGHTED.remove(colonyId);
+            }
+        }
+    }
+
+    /** Forgets every generator sighting of a colony (it was dissolved or forgotten; since 1.0.0). */
+    public static void forgetSightings(UUID colonyId) {
+        SIGHTED.remove(colonyId);
+    }
+
     /** Clears all session state. Called when a server stops so a second world starts clean. */
     public static void reset() {
         SOURCES.clear();
+        SIGHTED.clear();
         GRACE.clear();
     }
 
@@ -123,7 +188,7 @@ public final class LifeSupport {
             return colony.lifeSupportOk() ? colony : colony.withLifeSupport(true);
         }
 
-        long required = requiredOxygenMb(colony);
+        long required = requiredOxygenMb(level.getServer(), colony);
         long supplied = required <= 0 ? 0L : drain(level, colony, required);
 
         if (required <= 0 || supplied >= required) {
@@ -163,6 +228,16 @@ public final class LifeSupport {
         }
         double multiplier = ResearchEffects.oxygenEfficiency(colony);
         return Math.max(0L, Math.round(perColonist * (double) colony.population() * multiplier));
+    }
+
+    /**
+     * {@link #requiredOxygenMb(Colony)} lowered by the colony's terraforming wonders (since 1.0.0): each
+     * completed phase lifts its {@code oxygen_relief} share, and a finished wonder (relief 1) leaves no demand at
+     * all. Only with Nerospace present.
+     */
+    public static long requiredOxygenMb(net.minecraft.server.MinecraftServer server, Colony colony) {
+        return za.co.neroland.nerocolonies.content.WonderRules.relievedDemand(requiredOxygenMb(colony),
+                Wonders.relief(server, colony));
     }
 
     /**

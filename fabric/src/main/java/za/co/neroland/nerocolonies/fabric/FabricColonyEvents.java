@@ -6,7 +6,6 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 
 import za.co.neroland.nerocolonies.colony.ColonyDefence;
-import za.co.neroland.nerocolonies.colony.ColonyPlanner;
 import za.co.neroland.nerocolonies.command.NeroColoniesCommands;
 import za.co.neroland.nerocolonies.lifecycle.ServerStateReset;
 
@@ -37,6 +36,6 @@ public final class FabricColonyEvents {
         ServerLivingEntityEvents.AFTER_DEATH.register(ColonyDefence::onLivingDeath);
         // The planner's in-memory selection does not outlive the session.
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) ->
-                ColonyPlanner.forget(handler.getPlayer().getUUID()));
+                ServerStateReset.playerLeft(handler.getPlayer().getUUID()));
     }
 }

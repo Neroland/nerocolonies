@@ -75,6 +75,7 @@ Crossings on Core's threshold event bus, published as `nerocolonies`. The scope 
 | `nerocolonies:population` | The roster crosses 10, 25 or 50, either way | Population / the rung |
 | `nerocolonies:research` | A research node is unlocked | Nodes unlocked |
 | `nerocolonies:exports_shipped` | An export sale completes | Sales made |
+| `nerocolonies:wonder_phase` | A phase of a [wonder](Wonders.md) is completed (1.0.0) | Completed phases |
 
 A crossing never says who. That is why a personal milestone is always a gate and a channel only
 ever drives a world-log quest.
@@ -101,7 +102,7 @@ In the shipped chapter, *Beacon Lit* sends a supply drop and *First Harvest* a m
 
 Gate state lives in Neroland Core's progression store, keyed by the player's game UUID and removed by
 Core's erasure hook; NeroColonies stores nothing new for quests. Channels carry a colony id and a
-count. Log lines are counts only. See [`../PRIVACY.md`](../PRIVACY.md), *Progression gates*.
+count. Log lines are counts only. See [`PRIVACY.md`](https://github.com/Neroland/nerocolonies/blob/main/PRIVACY.md), *Progression gates*.
 
 ## See also
 

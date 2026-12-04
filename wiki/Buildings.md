@@ -24,8 +24,8 @@ For its own choice a blueprint has to pass every one of these:
 | --- | --- |
 | The colony has reached the blueprint's stage | While Founding, only the Starter Works |
 | It is a first-level building | Higher levels arrive only as upgrades |
-| The colony has not built its `max` of it | Each blueprint carries its own limit |
-| It fits the server's size limits | `maxBlueprintFootprint` (default 32) on either axis, `maxBlueprintHeight` (default 40) |
+| The colony has not built its `max` of it | Each blueprint carries its own limit. A building upgraded to a later level still counts |
+| It fits the server's size limits | `maxBlueprintFootprint` (default 32) on either axis, `maxBlueprintHeight` (default 40). Levels of its upgrade chain past those limits are left out of its plot |
 | Its research, if it names any, is unlocked | — |
 | Housing only: the colony is short of beds | Fewer than two free. The Starter Works are exempt |
 | The colony is under its structure cap | `maxAutoStructures` times its stage multiplier — see [Progression](Progression.md#what-each-stage-unlocks) |
@@ -53,13 +53,18 @@ by hand.
 
 ## Where a colony may build
 
+For a building whose later levels are bigger, the colony first tries each site with the rules below
+applied to its whole **plot** (see [Plots](#plots)). Where the plot does not fit, it tries the same
+spot with the first level's footprint alone.
+
 | Rule | Detail |
 | --- | --- |
 | Inside the claim | Every column of the footprint, and re-checked for every block as it is placed |
 | Loaded chunks only | The colony never loads a chunk to look at it or to build in it |
 | Roughly level ground | The ground under the footprint may vary by at most two blocks. Trees, plants and snow layers are ignored when measuring |
 | Near the beacon's level | The lowest ground under the footprint must be within 4 blocks below and 4 above the beacon |
-| A street around every building | At least 2 blocks between its footprint and any building the colony has finished |
+| A street around every building | At least 2 blocks between its footprint and any building the colony has finished. A new building may be sited over a [path](Paths.md) that is not laid yet; those path cells are dropped and the route is not laid there |
+| Clear of work sites | At least 2 blocks between its footprint (or plot) and every quarry's or field's reserve (see [Work sites](Work-Sites.md)). This holds for hand-placed buildings and for a plot claimed around a standing building too |
 | Nothing of yours in the way | Every cell that will receive a block must hold something replaceable (air, grass, water) or something the colony may clear |
 | Solid ground underneath | No part of the bottom layer may hang over a gap |
 
@@ -165,8 +170,9 @@ stands keeps its look, and upgrades keep the style of the building they upgrade.
 ## Upgrades
 
 A blueprint can name a successor with `upgrade_to`. Once a building stands, and the colony has
-reached the successor's stage and research, the building is upgraded **in place**: same corner, same
-facing, the next level's blocks laid over the old ones. The successor must have the same footprint.
+reached the successor's stage and research, the building is upgraded **in place**: same facing, the
+next level's blocks laid over the old ones. A successor may be the same size or bigger, never
+narrower or shallower.
 
 - An upgrade is chosen ahead of any new building the colony would pick for itself, so a new Neran
   Cottage is taken up to level III before the colony moves on.
@@ -174,8 +180,43 @@ facing, the next level's blocks laid over the old ones. The successor must have 
 - Blocks that differ are swapped, and what comes out goes to colony storage. Protected blocks and
   blocks with a block entity are left alone.
 - It replaces the building's record rather than adding one, so the structure count does not change.
+  Its `max` still counts it: a colony with its one Mine Head upgraded to Mine Head II does not build
+  another Mine Head.
 
-The shipped chains are Neran Cottage → II → III and Watchtower → II → III.
+The shipped chains are Neran Cottage → II → III, Watchtower → II → III, Farm Plot → II → III,
+Lumber Yard → II → III and Mine Head → II → III. The last three grow as they upgrade.
+
+A successor may also come from another mod. The twelve planetary buildings name a level II that
+Nerospace 2.8.0 ships (see [Planetary colonies](Planetary-Colonies.md#bigger-planetary-buildings)).
+Without that mod the building simply has no upgrade and its plot is just its own footprint.
+
+### Plots
+
+A building whose upgrades grow reserves a **plot** when it is first sited, if the ground allows: a
+square of ground as wide and as deep as the biggest level of its chain. The first level stands centred along the plot's width,
+with its front on the plot's front edge, and each bigger level fills more of the plot towards the
+back and the sides. Working blocks such as the Farm Station stay on the same spot from level to level.
+
+- The plot is set aside from the start. No other building is sited in it or within two blocks of it,
+  and Nerans clearing land leave it alone.
+- The colony prefers a site where the whole plot passes the siting rules. Where it does not, the
+  building is built on its own footprint with no plot, so a big plot never stops it being built.
+- When the next level grows, the blocks of the old level that it no longer uses are taken down and go
+  to colony storage. Only blocks the old level placed are removed. **Your blocks win**: anything you
+  built in the plot is skipped, never replaced.
+- A building with no plot (built without room for one, or finished before plots existed) grows only
+  if the ground around it is free. When its upgrade is bigger, the colony tries to claim a plot around
+  it: flat ground, inside the claim, clear of other buildings. If there is no room, the building
+  simply stays at its current level.
+- The plot is recorded with the building, and the one under construction keeps its plot with the
+  build. Both are colony data; neither holds anything about a player.
+- A building's [work site](Work-Sites.md) (a Mine Head's quarry, a farm's field) is sited clear of the
+  building's plot, or of the plot it will need when it has none yet, so the site never stops the
+  building growing. Upgrading the building widens its site too: a quarry from 5 × 5 to 7 × 7 to 9 × 9,
+  a field from 9 × 9 to 11 × 11 to 13 × 13.
+
+A hand-placed building gets the same treatment: the planner reserves the plot when it fits and
+otherwise accepts the building on its own footprint. Leave room around it if you want it to grow.
 
 ## What a finished building is
 
@@ -183,8 +224,10 @@ When the last block is placed the colony records the building: which blueprint, 
 faces and its level. That record is what opens trades, marks meal spots and gathering places, keeps
 other buildings two blocks away and makes upgrades possible. A colony remembers up to 512 of them.
 
-The record is not re-checked against the world. Breaking part of a finished building does not close
-the trade it opened, and the colony does not repair it.
+The record is not re-checked for what it opens: breaking part of a finished building does not close
+the trade it opened. Since 1.0.0 the colony does check its buildings against their blueprints and its
+Builders and Masons put missing blocks back from storage; a block somebody else placed is left alone
+(see [Repairs](Repairs.md)).
 
 Housing is the exception that reads the world: beds are counted by the housing sweep from the
 Habitat Pods actually standing in the claim, so breaking those does cost capacity. See
@@ -192,7 +235,7 @@ Habitat Pods actually standing in the claim, so breaking those does cost capacit
 
 ## Shipped buildings
 
-Fifty-one blueprints ship with the mod. Within each stage they are listed most urgent first.
+Sixty blueprints ship with the mod. Within each stage they are listed most urgent first.
 
 Reading the tables:
 
@@ -210,8 +253,8 @@ Reading the tables:
 | --- | --- | --- | --- | --- | --- |
 | Founder's Lodge | Housing | 9 × 6 × 7 | 1 | housing for 4; trade: Builder | — |
 | Homestead Farm | Farm | 9 × 9 × 3 | 1 | trade: Farmer; contains a Farm Station | — |
-| Lumber Yard | Industry | 9 × 9 × 4 | 1 | trade: Forester | — |
-| Mine Head | Industry | 7 × 7 × 7 | 1 | trade: Miner | — |
+| Lumber Yard | Industry | 9 × 9 × 4 | 1 | trade: Forester | Lumber Yard II |
+| Mine Head | Industry | 7 × 7 × 7 | 1 | trade: Miner | Mine Head II |
 
 ### Settled
 
@@ -221,19 +264,21 @@ Reading the tables:
 | Neran Cottage | Housing | 9 × 7 × 8 | 8 | housing for 2 | Neran Cottage II |
 | Neran Cottage II | Housing | 9 × 7 × 9 | upgrade only | housing for 4 | Neran Cottage III |
 | Neran Cottage III | Housing | 9 × 7 × 11 | upgrade only | housing for 6 | — |
-| Farm Plot | Farm | 5 × 5 × 2 | 2 | trade: Farmer; contains a Farm Station | — |
+| Farm Plot | Farm | 5 × 5 × 2 | 2 | trade: Farmer; contains a Farm Station | Farm Plot II |
 | Depot Shed | Storage | 5 × 5 × 5 | 2 | contains a Colony Depot | — |
 | Granary | Storage | 9 × 7 × 9 | 2 | midday meal spot | — |
-| Hauler's Depot | Storage | 11 × 7 × 9 | 1 | trade: Hauler; contains a Colony Depot | — |
+| Hauler's Depot | Storage | 11 × 7 × 9 | 1 | trades: Hauler, Porter; contains a Colony Depot | — |
 | Canteen | Civic | 13 × 7 × 10 | 1 | trade: Cook; midday meal spot | — |
 | Oxygen Hut | Life Support | 5 × 5 × 6 | 1 | contains an Oxygen Generator | — |
 | Needs Board Pavilion | Civic | 5 × 5 × 6 | 1 | contains a Needs Board | — |
 | Gratitude Cache Pavilion | Civic | 5 × 5 × 6 | 1 | trade: Quartermaster; enables the Gratitude Cache; contains a Gratitude Cache | — |
-| Planning Hall | Civic | 11 × 7 × 9 | 1 | contains a Chief's Planning Table | — |
+| Planning Hall | Civic | 11 × 7 × 9 | 1 | trade: Lamplighter; contains a Chief's Planning Table | — |
 | Toolsmith's Forge | Industry | 11 × 7 × 11 | 1 | trade: Toolsmith; contains a Fabricator Station | — |
+| Fishing Hut | Farm | 8 × 7 × 7 | 1 | trade: Fisher | — |
+| Mill | Farm | 9 × 7 × 9 | 1 | trade: Miller | — |
 | Research Cabin | Industry | 6 × 6 × 5 | 1 | trade: Researcher; contains a Research Station | — |
 | Watch Post | Defence | 5 × 5 × 10 | 2 | trade: Guard; guard post | — |
-| Kennel | Defence | 9 × 7 × 4 | 1 | trade: Beastkeeper; keeps 2 guardian wolves | — |
+| Kennel | Defence | 9 × 7 × 4 | 1 | trades: Beastkeeper, Rancher; keeps 2 guardian wolves | — |
 | Well Plaza | Civic | 9 × 9 × 5 | 1 | evening gathering place | — |
 
 ### Growing
@@ -241,8 +286,12 @@ Reading the tables:
 | Building | Category | Footprint (w × d × h) | Max | Unlocks and provides | Upgrades to |
 | --- | --- | --- | --- | --- | --- |
 | Longhouse | Housing | 17 × 7 × 9 | 4 | housing for 8; needs research: Basic Shelter | — |
+| Farm Plot II | Farm | 9 × 9 × 3 | upgrade only | trade: Farmer; contains a Farm Station | Farm Plot III |
 | Greenhouse | Farm | 9 × 13 × 10 | 2 | trade: Farmer; contains a Hydroponics Station; needs research: Hydroponics | — |
 | Stables Pasture | Farm | 15 × 11 × 7 | 1 | — | — |
+| Mason's Yard | Industry | 9 × 7 × 5 | 1 | trade: Mason | — |
+| Lumber Yard II | Industry | 13 × 13 × 4 | upgrade only | trade: Forester | Lumber Yard III |
+| Mine Head II | Industry | 11 × 11 × 7 | upgrade only | trade: Miner | Mine Head III |
 | Workshop Hall | Industry | 15 × 9 × 11 | 1 | trade: Builder; contains a Fabricator Station; needs research: Component Fabrication | — |
 | Barracks | Defence | 13 × 7 × 9 | 2 | housing for 4; trade: Guard; guard post | — |
 | Watchtower | Defence | 7 × 7 × 13 | 3 | trade: Guard; guard post | Watchtower II |
@@ -258,8 +307,11 @@ Reading the tables:
 
 | Building | Category | Footprint (w × d × h) | Max | Unlocks and provides | Upgrades to |
 | --- | --- | --- | --- | --- | --- |
+| Farm Plot III | Farm | 13 × 13 × 3 | upgrade only | trade: Farmer; contains a Farm Station | — |
 | Crystal Biodome | Farm | 25 × 25 × 13 | 1 | trade: Farmer; contains a Farm Station | — |
+| Lumber Yard III | Industry | 17 × 17 × 4 | upgrade only | trade: Forester | — |
 | Hydroponic Spire | Farm | 15 × 15 × 40 | 1 | trade: Farmer; contains a Hydroponics Station; needs research: Hydroponics | — |
+| Mine Head III | Industry | 15 × 15 × 7 | upgrade only | trade: Miner | — |
 | Observatory | Industry | 17 × 17 × 14 | 1 | trade: Researcher; contains a Research Station | — |
 | Grand Town Hall | Civic | 23 × 21 × 39 | 1 | evening gathering place; contains a Needs Board, a Chief's Planning Table | — |
 | Grand Bazaar | Civic | 27 × 19 × 13 | 1 | evening gathering place | — |
@@ -280,8 +332,16 @@ Reading the tables:
 | Skyport | Landmark | 27 × 27 × 35 | 1 | — | — |
 | Colossus | Landmark | 15 × 13 × 34 | 1 | — | — |
 
-Every design is original to this mod; see [`../CREDITS.md`](../CREDITS.md). Blueprints are datapack
+Every design is original to this mod; see [`CREDITS.md`](https://github.com/Neroland/nerocolonies/blob/main/CREDITS.md). Blueprints are datapack
 content: the file format is on [Content format](Content-Format.md#blueprints).
+
+## Buildings from other mods
+
+Other mods can add buildings of their own. These are always built from supplied materials, start only
+when their whole bill is in storage, are never a stage requirement and never hold up the queue. When
+such a mod is removed, the colony forgets its buildings and leaves what stands as it is. Such a
+building may contain NeroColonies' own habitat blocks and work stations, so it can house Nerans and
+give them work. See [Mod buildings](Mod-Buildings.md).
 
 ## Configuration
 
@@ -298,7 +358,9 @@ See [Config](Config.md) for ranges.
 ## See also
 
 - [Construction](Construction.md) — build speed, supply and the needs list
+- [Repairs](Repairs.md) — how damage to a finished building is found and put right
 - [Progression](Progression.md) — the stages that gate these buildings
 - [Nerans and professions](Nerans-and-Professions.md) — the trades buildings open
 - [Roles and defence](Roles-and-Defence.md) — who may plan, and what the defence buildings do
 - [Content format](Content-Format.md) — writing your own blueprints
+- [Mod buildings](Mod-Buildings.md) — buildings shipped by other mods

@@ -14,6 +14,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -26,6 +27,7 @@ import za.co.neroland.nerocolonies.content.Blueprint;
 import za.co.neroland.nerocolonies.content.ColonyDefinitions;
 import za.co.neroland.nerocolonies.content.ProfessionDefinition;
 import za.co.neroland.nerocolonies.entity.ColonistEntity;
+import za.co.neroland.nerocolonies.entity.ai.profession.WorkGeometry;
 import za.co.neroland.nerocolonies.registry.NeroColoniesBlocks;
 
 /**
@@ -43,7 +45,8 @@ import za.co.neroland.nerocolonies.registry.NeroColoniesBlocks;
  *   <li><b>Trade stalls</b> — one Neran per profession, holding its tool, standing at a small work
  *       area its behaviour acts on: ripe wheat for the farmer, trunks for the forester, a wounded
  *       patient for the medic, a wounded guardian wolf for the beastkeeper, a half-built site for
- *       the builder (which is also where the hauler carries to, from the beacon).</li>
+ *       the builder (which is also where the hauler carries to, from the beacon), a pond for the
+ *       fisher, a penned sheep for the rancher, a short path for the lamplighter.</li>
  *   <li><b>Door house</b> — a Neran's home is inside and its workbench outside, so it has to use
  *       the door at dawn and at dusk.</li>
  *   <li><b>Maze</b> — the workbench at the end is glassed in. The Neran walks the maze, cannot get
@@ -51,6 +54,12 @@ import za.co.neroland.nerocolonies.registry.NeroColoniesBlocks;
  *   <li><b>Claim edge</b> — a Neran held just outside the claim, which walks back in when released.</li>
  *   <li><b>Guard demo</b> — hostile mobs sealed in a glass pen with their AI off, a guard post and a
  *       guard, a kennel yard with guardian wolves. Releasing opens the pen and the yard.</li>
+ *   <li><b>Work sites and paths</b> — along the south of the court ({@link GalleryWorks}): a level-3
+ *       quarry (fenced, lit, a gap by the stair, its pit dug a few layers into a stone mound that stands
+ *       on the floor), a level-3 field (tilled, watered, sown, fenced and lit), a level-3 animal pen
+ *       (whole ring, closed gate, lights, a few animals of the penned kinds inside) and two strips of
+ *       path, trodden and paved, and a lit path with a Lamplighter's lights beside it. They are placed as
+ *       they look, not run: the sandbox keeps no work-site or path records.</li>
  * </ul>
  */
 final class GalleryCourt {
@@ -72,7 +81,8 @@ final class GalleryCourt {
 
     /** The behaviours with a stall of their own; anything else gets the plain "stands at its post" one. */
     private static final Set<String> KINDS = Set.of("farmer", "forester", "miner", "builder", "hauler", "cook",
-            "toolsmith", "guard", "beastkeeper", "researcher", "quartermaster", "medic");
+            "toolsmith", "guard", "beastkeeper", "researcher", "quartermaster", "medic", "fisher", "rancher",
+            "miller", "mason", "lamplighter", "porter", "engineer");
 
     // --- AI course ----------------------------------------------------------------
 
@@ -217,6 +227,9 @@ final class GalleryCourt {
         if (kennel != null) {
             south = Math.max(south, KENNEL_Z + kennel.depth() + 4);
         }
+        // The work-site and path exhibits run along the south of everything else.
+        south = GalleryWorks.south(south);
+        east = Math.max(east, GalleryWorks.east() + 2);
         return new GalleryLayout.Court(Math.max(HALF_WIDTH, east), north, south);
     }
 
@@ -242,6 +255,7 @@ final class GalleryCourt {
         maze(site, tally);
         claimEdge(site, tally, radius);
         guardDemo(site, tally, blueprints);
+        works(site, tally, GalleryWorks.northOfRow(court.south()));
     }
 
     /** Re-surfaces one floor cell, leaving the light grid alone. */
@@ -356,6 +370,35 @@ final class GalleryCourt {
                 GalleryKit.put(site, tally, x0 + 4, 1, z0 + 1, "minecraft:hay_block");
             }
             case "beastkeeper" -> woundedWolf(site, tally, x0 + 4, z0 + 1);
+            case "fisher" -> {
+                // A pond of nine source cells set into the floor, with the Neran's shore in front of it.
+                for (int sx = 3; sx <= 5; sx++) {
+                    for (int sz = 1; sz <= 3; sz++) {
+                        GalleryKit.put(site, tally, x0 + sx, -1, z0 + sz, "minecraft:water");
+                    }
+                }
+                GalleryKit.put(site, tally, x0 + 2, 0, z0 + 1, "minecraft:barrel");
+                station = site.at(x0 + 4, 0, z0 + 5);
+            }
+            case "rancher" -> {
+                GalleryKit.put(site, tally, x0 + 1, 0, z0 + 1, "minecraft:hay_block");
+                GalleryKit.put(site, tally, x0 + 7, 0, z0 + 1, "minecraft:cauldron");
+                woolSheep(site, tally, x0 + 4, z0 + 2);
+            }
+            case "miller" -> dress(site, tally, x0, z0, "hay_block", "grindstone[face=floor,facing=south]",
+                    "composter");
+            case "mason" -> dress(site, tally, x0, z0, "cobblestone", "stonecutter", "stone_bricks");
+            case "lamplighter" -> {
+                for (int sx = 1; sx <= 7; sx++) {
+                    GalleryKit.put(site, tally, x0 + sx, -1, z0 + 3, "minecraft:dirt_path");
+                }
+                GalleryKit.put(site, tally, x0 + 4, 0, z0 + 2, "minecraft:spruce_fence");
+                GalleryKit.put(site, tally, x0 + 4, 1, z0 + 2, "minecraft:lantern[hanging=false]");
+                GalleryKit.put(site, tally, x0 + 1, 0, z0 + 2, "minecraft:torch");
+            }
+            case "porter" -> dress(site, tally, x0, z0, "barrel", "hay_block", "barrel");
+            // A stand-in machine row (1.0.0): the real tended machines are another mod's blocks.
+            case "engineer" -> dress(site, tally, x0, z0, "furnace[facing=south]", "hopper", "barrel");
             default -> GalleryKit.put(site, tally, x0 + 4, 0, z0 + 1, "minecraft:crafting_table");
         }
 
@@ -405,6 +448,20 @@ final class GalleryCourt {
         }
     }
 
+    /** A grown sheep in a one-block pen, for the rancher to shear. */
+    private static void woolSheep(Site site, Tally tally, int dx, int dz) {
+        List<BlockPos> ring = new ArrayList<>();
+        for (int ox = -1; ox <= 1; ox++) {
+            for (int oz = -1; oz <= 1; oz++) {
+                if (ox != 0 || oz != 0) {
+                    ring.add(new BlockPos(dx + ox, 0, dz + oz));
+                }
+            }
+        }
+        GalleryKit.connected(site, tally, ring, "minecraft:oak_fence");
+        GalleryKit.animal(site, "sheep", dx, dz);
+    }
+
     /**
      * Starts a small blueprint as the sandbox colony's active build and lays its first two fifths,
      * so the builder has a site to stand at and the hauler somewhere to carry to. Nothing ever
@@ -432,7 +489,7 @@ final class GalleryCourt {
                 tally.blocks++;
             }
         }
-        plan.begin(blueprint.id(), null, origin, Rotation.NONE, order.size());
+        plan.begin(blueprint.id(), null, origin, Rotation.NONE, order.size(), null);
         plan.advanceCursor(laid);
         ColonyConstruction.get(server).touch();
         return Construction.accessSpot(site.level(), colony, origin, blueprint, Rotation.NONE);
@@ -614,5 +671,188 @@ final class GalleryCourt {
         GalleryKit.connected(site, tally, fence, "minecraft:oak_fence");
         ColonyGallery.erect(site, tally, kennel, site.at(KENNEL_X, 0, KENNEL_Z), Rotation.NONE);
         GalleryKit.label(site, tally, GATE_X + 2, 3.0D, GATE_Z - 1, titled("gallery.nerocolonies.demo.kennel"), 1.0F);
+    }
+
+    // --- work sites and paths -------------------------------------------------------
+
+    /** The work-site and path exhibits, in one row whose north edge is {@code z0}. */
+    private static void works(Site site, Tally tally, int z0) {
+        quarryExhibit(site, tally, GalleryWorks.quarryX(), z0);
+        fieldExhibit(site, tally, GalleryWorks.fieldX(), z0);
+        penExhibit(site, tally, GalleryWorks.penX(), z0);
+        pathExhibit(site, tally, GalleryWorks.troddenX(), z0, Blocks.DIRT_PATH.defaultBlockState(),
+                "gallery.nerocolonies.demo.path_trodden");
+        Block paved = PathWork.pavedBlock(site.level().getServer(), site.colonyId());
+        pathExhibit(site, tally, GalleryWorks.pavedX(), z0, paved.defaultBlockState(),
+                "gallery.nerocolonies.demo.path_paved");
+        litPathExhibit(site, tally, GalleryWorks.litX(), z0);
+        repairsExhibit(site, tally, z0);
+    }
+
+    /**
+     * Repairs (1.0.0): a stone-brick wall as built, and beside it the same wall with cells missing, the
+     * damage a colony's survey queues and its Builders and Masons put back from storage. No Neran works it:
+     * the gallery's sandbox colony never surveys or repairs.
+     */
+    private static void repairsExhibit(Site site, Tally tally, int z0) {
+        int z = z0 + GalleryWorks.repairZ();
+        java.util.Set<Long> missing = new java.util.HashSet<>();
+        for (int[] cell : GalleryWorks.damagedCells()) {
+            missing.add(((long) cell[0] << 32) | (cell[1] & 0xFFFFFFFFL));
+        }
+        for (int ox = 0; ox < GalleryWorks.REPAIR_WALL; ox++) {
+            for (int dy = 0; dy < GalleryWorks.REPAIR_HEIGHT; dy++) {
+                GalleryKit.put(site, tally, GalleryWorks.wholeX() + ox, dy, z, "minecraft:stone_bricks");
+                if (!missing.contains(((long) ox << 32) | (dy & 0xFFFFFFFFL))) {
+                    GalleryKit.put(site, tally, GalleryWorks.damagedX() + ox, dy, z, "minecraft:stone_bricks");
+                }
+            }
+        }
+        int middle = (GalleryWorks.wholeX() + GalleryWorks.damagedX() + GalleryWorks.REPAIR_WALL) / 2;
+        GalleryKit.label(site, tally, middle, GalleryWorks.REPAIR_HEIGHT + 1.0D, z,
+                titled("gallery.nerocolonies.demo.repairs"), 0.8F);
+    }
+
+    /**
+     * A trodden path with a Lamplighter's lights on its east side, spaced as {@link PathLights} spaces them:
+     * a fence post with a lantern on it, beside the path and never on it.
+     */
+    private static void litPathExhibit(Site site, Tally tally, int x0, int z0) {
+        for (int ox = 0; ox < GalleryWorks.PATH_WIDTH; ox++) {
+            for (int oz = 0; oz < GalleryWorks.PATH_LENGTH; oz++) {
+                GalleryKit.put(site, tally, x0 + ox, -1, z0 + oz, "minecraft:dirt_path");
+            }
+        }
+        for (int oz : GalleryWorks.lampRows()) {
+            GalleryKit.put(site, tally, GalleryWorks.lampX(), 0, z0 + oz, WorkSiteWork.FENCE.toString());
+            GalleryKit.put(site, tally, GalleryWorks.lampX(), 1, z0 + oz, "minecraft:lantern[hanging=false]");
+        }
+        GalleryKit.label(site, tally, x0 + GalleryWorks.PATH_WIDTH / 2, 2.6D, z0 + GalleryWorks.PATH_LENGTH / 2,
+                titled("gallery.nerocolonies.demo.path_lit"), 0.8F);
+    }
+
+    /**
+     * A level-3 quarry: a stone mound standing on the floor (so the ground under the floor is never dug,
+     * and {@code gallery clear} takes it all away), its pit dug {@value GalleryWorks#PIT_LAYERS} layers
+     * deep with the stair rim a Miner leaves, the fence ring on top with its gap by the stair, and the
+     * four corner lights.
+     */
+    private static void quarryExhibit(Site site, Tally tally, int x0, int z0) {
+        String kind = WorkSites.QUARRY;
+        int reserve = GalleryWorks.reserve(kind);
+        int side = WorkSites.side(kind, WorkSites.MAX_LEVEL);
+        int inset = GalleryWorks.inset(kind);
+        int top = GalleryWorks.MOUND - 1;
+        String[] ores = {"minecraft:coal_ore", "minecraft:iron_ore", "minecraft:copper_ore"};
+        for (int ox = 0; ox < reserve; ox++) {
+            for (int oz = 0; oz < reserve; oz++) {
+                for (int dy = 0; dy <= top; dy++) {
+                    boolean ore = (ox * 7 + oz * 3 + dy * 5) % 11 == 0;
+                    GalleryKit.put(site, tally, x0 + ox, dy, z0 + oz,
+                            ore ? ores[(ox + oz + dy) % ores.length] : "minecraft:stone");
+                }
+            }
+        }
+        int ax = x0 + inset;
+        int az = z0 + inset;
+        for (int dx = 0; dx < side; dx++) {
+            for (int dz = 0; dz < side; dz++) {
+                int dug = Math.min(GalleryWorks.PIT_LAYERS,
+                        WorkGeometry.digDepth(dx, dz, side, WorkSites.QUARRY_DEPTH));
+                for (int layer = 0; layer < dug; layer++) {
+                    site.level().setBlock(site.at(ax + dx, top - layer, az + dz), Blocks.AIR.defaultBlockState(),
+                            GalleryKit.QUIET);
+                }
+            }
+        }
+        int[] gap = WorkSites.quarryGate(-ax, -az); // the court's centre stands in for the building
+        ring(site, tally, ax, az, side, top + 1, gap, null);
+        GalleryKit.label(site, tally, ax + side / 2, top + 4.0D, az + side / 2,
+                titled("gallery.nerocolonies.demo.quarry"), 1.0F);
+    }
+
+    /** A level-3 field as FieldWork lays it: tilled soil, water in the middle, crops, the ring and lights. */
+    private static void fieldExhibit(Site site, Tally tally, int x0, int z0) {
+        String kind = WorkSites.FIELD;
+        int side = WorkSites.side(kind, WorkSites.MAX_LEVEL);
+        int inset = GalleryWorks.inset(kind);
+        int ax = x0 + inset;
+        int az = z0 + inset;
+        int middle = side / 2;
+        String[] crops = {"minecraft:wheat[age=7]", "minecraft:carrots[age=7]", "minecraft:potatoes[age=7]",
+                "minecraft:beetroots[age=3]", "minecraft:wheat[age=4]"};
+        for (int dx = 0; dx < side; dx++) {
+            for (int dz = 0; dz < side; dz++) {
+                if (dx == middle && dz == middle) {
+                    GalleryKit.put(site, tally, ax + dx, -1, az + dz, "minecraft:water");
+                    continue;
+                }
+                GalleryKit.put(site, tally, ax + dx, -1, az + dz, "minecraft:farmland[moisture=7]");
+                GalleryKit.put(site, tally, ax + dx, 0, az + dz, crops[(dz / 3) % crops.length]);
+            }
+        }
+        int[] gap = WorkSites.fieldGate(side, -ax, -az);
+        ring(site, tally, ax, az, side, 0, gap, null);
+        GalleryKit.label(site, tally, ax + middle, 3.4D, az + middle, titled("gallery.nerocolonies.demo.field"), 1.0F);
+    }
+
+    /** A level-3 animal pen: the whole ring with its closed gate, the lights, and a few penned animals. */
+    private static void penExhibit(Site site, Tally tally, int x0, int z0) {
+        String kind = WorkSites.PEN;
+        int side = WorkSites.side(kind, WorkSites.MAX_LEVEL);
+        int inset = GalleryWorks.inset(kind);
+        int ax = x0 + inset;
+        int az = z0 + inset;
+        for (int dx = 0; dx < side; dx++) {
+            for (int dz = 0; dz < side; dz++) {
+                pave(site, ax + dx, az + dz, "minecraft:grass_block");
+            }
+        }
+        int[] gate = WorkSites.fieldGate(side, -ax, -az);
+        ring(site, tally, ax, az, side, 0, gate, WorkSiteWork.closedGate(Blocks.SPRUCE_FENCE_GATE, side, gate));
+        String[] herd = {"cow", "cow", "sheep", "sheep", "pig", "chicken", "chicken"};
+        for (int i = 0; i < herd.length; i++) {
+            GalleryKit.animal(site, herd[i], ax + 2 + (i * 3) % (side - 4), az + 2 + (i * 2) % (side - 4));
+        }
+        GalleryKit.label(site, tally, ax + side / 2, 3.4D, az + side / 2,
+                titled("gallery.nerocolonies.demo.animal_pen"), 1.0F);
+    }
+
+    /** A strip of path in the floor. A paved path keeps the floor's lights, as paving keeps lit cells. */
+    private static void pathExhibit(Site site, Tally tally, int x0, int z0, BlockState state, String key) {
+        boolean keepLights = !state.is(Blocks.DIRT_PATH);
+        for (int ox = 0; ox < GalleryWorks.PATH_WIDTH; ox++) {
+            for (int oz = 0; oz < GalleryWorks.PATH_LENGTH; oz++) {
+                if (keepLights && ColonyGallery.lit(x0 + ox, z0 + oz)) {
+                    continue;
+                }
+                GalleryKit.put(site, tally, x0 + ox, -1, z0 + oz, state);
+            }
+        }
+        GalleryKit.label(site, tally, x0 + GalleryWorks.PATH_WIDTH / 2, 2.6D, z0 + GalleryWorks.PATH_LENGTH / 2,
+                titled(key), 0.8F);
+    }
+
+    /**
+     * A site's fence ring around an active area at {@code (ax, az)}, posts at height {@code dy}, with its
+     * way-in cell {@code way} (relative to the area's corner) left open, or holding {@code gate}; and a
+     * lantern on each corner post.
+     */
+    private static void ring(Site site, Tally tally, int ax, int az, int side, int dy, int[] way,
+            @Nullable BlockState gate) {
+        List<BlockPos> posts = new ArrayList<>();
+        for (int[] cell : WorkSites.ring(side)) {
+            if (cell[0] == way[0] && cell[1] == way[1]) {
+                if (gate != null) {
+                    GalleryKit.put(site, tally, ax + cell[0], dy, az + cell[1], gate);
+                }
+                continue;
+            }
+            posts.add(new BlockPos(ax + cell[0], dy, az + cell[1]));
+        }
+        GalleryKit.connected(site, tally, posts, WorkSiteWork.FENCE.toString());
+        for (int[] corner : WorkSites.corners(side)) {
+            GalleryKit.put(site, tally, ax + corner[0], dy + 1, az + corner[1], "minecraft:lantern[hanging=false]");
+        }
     }
 }

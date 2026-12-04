@@ -179,6 +179,16 @@ public final class NeroColoniesConfig {
             "moraleMinMultiplier", 0.25D, 0.0D, 1.0D, true,
             "Output multiplier floor at zero morale. Production is a curve down to this, not a cliff.");
 
+    public static final ConfigValue<Boolean> MORALE_BUILDING_BONUS = SCHEMA.bool(
+            "moraleBuildingBonus", true, true,
+            "Whether a colony's finished morale buildings (mod buildings a building morale file names, such as "
+                    + "NeroDecor's Promenade) raise its morale target. false turns building morale off.");
+
+    public static final ConfigValue<Integer> MORALE_BUILDING_BONUS_CAP = SCHEMA.intRange(
+            "moraleBuildingBonusCap", 10, 0, 10, true,
+            "The most morale points a colony's buildings may add to its morale target. Only the best morale "
+                    + "building counts, never a sum. 0 adds nothing.");
+
     // --- Jobs and exports (server-authoritative) ----------------------------
 
     public static final ConfigValue<Integer> JOB_SLOTS_PER_COLONY = SCHEMA.intRange(
@@ -206,6 +216,17 @@ public final class NeroColoniesConfig {
                     + "Keep it at or below NeroEconomy's siblingMaxSinglePayout (1000 by default); a "
                     + "larger value is halved automatically when NeroEconomy refuses it. A sale stops at "
                     + "the first refused payout and the unpaid goods stay in the buffer.");
+
+    public static final ConfigValue<Boolean> EXPORT_AUTO_SALE = SCHEMA.bool(
+            "exportAutoSale", true, true,
+            "Whether a colony with a finished selling building (a mod building an export sales file names, such "
+                    + "as NeroEconomy's Trading Post) sells its export buffer on its own, through the same sale "
+                    + "as the beacon's Sell button. false turns it off; selling by hand still works.");
+
+    public static final ConfigValue<Integer> EXPORT_AUTO_SALE_INTERVAL_CYCLES = SCHEMA.intRange(
+            "exportAutoSaleIntervalCycles", 60, 1, 10000, true,
+            "Colony cycles between a colony's automatic export sales. Each sale takes at most the selling "
+                    + "building's items_per_sale.");
 
     public static final ConfigValue<Integer> STAGE_REWARD_CREDITS = SCHEMA.intRange(
             "stageRewardCredits", 0, 0, 1000, true,
@@ -380,6 +401,117 @@ public final class NeroColoniesConfig {
     public static final ConfigValue<Integer> MAX_CONCURRENT_PLANS = SCHEMA.intRange(
             "maxConcurrentPlans", 4, 0, 16, true,
             "How many hand-placed building plans a colony may have queued at once.");
+
+    // --- Living colony: paths (server-authoritative) -------------------------------
+
+    public static final ConfigValue<Boolean> PATHS_ENABLED = SCHEMA.bool(
+            "pathsEnabled", true, true,
+            "Whether colonies plan and lay paths from their buildings to the beacon (from the Settled "
+                    + "stage, while nothing is under construction). false stops new path work; paths "
+                    + "already laid stay.");
+
+    public static final ConfigValue<Integer> PATH_CELLS_PER_CYCLE = SCHEMA.intRange(
+            "pathCellsPerCycle", 4, 0, 32, true,
+            "Path cells the colony lays per colony tick when no Builder laid one during that tick. "
+                    + "0 leaves all path laying to the Builders.");
+
+    public static final ConfigValue<Integer> PATH_SPEED_BONUS_PERCENT = SCHEMA.intRange(
+            "pathSpeedBonusPercent", 20, 0, 50, true,
+            "How much faster (percent) a Neran walks on a colony path inside its own claim. Never "
+                    + "applies to players. 0 turns the bonus off.");
+
+    // --- Living colony: work sites (server-authoritative) ---------------------------
+
+    public static final ConfigValue<Boolean> WORK_SITES_ENABLED = SCHEMA.bool(
+            "workSitesEnabled", true, true,
+            "Whether a Mine Head's quarry and a farm's field are work sites that belong to the building: "
+                    + "saved, shared by everyone who works there, kept clear of other buildings and paths, "
+                    + "and widened as the building is upgraded. false gives each Miner and Farmer its own "
+                    + "pit or field for the session, as before 1.0.0; saved sites stay reserved.");
+
+    public static final ConfigValue<Boolean> WORK_SITE_DRESSING = SCHEMA.bool(
+            "workSiteDressing", true, true,
+            "Whether a work site's workers fence it (leaving a way in) and put lights on its corner posts, "
+                    + "using fences, lanterns or torches from colony storage, when they have nothing else to do.");
+
+    public static final ConfigValue<Boolean> ANIMAL_PENS_ENABLED = SCHEMA.bool(
+            "animalPensEnabled", true, true,
+            "Whether a Beastkeeper's building gets an animal pen as a work site (with work sites on): a "
+                    + "fenced square with one gate, 7, 9 or 11 blocks across by the building's level, into "
+                    + "which its Beastkeepers herd the colony's cows, sheep, pigs and chickens (tag "
+                    + "nerocolonies:penned) and where they breed them, up to 6, 10 or 14 of a kind. false keeps "
+                    + "the old open-range breeding; recorded pens stay reserved.");
+
+    public static final ConfigValue<Boolean> PEN_CULLING = SCHEMA.bool(
+            "penCulling", true, true,
+            "Whether a Beastkeeper culls one grown animal of a kind that is over its pen's cap, so the drops "
+                    + "go to colony storage. Never a young or named animal, and never below two grown "
+                    + "animals of a kind.");
+
+    // --- Living colony: goods on foot (server-authoritative) ------------------------
+
+    public static final ConfigValue<Boolean> CARRY_GOODS_ON_FOOT = SCHEMA.bool(
+            "carryGoodsOnFoot", true, true,
+            "Whether Miners, Farmers and Foresters carry what they gather and walk it to the nearest Storage "
+                    + "Crate or Colony Depot (when their nine slots are full, at 32 items, or when they run "
+                    + "out of work). false puts every drop straight into colony storage, as before 1.0.0. "
+                    + "With no crate or depot standing, or none reachable, goods go straight to storage.");
+
+    // --- Living colony: the 1.0.0 trades (server-authoritative) --------------------
+
+    public static final ConfigValue<Boolean> LAMPLIGHTER_ENABLED = SCHEMA.bool(
+            "lamplighterEnabled", true, true,
+            "Whether Lamplighters set lights beside the colony's laid paths: a fence post with a lantern "
+                    + "when storage holds both, else a torch, about every 8th path cell, never on the path "
+                    + "and never on a building, plot or work site. false keeps them at their post; lights "
+                    + "already set stay.");
+
+    public static final ConfigValue<Boolean> PORTER_ENABLED = SCHEMA.bool(
+            "porterEnabled", true, true,
+            "Whether Porters pick up loose items lying in the claim (not in a pen, not within 4 blocks of a "
+                    + "player, not dropped in the last 5 seconds) and carry them to the nearest Storage Crate "
+                    + "or Colony Depot, and take loads of 16 or more off Miners, Farmers and Foresters. false "
+                    + "keeps them at their post.");
+
+    public static final ConfigValue<Boolean> SELF_REPAIR_ENABLED = SCHEMA.bool(
+            "selfRepairEnabled", true, true,
+            "Whether the colony maintains what it built: a survey finds blocks of its finished buildings that "
+                    + "are gone (air, fire, a plant or a fluid where the blueprint has a block) and Builders and "
+                    + "Masons put them back from colony storage; dug-up path cells are laid again, lights are "
+                    + "set again and broken work-site fences are mended. A cell holding any other block is "
+                    + "left alone. false turns all of it off.");
+
+    public static final ConfigValue<Integer> REPAIR_SURVEY_BLOCKS_PER_CYCLE = SCHEMA.intRange(
+            "repairSurveyBlocksPerCycle", 2048, 0, 65536, true,
+            "Building cells the repair survey looks at per colony per colony tick (loaded chunks only). "
+                    + "0 stops the survey.");
+
+    // --- Wonders (server-authoritative, since 1.0.0) ----------------------------
+
+    public static final ConfigValue<Boolean> WONDER_TERRAFORM_PAST_CLAIM = SCHEMA.bool(
+            "wonderTerraformPastClaim", true, true,
+            "Whether a terraforming wonder's overlay may spread past the colony's claim, up to the radius of "
+                    + "its completed phase. false keeps it inside the claim. Either way it never enters another "
+                    + "colony's claim or outpost, and it needs Nerospace.");
+
+    public static final ConfigValue<Integer> WONDER_RING_STEP_PER_CYCLE = SCHEMA.intRange(
+            "wonderRingStepPerCycle", 2, 0, 16, true,
+            "Blocks a terraforming wonder's overlay spreads outward per colony tick, while the wonder's chunk "
+                    + "is loaded. 0 stops it spreading (what has spread stays).");
+
+    // --- Colony power (server-authoritative, since 1.0.0) --------------------------
+
+    public static final ConfigValue<Boolean> COLONY_POWER_SHARING = SCHEMA.bool(
+            "colonyPowerSharing", true, true,
+            "Whether a colony shares the energy of its power sources (blocks a mod's tending file marks as one, "
+                    + "in the colony's own finished buildings) with the energy-taking blocks of its other "
+                    + "finished buildings and its oxygen generators, once a colony tick, without cable. Only "
+                    + "loaded chunks inside the claim. false turns it off; nothing else changes.");
+
+    public static final ConfigValue<Long> COLONY_POWER_PER_CYCLE = SCHEMA.longRange(
+            "colonyPowerPerCycle", 200_000L, 0L, 100_000_000L, true,
+            "The most energy one colony shares in one colony tick, over all its power sources. 0 stops "
+                    + "sharing.");
 
     // --- Living colony: defence and gratitude (server-authoritative) -------------
 
