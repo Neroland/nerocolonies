@@ -38,13 +38,13 @@
   reserves and caps; Mill, Mason's Yard), the Lamplighter (`LampWork` + `PathLighting` + `PathLights`,
   lights beside laid path cells; Planning Hall) and the Porter (`PorterWork`: loose items and
   `CarryRules.relieve` load takeovers; Hauler's Depot); `ColonyPaths` gains capped `laid` and `lit`
-  lists. Up to 0.16 verified by the nine-cell build, `ecjCheck` and the JUnit suite; 0.17 adds
+  lists; 0.17 adds
   self-maintenance (`RepairRules` (pure) + `RepairQueue` + `ColonyRepairs`: a budgeted blueprint survey
   each colony cycle queues damaged cells (session memory only, capped at 512), Builders and Masons repair
   them from storage through `RepairWork` and `Construction.layBlock`; dug-up laid path cells are re-queued,
   fallen path lights forgotten, quarry and field rings re-dressed; `/nerocolonies colony repairs`;
-  the gallery's repairs exhibit) and is written but not yet built: run the nine cells, `ecjCheck` and
-  the JUnit suite before relying on it. **Nothing has been run in a game client**, so never write that it was.
+  the gallery's repairs exhibit). Up to 0.17 verified by the cell builds, `ecjCheck` and the JUnit suite.
+  **Nothing has been run in a game client**, so never write that it was.
 - Targets **MC 1.20 through 26.3** (`mc_versions`) on **NeoForge (1.20.2+), MinecraftForge/Forge (all but 1.20.5), and
   Fabric** → **54 cells**, the same matrix as Neroland Core (old-version code lives in `//?` blocks and the rename list in
   `stonecutter.gradle.kts`; the source stays in the 26.x state).
