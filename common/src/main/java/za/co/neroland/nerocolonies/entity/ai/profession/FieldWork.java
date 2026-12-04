@@ -23,11 +23,13 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
 import za.co.neroland.nerocolonies.colony.Colony;
+import za.co.neroland.nerocolonies.colony.ColonyCrops;
 import za.co.neroland.nerocolonies.colony.ColonyStorage;
 import za.co.neroland.nerocolonies.colony.ColonyWorkSites;
 import za.co.neroland.nerocolonies.colony.Construction;
 import za.co.neroland.nerocolonies.colony.WorkSiteWork;
 import za.co.neroland.nerocolonies.colony.WorkSites;
+import za.co.neroland.nerocolonies.content.CropRules;
 import za.co.neroland.nerocolonies.content.ProfessionDefinition;
 import za.co.neroland.nerocolonies.entity.ColonistEntity;
 
@@ -42,6 +44,11 @@ import za.co.neroland.nerocolonies.entity.ColonistEntity;
  * it is a 9 x 9 field of the Neran's own for the session. Only the harvest puts goods in storage, so only
  * the harvest counts as productive work. The harvest and cut grass are carried on foot to a Storage Crate
  * or Colony Depot when one stands (see {@link GoodsWork}).
+ *
+ * <p>Since 0.23.0 a field also grows <b>resource crops</b> when the colony has a building that brings them (a
+ * colony crops file, see {@code content/CropRules}): the field's outer ring takes a resource crop for which a seed
+ * is in storage and that may grow at the field's level, one seed per cell, and is replanted from the harvest; the
+ * rest of the field, and the whole of it when no such seed is in storage, grows food as before.
  */
 final class FieldWork {
 
@@ -93,6 +100,11 @@ final class FieldWork {
         } else {
             field = memory.field;
         }
+        // Resource crops (0.23.0): what the colony's buildings bring, and the level of this field.
+        int fieldLevel = site != null ? WorkSites.clampLevel(site.level()) : 1;
+        List<ColonyCrops.Active> active = field == null ? List.of() : ColonyCrops.activeFor(level, colony);
+        final BlockPos fieldAt = field;
+        final int fieldHalf = half;
 
         // 1. Harvest: the field first, then the farm buildings' farmland around the workplace.
         BlockPos ripe = field == null ? null : scanField(level, colony, field, cells, FieldWork::ripe);
@@ -103,24 +115,29 @@ final class FieldWork {
             if (!WorkSupport.reach(neran, ripe)) {
                 return false;
             }
-            return harvest(level, neran, colony, ripe);
+            return harvest(level, neran, colony, ripe, resourceCell(fieldAt, fieldHalf, ripe), fieldLevel, active);
         }
 
-        // 2. Sow bare farmland from stored seeds.
+        // 2. Sow bare farmland from stored seeds: resource seed on the field's resource cells while there is any,
+        // food everywhere else.
         List<String> seeds = storedSeeds(level.getServer(), colony);
-        if (!seeds.isEmpty()) {
+        List<ColonyCrops.Active> resource = active.isEmpty() ? List.of()
+                : ColonyCrops.sowable(level.getServer(), colony, active, fieldLevel);
+        if (!seeds.isEmpty() || !resource.isEmpty()) {
             BlockPos self = neran.blockPosition();
             BiPredicate<BlockPos, BlockState> bare = (pos, state) -> state.isAir() && !pos.equals(self)
                     && level.getBlockState(pos.below()).is(Blocks.FARMLAND);
-            BlockPos plot = field == null ? null : scanField(level, colony, field, cells, bare);
-            if (plot == null) {
+            BiPredicate<BlockPos, BlockState> sowable = (pos, state) -> bare.test(pos, state)
+                    && (!seeds.isEmpty() || resourceCell(fieldAt, fieldHalf, pos));
+            BlockPos plot = field == null ? null : scanField(level, colony, field, cells, sowable);
+            if (plot == null && !seeds.isEmpty()) {
                 plot = nearest(level, colony, anchor, radius, 1, 1, bare);
             }
             if (plot != null) {
                 if (!WorkSupport.reach(neran, plot)) {
                     return false;
                 }
-                return sow(level, neran, colony, plot, seeds);
+                return sow(level, neran, colony, plot, seeds, resourceCell(fieldAt, fieldHalf, plot), resource);
             }
         }
 
@@ -224,7 +241,17 @@ final class FieldWork {
         return state.getBlock() instanceof CropBlock crop && crop.isMaxAge(state);
     }
 
-    private static boolean harvest(ServerLevel level, ColonistEntity neran, Colony colony, BlockPos pos) {
+    /**
+     * Whether a crop-level cell is a resource cell of the field centred (at ground level) on {@code field}, of
+     * half-side {@code half}: its outer ring (0.23.0). Never for the farm buildings' own farmland.
+     */
+    private static boolean resourceCell(@Nullable BlockPos field, int half, BlockPos pos) {
+        return field != null && pos.getY() == field.getY() + 1
+                && CropRules.resourceCell(pos.getX() - field.getX(), pos.getZ() - field.getZ(), half);
+    }
+
+    private static boolean harvest(ServerLevel level, ColonistEntity neran, Colony colony, BlockPos pos,
+            boolean resourceCell, int fieldLevel, List<ColonyCrops.Active> active) {
         BlockState state = level.getBlockState(pos);
         if (!(state.getBlock() instanceof CropBlock crop) || !crop.isMaxAge(state)
                 || !WorkSupport.mayBreak(level, colony, pos, state)) {
@@ -233,14 +260,45 @@ final class FieldWork {
         WorkSupport.strike(neran, pos);
         GoodsWork.collect(level, colony, neran, pos, state);
         neran.workMemory().markProductive(level.getGameTime());
-        // Replant from the seed the harvest just gave: from the Neran's pocket if it carries the harvest,
-        // else from storage.
-        String seed = TradeRecipes.seedFor(BuiltInRegistries.BLOCK.getKey(crop).getPath());
-        if (seed != null && WorkSupport.item(seed) != null && level.getBlockState(pos).isAir()
-                && WorkSupport.mayPlace(level, colony, pos)
-                && (takeCarried(neran, WorkSupport.item(seed)) || ColonyStorage.consume(level.getServer(),
-                        colony.colonyId(), List.of(WorkSupport.target(seed, 1))))) {
-            level.setBlock(pos, crop.getStateForAge(0), Block.UPDATE_ALL);
+        if (!level.getBlockState(pos).isAir() || !WorkSupport.mayPlace(level, colony, pos)) {
+            return true;
+        }
+        // What goes back in (0.23.0): a resource crop on its own ring, a resource crop in place of food on the
+        // ring while a seed for one is stored, else the harvested food crop as before.
+        ColonyCrops.Active own = ColonyCrops.byBlock(active, crop);
+        List<ColonyCrops.Active> stored = own == null && resourceCell
+                ? ColonyCrops.sowable(level.getServer(), colony, active, fieldLevel) : List.of();
+        CropRules.Replant replant = CropRules.replant(own != null, resourceCell,
+                own != null && CropRules.eligible(own.rule(), fieldLevel), !stored.isEmpty());
+        switch (replant) {
+            case SAME -> {
+                if (own != null) {
+                    // From the Neran's pocket if it carries the harvest, else from storage.
+                    if (takeCarried(neran, own.seed()) || ColonyStorage.consume(level.getServer(), colony.colonyId(),
+                            List.of(own.target(1)))) {
+                        level.setBlock(pos, crop.getStateForAge(0), Block.UPDATE_ALL);
+                    }
+                    return true;
+                }
+                // Replant from the seed the harvest just gave: from the Neran's pocket if it carries the harvest,
+                // else from storage.
+                String seed = TradeRecipes.seedFor(BuiltInRegistries.BLOCK.getKey(crop).getPath());
+                Item seedItem = seed == null ? null : WorkSupport.item(seed);
+                if (seed != null && seedItem != null && (takeCarried(neran, seedItem)
+                        || ColonyStorage.consume(level.getServer(), colony.colonyId(),
+                                List.of(WorkSupport.target(seed, 1))))) {
+                    level.setBlock(pos, crop.getStateForAge(0), Block.UPDATE_ALL);
+                }
+            }
+            case RESOURCE -> {
+                ColonyCrops.Active pick = stored.get(CropRules.pick(pos.getX(), pos.getZ(), stored.size()));
+                if (ColonyStorage.consume(level.getServer(), colony.colonyId(), List.of(pick.target(1)))) {
+                    level.setBlock(pos, pick.block().defaultBlockState(), Block.UPDATE_ALL);
+                }
+            }
+            case NONE -> {
+                // A resource crop off its ring, or one this field may no longer grow: the cell is sown later.
+            }
         }
         return true;
     }
@@ -282,10 +340,25 @@ final class FieldWork {
         return BuiltInRegistries.BLOCK.containsKey(id) ? BuiltInRegistries.BLOCK.getValue(id) : null;
     }
 
+    /**
+     * Sows one bare cell: on a resource cell a resource crop when {@code resource} (the stored resource seeds this
+     * field may take) has one, else food from {@code seeds}.
+     */
     private static boolean sow(ServerLevel level, ColonistEntity neran, Colony colony, BlockPos pos,
-            List<String> seeds) {
+            List<String> seeds, boolean resourceCell, List<ColonyCrops.Active> resource) {
         if (!level.getBlockState(pos).isAir() || !level.getBlockState(pos.below()).is(Blocks.FARMLAND)
                 || !WorkSupport.mayPlace(level, colony, pos)) {
+            return false;
+        }
+        if (CropRules.sowResource(resourceCell, !resource.isEmpty())) {
+            ColonyCrops.Active crop = resource.get(CropRules.pick(pos.getX(), pos.getZ(), resource.size()));
+            if (ColonyStorage.consume(level.getServer(), colony.colonyId(), List.of(crop.target(1)))) {
+                WorkSupport.strike(neran, pos);
+                level.setBlock(pos, crop.block().defaultBlockState(), Block.UPDATE_ALL);
+                return true;
+            }
+        }
+        if (seeds.isEmpty()) {
             return false;
         }
         String seed = seeds.get(WorkGeometry.seedIndex(pos.getX(), pos.getZ(), seeds.size()));

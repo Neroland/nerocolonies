@@ -66,6 +66,7 @@ public final class ColonyDefinitions {
     private static final String STYLE_DIRECTORY = "nerocolonies/styles";
     private static final String WONDER_DIRECTORY = "nerocolonies/wonders";
     private static final String TENDING_DIRECTORY = "nerocolonies/tending";
+    private static final String CROPS_DIRECTORY = "nerocolonies/crops";
     private static final String EXTENSION = ".json";
 
     /** Stands in for "the whole load", which belongs to no single resource. */
@@ -102,6 +103,12 @@ public final class ColonyDefinitions {
 
     /** Each wonder phase blueprint's wonder (since 0.20.0), rebuilt with the definitions. */
     private static Map<Identifier, WonderDefinition> wonderByPhase = Map.of();
+
+    /** The loaded colony crops files (since 0.23.0), keyed by id. */
+    private static Map<Identifier, CropDefinition> crops = Map.of();
+
+    /** Each crops building's crops file (since 0.23.0), rebuilt with the definitions. */
+    private static Map<Identifier, CropDefinition> cropsByBuilding = Map.of();
 
     /** Housing lookup by block id — the housing sweep's hot path, rebuilt with the definitions. */
     private static Map<Identifier, HousingTier> housingByBlock = Map.of();
@@ -327,6 +334,21 @@ public final class ColonyDefinitions {
         return !tendingByBuilding.isEmpty();
     }
 
+    /** The loaded colony crops files, keyed by id (since 0.23.0). */
+    public static Map<Identifier, CropDefinition> crops() {
+        return crops;
+    }
+
+    /** The crops file a building brings, if any (since 0.23.0). */
+    public static Optional<CropDefinition> cropsFor(@org.jetbrains.annotations.Nullable Identifier blueprint) {
+        return blueprint == null ? Optional.empty() : Optional.ofNullable(cropsByBuilding.get(blueprint));
+    }
+
+    /** Whether any building brings colony crops in this load (since 0.23.0). */
+    public static boolean anyCrops() {
+        return !cropsByBuilding.isEmpty();
+    }
+
     /** Whether the loaded blueprint with this id is a mod building (since 0.18.0). */
     public static boolean isModBuilding(@org.jetbrains.annotations.Nullable Identifier id) {
         return id != null && modBuildings.contains(id);
@@ -373,6 +395,7 @@ public final class ColonyDefinitions {
         Map<Identifier, ColonyStyle> loadedStyles = Map.of();
         Map<Identifier, WonderDefinition> loadedWonders = Map.of();
         Map<Identifier, TendingDefinition> loadedTending = Map.of();
+        Map<Identifier, CropDefinition> loadedCrops = Map.of();
         Set<Identifier> loadedModBuildings = new HashSet<>();
         boolean failed = false;
         List<ValidationIssue> collected = new ArrayList<>();
@@ -411,6 +434,10 @@ public final class ColonyDefinitions {
                     TendingDefinition::withId, "tending file", collected), loadedBlueprints, collected,
                     ColonyDefinitions::modLoaded);
             loadedBlueprints = withEngineer(loadedBlueprints, loadedTending);
+            // Colony crops (0.23.0) after blueprints: every building a file names must be a loaded mod building.
+            loadedCrops = validateCrops(read(resources, CROPS_DIRECTORY, CropDefinition.CODEC,
+                    CropDefinition::withId, "crops file", collected), loadedBlueprints, loadedModBuildings, collected,
+                    ColonyDefinitions::modLoaded, ColonyDefinitions::itemExists, ColonyDefinitions::plantable);
             loadedProfessions = validateProfessions(
                     read(resources, PROFESSION_DIRECTORY, ProfessionDefinition.CODEC,
                             ProfessionDefinition::withId, "profession", collected),
@@ -437,6 +464,7 @@ public final class ColonyDefinitions {
             loadedStyles = Map.of();
             loadedWonders = Map.of();
             loadedTending = Map.of();
+            loadedCrops = Map.of();
             loadedModBuildings.clear();
             failed = true;
             collected.clear();
@@ -459,15 +487,17 @@ public final class ColonyDefinitions {
         wonderByPhase = indexWonderPhases(loadedWonders);
         tending = loadedTending;
         tendingByBuilding = indexTending(loadedTending);
+        crops = loadedCrops;
+        cropsByBuilding = indexCrops(loadedCrops);
         housingByBlock = indexHousingByBlock(loadedHousing);
         blueprintsByPriority = orderBlueprints(loadedBlueprints);
         issues = List.copyOf(collected);
         NeroColoniesCommon.LOGGER.info(
                 "[NeroColonies] Loaded {} job(s), {} research node(s), {} housing tier(s), "
                         + "{} export entr(ies), {} blueprint(s) ({} from other mods), {} profession(s), "
-                        + "{} style(s), {} wonder(s), {} tending file(s){}.",
+                        + "{} style(s), {} wonder(s), {} tending file(s), {} crops file(s){}.",
                 jobs.size(), research.size(), housing.size(), exports.size(), blueprints.size(),
-                modBuildings.size(), professions.size(), styles.size(), wonders.size(), tending.size(),
+                modBuildings.size(), professions.size(), styles.size(), wonders.size(), tending.size(), crops.size(),
                 issues.isEmpty() ? "" : " with " + issues.size() + " validation issue(s)");
     }
 
@@ -972,6 +1002,73 @@ public final class ColonyDefinitions {
             out.put(entry.getKey(), blueprint);
         }
         return Collections.unmodifiableMap(out);
+    }
+
+    /**
+     * Checks every colony crops file against {@link CropRules} (since 0.23.0). A file belongs to a mod: one in the
+     * {@code minecraft} or {@code nerocolonies} namespace is dropped with a reason, one in an absent mod's or a
+     * plain datapack's namespace loads nothing. A file that breaks a rule is dropped with the reason. Files are
+     * checked in id order, so which of two files naming one building wins is the same on every server.
+     * Package-private for the tests.
+     */
+    static Map<Identifier, CropDefinition> validateCrops(Map<Identifier, CropDefinition> parsed,
+            Map<Identifier, Blueprint> validBlueprints, Set<Identifier> modBuildings, List<ValidationIssue> collected,
+            java.util.function.Predicate<String> modLoaded, java.util.function.Predicate<Identifier> itemExists,
+            java.util.function.Predicate<Identifier> plantable) {
+        List<Identifier> ids = new ArrayList<>(parsed.keySet());
+        ids.sort(java.util.Comparator.comparing(Identifier::toString));
+        Map<Identifier, CropDefinition> accepted = new LinkedHashMap<>();
+        Set<Identifier> claimed = new HashSet<>();
+        for (Identifier id : ids) {
+            CropDefinition file = parsed.get(id);
+            String ns = id.getNamespace();
+            if (!CropRules.namespaceLoads(ns, modLoaded)) {
+                if (ModBuildingRules.VANILLA.equals(ns) || ModBuildingRules.OWN.equals(ns)) {
+                    warn(collected, id, "is in the " + ns + " namespace (a crops file belongs to a mod)", true);
+                } else {
+                    NeroColoniesCommon.LOGGER.debug(
+                            "[NeroColonies] Crops file {} is in a namespace no loaded mod has; it loads nothing.", id);
+                }
+                continue;
+            }
+            String reason = CropRules.violation(file, validBlueprints, modBuildings, itemExists, plantable, claimed);
+            if (reason != null) {
+                warn(collected, id, reason, true);
+                continue;
+            }
+            claimed.addAll(file.buildings());
+            accepted.put(id, file);
+        }
+        return Collections.unmodifiableMap(accepted);
+    }
+
+    /** Crops building id to its crops file. */
+    static Map<Identifier, CropDefinition> indexCrops(Map<Identifier, CropDefinition> loaded) {
+        Map<Identifier, CropDefinition> out = new LinkedHashMap<>();
+        for (CropDefinition file : loaded.values()) {
+            for (Identifier building : file.buildings()) {
+                out.putIfAbsent(building, file);
+            }
+        }
+        return Collections.unmodifiableMap(out);
+    }
+
+    /** Whether an item with this id exists in this launch (asked only while content loads). */
+    private static boolean itemExists(Identifier id) {
+        return net.minecraft.core.registries.BuiltInRegistries.ITEM.containsKey(id);
+    }
+
+    /**
+     * Whether a block with this id exists and is a plain crop: a vanilla {@code CropBlock} (so the Farmer can tell
+     * when it is ripe) with no block entity (the colony never places or breaks a block entity).
+     */
+    private static boolean plantable(Identifier id) {
+        if (!net.minecraft.core.registries.BuiltInRegistries.BLOCK.containsKey(id)) {
+            return false;
+        }
+        net.minecraft.world.level.block.Block block = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(id);
+        return block instanceof net.minecraft.world.level.block.CropBlock
+                && !(block instanceof net.minecraft.world.level.block.EntityBlock);
     }
 
     /** Phase blueprint id to its wonder. */

@@ -63,7 +63,9 @@ A site is not counted as a built-up area: walking and land rules treat its groun
   the biggest size its reserve allows is marked **exhausted** and is left alone.
 - **Fields.** Every Farmer at the building tends the same field: harvesting, sowing and tilling it, with
   one water source in the middle. On a level 2 or level 3 field the outer rows may lie beyond that
-  water's reach; they still grow, only more slowly.
+  water's reach; they still grow, only more slowly. Since 0.23.0 a field's outer ring can grow
+  another mod's crops when the colony has a building that teaches them: see
+  [Colony crops](Colony-Crops.md).
 - **Animal pens.** See [Animal pens](#animal-pens) below.
 
 Everything a site produces goes to colony storage. Miners and Farmers carry it there on foot when the
@@ -178,4 +180,5 @@ player: every position is ground inside the colony's own claim. See
 - [Nerans and professions](Nerans-and-Professions.md) — what Miners, Farmers and Beastkeepers do.
 - [Buildings](Buildings.md) — levels, plots and where a colony builds.
 - [Paths](Paths.md) — the walking routes, which go round the sites.
+- [Colony crops](Colony-Crops.md) — other mods' crops in a field's outer ring.
 - [Repairs](Repairs.md) — how missing posts and lights are put back.

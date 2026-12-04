@@ -149,6 +149,13 @@ colony cycle does it directly when no Engineer is at work. See [Machine tending]
 also mark blocks as power sources, so a power house shares energy with the colony's other buildings: see
 [Colony power](Colony-Power.md).
 
+## Colony crops
+
+A crops file (since 0.23.0) names some of a mod's buildings and the mod's own crops. While a colony has
+one of those buildings finished, its Farmers sow those crops in the outer ring of their fields from the
+seeds in colony storage. See [Colony crops](Colony-Crops.md). `check_blueprints.py --mod` checks the mod's
+`crops` folder as well.
+
 ## See also
 
 - [Buildings](Buildings.md) — how a colony chooses and places buildings
@@ -156,5 +163,6 @@ also mark blocks as power sources, so a power house shares energy with the colon
 - [Wonders](Wonders.md) — buildings raised in phases
 - [Machine tending](Machine-Tending.md) — keeping a mod building's machines fed
 - [Colony power](Colony-Power.md) — power houses that share energy
+- [Colony crops](Colony-Crops.md) — crops a mod building teaches the Farmers
 - [Construction](Construction.md) — supplied builds and the needs list
 - [Gallery](Gallery.md) — the creative showcase

@@ -17,7 +17,7 @@
   stay `*Colonist*`, so existing worlds and configs load. Never rename any of them.
 - Mod id: **`nerocolonies`** (matches the registry namespace + every loader manifest). Package root:
   `za.co.neroland.nerocolonies`. Author: **Neroland**.
-- Version: **0.22.0** (`mod_version`). 0.3 was the living-colony rework (stages, professions, 51 blueprints,
+- Version: **0.23.0** (`mod_version`). 0.3 was the living-colony rework (stages, professions, 51 blueprints,
   roles and defence, the Gratitude Cache, the Colony Planner, link schema 2, the gallery); 0.4 added
   NeroEconomy payouts; 0.5 ships the Colony Chronicle quest chapter, nine record gates, three new
   threshold channels and the two quest-hook rewards; 0.7 adds planetary colony types (`ColonyType`,
@@ -79,6 +79,14 @@
   exception), through Core's `EnergyLookup` on a face, with the same guard as tending plus `colonyPowerSharing`
   and `colonyPowerPerCycle`; never in the sandbox, never gating life support; session memory only;
   `/nerocolonies colony info` reports each source.
+  0.23 adds colony crops (written, not yet built or run in a game client): `content/CropDefinition` files under
+  `data/<ns>/nerocolonies/crops/` name a mod's buildings and its crops (`seed` item, `crop` block, both of the
+  file's own namespace, `min_field_level` 1..3 default 3, `keep` 1..256); `CropRules` (pure) validates them
+  (a plain crop block without a block entity only) and holds the share rule (a field's outer ring, its resource
+  cells, takes a resource crop while a seed is stored; the inner cells always grow food), replanting and the
+  needs rule; `colony/ColonyCrops` resolves a colony's active crops from its finished buildings (session cache);
+  the Farmer's existing `FieldWork` sows, harvests (`CropBlock#isMaxAge`) and replants them on the same land
+  rules; a shortfall goes on the needs list (`Reason.CROPS`); `/nerocolonies colony info` lists each crop.
   **Nothing has been run in a game client**, so never write that it was.
 - Targets **MC 1.20 through 26.3** (`mc_versions`) on **NeoForge (1.20.2+), MinecraftForge/Forge (all but 1.20.5), and
   Fabric** → **54 cells**, the same matrix as Neroland Core (old-version code lives in `//?` blocks and the rename list in
@@ -140,7 +148,7 @@
   `ColonyConstruction` (builds, finished structures, plans), `ColonyRoles` (Chiefs and Enemies),
   `ColonyLife` (stage, counters, Gratitude Cache, prioritised need, sandbox flag), `ColonyPaths`
   (routed buildings, queued path cells), `ColonyWorkSites` (work sites) and `ColonyWonders`
-  (wonders, 0.20). Machine tending (0.21) and colony power (0.22) add no store: `MachineTending` and `ColonyPower` are session memory. Every dissolve
+  (wonders, 0.20). Machine tending (0.21), colony power (0.22) and colony crops (0.23) add no store: `MachineTending`, `ColonyPower` and `ColonyCrops` are session memory. Every dissolve
   path, erasure under the `dissolve` policy included, must forget all of them at once:
   `Construction.forget` drops the build record, the role lists, the life record, the path
   network, the work sites and the wonders (rolling their overlays back), and the goods
@@ -274,13 +282,14 @@ za.co.neroland.nerocolonies
 │                                 mods' buildings), Wonders + ColonyWonders (wonders and their
 │                                 terraform overlays), MachineTending (tended machines: guard,
 │                                 moves, fallback; session only), ColonyPower (power sharing;
-│                                 session only)
+│                                 session only), ColonyCrops (colony crops; session only)
 ├── content/                      ColonyDefinitions + the six datapack record types + effects;
 │                                 Blueprint, BlockStateText, StructureNbt, ProfessionDefinition,
 │                                 ModBuildingRules (pure) + ModBuildingValidator (mod buildings),
 │                                 WonderDefinition + WonderRules (pure) (wonders),
 │                                 TendingDefinition + TendingRules (pure) (machine tending),
-│                                 PowerRules (pure) (colony power sharing)
+│                                 PowerRules (pure) (colony power sharing),
+│                                 CropDefinition + CropRules (pure) (colony crops)
 ├── registry/ block/ item/ menu/  registration, blocks and block entities, menus (via MenuOpener)
 ├── entity/                       ColonistEntity (the Neran), NeranStatus
 │   └── ai/                       DayCycle, WalkToGoal + the walk goals, WorkGoal, GuardTargetGoal,

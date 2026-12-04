@@ -76,6 +76,8 @@ Minecraft 1.20.5 on NeoForge requires loader 20.5.21-beta.
   Engineer, the fallback on the colony cycle, and the tending file format.
 - [Colony power](Colony-Power.md) — power houses that share energy with a colony's other buildings and
   its oxygen generators, and the `power` field of a tending file.
+- [Colony crops](Colony-Crops.md) — crops another mod's buildings teach a colony's Farmers to grow in
+  the outer ring of their fields, and the crops file format.
 
 ### Running a server
 

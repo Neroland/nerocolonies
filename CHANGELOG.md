@@ -7,6 +7,38 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.23.0] - 2026-12-04
+
+"Colony crops." Written, not yet built or run in a game client.
+
+### Added
+
+- **Colony crops.** A crops file at `data/<ns>/nerocolonies/crops/<id>.json` names one to 16 mod buildings of
+  its own namespace and one to 16 crops (`seed` item, `crop` block, both of its own namespace; optional
+  `min_field_level` 1 to 3, default 3; `keep` 1 to 256). Loaded after blueprints; a file in an absent mod's
+  namespace loads nothing, one in `minecraft` or `nerocolonies` is dropped, a broken one is dropped with a
+  reason in `reload-check`. Only a plain crop block without a block entity is accepted.
+- **The Farmer grows them.** While a colony has a finished building a crops file names, its Farmers sow the
+  listed seeds from colony storage, one per cell, in the outer ring of every field of at least
+  `min_field_level` (32 of 80 cells at level 1, 40 of 120 at level 2, 48 of 168 at level 3); the inner cells
+  always grow food, and a ring cell grows food while no resource seed is stored. Ripe means the crop's last
+  growth stage (`CropBlock#isMaxAge`, as for wheat); the harvest goes to colony storage on the usual land
+  rules, and the crop is replanted with its own seed. The existing field behaviour is extended, not
+  duplicated.
+- **Needs list.** When storage holds none of the seeds of a crop the colony's fields may grow and none is
+  growing in a ring cell, the needs list asks for each such crop's `keep`, reason `crops` (after `machines`).
+  A new reason value, so the link schema stays at 3.
+- `/nerocolonies colony info` adds one line per colony crop (seed, seeds in storage, smallest field level).
+- The gallery: a `Colony crops` label line on a crops building.
+- `tools/check_blueprints.py` checks the `crops` folder beside a blueprints folder, in both modes.
+- `content/CropDefinition`, `content/CropRules` (pure, unit-tested, with an `examplemod` fixture) and
+  `colony/ColonyCrops`; wiki page `Colony-Crops.md`.
+
+### Privacy
+
+- Nothing new is stored. Which crops a colony grows is worked out from its buildings, kept in session memory,
+  holds nothing player-shaped and is forgotten with the colony and when the server stops.
+
 ## [0.22.0] - 2026-12-04
 
 "Colony power." Written, not yet built or run in a game client.

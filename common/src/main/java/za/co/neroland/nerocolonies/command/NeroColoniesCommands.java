@@ -570,6 +570,19 @@ public final class NeroColoniesCommands {
                     ? "command.nerocolonies.info.power_empty" : "command.nerocolonies.info.power",
                     block, power.shared(), power.consumers()), false);
         }
+        // Colony crops (0.23.0): one line per resource crop its buildings bring, with the seeds in storage.
+        ServerLevel cropLevel = server.getLevel(colony.dimension());
+        if (cropLevel != null) {
+            for (za.co.neroland.nerocolonies.colony.ColonyCrops.Active crop
+                    : za.co.neroland.nerocolonies.colony.ColonyCrops.activeFor(cropLevel, colony)) {
+                Component seed = Component.translatable("item." + crop.seedId().getNamespace() + "."
+                        + crop.seedId().getPath().replace('/', '.'));
+                int stored = za.co.neroland.nerocolonies.colony.ColonyStorage.count(server, id, crop.target(1));
+                int minField = crop.rule().minFieldLevel();
+                source.sendSuccess(() -> Component.translatable("command.nerocolonies.info.crops",
+                        seed, stored, minField), false);
+            }
+        }
         source.sendSuccess(() -> Component.literal(
                 "  §7job slots§r " + JobBoard.activeCount(id) + " / " + ResearchEffects.jobSlots(colony)
                         + " §7stations§r " + JobBoard.stationCount(id)

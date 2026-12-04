@@ -67,7 +67,12 @@ public final class ColonyNeeds {
          * An input or fuel a tended machine wants while colony storage is at that line's reserve (since 0.21.0).
          * Never a morale penalty, and last: a machine is fed only from what the colony can spare.
          */
-        MACHINES;
+        MACHINES,
+        /**
+         * Seed for the colony's resource crops, when storage holds none and none is growing (since 0.23.0). Never
+         * a morale penalty, and last: a resource crop never comes before food or a machine.
+         */
+        CROPS;
 
         public String key() {
             return name().toLowerCase(java.util.Locale.ROOT);
@@ -203,12 +208,18 @@ public final class ColonyNeeds {
                     priorityTag));
         }
 
+        // 7. Resource crops (since 0.23.0): seed when storage holds none and none is growing. No morale effect.
+        for (ColonyCrops.Shortfall shortfall : ColonyCrops.shortfalls(level, colony)) {
+            needs.add(need(shortfall.target(), shortfall.needed(), shortfall.have(), Reason.CROPS, rates, priority,
+                    priorityTag));
+        }
+
         needs.sort(ORDER);
         return needs;
     }
 
     /**
-     * Priority first, then by reason (storage, starter, construction, food, tools, repair, wonder, machines),
+     * Priority first, then by reason (storage, starter, construction, food, tools, repair, wonder, machines, crops),
      * then by most missing.
      */
     static final Comparator<Need> ORDER = Comparator

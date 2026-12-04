@@ -74,6 +74,7 @@ public final class ServerStateReset {
         za.co.neroland.nerocolonies.colony.ColonyOrphans.clearCaches();
         za.co.neroland.nerocolonies.colony.MachineTending.clearCaches();
         za.co.neroland.nerocolonies.colony.ColonyPower.clearCaches();
+        za.co.neroland.nerocolonies.colony.ColonyCrops.clearCaches();
         za.co.neroland.nerocolonies.colony.ColonyDefence.reset();
         za.co.neroland.nerocolonies.colony.ColonyPlanner.reset();
         za.co.neroland.nerocolonies.colony.GratitudeCache.reset();

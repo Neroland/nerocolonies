@@ -36,6 +36,12 @@ places, with at least one input, fuel or output line or a ``power`` source (0.22
 whole number from 1 to 10000000 energy a colony cycle), every stocked line a ``keep`` of 1 to 256 and a ``reserve``
 of 0 to 100000, every face ``up``, ``down`` or ``side``, and every item line exactly one of ``item`` or ``tag``.
 A ``budget`` outside 1 to 256 is only noted: the game clamps it.
+
+Colony crops (0.23.0+): in either mode, the ``crops`` folder beside the blueprint folder (``<dir>/../crops``),
+when there is one, is checked too. Each file names one to 16 buildings, blueprints of its own namespace in that
+folder and none named by an earlier file, and one to 16 crops, each a ``seed`` item and a ``crop`` block of its own
+namespace, no seed or crop listed twice, a ``min_field_level`` of 1 to 3 (default 3) and a ``keep`` of 1 to 256.
+Whether the seed is an item and the crop a plain crop block without a block entity is checked only by the game.
 """
 import json
 import os
@@ -484,6 +490,89 @@ def check_tending(ns, bp_folder):
     return failed
 
 
+CROPS_MAX_BUILDINGS, CROPS_MAX_CROPS, CROPS_MAX_KEEP, CROPS_MAX_FIELD_LEVEL = 16, 16, 256, 3
+
+
+def crops_violation(ns, doc, blueprints, claimed):
+    """The first crops rule ``doc`` breaks, or None. Mirrors CropRules.violation (the registry checks aside)."""
+    if not isinstance(doc, dict):
+        return "is not a JSON object"
+    buildings = [full_id(b) for b in doc.get("buildings", [])]
+    if not buildings:
+        return "names no building"
+    if len(buildings) > CROPS_MAX_BUILDINGS:
+        return "names more than %d buildings" % CROPS_MAX_BUILDINGS
+    seen = set()
+    for bid in buildings:
+        if bid.split(":", 1)[0] != ns:
+            return "names building %s outside its own namespace" % bid
+        if bid in seen:
+            return "names building %s twice" % bid
+        seen.add(bid)
+        if bid not in blueprints:
+            return "names building %s, which is not a blueprint in this folder" % bid
+        if bid in claimed:
+            return "names building %s, which an earlier crops file already names" % bid
+    crops = doc.get("crops", [])
+    if not crops:
+        return "lists no crop"
+    if len(crops) > CROPS_MAX_CROPS:
+        return "lists more than %d crops" % CROPS_MAX_CROPS
+    seeds, blocks = set(), set()
+    for crop in crops:
+        if not isinstance(crop, dict) or "seed" not in crop or "crop" not in crop or "keep" not in crop:
+            return "has a crop without seed, crop and keep"
+        seed, block = full_id(crop["seed"]), full_id(crop["crop"])
+        if seed.split(":", 1)[0] != ns:
+            return "seed %s is not an item of its own namespace" % seed
+        if block.split(":", 1)[0] != ns:
+            return "crop %s is not a block of its own namespace" % block
+        level = crop.get("min_field_level", CROPS_MAX_FIELD_LEVEL)
+        if not isinstance(level, int) or isinstance(level, bool) or level < 1 or level > CROPS_MAX_FIELD_LEVEL:
+            return "crop %s: min_field_level must be 1 to %d" % (block, CROPS_MAX_FIELD_LEVEL)
+        keep = crop["keep"]
+        if not isinstance(keep, int) or isinstance(keep, bool) or keep < 1 or keep > CROPS_MAX_KEEP:
+            return "crop %s: keep must be 1 to %d" % (block, CROPS_MAX_KEEP)
+        if seed in seeds:
+            return "lists seed %s twice" % seed
+        if block in blocks:
+            return "lists crop %s twice" % block
+        seeds.add(seed)
+        blocks.add(block)
+    return None
+
+
+def check_crops(ns, bp_folder):
+    """Checks the ``crops`` folder beside ``bp_folder``, if any. Returns the error count."""
+    folder = os.path.join(os.path.dirname(os.path.normpath(bp_folder)), "crops")
+    if not os.path.isdir(folder):
+        return 0
+    blueprints = load_blueprints(ns, bp_folder)
+    failed, count, claimed = 0, 0, set()
+    paths = []
+    for base, _, files in os.walk(folder):
+        paths.extend(os.path.join(base, f) for f in files if f.endswith(".json"))
+    for path in sorted(paths, key=lambda p: os.path.relpath(p, folder).replace(os.sep, "/")):
+        count += 1
+        rel = os.path.relpath(path, folder)[:-5].replace(os.sep, "/")
+        cid = "%s:%s" % (ns, rel)
+        try:
+            with open(path, encoding="utf-8") as fh:
+                doc = json.load(fh)
+        except (OSError, ValueError) as e:
+            print("ERROR crops %s: could not be read (%s)" % (cid, type(e).__name__))
+            failed += 1
+            continue
+        reason = crops_violation(ns, doc, blueprints, claimed)
+        if reason:
+            print("ERROR crops %s: %s" % (cid, reason))
+            failed += 1
+            continue
+        claimed.update(full_id(b) for b in doc.get("buildings", []))
+    print("%d crops file(s) checked for %s, %d error(s)" % (count, ns, failed))
+    return failed
+
+
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
     if argv and argv[0] == "--mod":
@@ -493,6 +582,7 @@ def main(argv=None):
         failed = check_mod(argv[1], argv[2])
         failed += check_wonders(argv[1], argv[2])
         failed += check_tending(argv[1], argv[2])
+        failed += check_crops(argv[1], argv[2])
         return 1 if failed else 0
     bp_dir = argv[0] if argv else DEFAULT_DIR
     research = research_ids_from(bp_dir)
@@ -541,6 +631,7 @@ def main(argv=None):
     print("%d blueprints, %d errors" % (len(docs), failed))
     failed += check_wonders(OWN, bp_dir)
     failed += check_tending(OWN, bp_dir)
+    failed += check_crops(OWN, bp_dir)
     return 1 if failed else 0
 
 

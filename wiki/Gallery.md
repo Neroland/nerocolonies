@@ -71,6 +71,10 @@ The machines stand in it as placed blocks; the gallery's colony never feeds them
 **Power sources.** A mod building whose tending file marks [power sources](Colony-Power.md) has a
 `Shares power: <block> up to <share>` label line (since 0.22.0). The gallery's colony never shares power.
 
+**Colony crops.** A mod building named in a [crops file](Colony-Crops.md) has a
+`Colony crops: <seed> from field level <level>` label line (since 0.23.0). The gallery's colony is not
+stocked with resource seeds, so its Farmers sow only food.
+
 **The court**, in the middle:
 
 - the colony **beacon**;

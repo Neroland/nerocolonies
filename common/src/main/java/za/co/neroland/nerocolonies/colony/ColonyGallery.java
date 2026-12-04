@@ -422,6 +422,12 @@ public final class ColonyGallery {
         if (!label.power().isEmpty()) {
             lines.add(powerLine(label.power()));
         }
+        // A crops building (0.23.0) names the resource crops its colony's Farmers learn to grow.
+        za.co.neroland.nerocolonies.content.CropDefinition crops =
+                ColonyDefinitions.cropsFor(blueprint.id()).orElse(null);
+        if (crops != null && !crops.crops().isEmpty()) {
+            lines.add(cropsLine(crops));
+        }
         return GalleryKit.lines(lines.toArray(new Component[0]));
     }
 
@@ -460,6 +466,24 @@ public final class ColonyGallery {
         }
         return Component.translatable("gallery.nerocolonies.label.tending", machines)
                 .withStyle(ChatFormatting.YELLOW);
+    }
+
+    /** The "colony crops" label line (0.23.0): each crop by its seed's name and the smallest field it needs. */
+    private static Component cropsLine(za.co.neroland.nerocolonies.content.CropDefinition file) {
+        MutableComponent crops = Component.empty();
+        boolean first = true;
+        for (za.co.neroland.nerocolonies.content.CropDefinition.Crop crop : file.crops()) {
+            if (!first) {
+                crops.append(", ");
+            }
+            first = false;
+            crops.append(Component.translatable("gallery.nerocolonies.label.crops_entry",
+                    Component.translatable("item." + crop.seed().getNamespace() + "."
+                            + crop.seed().getPath().replace('/', '.')),
+                    crop.minFieldLevel()));
+        }
+        return Component.translatable("gallery.nerocolonies.label.crops", crops)
+                .withStyle(ChatFormatting.GREEN);
     }
 
     /** The "shares power" label line (0.22.0): each power source and its share per colony cycle. */

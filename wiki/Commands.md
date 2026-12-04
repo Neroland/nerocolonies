@@ -108,6 +108,8 @@ One colony in full:
 - one line per standing [wonder](Wonders.md): its phase and how far its terraform overlay reaches;
 - one line per [power source](Colony-Power.md) the colony reached last cycle: its block, how much energy it
   shared and how many blocks that reached, or that it is empty (since 0.22.0). No positions.
+- one line per [colony crop](Colony-Crops.md) its buildings bring: the seed, how many are in colony storage
+  and the smallest field level it is sown in (since 0.23.0).
 
 The member, access and role lines are **counts**, not rosters, and that is true for operators as well — see
 [Privacy](#privacy) below.
