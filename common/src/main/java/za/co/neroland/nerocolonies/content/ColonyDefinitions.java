@@ -12,6 +12,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.function.BiFunction;
 import java.util.function.Function;
+import java.util.function.Predicate;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
@@ -27,6 +28,7 @@ import za.co.neroland.nerocolonies.NeroColoniesCommon;
 import za.co.neroland.nerocolonies.colony.ColonyType;
 import za.co.neroland.nerocolonies.content.effect.ResearchEffect;
 import za.co.neroland.nerocolonies.content.effect.ResearchEffectTypes;
+import za.co.neroland.nerocolonies.platform.Services;
 
 /**
  * The active set of colony content — jobs, research nodes, housing tiers and export entries — loaded
@@ -282,6 +284,7 @@ public final class ColonyDefinitions {
         Map<Identifier, ProfessionDefinition> loadedProfessions = Map.of();
         Map<Identifier, ColonyStyle> loadedStyles = Map.of();
         List<ValidationIssue> collected = new ArrayList<>();
+        int[] foreignBlueprints = {0};
         try {
             ResourceManager resources = server.getResourceManager();
             loadedHousing = validateHousing(
@@ -308,7 +311,13 @@ public final class ColonyDefinitions {
             // is reported rather than silently unbuildable.
             loadedBlueprints = validateBlueprints(resources,
                     cleanColonyTypes(read(resources, BLUEPRINT_DIRECTORY, Blueprint.CODEC, Blueprint::withId,
-                            "blueprint", collected), Blueprint::colonyTypes, Blueprint::withColonyTypes,
+                            "blueprint", collected, id -> {
+                                if (keepsBlueprintNamespace(id.getNamespace(), Services.PLATFORM::isModLoaded)) {
+                                    return true;
+                                }
+                                foreignBlueprints[0]++;
+                                return false;
+                            }), Blueprint::colonyTypes, Blueprint::withColonyTypes,
                             collected),
                     loadedResearch, collected);
             loadedProfessions = validateProfessions(
@@ -345,6 +354,10 @@ public final class ColonyDefinitions {
         housingByBlock = indexHousingByBlock(loadedHousing);
         blueprintsByPriority = orderBlueprints(loadedBlueprints);
         issues = List.copyOf(collected);
+        if (foreignBlueprints[0] > 0) {
+            NeroColoniesCommon.LOGGER.info("[NeroColonies] {} building file(s) from other mods need "
+                    + "NeroColonies 1.0.0 or later and were skipped.", foreignBlueprints[0]);
+        }
         NeroColoniesCommon.LOGGER.info(
                 "[NeroColonies] Loaded {} job(s), {} research node(s), {} housing tier(s), "
                         + "{} export entr(ies), {} blueprint(s), {} profession(s), {} style(s){}.",
@@ -360,12 +373,22 @@ public final class ColonyDefinitions {
     private static <T> Map<Identifier, T> read(ResourceManager resources, String directory,
             Codec<T> codec, BiFunction<T, Identifier, T> withId, String kind,
             List<ValidationIssue> collected) {
+        return read(resources, directory, codec, withId, kind, collected, id -> true);
+    }
+
+    /**
+     * {@link #read} with a filter on the definition id, applied before the file is opened, so a
+     * skipped file is never parsed and produces no log line or report row of its own.
+     */
+    private static <T> Map<Identifier, T> read(ResourceManager resources, String directory,
+            Codec<T> codec, BiFunction<T, Identifier, T> withId, String kind,
+            List<ValidationIssue> collected, Predicate<Identifier> keep) {
         Map<Identifier, T> loaded = new LinkedHashMap<>();
         for (Map.Entry<Identifier, Resource> file
                 : resources.listResources(directory, path -> path.getPath().endsWith(EXTENSION))
                         .entrySet()) {
             Identifier definitionId = toDefinitionId(file.getKey(), directory);
-            if (definitionId == null) {
+            if (definitionId == null || !keep.test(definitionId)) {
                 continue;
             }
             try (BufferedReader reader = file.getValue().openAsReader()) {
@@ -408,6 +431,20 @@ public final class ColonyDefinitions {
                     ? ValidationIssue.ignored(id, prefix + error)
                     : ValidationIssue.dropped(id, prefix + error));
         }
+    }
+
+    /**
+     * Whether a blueprint in {@code namespace} is loaded by this version. Other Neroland mods ship
+     * building files in their own namespace for NeroColonies 1.0.0, which builds them under its own,
+     * stricter rules; this version would treat them as ordinary buildings, so a blueprint whose
+     * namespace is a loaded mod's id (other than NeroColonies and Minecraft) is skipped. A datapack's
+     * own namespace is not a mod id, so its blueprints load exactly as before.
+     */
+    static boolean keepsBlueprintNamespace(String namespace, Predicate<String> isModLoaded) {
+        if (NeroColoniesCommon.MOD_ID.equals(namespace) || "minecraft".equals(namespace)) {
+            return true;
+        }
+        return !isModLoaded.test(namespace);
     }
 
     // --- validation ---------------------------------------------------------

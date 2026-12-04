@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.11.1] - 2026-12-04
+
+### Fixed
+
+- Building files that other mods ship for NeroColonies 1.0.0 are now ignored by this version instead
+  of being planned and built as ordinary buildings. A blueprint is skipped when its namespace is the id
+  of a loaded mod other than NeroColonies; datapack blueprints in their own namespace load as before.
+
 ## [0.11.0] - 2026-12-03
 
 ### Added

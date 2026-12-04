@@ -260,6 +260,10 @@ nothing.
 
 `data/<namespace>/nerocolonies/blueprints/<path>.json`
 
+Blueprints in a loaded mod's own namespace (other than `nerocolonies` and `minecraft`) are building
+files for NeroColonies 1.0.0 or later and are skipped by this version; a datapack's own namespace is
+not affected.
+
 A blueprint is one building a colony can put up. An example that uses every field:
 
 ```json
