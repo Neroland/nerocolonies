@@ -61,7 +61,7 @@
   `nerocolonies:wonder_phase` and, with Nerospace 2.9.0, spread a `terraform` overlay ring by ring
   (`NerospaceTerraforming.applyTrusted`, past the claim up to the phase radius unless `wonderTerraformPastClaim` is off, never into
   another claim, never loading a chunk) and relieve oxygen demand in `LifeSupport`.
-  0.21 adds machine tending (up to 0.21 verified by the cell builds, `ecjCheck` and the JUnit suite): `content/TendingDefinition` files under
+  0.21 adds machine tending: `content/TendingDefinition` files under
   `data/<ns>/nerocolonies/tending/` name a mod's buildings and, per machine block they place, inputs and fuel
   (`keep`, `reserve`, face) and outputs, with a per-machine budget per colony cycle; `TendingRules` (pure)
   validates them and holds the arithmetic; loading adds the nineteenth trade, the Engineer
@@ -70,7 +70,7 @@
   block, a `Container`; faces through `WorldlyContainer`), the moves and the colony cycle's fallback for
   machines no Engineer tended within `WINDOW_CYCLES`; shortfalls go on the needs list (`Reason.MACHINES`);
   all of its state is session memory.
-  0.22 adds colony power sharing (**written, not yet built**): a tending rule's optional `power` field
+  0.22 adds colony power sharing (up to 0.22 verified by the cell builds, `ecjCheck` and the JUnit suite): a tending rule's optional `power` field
   (`{"share": 1..10000000}`) marks its block as a power source; `content/PowerRules` (pure) holds the guard order,
   the fair split (water-filling, odd units to the first) and the simulate-then-commit rounds over Core's
   `NeroEnergyStorage`; `colony/ColonyPower` is the world side: once a colony cycle it draws from its own power
