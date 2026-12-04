@@ -23,7 +23,7 @@ Europa and Titan have no colony profile yet, so a colony there is generic too.
 
 ## Bigger planetary buildings
 
-Since 0.19.0 each of the twelve buildings above is **level I** of an upgrade chain. With Nerospace 2.8.0
+Since 1.0.0 each of the twelve buildings above is **level I** of an upgrade chain. With Nerospace 2.8.0
 or later installed, Nerospace ships the rest of each type's buildings as
 [mod buildings](Mod-Buildings.md), built from that planet's own blocks:
 

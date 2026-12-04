@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Test;
 
 import za.co.neroland.nerocolonies.content.Blueprint;
 
-/** Mod buildings are supply-only at every stage and never hold up the queue (0.18.0). */
+/** Mod buildings are supply-only at every stage and never hold up the queue (1.0.0). */
 class ModBuildingSupplyTest {
 
     private static Blueprint blueprint(String ns, String stage) {

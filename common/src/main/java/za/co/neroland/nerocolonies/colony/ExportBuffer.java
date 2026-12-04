@@ -245,7 +245,7 @@ public final class ExportBuffer {
     /**
      * {@link #sell(MinecraftServer, Colony)}, taking at most {@code maxItems} items from the buffer. The one sale
      * path: the beacon's Sell button and the {@code sell} command pass no limit, and a selling building's automatic
-     * sale (0.24.0, {@link ExportAutoSale}) passes its {@code items_per_sale}. Same prices, same payee, same
+     * sale (1.0.0, {@link ExportAutoSale}) passes its {@code items_per_sale}. Same prices, same payee, same
      * currency path and request keys either way.
      */
     public static SaleResult sell(MinecraftServer server, Colony colony, int maxItems) {

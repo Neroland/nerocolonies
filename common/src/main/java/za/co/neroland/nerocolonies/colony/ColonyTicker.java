@@ -197,7 +197,7 @@ public final class ColonyTicker {
         ColonyDefinitions.refreshIfReloaded(level.getServer());
 
         // 0. Once per content load (first cycle after start, first after a /reload): forget buildings whose
-        //    blueprint is gone, typically a removed mod's buildings (0.18.0). Cheap otherwise: one map lookup.
+        //    blueprint is gone, typically a removed mod's buildings (1.0.0). Cheap otherwise: one map lookup.
         try {
             if (ColonyOrphans.sweep(level, colony)) {
                 state.housing.requestRescan();
@@ -248,7 +248,7 @@ public final class ColonyTicker {
         //     the beacon, they put up housing, the housing brings more colonists.
         tickConstruction(level, state, updated);
 
-        // 4b-wonder. Wonders (0.20.0): announce a newly completed phase, spread a terraform overlay a little.
+        // 4b-wonder. Wonders (1.0.0): announce a newly completed phase, spread a terraform overlay a little.
         //           Never loads a chunk; a failure never stops the cycle.
         try {
             Wonders.tick(level, updated);
@@ -266,7 +266,7 @@ public final class ColonyTicker {
                     "[NeroColonies] Colony path work failed this cycle; the colony tick continued.", e);
         }
 
-        // 4b''. Self-maintenance (0.17.0): survey the buildings for damage, check laid paths and lights.
+        // 4b''. Self-maintenance (1.0.0): survey the buildings for damage, check laid paths and lights.
         //       Nerans do the repairs; the cycle only finds them. Never in the gallery sandbox.
         try {
             ColonyRepairs.tick(level, updated);
@@ -275,7 +275,7 @@ public final class ColonyTicker {
                     "[NeroColonies] Colony repair survey failed this cycle; the colony tick continued.", e);
         }
 
-        // 4b'''. Machine tending (0.21.0): the cycle's fallback for tended machines no Engineer has tended
+        // 4b'''. Machine tending (1.0.0): the cycle's fallback for tended machines no Engineer has tended
         //        within the window. Only loaded chunks, never loads one; a failure never stops the cycle.
         try {
             MachineTending.tick(level, updated);
@@ -284,7 +284,7 @@ public final class ColonyTicker {
                     "[NeroColonies] Colony machine tending failed this cycle; the colony tick continued.", e);
         }
 
-        // 4b''''. Colony power (0.22.0): share the power sources' energy with the colony's own energy-taking
+        // 4b''''. Colony power (1.0.0): share the power sources' energy with the colony's own energy-taking
         //         blocks and its oxygen generators. Loaded chunks only; it only adds power and gates nothing.
         try {
             ColonyPower.tick(level, updated);
@@ -293,7 +293,7 @@ public final class ColonyTicker {
                     "[NeroColonies] Colony power sharing failed this cycle; the colony tick continued.", e);
         }
 
-        // 4b-sale. Export sales (0.24.0): a colony with a finished selling building sells part of its export
+        // 4b-sale. Export sales (1.0.0): a colony with a finished selling building sells part of its export
         //          buffer every few cycles, through the beacon's own sale. Never in the sandbox.
         try {
             ExportAutoSale.tick(level, updated);

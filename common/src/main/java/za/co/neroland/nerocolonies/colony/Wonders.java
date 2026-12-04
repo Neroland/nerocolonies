@@ -23,7 +23,7 @@ import za.co.neroland.nerocolonies.content.WonderDefinition;
 import za.co.neroland.nerocolonies.content.WonderRules;
 
 /**
- * What a colony makes of its wonders (since 0.20.0), once per colony cycle.
+ * What a colony makes of its wonders (since 1.0.0), once per colony cycle.
  *
  * <p>The wonder's building is an ordinary structure: its phases are a blueprint upgrade chain, built by
  * {@link Construction} like any other (supply-only, never blocking the queue). This class reads which phase

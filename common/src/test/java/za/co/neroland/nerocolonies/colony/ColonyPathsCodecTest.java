@@ -79,7 +79,7 @@ class ColonyPathsCodecTest {
     }
 
     @Test
-    @DisplayName("The laid and lit lists (0.16.0) round-trip, cap on load, and an older row loads them empty")
+    @DisplayName("The laid and lit lists (1.0.0) round-trip, cap on load, and an older row loads them empty")
     void laidAndLit() {
         ColonyPaths.Network network = new ColonyPaths.Network();
         long laid = new BlockPos(2, 63, 2).asLong();

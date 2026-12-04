@@ -25,7 +25,7 @@ class RepairRulesTest {
     }
 
     @Test
-    @DisplayName("a tended machine changing state, filling up or keeping a block entity is never damage (0.21.0)")
+    @DisplayName("a tended machine changing state, filling up or keeping a block entity is never damage (1.0.0)")
     void runningMachineIsSound() {
         // Same block, whatever else: the block is compared first and alone.
         assertEquals(RepairRules.Found.SAME, RepairRules.classify(true, false, false, true, false, false));

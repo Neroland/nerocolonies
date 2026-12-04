@@ -10,7 +10,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.resources.Identifier;
 
 /**
- * One <b>colony crops</b> file (since 0.23.0), loaded from {@code data/<ns>/nerocolonies/crops/<path>.json}: which
+ * One <b>colony crops</b> file (since 1.0.0), loaded from {@code data/<ns>/nerocolonies/crops/<path>.json}: which
  * crops a mod teaches the colony's Farmers, and which of that mod's buildings bring them. While a colony has at
  * least one finished building the file names, its Farmers sow the listed seeds from colony storage, one per cell,
  * in the resource cells of fields at least {@code min_field_level} big, harvest them when ripe and replant them.

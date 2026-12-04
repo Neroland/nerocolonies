@@ -28,7 +28,7 @@ import za.co.neroland.nerolandcore.data.SavedDataRecovery;
  * The colony's path network as a side store (the {@link Colony} record takes no more fields): which
  * finished buildings already have a route planned to the beacon, the ground cells still waiting to be
  * laid, and the trodden cells that will be paved once the colony is Thriving. See {@link PathWork}. Since
- * 0.16.0 it also keeps the path cells already laid and the lights the Lamplighter has set beside them
+ * 1.0.0 it also keeps the path cells already laid and the lights the Lamplighter has set beside them
  * ({@link PathLighting}); both lists are capped and load empty from an older save.
  *
  * <p>Positions are stored as packed {@code BlockPos} longs of the ground block a path replaces.
@@ -112,9 +112,9 @@ public final class ColonyPaths extends SavedData {
         private final List<Long> pending = new ArrayList<>();
         /** Laid trodden cells, kept to be paved later. */
         private final List<Long> trodden = new ArrayList<>();
-        /** Path cells the colony has laid (trodden or paved), for the Lamplighter (since 0.16.0). */
+        /** Path cells the colony has laid (trodden or paved), for the Lamplighter (since 1.0.0). */
         private final List<Long> laid = new ArrayList<>();
-        /** Ground cells beside the paths where a light stands (since 0.16.0). */
+        /** Ground cells beside the paths where a light stands (since 1.0.0). */
         private final List<Long> lit = new ArrayList<>();
         /** How many buildings the colony had when {@link #unreachable} was last cleared. */
         private int seenStructures;
@@ -281,7 +281,7 @@ public final class ColonyPaths extends SavedData {
     record Row(UUID colony, List<Long> routed, List<Long> unreachable, List<Long> pending, List<Long> trodden,
             int seenStructures, List<Long> laid, List<Long> lit) {
 
-        /** A row without the 0.16.0 lists (the shape every older save has). */
+        /** A row without the 1.0.0 lists (the shape every older save has). */
         Row(UUID colony, List<Long> routed, List<Long> unreachable, List<Long> pending, List<Long> trodden,
                 int seenStructures) {
             this(colony, routed, unreachable, pending, trodden, seenStructures, List.of(), List.of());

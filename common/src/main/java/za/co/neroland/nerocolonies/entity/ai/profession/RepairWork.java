@@ -9,7 +9,7 @@ import za.co.neroland.nerocolonies.entity.ColonistEntity;
 import za.co.neroland.nerocolonies.entity.NeranStatus;
 
 /**
- * Repairs on foot (since 0.17.0), shared by the Builder (nothing under construction, before paths) and the
+ * Repairs on foot (since 1.0.0), shared by the Builder (nothing under construction, before paths) and the
  * Mason (no workshop batch): walk to the nearest queued cell of a colony building whose material is in store,
  * and put the block back, one cell per stroke ({@link ColonyRepairs#repair}). A cell the Neran cannot reach
  * within {@value #MAX_STALL} calls goes to the back of the queue.

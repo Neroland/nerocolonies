@@ -106,7 +106,7 @@ public final class ColonyNetwork {
                 ClientColonySnapshot::accept);
         serverbound(ColonyIntentPayload.TYPE, ColonyIntentPayload.STREAM_CODEC,
                 ColonyIntents::handle);
-        // Since 0.12: the "Show colony needs" overlay.
+        // Since 1.0.0: the "Show colony needs" overlay.
         clientbound(NeedsHudPayload.TYPE, NeedsHudPayload.STREAM_CODEC, ClientNeedsHud::accept);
         serverbound(NeedsWatchPayload.TYPE, NeedsWatchPayload.STREAM_CODEC, NeedsHud::handle);
     }

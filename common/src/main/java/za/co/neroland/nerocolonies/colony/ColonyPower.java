@@ -31,7 +31,7 @@ import za.co.neroland.nerocolonies.content.TendingDefinition;
 import za.co.neroland.nerocolonies.content.TendingRules;
 
 /**
- * <b>Colony power sharing</b>, the world side (since 0.22.0): which cells of a colony's finished buildings are
+ * <b>Colony power sharing</b>, the world side (since 1.0.0): which cells of a colony's finished buildings are
  * power sources and which take energy, the guard every access goes through, and the once-a-cycle share. The
  * arithmetic, the fair split and simulate-then-commit are in {@link PowerRules}.
  *

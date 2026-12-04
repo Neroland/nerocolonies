@@ -17,7 +17,7 @@ import com.mojang.serialization.JsonOps;
 import net.minecraft.resources.Identifier;
 
 /**
- * Checks a mod's blueprint files against the mod-building rules without a game (since 0.18.0): the same
+ * Checks a mod's blueprint files against the mod-building rules without a game (since 1.0.0): the same
  * codec the content load uses, then {@link ModBuildingRules#violation}. Used by the sibling test, and usable
  * from any other mod's tests. Pure: files and JSON only, no registry and no server.
  *

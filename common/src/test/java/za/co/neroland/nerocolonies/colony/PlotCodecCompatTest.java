@@ -21,7 +21,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * [COMPAT] for plots (0.12): a finished building and a saved build plan written before plots existed load
+ * [COMPAT] for plots (1.0.0): a finished building and a saved build plan written before plots existed load
  * with no plot, and ones that carry a plot keep it through a save.
  */
 class PlotCodecCompatTest {

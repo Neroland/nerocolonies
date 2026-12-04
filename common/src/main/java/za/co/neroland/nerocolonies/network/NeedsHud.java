@@ -21,7 +21,7 @@ import za.co.neroland.nerocolonies.platform.Services;
 import za.co.neroland.nerocolonies.platform.VersionCompat;
 
 /**
- * The server side of the "Show colony needs" overlay. Since 0.12.
+ * The server side of the "Show colony needs" overlay. Since 1.0.0.
  *
  * <p>A player switches the overlay on for one colony from the beacon's Needs tab. While it is on, the
  * colony's beacon pushes that player the top of the needs list every {@value #PUSH_INTERVAL_TICKS}

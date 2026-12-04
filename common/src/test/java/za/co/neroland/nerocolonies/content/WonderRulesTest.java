@@ -30,7 +30,7 @@ import org.junit.jupiter.api.Test;
 import za.co.neroland.nerocolonies.colony.ColonyStage;
 import za.co.neroland.nerocolonies.colony.ColonyType;
 
-/** Wonders (0.20.0): the phase chain, the stage gate, the effect numbers and the overlay's reach. */
+/** Wonders (1.0.0): the phase chain, the stage gate, the effect numbers and the overlay's reach. */
 class WonderRulesTest {
 
     private static final Predicate<String> LOADED = Set.of("examplemod", "nerolandcore")::contains;

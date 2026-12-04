@@ -285,7 +285,7 @@ public final class ColonyStorage {
 
     /**
      * Takes up to {@code max} items that {@code target} selects out of colony storage, all of one kind (the first
-     * matching stack's item and components) and at most one stack's worth, and returns them (since 0.21.0, for
+     * matching stack's item and components) and at most one stack's worth, and returns them (since 1.0.0, for
      * machine tending). Exact: what is returned left storage, and nothing else did. Empty when storage holds none.
      */
     public static ItemStack take(MinecraftServer server, UUID colonyId, ItemTarget target, int max) {

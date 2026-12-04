@@ -28,7 +28,7 @@ import za.co.neroland.nerocolonies.content.Blueprint;
 import za.co.neroland.nerocolonies.content.WonderDefinition;
 
 /**
- * Wonders in the colony (0.20.0): the store's rows survive a save, stale records are forgotten only on a
+ * Wonders in the colony (1.0.0): the store's rows survive a save, stale records are forgotten only on a
  * healthy load, the overlay's region id names no person, and the gallery gives each wonder its own row. Works on
  * the nested row and progress records only, so the saved-data class itself is never initialised.
  */

@@ -8,7 +8,7 @@ import net.minecraft.resources.Identifier;
 import za.co.neroland.nerocolonies.NeroColoniesCommon;
 
 /**
- * Client &rarr; server: switch the "Show colony needs" overlay on for one colony, or off. Since 0.12.
+ * Client &rarr; server: switch the "Show colony needs" overlay on for one colony, or off. Since 1.0.0.
  *
  * <p>The colony id comes from the snapshot the client was sent; the server never trusts it beyond
  * looking it up and checking that the sender is a member (see {@link NeedsHud#watch}).

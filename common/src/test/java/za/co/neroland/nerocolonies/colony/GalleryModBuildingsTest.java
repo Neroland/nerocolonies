@@ -18,7 +18,7 @@ import org.junit.jupiter.api.Test;
 
 import za.co.neroland.nerocolonies.content.Blueprint;
 
-/** The gallery's mod-building district (0.18.0): its own avenues, and no change at all without one. */
+/** The gallery's mod-building district (1.0.0): its own avenues, and no change at all without one. */
 class GalleryModBuildingsTest {
 
     private static Blueprint blueprint(String ns, String path, String category, int width) {
@@ -101,7 +101,7 @@ class GalleryModBuildingsTest {
     }
 
     @Test
-    @DisplayName("a power building (0.22.0) joins the mod district like any mod building, inside the size limit")
+    @DisplayName("a power building (1.0.0) joins the mod district like any mod building, inside the size limit")
     void powerBuildingInDistrict() throws java.io.IOException {
         java.nio.file.Path dir = repoRoot().resolve("common/src/test/resources/data/examplemod/nerocolonies/blueprints");
         List<Blueprint> exhibits = new ArrayList<>(natives());

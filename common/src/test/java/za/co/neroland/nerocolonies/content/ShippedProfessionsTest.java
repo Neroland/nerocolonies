@@ -84,7 +84,7 @@ class ShippedProfessionsTest {
             assertTrue(behaviour.startsWith("nerocolonies:"), id);
             assertTrue(behaviours.contains(behaviour.substring("nerocolonies:".length())),
                     id + ": behaviour " + behaviour + " is registered");
-            // The Engineer (0.21.0) is opened by tending files other mods ship, never by a shipped blueprint.
+            // The Engineer (1.0.0) is opened by tending files other mods ship, never by a shipped blueprint.
             if (id.equals("engineer")) {
                 assertTrue(!employed.contains("nerocolonies:engineer"), "no shipped blueprint lists the Engineer");
             } else {

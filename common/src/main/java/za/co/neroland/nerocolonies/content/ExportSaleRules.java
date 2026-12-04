@@ -10,7 +10,7 @@ import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The rules of <b>export sales</b> (since 0.24.0): a mod's building that sells the colony's export buffer on its
+ * The rules of <b>export sales</b> (since 1.0.0): a mod's building that sells the colony's export buffer on its
  * own. Pure: no registry, no server, no loader, so every rule is unit-tested. {@code colony/ExportAutoSale} is the
  * world side, and the sale itself is {@code colony/ExportBuffer#sell}, the one sale the beacon's Sell button and the
  * {@code sell} command use too.

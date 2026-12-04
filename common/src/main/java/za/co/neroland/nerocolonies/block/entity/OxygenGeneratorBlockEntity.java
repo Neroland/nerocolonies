@@ -225,7 +225,7 @@ public class OxygenGeneratorBlockEntity extends AbstractMachineBlockEntity
             if (this.colonyId != null && this.gas.getAmount() > 0) {
                 LifeSupport.register(this.colonyId, serverLevel, pos);
             }
-            // Running or not (0.22.0): colony power sharing tops up a generator that stopped for want of energy.
+            // Running or not (1.0.0): colony power sharing tops up a generator that stopped for want of energy.
             LifeSupport.sight(this.colonyId, serverLevel, pos);
         }
     }

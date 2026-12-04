@@ -37,11 +37,11 @@ import za.co.neroland.nerocolonies.content.WonderDefinition;
  * {@link ColonyStage#METROPOLIS}) are dealt round the four sides of the outer ring. The avenue
  * width is whichever one gives the smallest square.
  *
- * <p>Mod buildings (since 0.18.0: blueprints another mod ships) get avenues of their own, outside the
+ * <p>Mod buildings (since 1.0.0: blueprints another mod ships) get avenues of their own, outside the
  * ordinary ones and inside the ring, sorted by mod, so they read as one "from other mods" district. With
  * none loaded, nothing changes.
  *
- * <p>Wonders (since 0.20.0) get a district of their own outside the mod avenues: one row per wonder, its phases
+ * <p>Wonders (since 1.0.0) get a district of their own outside the mod avenues: one row per wonder, its phases
  * side by side from first to last, so the whole growth of each wonder reads left to right. Wonder phases are
  * kept out of the ordinary and mod avenues. With no wonders loaded, nothing changes.
  */

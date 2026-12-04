@@ -5,7 +5,7 @@ package za.co.neroland.nerocolonies.colony;
  * to east, a level-3 quarry, a level-3 field, a level-3 animal pen, then a strip of trodden path, a
  * strip of paved path and a lit path (a Lamplighter's lights on its east side, every
  * {@value PathLights#SPACING} cells, as {@link PathLights} spaces them), and south of the path strips the
- * repairs exhibit: a whole wall beside the same wall with cells missing (since 0.17.0). Each site exhibit takes its full reserve (the level-3 area plus the fence rim),
+ * repairs exhibit: a whole wall beside the same wall with cells missing (since 1.0.0). Each site exhibit takes its full reserve (the level-3 area plus the fence rim),
  * north edges lined up on the row's front.
  *
  * <p>Pure geometry: no world, no server. Coordinates are offsets from the gallery centre, X east and Z
@@ -108,7 +108,7 @@ final class GalleryWorks {
         return rows;
     }
 
-    /** The repairs exhibit (0.17.0): each wall's width along X, and its height. */
+    /** The repairs exhibit (1.0.0): each wall's width along X, and its height. */
     static final int REPAIR_WALL = 5;
     static final int REPAIR_HEIGHT = 3;
 

@@ -180,7 +180,7 @@ public class ColonyBeaconScreen extends NeroColoniesScreen<ColonyBeaconMenu> {
     private static final int GIVE_HEIGHT = 10;
     private static final int GIVE_RIGHT = ColonyBeaconMenu.INVENTORY_X + 9 * SLOT - 2;
 
-    /** The "Show colony needs" toggle, right-aligned on the Needs tab's hint row (since 0.12). */
+    /** The "Show colony needs" toggle, right-aligned on the Needs tab's hint row (since 1.0.0). */
     private static final int HUD_BUTTON_HEIGHT = 10;
 
     /** The title band's Rename button and the name field that replaces the title while editing. */

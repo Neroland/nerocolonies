@@ -55,7 +55,7 @@ still standing. Every position is ground inside the colony's own claim. It is ke
 **no player data**, and is forgotten with the colony. The animal a Beastkeeper is herding is session
 memory on the Neran only, never saved.
 
-`nerocolonies:wonders` (since 0.20.0) holds each colony's wonders: the wonder's id, the dimension and the
+`nerocolonies:wonders` (since 1.0.0) holds each colony's wonders: the wonder's id, the dimension and the
 centre of its building, how many of its phases have been announced and how far its terraform overlay has
 spread. It is keyed by colony id, contains **no player data**, and is forgotten with the colony (its overlay
 rolled back). The threshold event a completed phase fires carries the colony id and a count, never a

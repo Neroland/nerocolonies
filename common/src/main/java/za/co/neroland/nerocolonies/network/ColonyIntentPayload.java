@@ -86,7 +86,7 @@ public record ColonyIntentPayload(int op, BlockPos pos, String argument) impleme
     /**
      * Rename the colony. {@link #argument} is the new name; the server cleans it with
      * {@code Colony.sanitiseName} and allows it only for the owner (or an operator), exactly like
-     * {@code /nerocolonies colony rename}. Since 0.12.
+     * {@code /nerocolonies colony rename}. Since 1.0.0.
      */
     public static final int OP_RENAME = 12;
 

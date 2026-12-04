@@ -55,7 +55,7 @@ import za.co.neroland.nerocolonies.entity.ColonistEntity;
  * and the whole rate scales with colony size (see {@link Growth}), with professional Builders on
  * site and with {@code SPEED} modules in the beacon.
  *
- * <p><b>Mod buildings</b> (since 0.18.0, see {@link za.co.neroland.nerocolonies.content.ModBuildingRules})
+ * <p><b>Mod buildings</b> (since 1.0.0, see {@link za.co.neroland.nerocolonies.content.ModBuildingRules})
  * are supply-only at every stage, like the Starter Works while founding: never from scrap. One is started
  * only when colony storage holds its whole bill ({@link #awaitingBill}); until then the planner passes it
  * over, so it never stands at the head of the queue. They are never Starter Works, so they never hold a
@@ -524,7 +524,7 @@ public final class Construction {
     /**
      * Whether {@code blueprint} builds only from materials in colony storage, never from scrap: the Starter
      * Works while the colony is founding, and every mod building and every wonder phase at every stage (since
-     * 0.18.0 and 0.20.0), so the colony never fabricates another mod's blocks and pays for a wonder in full.
+     * 1.0.0), so the colony never fabricates another mod's blocks and pays for a wonder in full.
      */
     public static boolean supplyOnly(Blueprint blueprint, ColonyStage stage) {
         return supplyOnly(blueprint, stage, billOnly(blueprint.id()));
@@ -570,7 +570,7 @@ public final class Construction {
 
     /**
      * Whether a mod building still waits for its bill: it is started only once colony storage holds every
-     * material it lists (since 0.18.0). Until then it is passed over, so it never holds up the rest of the
+     * material it lists (since 1.0.0). Until then it is passed over, so it never holds up the rest of the
      * queue. Always false for any other blueprint.
      */
     static boolean awaitingBill(MinecraftServer server, UUID colonyId, Blueprint blueprint) {
@@ -579,7 +579,7 @@ public final class Construction {
     }
 
     /**
-     * The next wonder phase this colony could start now but for its bill (since 0.20.0): the first phase of a
+     * The next wonder phase this colony could start now but for its bill (since 1.0.0): the first phase of a
      * wonder it may raise, or the phase after the one standing, when the stage, colony type, research and size
      * limits allow it and colony storage does not yet hold every material. {@code null} when there is none, or
      * when a wonder phase is being built right now (its materials are then the construction need). This is what

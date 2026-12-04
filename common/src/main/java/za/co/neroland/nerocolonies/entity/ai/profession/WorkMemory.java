@@ -119,7 +119,7 @@ public final class WorkMemory {
     int repairStall;
 
     /**
-     * Engineer (since 0.21.0): the machine being walked to with its inputs, calls spent there without moving,
+     * Engineer (since 1.0.0): the machine being walked to with its inputs, calls spent there without moving,
      * and which machine to look at next.
      */
     @Nullable

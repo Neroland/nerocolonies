@@ -152,7 +152,7 @@ places in every trade it unlocks, up to the trade's maximum for one colony.
 | Quartermaster | Gratitude Cache Pavilion | — | — | 1 | 2 |
 | Lamplighter | Planning Hall | — | `minecraft:torch` (5% chance) | 1 | 2 |
 | Medic | Med Bay | — | — | 2 | 8 |
-| Engineer | A [mod building](Mod-Buildings.md) whose machines are [tended](Machine-Tending.md) (since 0.21.0) | — | — | 1 | 4 |
+| Engineer | A [mod building](Mod-Buildings.md) whose machines are [tended](Machine-Tending.md) (since 1.0.0) | — | — | 1 | 4 |
 
 The table is in the order places are filled. Every colony cycle:
 
@@ -255,7 +255,7 @@ full), and every block it changes follows the colony's land rules:
 
 | Trade | What it does |
 | --- | --- |
-| Farmer | Harvests ripe crops and replants them, around its workplace (the farm buildings' farmland) and in its building's field. Lays out the field (9 × 9, growing to 11 × 11 and 13 × 13 as the building is upgraded) on flat grass or dirt near the building, puts a water source in the middle if there is no water in it, tills it to farmland and sows it from the colony's wheat seeds, carrots, potatoes and beetroot seeds. With no seed in storage it cuts wild grass for some. Since 0.23.0 it also sows, harvests and replants [colony crops](Colony-Crops.md) in the field's outer ring when the colony has a building that teaches them. Every few strokes it breeds livestock: in the colony's animal pen when there is one within 48 blocks, otherwise near its workplace, like a Beastkeeper |
+| Farmer | Harvests ripe crops and replants them, around its workplace (the farm buildings' farmland) and in its building's field. Lays out the field (9 × 9, growing to 11 × 11 and 13 × 13 as the building is upgraded) on flat grass or dirt near the building, puts a water source in the middle if there is no water in it, tills it to farmland and sows it from the colony's wheat seeds, carrots, potatoes and beetroot seeds. With no seed in storage it cuts wild grass for some. Since 1.0.0 it also sows, harvests and replants [colony crops](Colony-Crops.md) in the field's outer ring when the colony has a building that teaches them. Every few strokes it breeds livestock: in the colony's animal pen when there is one within 48 blocks, otherwise near its workplace, like a Beastkeeper |
 | Forester | Walks to the nearest tree in the claim (up to 20 blocks from its workplace), fells the whole tree one log at a time, replants a sapling of the same kind from storage where the trunk stood, and gathers the saplings, sticks and apples the leaves drop |
 | Miner | Digs its building's quarry beside the building, a layer at a time, up to 16 blocks deep: 5 × 5, growing to 7 × 7 and 9 × 9 as the building is upgraded. The rim is left as a spiral stair so it can walk down and back out |
 | Builder | Stands at the building site and works the block being laid next. Builders near the site speed the build (see below). With nothing under construction it first [repairs](Repairs.md) damaged blocks of the colony's buildings, then lays the colony's [paths](Paths.md), one block per stroke |

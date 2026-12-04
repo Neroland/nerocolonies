@@ -26,7 +26,7 @@ import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-/** Colony crops (0.23.0): the file rules, the loader, the resource cells, replanting and the needs rule. */
+/** Colony crops (1.0.0): the file rules, the loader, the resource cells, replanting and the needs rule. */
 class CropRulesTest {
 
     private static final Predicate<String> LOADED = Set.of("examplemod", "nerolandcore")::contains;

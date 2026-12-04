@@ -31,7 +31,7 @@ import za.co.neroland.nerocolonies.content.TendingDefinition;
 import za.co.neroland.nerocolonies.content.TendingRules;
 
 /**
- * <b>Machine tending</b>, the world side (since 0.21.0): which cells of a colony's finished buildings are tended
+ * <b>Machine tending</b>, the world side (since 1.0.0): which cells of a colony's finished buildings are tended
  * machines, the guard every access goes through, the item moves, the shared per-machine budget and the colony
  * cycle's fallback. The rules and the arithmetic are in {@link TendingRules}.
  *
@@ -112,7 +112,7 @@ public final class MachineTending {
             Blueprint look = building.blueprint();
             for (TendingDefinition.Machine rule : file.machines()) {
                 if (!rule.tended()) {
-                    continue; // a power source only (0.22.0): ColonyPower draws from it, nothing tends it
+                    continue; // a power source only (1.0.0): ColonyPower draws from it, nothing tends it
                 }
                 for (BlockPos cell : look.cellsOf(rule.block())) {
                     out.add(new Machine(structure.origin().offset(look.rotate(cell, structure.rotation())), rule,

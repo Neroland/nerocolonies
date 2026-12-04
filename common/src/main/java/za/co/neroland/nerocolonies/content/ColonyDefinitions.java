@@ -96,25 +96,25 @@ public final class ColonyDefinitions {
     private static Map<Identifier, ColonyStyle> styles = Map.of();
     private static Map<Identifier, WonderDefinition> wonders = Map.of();
 
-    /** The loaded tending files (since 0.21.0), keyed by id. */
+    /** The loaded tending files (since 1.0.0), keyed by id. */
     private static Map<Identifier, TendingDefinition> tending = Map.of();
 
-    /** Each tended building's tending file (since 0.21.0), rebuilt with the definitions. */
+    /** Each tended building's tending file (since 1.0.0), rebuilt with the definitions. */
     private static Map<Identifier, TendingDefinition> tendingByBuilding = Map.of();
 
-    /** Each wonder phase blueprint's wonder (since 0.20.0), rebuilt with the definitions. */
+    /** Each wonder phase blueprint's wonder (since 1.0.0), rebuilt with the definitions. */
     private static Map<Identifier, WonderDefinition> wonderByPhase = Map.of();
 
-    /** The loaded colony crops files (since 0.23.0), keyed by id. */
+    /** The loaded colony crops files (since 1.0.0), keyed by id. */
     private static Map<Identifier, CropDefinition> crops = Map.of();
 
-    /** Each crops building's crops file (since 0.23.0), rebuilt with the definitions. */
+    /** Each crops building's crops file (since 1.0.0), rebuilt with the definitions. */
     private static Map<Identifier, CropDefinition> cropsByBuilding = Map.of();
 
-    /** The loaded export sales files (since 0.24.0), keyed by id. */
+    /** The loaded export sales files (since 1.0.0), keyed by id. */
     private static Map<Identifier, ExportSaleDefinition> exportSales = Map.of();
 
-    /** Each selling building's entry (since 0.24.0), rebuilt with the definitions. */
+    /** Each selling building's entry (since 1.0.0), rebuilt with the definitions. */
     private static Map<Identifier, ExportSaleDefinition.Post> exportSaleByBuilding = Map.of();
 
     /** Housing lookup by block id — the housing sweep's hot path, rebuilt with the definitions. */
@@ -128,7 +128,7 @@ public final class ColonyDefinitions {
     private static List<Blueprint> blueprintsByPriority = List.of();
 
     /**
-     * The loaded blueprints that are mod buildings (since 0.18.0): namespace not {@code nerocolonies} or
+     * The loaded blueprints that are mod buildings (since 1.0.0): namespace not {@code nerocolonies} or
      * {@code minecraft} and the id of a loaded mod. Derived at load from the id alone; see
      * {@link ModBuildingRules}.
      */
@@ -301,7 +301,7 @@ public final class ColonyDefinitions {
         return styles;
     }
 
-    /** The loaded wonders, keyed by id (since 0.20.0). */
+    /** The loaded wonders, keyed by id (since 1.0.0). */
     public static Map<Identifier, WonderDefinition> wonders() {
         return wonders;
     }
@@ -316,63 +316,63 @@ public final class ColonyDefinitions {
         return id == null ? Optional.empty() : Optional.ofNullable(wonders.get(id));
     }
 
-    /** The wonder whose phase this blueprint is, if any (since 0.20.0). */
+    /** The wonder whose phase this blueprint is, if any (since 1.0.0). */
     public static Optional<WonderDefinition> wonderOfPhase(@org.jetbrains.annotations.Nullable Identifier blueprint) {
         return blueprint == null ? Optional.empty() : Optional.ofNullable(wonderByPhase.get(blueprint));
     }
 
-    /** Whether the loaded blueprint with this id is a phase of a loaded wonder (since 0.20.0). */
+    /** Whether the loaded blueprint with this id is a phase of a loaded wonder (since 1.0.0). */
     public static boolean isWonderPhase(@org.jetbrains.annotations.Nullable Identifier blueprint) {
         return blueprint != null && wonderByPhase.containsKey(blueprint);
     }
 
-    /** The loaded tending files, keyed by id (since 0.21.0). */
+    /** The loaded tending files, keyed by id (since 1.0.0). */
     public static Map<Identifier, TendingDefinition> tending() {
         return tending;
     }
 
-    /** The tending file for a building, if its machines are tended (since 0.21.0). */
+    /** The tending file for a building, if its machines are tended (since 1.0.0). */
     public static Optional<TendingDefinition> tendingFor(@org.jetbrains.annotations.Nullable Identifier blueprint) {
         return blueprint == null ? Optional.empty() : Optional.ofNullable(tendingByBuilding.get(blueprint));
     }
 
-    /** Whether any building's machines are tended in this load (since 0.21.0). */
+    /** Whether any building's machines are tended in this load (since 1.0.0). */
     public static boolean anyTending() {
         return !tendingByBuilding.isEmpty();
     }
 
-    /** The loaded colony crops files, keyed by id (since 0.23.0). */
+    /** The loaded colony crops files, keyed by id (since 1.0.0). */
     public static Map<Identifier, CropDefinition> crops() {
         return crops;
     }
 
-    /** The crops file a building brings, if any (since 0.23.0). */
+    /** The crops file a building brings, if any (since 1.0.0). */
     public static Optional<CropDefinition> cropsFor(@org.jetbrains.annotations.Nullable Identifier blueprint) {
         return blueprint == null ? Optional.empty() : Optional.ofNullable(cropsByBuilding.get(blueprint));
     }
 
-    /** Whether any building brings colony crops in this load (since 0.23.0). */
+    /** Whether any building brings colony crops in this load (since 1.0.0). */
     public static boolean anyCrops() {
         return !cropsByBuilding.isEmpty();
     }
 
-    /** The loaded export sales files, keyed by id (since 0.24.0). */
+    /** The loaded export sales files, keyed by id (since 1.0.0). */
     public static Map<Identifier, ExportSaleDefinition> exportSales() {
         return exportSales;
     }
 
-    /** A selling building's export sales entry, if any (since 0.24.0). */
+    /** A selling building's export sales entry, if any (since 1.0.0). */
     public static Optional<ExportSaleDefinition.Post> exportSaleFor(
             @org.jetbrains.annotations.Nullable Identifier blueprint) {
         return blueprint == null ? Optional.empty() : Optional.ofNullable(exportSaleByBuilding.get(blueprint));
     }
 
-    /** Whether any building sells exports on its own in this load (since 0.24.0). */
+    /** Whether any building sells exports on its own in this load (since 1.0.0). */
     public static boolean anyExportSales() {
         return !exportSaleByBuilding.isEmpty();
     }
 
-    /** Whether the loaded blueprint with this id is a mod building (since 0.18.0). */
+    /** Whether the loaded blueprint with this id is a mod building (since 1.0.0). */
     public static boolean isModBuilding(@org.jetbrains.annotations.Nullable Identifier id) {
         return id != null && modBuildings.contains(id);
     }
@@ -452,17 +452,17 @@ public final class ColonyDefinitions {
                             "blueprint", collected), Blueprint::colonyTypes, Blueprint::withColonyTypes,
                             collected),
                     loadedResearch, collected, ColonyDefinitions::modLoaded, loadedModBuildings);
-            // Tending (0.21.0) after blueprints and before professions and styles: a tended building opens the
+            // Tending (1.0.0) after blueprints and before professions and styles: a tended building opens the
             // Engineer, so its looks (styles) and the profession check see the trade.
             loadedTending = validateTending(read(resources, TENDING_DIRECTORY, TendingDefinition.CODEC,
                     TendingDefinition::withId, "tending file", collected), loadedBlueprints, collected,
                     ColonyDefinitions::modLoaded);
             loadedBlueprints = withEngineer(loadedBlueprints, loadedTending);
-            // Colony crops (0.23.0) after blueprints: every building a file names must be a loaded mod building.
+            // Colony crops (1.0.0) after blueprints: every building a file names must be a loaded mod building.
             loadedCrops = validateCrops(read(resources, CROPS_DIRECTORY, CropDefinition.CODEC,
                     CropDefinition::withId, "crops file", collected), loadedBlueprints, loadedModBuildings, collected,
                     ColonyDefinitions::modLoaded, ColonyDefinitions::itemExists, ColonyDefinitions::plantable);
-            // Export sales (0.24.0) after blueprints: every building a file names must be a loaded mod building.
+            // Export sales (1.0.0) after blueprints: every building a file names must be a loaded mod building.
             loadedExportSales = validateExportSales(read(resources, EXPORT_SALES_DIRECTORY,
                     ExportSaleDefinition.CODEC, ExportSaleDefinition::withId, "export sales file", collected),
                     loadedBlueprints, loadedModBuildings, collected, ColonyDefinitions::modLoaded);
@@ -838,7 +838,7 @@ public final class ColonyDefinitions {
                 }
                 blueprint = declared.withGrid(grid.result().get());
             }
-            // Mod buildings (0.18.0): another mod's blueprint, of its own, Core and NeroColonies blocks only.
+            // Mod buildings (1.0.0): another mod's blueprint, of its own, Core and NeroColonies blocks only.
             if (!acceptModBuilding(blueprint, modLoaded, collected, modBuildingsOut)) {
                 continue;
             }
@@ -865,7 +865,7 @@ public final class ColonyDefinitions {
             }
             accepted.put(blueprint.id(), blueprint);
         }
-        // Namespaces that ship blueprints: a level another mod provides (0.19.0) is expected to be missing
+        // Namespaces that ship blueprints: a level another mod provides (1.0.0) is expected to be missing
         // when that mod is absent or ships none, and is then noted quietly instead of warned about.
         Set<String> blueprintNamespaces = new HashSet<>();
         for (Identifier id : accepted.keySet()) {
@@ -910,7 +910,7 @@ public final class ColonyDefinitions {
     }
 
     /**
-     * Checks every wonder against {@link WonderRules} (since 0.20.0). A wonder in a namespace that is neither
+     * Checks every wonder against {@link WonderRules} (since 1.0.0). A wonder in a namespace that is neither
      * NeroColonies' nor a loaded mod's loads nothing: one in {@code minecraft} is dropped with a reason, an absent
      * mod's or a plain datapack's is skipped quietly. A wonder that breaks a rule is dropped with the reason; one
      * whose effect type is unknown is kept without its effect. Wonders are checked in id order, so which of two
@@ -957,7 +957,7 @@ public final class ColonyDefinitions {
     }
 
     /**
-     * Checks every tending file against {@link TendingRules} (since 0.21.0). The namespace rule is the wonder's:
+     * Checks every tending file against {@link TendingRules} (since 1.0.0). The namespace rule is the wonder's:
      * {@code minecraft} is dropped with a reason, an absent mod's or a plain datapack's namespace loads nothing.
      * A file that breaks a rule is dropped with the reason; a budget out of range is clamped and reported. Files
      * are checked in id order, so which of two files naming one building wins is the same on every server.
@@ -1013,7 +1013,7 @@ public final class ColonyDefinitions {
     }
 
     /**
-     * The blueprints with the Engineer added to every tended building's {@code unlocks} (since 0.21.0), so the
+     * The blueprints with the Engineer added to every tended building's {@code unlocks} (since 1.0.0), so the
      * trade's places, workplaces, link counts and gallery labels all come from the one unlock list. Derived at
      * load; the files on disk and the blueprint codec are untouched. Package-private for the tests.
      */
@@ -1037,7 +1037,7 @@ public final class ColonyDefinitions {
     }
 
     /**
-     * Checks every colony crops file against {@link CropRules} (since 0.23.0). A file belongs to a mod: one in the
+     * Checks every colony crops file against {@link CropRules} (since 1.0.0). A file belongs to a mod: one in the
      * {@code minecraft} or {@code nerocolonies} namespace is dropped with a reason, one in an absent mod's or a
      * plain datapack's namespace loads nothing. A file that breaks a rule is dropped with the reason. Files are
      * checked in id order, so which of two files naming one building wins is the same on every server.
@@ -1086,7 +1086,7 @@ public final class ColonyDefinitions {
     }
 
     /**
-     * Checks every export sales file against {@link ExportSaleRules} (since 0.24.0). A file belongs to a mod: one in
+     * Checks every export sales file against {@link ExportSaleRules} (since 1.0.0). A file belongs to a mod: one in
      * the {@code minecraft} or {@code nerocolonies} namespace is dropped with a reason, one in an absent mod's or a
      * plain datapack's namespace loads nothing. A file that breaks a rule is dropped with the reason. Files are
      * checked in id order, so which of two files naming one building wins is the same on every server.
@@ -1290,7 +1290,7 @@ public final class ColonyDefinitions {
                     break;
                 }
             }
-            // The Engineer (0.21.0) is opened by tending files, not by a blueprint's own unlocks: without a mod
+            // The Engineer (1.0.0) is opened by tending files, not by a blueprint's own unlocks: without a mod
             // that ships one it simply has no workplace, which is no fault of the content.
             if (!unlockable && !TendingRules.ENGINEER.equals(profession.id())) {
                 warn(collected, profession.id(),

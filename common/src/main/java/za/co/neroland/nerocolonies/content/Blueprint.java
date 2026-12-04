@@ -344,7 +344,7 @@ public record Blueprint(
     }
 
     /**
-     * The same blueprint opening these trades (since 0.21.0: a tending file adds the Engineer to the buildings it
+     * The same blueprint opening these trades (since 1.0.0: a tending file adds the Engineer to the buildings it
      * names when content loads; nothing about the file on disk changes).
      */
     public Blueprint withUnlocks(List<Identifier> newUnlocks) {
@@ -444,7 +444,7 @@ public record Blueprint(
 
     /**
      * Every cell whose palette entry is the block {@code blockId} (any state), in unrotated blueprint coordinates,
-     * bottom layer first. Pure: reads the palette text only, so it needs no registry (since 0.21.0, for the
+     * bottom layer first. Pure: reads the palette text only, so it needs no registry (since 1.0.0, for the
      * machines a tending file names).
      */
     public List<BlockPos> cellsOf(Identifier blockId) {

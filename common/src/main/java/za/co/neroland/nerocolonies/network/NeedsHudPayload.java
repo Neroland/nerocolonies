@@ -11,7 +11,7 @@ import net.minecraft.resources.Identifier;
 import za.co.neroland.nerocolonies.NeroColoniesCommon;
 
 /**
- * Server &rarr; client: what one colony needs, for the "Show colony needs" overlay. Since 0.12.
+ * Server &rarr; client: what one colony needs, for the "Show colony needs" overlay. Since 1.0.0.
  *
  * <p>Sent only to a player who switched the overlay on for a colony they are a member of (see
  * {@link NeedsHud}). It carries the colony's id (so the client can ask again after a reconnect), its

@@ -45,7 +45,7 @@ import za.co.neroland.nerocolonies.entity.ColonistEntity;
  * the harvest counts as productive work. The harvest and cut grass are carried on foot to a Storage Crate
  * or Colony Depot when one stands (see {@link GoodsWork}).
  *
- * <p>Since 0.23.0 a field also grows <b>resource crops</b> when the colony has a building that brings them (a
+ * <p>Since 1.0.0 a field also grows <b>resource crops</b> when the colony has a building that brings them (a
  * colony crops file, see {@code content/CropRules}): the field's outer ring takes a resource crop for which a seed
  * is in storage and that may grow at the field's level, one seed per cell, and is replanted from the harvest; the
  * rest of the field, and the whole of it when no such seed is in storage, grows food as before.
@@ -100,7 +100,7 @@ final class FieldWork {
         } else {
             field = memory.field;
         }
-        // Resource crops (0.23.0): what the colony's buildings bring, and the level of this field.
+        // Resource crops (1.0.0): what the colony's buildings bring, and the level of this field.
         int fieldLevel = site != null ? WorkSites.clampLevel(site.level()) : 1;
         List<ColonyCrops.Active> active = field == null ? List.of() : ColonyCrops.activeFor(level, colony);
         final BlockPos fieldAt = field;
@@ -243,7 +243,7 @@ final class FieldWork {
 
     /**
      * Whether a crop-level cell is a resource cell of the field centred (at ground level) on {@code field}, of
-     * half-side {@code half}: its outer ring (0.23.0). Never for the farm buildings' own farmland.
+     * half-side {@code half}: its outer ring (1.0.0). Never for the farm buildings' own farmland.
      */
     private static boolean resourceCell(@Nullable BlockPos field, int half, BlockPos pos) {
         return field != null && pos.getY() == field.getY() + 1
@@ -263,7 +263,7 @@ final class FieldWork {
         if (!level.getBlockState(pos).isAir() || !WorkSupport.mayPlace(level, colony, pos)) {
             return true;
         }
-        // What goes back in (0.23.0): a resource crop on its own ring, a resource crop in place of food on the
+        // What goes back in (1.0.0): a resource crop on its own ring, a resource crop in place of food on the
         // ring while a seed for one is stored, else the harvested food crop as before.
         ColonyCrops.Active own = ColonyCrops.byBlock(active, crop);
         List<ColonyCrops.Active> stored = own == null && resourceCell

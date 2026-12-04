@@ -10,7 +10,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.resources.Identifier;
 
 /**
- * One <b>export sales</b> file (since 0.24.0), loaded from {@code data/<ns>/nerocolonies/export_sales/<path>.json}:
+ * One <b>export sales</b> file (since 1.0.0), loaded from {@code data/<ns>/nerocolonies/export_sales/<path>.json}:
  * which of a mod's buildings sell the colony's export buffer on their own, and how much of it each sale may take.
  * While a colony has at least one finished building the file names, the colony cycle sells up to that building's
  * {@code items_per_sale} export items every {@code exportAutoSaleIntervalCycles} colony cycles, through exactly the

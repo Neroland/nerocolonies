@@ -37,7 +37,7 @@ import za.co.neroland.nerocolonies.entity.ColonistEntity;
  *
  * <p>A ring that loses a post or a corner light is dressed again: a pen at once (it must be whole), a working
  * quarry or field when its worker's check, at most once a colony cycle, finds a missing post or light that
- * could be set from store (self-repair, since 0.17.0). A dug-out quarry is never dressed again.
+ * could be set from store (self-repair, since 1.0.0). A dug-out quarry is never dressed again.
  *
  * <p>A pen that has grown keeps its old ring until the new one is whole; then the old ring (gate and
  * lights included) goes back to storage in one stroke.
@@ -102,7 +102,7 @@ final class SiteDressing {
         } else if (!WorkSites.gated(site.kind()) && !site.exhausted() && site.dressed() >= order.size()
                 && ColonyRepairs.ringCheckDue(level, colony, site.reserve().origin().asLong())
                 && ringDamaged(level, colony, site, order, fence)) {
-            // Self-repair (0.17.0): a post or a corner light of a working quarry or field went missing.
+            // Self-repair (1.0.0): a post or a corner light of a working quarry or field went missing.
             site.setDressed(0);
             store.touch();
         }

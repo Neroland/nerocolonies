@@ -225,7 +225,7 @@ faces and its level. That record is what opens trades, marks meal spots and gath
 other buildings two blocks away and makes upgrades possible. A colony remembers up to 512 of them.
 
 The record is not re-checked for what it opens: breaking part of a finished building does not close
-the trade it opened. Since 0.17.0 the colony does check its buildings against their blueprints and its
+the trade it opened. Since 1.0.0 the colony does check its buildings against their blueprints and its
 Builders and Masons put missing blocks back from storage; a block somebody else placed is left alone
 (see [Repairs](Repairs.md)).
 

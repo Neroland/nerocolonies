@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test;
 class GalleryCourtTest {
 
     @Test
-    @DisplayName("the Engineer's stall (0.21.0) is a nineteenth trade, which opens a fourth row of stalls")
+    @DisplayName("the Engineer's stall (1.0.0) is a nineteenth trade, which opens a fourth row of stalls")
     void nineteenTrades() {
         GalleryLayout.Court eighteen = GalleryCourt.extent(18, null, null);
         GalleryLayout.Court nineteen = GalleryCourt.extent(19, null, null);

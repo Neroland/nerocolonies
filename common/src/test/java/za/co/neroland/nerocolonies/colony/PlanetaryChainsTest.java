@@ -33,7 +33,7 @@ import za.co.neroland.nerocolonies.content.Blueprint;
 import za.co.neroland.nerocolonies.content.ModBuildingRules;
 
 /**
- * The planetary upgrade chains (0.19.0): NeroColonies ships level I of each of the twelve planetary buildings and
+ * The planetary upgrade chains (1.0.0): NeroColonies ships level I of each of the twelve planetary buildings and
  * Nerospace ships levels II and III as mod buildings. Without Nerospace each level I stands alone on its own
  * footprint; with Nerospace checked out next to this repository the whole chain resolves, grows, fits the
  * default plot limit and keeps every NeroColonies block on its plot cell from level II to III.

@@ -417,7 +417,7 @@ public final class NeroColoniesConfig {
             "Whether a Mine Head's quarry and a farm's field are work sites that belong to the building: "
                     + "saved, shared by everyone who works there, kept clear of other buildings and paths, "
                     + "and widened as the building is upgraded. false gives each Miner and Farmer its own "
-                    + "pit or field for the session, as before 0.14.0; saved sites stay reserved.");
+                    + "pit or field for the session, as before 1.0.0; saved sites stay reserved.");
 
     public static final ConfigValue<Boolean> WORK_SITE_DRESSING = SCHEMA.bool(
             "workSiteDressing", true, true,
@@ -444,10 +444,10 @@ public final class NeroColoniesConfig {
             "carryGoodsOnFoot", true, true,
             "Whether Miners, Farmers and Foresters carry what they gather and walk it to the nearest Storage "
                     + "Crate or Colony Depot (when their nine slots are full, at 32 items, or when they run "
-                    + "out of work). false puts every drop straight into colony storage, as before 0.15.0. "
+                    + "out of work). false puts every drop straight into colony storage, as before 1.0.0. "
                     + "With no crate or depot standing, or none reachable, goods go straight to storage.");
 
-    // --- Living colony: the 0.16.0 trades (server-authoritative) --------------------
+    // --- Living colony: the 1.0.0 trades (server-authoritative) --------------------
 
     public static final ConfigValue<Boolean> LAMPLIGHTER_ENABLED = SCHEMA.bool(
             "lamplighterEnabled", true, true,
@@ -476,7 +476,7 @@ public final class NeroColoniesConfig {
             "Building cells the repair survey looks at per colony per colony tick (loaded chunks only). "
                     + "0 stops the survey.");
 
-    // --- Wonders (server-authoritative, since 0.20.0) ----------------------------
+    // --- Wonders (server-authoritative, since 1.0.0) ----------------------------
 
     public static final ConfigValue<Boolean> WONDER_TERRAFORM_PAST_CLAIM = SCHEMA.bool(
             "wonderTerraformPastClaim", true, true,
@@ -489,7 +489,7 @@ public final class NeroColoniesConfig {
             "Blocks a terraforming wonder's overlay spreads outward per colony tick, while the wonder's chunk "
                     + "is loaded. 0 stops it spreading (what has spread stays).");
 
-    // --- Colony power (server-authoritative, since 0.22.0) --------------------------
+    // --- Colony power (server-authoritative, since 1.0.0) --------------------------
 
     public static final ConfigValue<Boolean> COLONY_POWER_SHARING = SCHEMA.bool(
             "colonyPowerSharing", true, true,

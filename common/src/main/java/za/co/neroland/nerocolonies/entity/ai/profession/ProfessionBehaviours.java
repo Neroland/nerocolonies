@@ -42,12 +42,12 @@ import za.co.neroland.nerocolonies.entity.NeranStatus;
  *   <li>{@link StudyWork} — Researcher</li>
  *   <li>{@link StoreWork} — Quartermaster</li>
  *   <li>{@link PenWork} — Beastkeeper (its animal pen; healing guardians is below)</li>
- *   <li>{@link FishWork} — Fisher (since 0.16.0)</li>
- *   <li>{@link RanchWork} — Rancher (since 0.16.0)</li>
- *   <li>{@link WorkshopWork} — Miller and Mason (since 0.16.0)</li>
- *   <li>{@link LampWork} — Lamplighter (since 0.16.0)</li>
- *   <li>{@link PorterWork} — Porter (since 0.16.0)</li>
- *   <li>{@link TendWork} — Engineer (since 0.21.0; moves items only, never changes a block)</li>
+ *   <li>{@link FishWork} — Fisher (since 1.0.0)</li>
+ *   <li>{@link RanchWork} — Rancher (since 1.0.0)</li>
+ *   <li>{@link WorkshopWork} — Miller and Mason (since 1.0.0)</li>
+ *   <li>{@link LampWork} — Lamplighter (since 1.0.0)</li>
+ *   <li>{@link PorterWork} — Porter (since 1.0.0)</li>
+ *   <li>{@link TendWork} — Engineer (since 1.0.0; moves items only, never changes a block)</li>
  *   <li>Guard and Medic below.</li>
  * </ul>
  */

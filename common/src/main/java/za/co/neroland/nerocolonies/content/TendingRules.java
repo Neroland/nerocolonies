@@ -14,7 +14,7 @@ import org.jetbrains.annotations.Nullable;
 import za.co.neroland.nerocolonies.colony.WorkAccounting;
 
 /**
- * The rules of <b>machine tending</b> (since 0.21.0) and its arithmetic. Pure: no registry, no server, no
+ * The rules of <b>machine tending</b> (since 1.0.0) and its arithmetic. Pure: no registry, no server, no
  * loader, so every rule is unit-tested. {@code colony/MachineTending} is the world side.
  *
  * <h2>Which files load</h2>
@@ -30,7 +30,7 @@ import za.co.neroland.nerocolonies.colony.WorkAccounting;
  *   <li>one to {@link #MAX_MACHINES} machine rules, each for a different block in the file's own namespace or
  *       {@code nerolandcore} (never a colony Storage Crate or Colony Depot), and each block placed by every
  *       building the file names;</li>
- *   <li>every rule has at least one input, fuel or output line or is a power source (since 0.22.0, with a
+ *   <li>every rule has at least one input, fuel or output line or is a power source (since 1.0.0, with a
  *       {@code share} of 1 to {@link #MAX_SHARE} energy a colony cycle); every stocked line keeps 1 to
  *       {@link #MAX_KEEP} in the machine and a reserve from 0 to {@link #MAX_RESERVE}; every face is
  *       {@code up}, {@code down} or {@code side}. A budget outside {@code 1..}{@link #MAX_BUDGET} is clamped,
@@ -65,7 +65,7 @@ public final class TendingRules {
     public static final int MAX_RESERVE = 100_000;
     public static final int DEFAULT_BUDGET = 16;
     public static final int MAX_BUDGET = 256;
-    /** The largest power share a rule may name, in energy per colony cycle (since 0.22.0). */
+    /** The largest power share a rule may name, in energy per colony cycle (since 1.0.0). */
     public static final long MAX_SHARE = 10_000_000L;
 
     public static final String UP = "up";
@@ -199,7 +199,7 @@ public final class TendingRules {
         return null;
     }
 
-    /** Whether a power share is in range: 1 to {@value #MAX_SHARE} energy per colony cycle (since 0.22.0). */
+    /** Whether a power share is in range: 1 to {@value #MAX_SHARE} energy per colony cycle (since 1.0.0). */
     public static boolean shareValid(long share) {
         return share >= 1L && share <= MAX_SHARE;
     }
@@ -310,7 +310,7 @@ public final class TendingRules {
 
     /**
      * The buildings a tending file adds the Engineer to, in order, given what the loader accepted. A file whose
-     * rules are all power sources (since 0.22.0) tends no items, so it opens no Engineer.
+     * rules are all power sources (since 1.0.0) tends no items, so it opens no Engineer.
      */
     public static List<Identifier> tendedBuildings(Iterable<TendingDefinition> accepted) {
         List<Identifier> out = new java.util.ArrayList<>();
@@ -332,7 +332,7 @@ public final class TendingRules {
         return false;
     }
 
-    /** Whether any rule of the file is a power source (since 0.22.0). */
+    /** Whether any rule of the file is a power source (since 1.0.0). */
     public static boolean sharesPower(TendingDefinition tending) {
         for (TendingDefinition.Machine machine : tending.machines()) {
             if (machine.powerSource()) {

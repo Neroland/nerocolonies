@@ -463,7 +463,7 @@ public final class ColonyConstruction extends SavedData {
         }
 
         /**
-         * Forgets every record naming an orphaned blueprint (since 0.18.0; see {@link OrphanRules}): its
+         * Forgets every record naming an orphaned blueprint (since 1.0.0; see {@link OrphanRules}): its
          * finished buildings (and their tally), its build under way, its hand-placed plans. Blocks in the world
          * are not touched. Idempotent.
          *

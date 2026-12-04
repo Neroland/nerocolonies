@@ -189,14 +189,14 @@ public final class ColonyGallery {
         ColonyDefinitions.refreshIfReloaded(server);
         Map<Identifier, Blueprint> blueprints = ColonyDefinitions.blueprintsForServer(server);
 
-        // Wonder phases (0.20.0) stand in their own district, every phase side by side, not as chain tops.
+        // Wonder phases (1.0.0) stand in their own district, every phase side by side, not as chain tops.
         List<Blueprint> exhibits = GalleryLayout.exhibits(blueprints, ColonyDefinitions::isWonderPhase);
         List<List<Blueprint>> wonderRows = GalleryLayout.wonderRows(
                 ColonyDefinitions.wondersForServer(server).values(), blueprints);
         Blueprint guardPost = GalleryCourt.smallest(blueprints, ColonyBuildings.ROLE_GUARD);
         Blueprint kennel = GalleryCourt.smallest(blueprints, ColonyBuildings.ROLE_KENNEL);
         GalleryLayout.Court court = GalleryCourt.extent(GalleryCourt.trades(server).size(), guardPost, kennel);
-        // Mod buildings (0.18.0) stand in their own avenues; with none loaded the layout is unchanged.
+        // Mod buildings (1.0.0) stand in their own avenues; with none loaded the layout is unchanged.
         GalleryLayout.Plan plan = GalleryLayout.plan(exhibits, court,
                 blueprint -> ColonyDefinitions.isModBuilding(blueprint.id()), wonderRows);
         int radius = plan.radius();
@@ -394,7 +394,7 @@ public final class ColonyGallery {
                 ? Component.translatable("gallery.nerocolonies.label.mod_building", blueprint.id().getNamespace())
                         .withStyle(ChatFormatting.AQUA)
                 : null;
-        // A wonder phase (0.20.0) says which wonder and which phase it is.
+        // A wonder phase (1.0.0) says which wonder and which phase it is.
         WonderDefinition wonder = ColonyDefinitions.wonderOfPhase(blueprint.id()).orElse(null);
         if (wonder != null) {
             Component phase = Component.translatable("gallery.nerocolonies.label.wonder",
@@ -402,7 +402,7 @@ public final class ColonyGallery {
                     .withStyle(ChatFormatting.GOLD);
             return source == null ? GalleryKit.lines(name, tier, phase) : GalleryKit.lines(name, tier, source, phase);
         }
-        // A tended building (0.21.0) names the machines its Engineers keep fed; a power building (0.22.0) names
+        // A tended building (1.0.0) names the machines its Engineers keep fed; a power building (1.0.0) names
         // the blocks the colony draws energy from and shares.
         za.co.neroland.nerocolonies.content.TendingDefinition file =
                 ColonyDefinitions.tendingFor(blueprint.id()).orElse(null);
@@ -422,13 +422,13 @@ public final class ColonyGallery {
         if (!label.power().isEmpty()) {
             lines.add(powerLine(label.power()));
         }
-        // A crops building (0.23.0) names the resource crops its colony's Farmers learn to grow.
+        // A crops building (1.0.0) names the resource crops its colony's Farmers learn to grow.
         za.co.neroland.nerocolonies.content.CropDefinition crops =
                 ColonyDefinitions.cropsFor(blueprint.id()).orElse(null);
         if (crops != null && !crops.crops().isEmpty()) {
             lines.add(cropsLine(crops));
         }
-        // A selling building (0.24.0) says how much of the export buffer it sells on its own.
+        // A selling building (1.0.0) says how much of the export buffer it sells on its own.
         za.co.neroland.nerocolonies.content.ExportSaleDefinition.Post sale =
                 ColonyDefinitions.exportSaleFor(blueprint.id()).orElse(null);
         if (sale != null) {
@@ -476,7 +476,7 @@ public final class ColonyGallery {
                 .withStyle(ChatFormatting.YELLOW);
     }
 
-    /** The "colony crops" label line (0.23.0): each crop by its seed's name and the smallest field it needs. */
+    /** The "colony crops" label line (1.0.0): each crop by its seed's name and the smallest field it needs. */
     private static Component cropsLine(za.co.neroland.nerocolonies.content.CropDefinition file) {
         MutableComponent crops = Component.empty();
         boolean first = true;
@@ -494,7 +494,7 @@ public final class ColonyGallery {
                 .withStyle(ChatFormatting.GREEN);
     }
 
-    /** The "shares power" label line (0.22.0): each power source and its share per colony cycle. */
+    /** The "shares power" label line (1.0.0): each power source and its share per colony cycle. */
     private static Component powerLine(List<PowerRules.Share> power) {
         MutableComponent sources = Component.empty();
         boolean first = true;

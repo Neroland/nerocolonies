@@ -397,7 +397,7 @@ final class GalleryCourt {
                 GalleryKit.put(site, tally, x0 + 1, 0, z0 + 2, "minecraft:torch");
             }
             case "porter" -> dress(site, tally, x0, z0, "barrel", "hay_block", "barrel");
-            // A stand-in machine row (0.21.0): the real tended machines are another mod's blocks.
+            // A stand-in machine row (1.0.0): the real tended machines are another mod's blocks.
             case "engineer" -> dress(site, tally, x0, z0, "furnace[facing=south]", "hopper", "barrel");
             default -> GalleryKit.put(site, tally, x0 + 4, 0, z0 + 1, "minecraft:crafting_table");
         }
@@ -690,7 +690,7 @@ final class GalleryCourt {
     }
 
     /**
-     * Repairs (0.17.0): a stone-brick wall as built, and beside it the same wall with cells missing, the
+     * Repairs (1.0.0): a stone-brick wall as built, and beside it the same wall with cells missing, the
      * damage a colony's survey queues and its Builders and Masons put back from storage. No Neran works it:
      * the gallery's sandbox colony never surveys or repairs.
      */

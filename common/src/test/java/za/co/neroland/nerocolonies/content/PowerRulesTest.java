@@ -29,7 +29,7 @@ import org.junit.jupiter.api.Test;
 
 import za.co.neroland.nerolandcore.energy.NeroEnergyStorage;
 
-/** Colony power sharing (0.22.0): the power field, its validation, the split, the cap and conservation. */
+/** Colony power sharing (1.0.0): the power field, its validation, the split, the cap and conservation. */
 class PowerRulesTest {
 
     private static final Predicate<String> LOADED = Set.of("examplemod", "nerolandcore")::contains;
@@ -141,7 +141,7 @@ class PowerRulesTest {
     // --- the field and its validation ----------------------------------------------------------
 
     @Test
-    @DisplayName("the power fixture parses; a file without the field keeps the 0.21 shape")
+    @DisplayName("the power fixture parses; a file without the field keeps the shape without power")
     void fixturesParse() throws IOException {
         TendingDefinition shed = tending("power_shed");
         TendingDefinition.Machine cell = shed.machine(id("examplemod", "battery")).orElseThrow();

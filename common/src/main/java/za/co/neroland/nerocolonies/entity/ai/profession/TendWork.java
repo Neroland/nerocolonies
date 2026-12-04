@@ -18,7 +18,7 @@ import za.co.neroland.nerocolonies.entity.ColonistEntity;
 import za.co.neroland.nerocolonies.entity.NeranStatus;
 
 /**
- * The <b>Engineer</b> (since 0.21.0): keeps the colony's tended machines running ({@link MachineTending}).
+ * The <b>Engineer</b> (since 1.0.0): keeps the colony's tended machines running ({@link MachineTending}).
  *
  * <p>One machine at a time, in turn: the Engineer takes exactly the inputs and fuel the machine is short of from
  * colony storage (only what storage holds above each line's reserve, never more than the machine's budget left

@@ -14,7 +14,7 @@ import za.co.neroland.nerocolonies.colony.ColonyStage;
 import za.co.neroland.nerocolonies.colony.Plots;
 
 /**
- * The rules a colony <b>wonder</b> keeps (since 0.20.0), and the arithmetic of its effect. Pure: no registry,
+ * The rules a colony <b>wonder</b> keeps (since 1.0.0), and the arithmetic of its effect. Pure: no registry,
  * no server, no loader, so every rule is unit-tested.
  *
  * <h2>Which wonders load</h2>

@@ -52,7 +52,7 @@ goods leave only when Core reports that the deposit succeeded.
 
 ### Selling without a trip to the beacon
 
-Since 0.24.0 a mod building named in an export sales file (NeroEconomy's Trading Post, for one) sells
+Since 1.0.0 a mod building named in an export sales file (NeroEconomy's Trading Post, for one) sells
 part of the buffer on its own every few colony cycles. It is this same sale, limited to the building's
 `items_per_sale` items, paying the same owner at the same prices. See [Export sales](Export-Sales.md).
 

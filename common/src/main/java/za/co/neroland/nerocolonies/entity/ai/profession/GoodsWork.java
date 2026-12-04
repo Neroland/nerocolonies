@@ -19,7 +19,7 @@ import za.co.neroland.nerocolonies.entity.ColonistEntity;
 import za.co.neroland.nerocolonies.entity.NeranStatus;
 
 /**
- * <b>Goods on foot</b>: what a Miner, Farmer or Forester gathers (and, since 0.16.0, what a Fisher catches, a
+ * <b>Goods on foot</b>: what a Miner, Farmer or Forester gathers (and, since 1.0.0, what a Fisher catches, a
  * Rancher gathers in its pen or a Porter picks up) goes into its nine-slot carry inventory
  * first, and the Neran walks the load to the nearest Storage Crate or Colony Depot of its colony in this
  * dimension, when it cannot take the next drop, when the load reaches {@value CarryRules#LOAD} items, or
@@ -31,7 +31,7 @@ import za.co.neroland.nerocolonies.entity.NeranStatus;
  * this dimension. When the work goal stops (the working day ends, the Neran is pulled off), the load is
  * stored directly too, so goods never wait in a pocket overnight. The Neran's own tool is never deposited.
  * With {@code carryGoodsOnFoot} off, or with no box standing, every drop goes straight to storage exactly
- * as it did before 0.15.0.
+ * as it did before 1.0.0.
  *
  * <p>Storage itself is the colony's one shared store; a box is where the goods are handed in. The colony
  * tick's rolled outputs are untouched: gathering still marks productive work, so a working Neran is never

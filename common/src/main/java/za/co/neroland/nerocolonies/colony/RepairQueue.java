@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * One colony's repair queue (since 0.17.0): damaged cells, as packed block positions, in the order the survey
+ * One colony's repair queue (since 1.0.0): damaged cells, as packed block positions, in the order the survey
  * found them, each with the packed corner of the building it belongs to. Capped; a cell is queued once.
  * Session memory only: nothing here is saved, and the next survey finds the damage again after a restart.
  *

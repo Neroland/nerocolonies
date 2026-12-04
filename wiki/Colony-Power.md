@@ -1,6 +1,6 @@
 # Colony power
 
-Since 0.22.0 a colony can share power. A [mod building](Mod-Buildings.md) that holds generators or
+Since 1.0.0 a colony can share power. A [mod building](Mod-Buildings.md) that holds generators or
 storage cells (a power house) can be marked as a **power source** in its mod's
 [tending file](Machine-Tending.md#the-tending-file). Once every colony cycle the colony draws a little
 energy from each power source and passes it to the energy-using blocks in its other buildings and to its

@@ -73,7 +73,7 @@ Builder laid a block — nobody is nearby, or the colony has no Builder yet — 
 
 A colony queues at most 4096 path cells at a time; a route waits until there is room for all of it.
 
-Since 0.17.0 Builders [repair](Repairs.md) damaged buildings before they lay paths.
+Since 1.0.0 Builders [repair](Repairs.md) damaged buildings before they lay paths.
 
 ### Upkeep
 

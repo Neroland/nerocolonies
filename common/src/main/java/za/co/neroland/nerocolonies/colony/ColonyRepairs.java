@@ -23,7 +23,7 @@ import za.co.neroland.nerocolonies.content.Blueprint;
 import za.co.neroland.nerocolonies.content.ItemTarget;
 
 /**
- * Self-maintenance (since 0.17.0): the colony notices damage to what it built and its Nerans repair it from
+ * Self-maintenance (since 1.0.0): the colony notices damage to what it built and its Nerans repair it from
  * colony storage. The decisions are {@link RepairRules}' (pure); the queue is a {@link RepairQueue}.
  *
  * <h2>Buildings</h2>

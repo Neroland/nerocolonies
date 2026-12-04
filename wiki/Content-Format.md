@@ -34,14 +34,14 @@ immediately. Nothing is migrated and nothing needs to be: what a colony stores i
 and every number is derived from the currently loaded definitions on demand.
 
 Building styles, which give a colony's buildings a different look, have their own page:
-[Colony styles](Colony-Styles.md). So do wonders, great buildings raised in phases (since 0.20.0):
+[Colony styles](Colony-Styles.md). So do wonders, great buildings raised in phases (since 1.0.0):
 [Wonders](Wonders.md#the-wonder-file). So does machine tending, which tells a colony how to keep the
-machines inside a mod building fed (since 0.21.0): [Machine tending](Machine-Tending.md#the-tending-file).
-Since 0.22.0 a tending rule may carry a `power` field that makes its block a power source:
+machines inside a mod building fed (since 1.0.0): [Machine tending](Machine-Tending.md#the-tending-file).
+Since 1.0.0 a tending rule may carry a `power` field that makes its block a power source:
 [Colony power](Colony-Power.md#marking-a-power-source).
-Since 0.23.0 a crops file names a mod's buildings and the crops they teach a colony's Farmers:
+Since 1.0.0 a crops file names a mod's buildings and the crops they teach a colony's Farmers:
 [Colony crops](Colony-Crops.md#the-crops-file).
-Since 0.24.0 an export sales file names a mod's buildings that sell a colony's export buffer on their own:
+Since 1.0.0 an export sales file names a mod's buildings that sell a colony's export buffer on their own:
 [Export sales](Export-Sales.md#the-export-sales-file).
 
 Three more things a pack can change live in vanilla locations rather than here: the block tags that

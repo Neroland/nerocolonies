@@ -13,7 +13,7 @@ import za.co.neroland.nerocolonies.colony.ColonyStage;
 import za.co.neroland.nerocolonies.colony.ColonyType;
 
 /**
- * One colony <b>wonder</b> (since 0.20.0), loaded from {@code data/<ns>/nerocolonies/wonders/<path>.json}: a
+ * One colony <b>wonder</b> (since 1.0.0), loaded from {@code data/<ns>/nerocolonies/wonders/<path>.json}: a
  * great building raised in phases, each phase an ordinary blueprint that replaces the one before it on the same
  * plot.
  *

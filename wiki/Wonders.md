@@ -1,11 +1,11 @@
 # Wonders
 
-Since 0.20.0 a colony can raise a **wonder**: a great building that goes up in phases, one phase after
+Since 1.0.0 a colony can raise a **wonder**: a great building that goes up in phases, one phase after
 another on the same plot, and does something for the whole colony once each phase stands. NeroColonies
 ships the framework and no wonder of its own. Another mod, or a datapack in a loaded mod's namespace,
 adds the wonders. Nerospace 2.9.0 adds the first one, the Terraforming Spire.
 
-> **Status:** written for 0.20.0, not yet built or run in a game client.
+> **Status:** ships in 1.0.0; built and unit-tested, not yet run in a game client.
 
 ## What a wonder is
 

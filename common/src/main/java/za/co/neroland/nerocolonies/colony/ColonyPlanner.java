@@ -107,7 +107,7 @@ public final class ColonyPlanner {
         }
         int built = plan == null ? 0 : plan.builtCountWithUpgrades(blueprint, ColonyDefinitions.blueprints());
         if (!Construction.wonderAllows(colony, stage, blueprint, built + planned)) {
-            return false; // a wonder (0.20.0): its stage and colony types, and one of it per colony
+            return false; // a wonder (1.0.0): its stage and colony types, and one of it per colony
         }
         return built + planned < blueprint.max();
     }

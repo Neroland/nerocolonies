@@ -70,7 +70,7 @@ public final class ForgeClientSetup {
     }
 
     /**
-     * The "Show colony needs" overlay (since 0.12). Forge 1.20.6+ draws it as a GUI overlay layer; the
+     * The "Show colony needs" overlay (since 1.0.0). Forge 1.20.6+ draws it as a GUI overlay layer; the
      * event class is looked up first so a Forge build without it logs once and runs without the
      * overlay rather than failing to load. Older Forge draws it after the GUI.
      */

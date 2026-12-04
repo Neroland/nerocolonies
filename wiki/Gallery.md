@@ -69,14 +69,14 @@ line, `Tended machines: <machines> (Nerans keep them fed)`, and the Engineer amo
 The machines stand in it as placed blocks; the gallery's colony never feeds them.
 
 **Power sources.** A mod building whose tending file marks [power sources](Colony-Power.md) has a
-`Shares power: <block> up to <share>` label line (since 0.22.0). The gallery's colony never shares power.
+`Shares power: <block> up to <share>` label line (since 1.0.0). The gallery's colony never shares power.
 
 **Colony crops.** A mod building named in a [crops file](Colony-Crops.md) has a
-`Colony crops: <seed> from field level <level>` label line (since 0.23.0). The gallery's colony is not
+`Colony crops: <seed> from field level <level>` label line (since 1.0.0). The gallery's colony is not
 stocked with resource seeds, so its Farmers sow only food.
 
 **Selling buildings.** A mod building named in an [export sales file](Export-Sales.md) has a
-`Sells exports: up to <items> items every <cycles> colony cycles` label line (since 0.24.0). The gallery's
+`Sells exports: up to <items> items every <cycles> colony cycles` label line (since 1.0.0). The gallery's
 colony never sells anything.
 
 **The court**, in the middle:

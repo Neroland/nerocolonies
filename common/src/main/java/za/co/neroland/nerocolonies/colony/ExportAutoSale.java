@@ -16,7 +16,7 @@ import za.co.neroland.nerocolonies.content.ExportSaleRules;
 import za.co.neroland.nerocolonies.network.ColonySync;
 
 /**
- * <b>Export sales</b>, the world side (since 0.24.0): a colony with a finished selling building (a mod building an
+ * <b>Export sales</b>, the world side (since 1.0.0): a colony with a finished selling building (a mod building an
  * export sales file names, such as NeroEconomy's Trading Post) sells its export buffer on its own, every
  * {@code exportAutoSaleIntervalCycles} colony cycles, up to its best selling building's {@code items_per_sale}.
  *

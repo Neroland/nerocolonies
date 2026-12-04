@@ -17,18 +17,20 @@
   stay `*Colonist*`, so existing worlds and configs load. Never rename any of them.
 - Mod id: **`nerocolonies`** (matches the registry namespace + every loader manifest). Package root:
   `za.co.neroland.nerocolonies`. Author: **Neroland**.
-- Version: **0.24.0** (`mod_version`). 0.3 was the living-colony rework (stages, professions, 51 blueprints,
+- Version: **1.0.0** (`mod_version`; the last release before it was 0.11.0). 0.3 was the living-colony rework (stages, professions, 51 blueprints,
   roles and defence, the Gratitude Cache, the Colony Planner, link schema 2, the gallery); 0.4 added
   NeroEconomy payouts; 0.5 ships the Colony Chronicle quest chapter, nine record gates, three new
   threshold channels and the two quest-hook rewards; 0.7 adds planetary colony types (`ColonyType`,
   derived once at founding from Nerospace's `colonyProfile()`), the `colony_types` content filter,
   six planetary profiles, the terraform claim policy and link schema 3; 0.8 adds the Storage Crate
   (storage lives in crates and depots), materials drawn as blocks are laid, eating from storage, four
-  beacon module slots and real work for every trade; 0.13 adds Neran-laid paths (`Paths` A* router,
+  beacon module slots and real work for every trade. 1.0.0 ships all of the following steps together; the
+  0.12–0.24 labels below are development step labels, never released versions. 0.12 adds tiered buildings on
+  reserved plots, the chest-like storage screen, colony renaming and the needs overlay; 0.13 adds Neran-laid paths (`Paths` A* router,
   `PathWork`, the `ColonyPaths` side store, a speed bonus on `nerocolonies:paths`); 0.14 adds
   building-owned work sites (`WorkSites` geometry, `WorkSiteWork`, the `ColonyWorkSites` side store:
   shared quarries and fields sized by the building's level, reserved ground, fences and lights from
-  storage; not yet built); 0.15 adds pens and goods on foot (the `pen` site kind with `PenRules`
+  storage); 0.15 adds pens and goods on foot (the `pen` site kind with `PenRules`
   and the Beastkeeper's `PenWork`: herding one animal at a time, never teleporting, breeding to a cap,
   optional culling, a gate that never stays open; `GoodsWork` + `CarryRules`: Miners, Farmers and
   Foresters walk their gathered goods to a box) and the gallery's path, work-site and pen exhibits
@@ -70,7 +72,7 @@
   block, a `Container`; faces through `WorldlyContainer`), the moves and the colony cycle's fallback for
   machines no Engineer tended within `WINDOW_CYCLES`; shortfalls go on the needs list (`Reason.MACHINES`);
   all of its state is session memory.
-  0.22 adds colony power sharing (up to 0.22 verified by the cell builds, `ecjCheck` and the JUnit suite): a tending rule's optional `power` field
+  0.22 adds colony power sharing: a tending rule's optional `power` field
   (`{"share": 1..10000000}`) marks its block as a power source; `content/PowerRules` (pure) holds the guard order,
   the fair split (water-filling, odd units to the first) and the simulate-then-commit rounds over Core's
   `NeroEnergyStorage`; `colony/ColonyPower` is the world side: once a colony cycle it draws from its own power
@@ -79,7 +81,7 @@
   exception), through Core's `EnergyLookup` on a face, with the same guard as tending plus `colonyPowerSharing`
   and `colonyPowerPerCycle`; never in the sandbox, never gating life support; session memory only;
   `/nerocolonies colony info` reports each source.
-  0.23 adds colony crops (verified by the cell builds, `ecjCheck` and the JUnit suite; not run in a game client): `content/CropDefinition` files under
+  0.23 adds colony crops: `content/CropDefinition` files under
   `data/<ns>/nerocolonies/crops/` name a mod's buildings and its crops (`seed` item, `crop` block, both of the
   file's own namespace, `min_field_level` 1..3 default 3, `keep` 1..256); `CropRules` (pure) validates them
   (a plain crop block without a block entity only) and holds the share rule (a field's outer ring, its resource
@@ -87,14 +89,15 @@
   needs rule; `colony/ColonyCrops` resolves a colony's active crops from its finished buildings (session cache);
   the Farmer's existing `FieldWork` sows, harvests (`CropBlock#isMaxAge`) and replants them on the same land
   rules; a shortfall goes on the needs list (`Reason.CROPS`); `/nerocolonies colony info` lists each crop.
-  0.24 adds export sales (written, not yet built): `content/ExportSaleDefinition` files under
+  0.24 adds export sales: `content/ExportSaleDefinition` files under
   `data/<ns>/nerocolonies/export_sales/` name a mod's buildings and each one's `items_per_sale` (1..3456);
   `ExportSaleRules` (pure) validates them and holds the rate (the best finished building's, never summed) and
   the due rule; `colony/ExportAutoSale` sells every `exportAutoSaleIntervalCycles` colony cycles through
   `ExportBuffer.sell(server, colony, maxItems)`, the one sale path the beacon button and `colony sell` use (same
   owner payee, prices, keys and budgets; no price bonus; never in the sandbox; session memory only);
   `/nerocolonies colony info` reports it. NeroEconomy's Trading Post is the first selling building.
-  **Nothing has been run in a game client**, so never write that it was.
+  All of 1.0.0 is verified by the cell builds (the 26.3 cells and NeoForge 1.21.1), `ecjCheck` and the JUnit
+  suite; not run in a game client. **Nothing has been run in a game client**, so never write that it was.
 - Targets **MC 1.20 through 26.3** (`mc_versions`) on **NeoForge (1.20.2+), MinecraftForge/Forge (all but 1.20.5), and
   Fabric** → **54 cells**, the same matrix as Neroland Core (old-version code lives in `//?` blocks and the rename list in
   `stonecutter.gradle.kts`; the source stays in the 26.x state).
@@ -155,7 +158,7 @@
   `ColonyConstruction` (builds, finished structures, plans), `ColonyRoles` (Chiefs and Enemies),
   `ColonyLife` (stage, counters, Gratitude Cache, prioritised need, sandbox flag), `ColonyPaths`
   (routed buildings, queued path cells), `ColonyWorkSites` (work sites) and `ColonyWonders`
-  (wonders, 0.20). Machine tending (0.21), colony power (0.22), colony crops (0.23) and export sales (0.24) add no store: `MachineTending`, `ColonyPower`, `ColonyCrops` and `ExportAutoSale` are session memory. Every dissolve
+  (wonders). Machine tending, colony power, colony crops and export sales add no store: `MachineTending`, `ColonyPower`, `ColonyCrops` and `ExportAutoSale` are session memory. Every dissolve
   path, erasure under the `dissolve` policy included, must forget all of them at once:
   `Construction.forget` drops the build record, the role lists, the life record, the path
   network, the work sites and the wonders (rolling their overlays back), and the goods
@@ -220,7 +223,7 @@
   Blueprint field). It places only its own, `nerolandcore`, `nerocolonies` or air blocks and lists only
   own/core/`nerocolonies` items or own/`nerolandcore`/`neroland` tags (never `c:`), at least one material,
   is never a Starter Works and upgrades only within its namespace; a violator is dropped. A
-  `nerocolonies:` blueprint may upgrade into a mod building (0.19); without that mod it has no upgrade. It is never built from scrap, starts only
+  `nerocolonies:` blueprint may upgrade into a mod building; without that mod it has no upgrade. It is never built from scrap, starts only
   with its whole bill in storage, is never a stage requirement and never blocks the queue. Orphans
   (blueprint gone) are forgotten once per content load by `colony/ColonyOrphans`: records, builds, plans,
   work sites, path routes and repairs go, Nerans only lose a trade, blocks are never touched, and a

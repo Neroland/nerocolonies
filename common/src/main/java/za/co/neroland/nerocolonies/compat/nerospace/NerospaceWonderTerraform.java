@@ -11,7 +11,7 @@ import za.co.neroland.nerospace.api.TerraformRegion;
 import za.co.neroland.nerospace.api.TerraformRequest;
 
 /**
- * A wonder's terraform overlay, through Nerospace's public terraforming API (since NeroColonies 0.20.0, needs
+ * A wonder's terraform overlay, through Nerospace's public terraforming API (since NeroColonies 1.0.0, needs
  * Nerospace 2.9.0): {@code NerospaceTerraforming.applyTrusted} and {@code rollbackTrusted}, the actorless calls
  * for server-side systems that govern their own ground, and {@code region} to read back how far an overlay has
  * spread. NeroColonies decides the radius itself (clamped to its own claim and kept clear of every other claim,

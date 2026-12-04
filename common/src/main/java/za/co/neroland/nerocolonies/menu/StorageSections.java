@@ -8,7 +8,7 @@ import za.co.neroland.nerocolonies.colony.ColonyStorageBlocks;
 /**
  * Splits a colony's one shared stock into the boxes it is kept in, so a Storage Crate opens like a
  * chest: on its own {@value #CRATE_ROWS_SLOTS} slots, with arrows to look into the colony's other
- * crates and depots. Since 0.12.
+ * crates and depots. Since 1.0.0.
  *
  * <p>The goods are still one stock per colony; a section is just the run of slots one box adds, in
  * the order the colony recorded its boxes. Boxes are followed by the room the beacon's capacity

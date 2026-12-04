@@ -27,7 +27,7 @@ import za.co.neroland.nerocolonies.NeroColoniesCommon;
 import za.co.neroland.nerocolonies.data.LenientCodecs;
 
 /**
- * Each colony's wonders (since 0.20.0): which wonder stands where, how many of its phases are complete, and how
+ * Each colony's wonders (since 1.0.0): which wonder stands where, how many of its phases are complete, and how
  * far its terraform overlay has spread. A side store, so the {@link Colony} record does not grow; the building
  * itself is an ordinary structure in {@link ColonyConstruction}, and this store only remembers what the colony
  * made of it.

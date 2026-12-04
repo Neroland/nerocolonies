@@ -7,43 +7,43 @@ Run from the repository root (``tools/gen_blueprints.py`` calls it automatically
 
 Exits non-zero if any blueprint breaks a rule, after printing a summary table.
 
-Another mod that ships colony buildings (mod buildings, NeroColonies 0.18.0+) checks its own folder
+Another mod that ships colony buildings (mod buildings, NeroColonies 1.0.0+) checks its own folder
 against the mod-building rules, with the Python standard library only:
 
     python3 check_blueprints.py --mod <modid> <dir>
 
 where ``<dir>`` is that mod's ``data/<modid>/nerocolonies/blueprints`` folder. The rules are the ones
 the game applies when it loads the files: every palette block is ``<modid>:``, ``nerolandcore:``,
-``nerocolonies:`` (0.19.0+: habitat pods, work stations) or air; every material item is ``<modid>:``,
+``nerocolonies:`` (1.0.0+: habitat pods, work stations) or air; every material item is ``<modid>:``,
 ``nerolandcore:`` or ``nerocolonies:``; every material tag is ``#<modid>:``, ``#nerolandcore:`` or
 ``#neroland:``; at least one material; ``upgrade_to`` stays in ``<modid>``; and never
 ``"stage": "founding"``. Exits non-zero if any file breaks one, after listing all.
 
-In the default mode an ``upgrade_to`` outside ``nerocolonies`` (a level another mod ships, 0.19.0+) is
+In the default mode an ``upgrade_to`` outside ``nerocolonies`` (a level another mod ships, 1.0.0+) is
 not checked here: that mod checks its own folder with ``--mod``.
 
-Wonders (0.20.0+): in either mode, the ``wonders`` folder beside the blueprint folder (``<dir>/../wonders``),
+Wonders (1.0.0+): in either mode, the ``wonders`` folder beside the blueprint folder (``<dir>/../wonders``),
 when there is one, is checked too. A wonder's phases are blueprints of its own namespace, in that folder;
 the first is level 1, each upgrades to the next and the last to nothing, none shrinks, none is a Starter
 Works, no phase belongs to two wonders, ``min_stage`` is not ``founding``, and a ``terraform`` effect has one
 step per phase with a radius of 1 to 256 and an ``oxygen_relief`` of 0 to 1, neither falling.
 
-Machine tending (0.21.0+): in either mode, the ``tending`` folder beside the blueprint folder
+Machine tending (1.0.0+): in either mode, the ``tending`` folder beside the blueprint folder
 (``<dir>/../tending``), when there is one, is checked too. Each file names one to 16 buildings, blueprints of its
 own namespace in that folder and none named by an earlier file, and one to 16 machine rules, each for a different
 block of its own namespace or ``nerolandcore`` (never a Storage Crate or Colony Depot) that every named building
-places, with at least one input, fuel or output line or a ``power`` source (0.22.0+: ``{"share": N}``, N a
+places, with at least one input, fuel or output line or a ``power`` source (1.0.0+: ``{"share": N}``, N a
 whole number from 1 to 10000000 energy a colony cycle), every stocked line a ``keep`` of 1 to 256 and a ``reserve``
 of 0 to 100000, every face ``up``, ``down`` or ``side``, and every item line exactly one of ``item`` or ``tag``.
 A ``budget`` outside 1 to 256 is only noted: the game clamps it.
 
-Colony crops (0.23.0+): in either mode, the ``crops`` folder beside the blueprint folder (``<dir>/../crops``),
+Colony crops (1.0.0+): in either mode, the ``crops`` folder beside the blueprint folder (``<dir>/../crops``),
 when there is one, is checked too. Each file names one to 16 buildings, blueprints of its own namespace in that
 folder and none named by an earlier file, and one to 16 crops, each a ``seed`` item and a ``crop`` block of its own
 namespace, no seed or crop listed twice, a ``min_field_level`` of 1 to 3 (default 3) and a ``keep`` of 1 to 256.
 Whether the seed is an item and the crop a plain crop block without a block entity is checked only by the game.
 
-Export sales (0.24.0+): in either mode, the ``export_sales`` folder beside the blueprint folder
+Export sales (1.0.0+): in either mode, the ``export_sales`` folder beside the blueprint folder
 (``<dir>/../export_sales``), when there is one, is checked too. Each file names one to 16 buildings, each an object
 with a ``building`` (a blueprint of its own namespace in that folder, not named twice and not named by an earlier
 file) and an ``items_per_sale`` whole number from 1 to 3456.

@@ -12,7 +12,7 @@ import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The rules of <b>colony crops</b> (since 0.23.0) and the Farmer's choices about them. Pure: no registry, no
+ * The rules of <b>colony crops</b> (since 1.0.0) and the Farmer's choices about them. Pure: no registry, no
  * server, no loader, so every rule is unit-tested. {@code colony/ColonyCrops} and the Farmer's {@code FieldWork}
  * are the world side.
  *

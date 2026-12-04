@@ -15,7 +15,6 @@ Built and tested on the 26.3 cells and NeoForge 1.21.1; not run in a game client
 
 ### Export sales
 
-
 #### Added
 
 - **Export sales.** An export sales file at `data/<ns>/nerocolonies/export_sales/<id>.json` names one to 16 mod
@@ -41,7 +40,6 @@ Built and tested on the 26.3 cells and NeoForge 1.21.1; not run in a game client
   player-shaped and is forgotten with the colony and when the server stops.
 
 ### Colony crops
-
 
 #### Added
 
@@ -72,7 +70,6 @@ Built and tested on the 26.3 cells and NeoForge 1.21.1; not run in a game client
   holds nothing player-shaped and is forgotten with the colony and when the server stops.
 
 ### Colony power
-
 
 #### Added
 
@@ -110,7 +107,6 @@ Built and tested on the 26.3 cells and NeoForge 1.21.1; not run in a game client
 
 ### Machine tending
 
-
 #### Added
 
 - **Machine tending.** A tending file at `data/<ns>/nerocolonies/tending/<id>.json` names one to 16 buildings
@@ -146,7 +142,6 @@ Built and tested on the 26.3 cells and NeoForge 1.21.1; not run in a game client
 
 ### Wonders
 
-
 #### Added
 
 - **Wonders.** A great building raised in phases. A wonder file at
@@ -179,7 +174,6 @@ Built and tested on the 26.3 cells and NeoForge 1.21.1; not run in a game client
 
 ### Planetary colonies grow up
 
-
 #### Added
 
 - **Planetary upgrade chains.** Each of the twelve planetary buildings (Regolith Dome, Sinter Kiln,
@@ -210,7 +204,6 @@ Built and tested on the 26.3 cells and NeoForge 1.21.1; not run in a game client
 - A colony type whose planet Nerospace does not map (Europa, Titan) stays a generic colony.
 
 ### Other mods can build here too
-
 
 #### Added
 
@@ -246,7 +239,6 @@ Built and tested on the 26.3 cells and NeoForge 1.21.1; not run in a game client
   materials, stage and upgrade.
 
 ### The colony maintains itself
-
 
 #### Added
 
@@ -290,7 +282,6 @@ Built and tested on the 26.3 cells and NeoForge 1.21.1; not run in a game client
 - Pen rings were already kept whole; nothing changes for pens.
 
 ### Six new trades
-
 
 #### Added
 
@@ -343,7 +334,6 @@ Built and tested on the 26.3 cells and NeoForge 1.21.1; not run in a game client
 
 ### Pens and goods on foot
 
-
 #### Added
 
 - Animal pens, a third kind of work site, owned by a Beastkeeper's building. A pen is 7, 9 or 11
@@ -384,7 +374,6 @@ Built and tested on the 26.3 cells and NeoForge 1.21.1; not run in a game client
 
 ### Work sites
 
-
 #### Added
 
 - Work sites. A Mine Head's quarry and a farm's field now belong to the building rather than to one
@@ -421,7 +410,6 @@ Built and tested on the 26.3 cells and NeoForge 1.21.1; not run in a game client
 
 ### Neran-laid paths
 
-
 #### Added
 
 - Neran-laid paths. From Settled, while nothing is under construction, the colony plans a walking
@@ -451,9 +439,7 @@ Built and tested on the 26.3 cells and NeoForge 1.21.1; not run in a game client
 
 - A Builder with no build cell to work on now lays path cells instead of idling.
 
-
 ### Tiered buildings
-
 
 #### Added
 

@@ -78,7 +78,7 @@ public class ColonyDepotBlockEntity extends AbstractMachineBlockEntity
 
     public static final int DATA_USABLE_SLOTS = 0;
     public static final int DATA_BOUND = 1;
-    /** Unlocked slots that hold something (since 0.12; at most {@value #SLOTS}, so it fits a 16-bit slot). */
+    /** Unlocked slots that hold something (since 1.0.0; at most {@value #SLOTS}, so it fits a 16-bit slot). */
     public static final int DATA_USED_SLOTS = 2;
     public static final int DATA_SIZE = 3;
 

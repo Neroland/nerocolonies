@@ -156,7 +156,7 @@ retention sweep drops a record whose colony has gone.
 
 ### 8. The wonder store — `nerocolonies:wonders`
 
-Since 0.20.0, the colony's [wonders](Wonders.md), keyed by colony id. Up to 32 per colony, each with:
+Since 1.0.0, the colony's [wonders](Wonders.md), keyed by colony id. Up to 32 per colony, each with:
 
 | Field | What it is |
 | --- | --- |
@@ -219,12 +219,12 @@ buildings, at most 512), where the repair survey has got to and when each work-s
 checked are also memory only: nothing about a player, never saved, forgotten when the colony is
 dissolved and when the server stops.
 
-Per [tended machine](Machine-Tending.md) (since 0.21.0), when an Engineer last tended it, which colony
+Per [tended machine](Machine-Tending.md) (since 1.0.0), when an Engineer last tended it, which colony
 cycle last served it and how many items moved this cycle are memory only in the same way. So is
-[colony power](Colony-Power.md) (since 0.22.0): where each colony's power sources and consumers are and
-what each source shared last cycle. So is the list of [colony crops](Colony-Crops.md) (since 0.23.0) a
+[colony power](Colony-Power.md) (since 1.0.0): where each colony's power sources and consumers are and
+what each source shared last cycle. So is the list of [colony crops](Colony-Crops.md) (since 1.0.0) a
 colony's buildings bring, and when a colony last made an [automatic export sale](Export-Sales.md) (since
-0.24.0).
+1.0.0).
 
 ### What is *not* stored, anywhere
 

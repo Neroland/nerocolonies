@@ -25,7 +25,7 @@ import za.co.neroland.nerocolonies.entity.ColonistEntity;
  * ({@link Construction#placeByHand}); with nobody on site the colony's construction cycle lays them.
  *
  * <p>With nothing under construction a Builder first repairs damaged blocks of the colony's buildings
- * ({@link RepairWork}, since 0.17.0), then lays the colony's paths, one cell per stroke
+ * ({@link RepairWork}, since 1.0.0), then lays the colony's paths, one cell per stroke
  * ({@link PathWork#layByHand}); the colony cycle lays them only when no Builder did.
  */
 final class SiteWork {

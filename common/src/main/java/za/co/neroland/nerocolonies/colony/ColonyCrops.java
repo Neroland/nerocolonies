@@ -27,7 +27,7 @@ import za.co.neroland.nerocolonies.content.CropRules;
 import za.co.neroland.nerocolonies.content.ItemTarget;
 
 /**
- * <b>Colony crops</b>, the world side (since 0.23.0): which resource crops a colony's finished buildings bring, which
+ * <b>Colony crops</b>, the world side (since 1.0.0): which resource crops a colony's finished buildings bring, which
  * of them a field may grow, what storage holds of their seeds, and the needs line when it holds none. The rules are
  * in {@link CropRules}; the planting and harvesting is the Farmer's ({@code FieldWork}), on the same land rules as
  * every other crop.

@@ -11,7 +11,7 @@ import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The rules for <b>mod buildings</b> (since 0.18.0): colony buildings another mod ships as blueprint JSON in its
+ * The rules for <b>mod buildings</b> (since 1.0.0): colony buildings another mod ships as blueprint JSON in its
  * own jar, at {@code data/<modid>/nerocolonies/blueprints/*.json}. Pure: no registry, no server, no loader, so
  * every rule here is unit-tested and the same rules can check a sibling mod's files from a test.
  *
@@ -25,7 +25,7 @@ import org.jetbrains.annotations.Nullable;
  *
  * <p>A mod building is made of its own mod's blocks, Neroland Core's and NeroColonies' own, so that removing
  * the mod takes its blocks and its blueprint away together and leaves nothing of a third mod's half-placed.
- * NeroColonies' blocks are allowed (0.19.0) because a colony's function comes from them: a building houses
+ * NeroColonies' blocks are allowed (1.0.0) because a colony's function comes from them: a building houses
  * Nerans only through habitat blocks and gives work only through the work stations, and NeroColonies is
  * always present when its blueprints load. For a mod building with namespace {@code <ns>}:
  *
@@ -48,7 +48,7 @@ import org.jetbrains.annotations.Nullable;
  *
  * <h2>Levels another mod ships</h2>
  *
- * <p>A NeroColonies blueprint may name a mod building as its {@code upgrade_to} (0.19.0: the planetary level-I
+ * <p>A NeroColonies blueprint may name a mod building as its {@code upgrade_to} (1.0.0: the planetary level-I
  * buildings upgrade into Nerospace's levels II and III). When that mod is not installed the target simply does
  * not exist and the building has no upgrade; {@link #absentOptionalTarget} tells the content load that this is
  * expected, so it is noted quietly rather than warned about on every reload.

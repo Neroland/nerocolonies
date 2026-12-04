@@ -1,6 +1,6 @@
 # Machine tending
 
-Since 0.21.0 a colony can keep machines running. A [mod building](Mod-Buildings.md) can hold its mod's
+Since 1.0.0 a colony can keep machines running. A [mod building](Mod-Buildings.md) can hold its mod's
 own machines (an ore processor, a generator, anything with an inventory), and a **tending file** tells
 the colony what goes into each machine, what fuel it burns and what comes out. The colony's
 **Engineer** carries the items, and the colony cycle moves them directly when no Engineer is at work.
@@ -19,7 +19,7 @@ colony to run their machines.
   [needs list](Construction.md#the-needs-list) with the reason `machines`.
 
 Tending only moves items. It never opens a machine's screen, never breaks, replaces or turns a
-machine, and never changes its settings. Tending itself does not supply energy; since 0.22.0 a
+machine, and never changes its settings. Tending itself does not supply energy; a
 colony with a power house shares energy with its machines (see [Colony power](Colony-Power.md)).
 
 ## Who does the work
@@ -99,7 +99,7 @@ data/<modid>/nerocolonies/tending/<name>.json
 | `machines[].outputs` | list of [item targets](Content-Format.md#item-targets-and-item-amounts) | `[]` | what is taken out; with none listed, anything that is not an input or fuel |
 | `machines[].output_face` | `up`, `down` or `side` | `down` | the face outputs come out through |
 | `machines[].budget` | integer | `16` | most items moved in and out of one machine in one colony cycle, 1 to 256 (clamped) |
-| `machines[].power` | object | none | since 0.22.0, marks the block as a power source with a `share`; see [Colony power](Colony-Power.md#marking-a-power-source) |
+| `machines[].power` | object | none | marks the block as a power source with a `share`; see [Colony power](Colony-Power.md#marking-a-power-source) |
 
 A **stock line** is an item target (`item` or `tag`) plus:
 

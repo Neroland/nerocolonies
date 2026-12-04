@@ -60,7 +60,7 @@ public final class LifeSupport {
     private static final Map<UUID, Map<Long, Long>> SOURCES = new ConcurrentHashMap<>();
 
     /**
-     * Every generator standing in a colony's claim, running or not (since 0.22.0): colony id -> packed position ->
+     * Every generator standing in a colony's claim, running or not (since 1.0.0): colony id -> packed position ->
      * game time last seen. Colony power sharing ({@link ColonyPower}) reads it to find generators that want
      * energy, including the ones that stopped for want of it. Session state, nothing player-shaped.
      */
@@ -91,7 +91,7 @@ public final class LifeSupport {
     }
 
     /**
-     * Notes that a generator stands in this colony's claim, whether or not it is running (since 0.22.0). Called
+     * Notes that a generator stands in this colony's claim, whether or not it is running (since 1.0.0). Called
      * from the generator's tick on the registration cadence.
      */
     public static void sight(UUID colonyId, ServerLevel level, BlockPos pos) {
@@ -103,7 +103,7 @@ public final class LifeSupport {
 
     /**
      * The generators seen in this colony's claim within the registration lifetime, in position order (since
-     * 0.22.0). Stale sightings are pruned as they are met.
+     * 1.0.0). Stale sightings are pruned as they are met.
      */
     public static List<BlockPos> generatorsSighted(UUID colonyId, long gameTime) {
         Map<Long, Long> positions = SIGHTED.get(colonyId);
@@ -154,7 +154,7 @@ public final class LifeSupport {
         }
     }
 
-    /** Forgets every generator sighting of a colony (it was dissolved or forgotten; since 0.22.0). */
+    /** Forgets every generator sighting of a colony (it was dissolved or forgotten; since 1.0.0). */
     public static void forgetSightings(UUID colonyId) {
         SIGHTED.remove(colonyId);
     }
@@ -231,7 +231,7 @@ public final class LifeSupport {
     }
 
     /**
-     * {@link #requiredOxygenMb(Colony)} lowered by the colony's terraforming wonders (since 0.20.0): each
+     * {@link #requiredOxygenMb(Colony)} lowered by the colony's terraforming wonders (since 1.0.0): each
      * completed phase lifts its {@code oxygen_relief} share, and a finished wonder (relief 1) leaves no demand at
      * all. Only with Nerospace present.
      */

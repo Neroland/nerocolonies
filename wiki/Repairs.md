@@ -1,6 +1,6 @@
 # Repairs
 
-Since 0.17.0 a colony looks after what it has built. It notices when a block of one of its buildings
+Since 1.0.0 a colony looks after what it has built. It notices when a block of one of its buildings
 goes missing (a creeper, a fire, a block knocked out by somebody passing through), and its Builders and
 Masons put it back, one block at a time, from colony storage. Laid paths, path lights and the fences
 round quarries and fields are kept up too.
@@ -86,7 +86,7 @@ A working [quarry or field](Work-Sites.md) whose ring loses a fence post or a co
 lit again by its own Miner or Farmer, as low-priority work between digging or farming. The ring is
 checked at most once a colony cycle, and only when the missing post or light could be set again now
 (the cell is free and the item is in store). A dug-out quarry is never fenced again. Animal pens were
-already kept whole before 0.17.0.
+already kept whole before 1.0.0.
 
 ## Checking on repairs
 

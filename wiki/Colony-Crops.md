@@ -1,6 +1,6 @@
 # Colony crops
 
-Since 0.23.0 another mod can teach a colony's Farmers to grow its crops. A [mod building](Mod-Buildings.md)
+Since 1.0.0 another mod can teach a colony's Farmers to grow its crops. A [mod building](Mod-Buildings.md)
 (a seed nursery, say) is named in that mod's **crops file**; while the colony has one of those buildings
 finished, its Farmers sow the listed seeds from colony storage in the outer ring of their fields, harvest
 them when they are ripe and put the harvest in colony storage, exactly as they do with wheat.

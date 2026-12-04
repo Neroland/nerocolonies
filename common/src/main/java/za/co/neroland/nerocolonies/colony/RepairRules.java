@@ -1,7 +1,7 @@
 package za.co.neroland.nerocolonies.colony;
 
 /**
- * The pure rules of self-maintenance (since 0.17.0): what counts as damage to a block the colony built,
+ * The pure rules of self-maintenance (since 1.0.0): what counts as damage to a block the colony built,
  * how the survey walks the colony's buildings, what a repair is paid with, and what happens to a laid path
  * cell that is no longer a path. No world, no server; unit-tested. {@link ColonyRepairs} is the world side.
  *
@@ -66,7 +66,7 @@ public final class RepairRules {
      * What a cell holds, from what the world side read of it, checked in this order. The block is compared
      * first and alone: a cell holding the expected block is {@link Found#SAME} whatever its state, orientation or
      * block entity, so a machine a colony tends (its {@code lit} or {@code facing} changing as it runs, its
-     * inventory filling and emptying) is never mistaken for damage (since 0.21.0 a pure helper, unit-tested).
+     * inventory filling and emptying) is never mistaken for damage (since 1.0.0 a pure helper, unit-tested).
      *
      * @param sameBlock    the cell holds the expected block (any state)
      * @param air          the cell is air

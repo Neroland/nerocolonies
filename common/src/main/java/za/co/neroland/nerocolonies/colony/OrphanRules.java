@@ -10,7 +10,7 @@ import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Which of a colony's building records to forget once their blueprint is gone (since 0.18.0): pure decisions,
+ * Which of a colony's building records to forget once their blueprint is gone (since 1.0.0): pure decisions,
  * unit-tested. {@link ColonyConstruction.Plan#forgetOrphans} applies them; {@link ColonyOrphans} decides when.
  *
  * <p>A record is an <b>orphan</b> when its blueprint id no longer resolves, the usual cause being a removed mod

@@ -15,7 +15,7 @@ import za.co.neroland.nerocolonies.platform.Services;
 
 /**
  * The "Show colony needs" overlay: a small panel in the top-left corner listing what one colony is
- * short of, kept up to date by the server while the player plays. Since 0.12.
+ * short of, kept up to date by the server while the player plays. Since 1.0.0.
  *
  * <p>The player switches it on or off from the colony beacon's Needs tab ({@link #toggle}). The
  * server answers with a {@link NeedsHudPayload} and keeps sending fresh ones; a payload with

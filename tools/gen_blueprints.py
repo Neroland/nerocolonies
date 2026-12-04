@@ -863,7 +863,7 @@ def kennel():
     return b
 
 
-# ---- 0.16.0 trades -----------------------------------------------------------------------------
+# ---- 1.0.0 trades -----------------------------------------------------------------------------
 
 @bp("fishing_hut", category="farm", stage="settled", priority=47, max=1,
     unlocks=["fisher"], capacity={"jobs": 2})

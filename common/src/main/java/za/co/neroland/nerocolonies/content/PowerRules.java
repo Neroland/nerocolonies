@@ -8,7 +8,7 @@ import net.minecraft.resources.Identifier;
 import za.co.neroland.nerolandcore.energy.NeroEnergyStorage;
 
 /**
- * The rules and arithmetic of <b>colony power sharing</b> (since 0.22.0). Pure: no registry, no server, no loader;
+ * The rules and arithmetic of <b>colony power sharing</b> (since 1.0.0). Pure: no registry, no server, no loader;
  * the endpoints are Neroland Core's plain {@link NeroEnergyStorage} interface, so every rule is unit-tested with
  * fake buffers. {@code colony/ColonyPower} is the world side.
  *

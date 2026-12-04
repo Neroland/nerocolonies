@@ -14,7 +14,7 @@ import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-/** Forgetting buildings whose blueprint is gone (0.18.0): what goes, what stays, and tier chains. */
+/** Forgetting buildings whose blueprint is gone (1.0.0): what goes, what stays, and tier chains. */
 class OrphanRulesTest {
 
     private static Identifier id(String ns, String path) {

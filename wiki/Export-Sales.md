@@ -1,6 +1,6 @@
 # Export sales
 
-Since 0.24.0 another mod can give a colony a building that sells its export buffer on its own, so the owner
+Since 1.0.0 another mod can give a colony a building that sells its export buffer on its own, so the owner
 no longer has to walk to the beacon and press **Sell**. A [mod building](Mod-Buildings.md) (a trading
 post, say) is named in that mod's **export sales file**; while the colony has one of those buildings
 finished, the colony sells part of its export buffer every few colony cycles.

@@ -15,7 +15,7 @@ import za.co.neroland.nerocolonies.content.Blueprint;
 import za.co.neroland.nerocolonies.content.ColonyDefinitions;
 
 /**
- * Forgets the buildings whose blueprint is gone (since 0.18.0), the usual cause being a removed mod that shipped
+ * Forgets the buildings whose blueprint is gone (since 1.0.0), the usual cause being a removed mod that shipped
  * mod buildings: when that mod goes, Minecraft removes its blocks as their chunks load and its blueprints go with
  * its jar, so the colony must stop counting, staffing, routing, reserving and repairing what it can no longer
  * read. What to forget is {@link OrphanRules}' decision; this class decides <b>when</b> and tidies up after.

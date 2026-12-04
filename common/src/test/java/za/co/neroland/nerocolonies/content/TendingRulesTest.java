@@ -30,7 +30,7 @@ import org.junit.jupiter.api.Test;
 
 import za.co.neroland.nerocolonies.colony.WorkAccounting;
 
-/** Machine tending (0.21.0): the file rules, the loader, the Engineer unlock, and the arithmetic. */
+/** Machine tending (1.0.0): the file rules, the loader, the Engineer unlock, and the arithmetic. */
 class TendingRulesTest {
 
     private static final Predicate<String> LOADED = Set.of("examplemod", "nerolandcore")::contains;

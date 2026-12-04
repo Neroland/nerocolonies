@@ -10,7 +10,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.resources.Identifier;
 
 /**
- * One <b>tending</b> file (since 0.21.0), loaded from {@code data/<ns>/nerocolonies/tending/<path>.json}: which
+ * One <b>tending</b> file (since 1.0.0), loaded from {@code data/<ns>/nerocolonies/tending/<path>.json}: which
  * mod buildings have machines a colony keeps running, and how. Engineers walk inputs and fuel from colony storage
  * to each machine and walk what it made back to a box; when no Engineer has tended a machine lately, the colony
  * cycle moves the same items directly.
@@ -31,11 +31,11 @@ import net.minecraft.resources.Identifier;
  * }
  * }</pre>
  *
- * <p>Since 0.22.0 a rule may also mark its block as a <b>power source</b> ({@code "power": {"share": N}}): each
+ * <p>A rule may also mark its block as a <b>power source</b> ({@code "power": {"share": N}}): each
  * colony cycle the colony draws up to {@code N} energy from it, through Neroland Core's shared energy
  * capability, and shares it with the energy-taking blocks of its other buildings and its oxygen generators
  * ({@code colony/ColonyPower}). A rule may be a power source only, with no item lines; such a rule is never
- * tended for items. Files written before 0.22.0 are unchanged.
+ * tended for items. A file without the field is unchanged.
  *
  * <p>A tending file is not a field on {@link Blueprint}, and it adds nothing to the colony record: which cells
  * are machines comes from the building's own blueprint (every cell whose block is the rule's {@code block}).
@@ -89,7 +89,7 @@ public record TendingDefinition(Identifier id, List<Identifier> buildings, List<
     }
 
     /**
-     * A power source (since 0.22.0): energy the colony may draw from the block and share.
+     * A power source (since 1.0.0): energy the colony may draw from the block and share.
      *
      * @param share the most energy drawn from one such block in one colony cycle
      */
@@ -109,7 +109,7 @@ public record TendingDefinition(Identifier id, List<Identifier> buildings, List<
      * @param outputs    what is taken out; empty means anything that is not an input or fuel
      * @param outputFace the face outputs come out through; absent: {@value TendingRules#DEFAULT_OUTPUT_FACE}
      * @param budget     the most items moved in and out of one machine in one colony cycle
-     * @param power      present when the block is a power source the colony shares (since 0.22.0)
+     * @param power      present when the block is a power source the colony shares (since 1.0.0)
      */
     public record Machine(Identifier block, List<Stock> inputs, List<Stock> fuel, List<ItemTarget> outputs,
             Optional<String> outputFace, int budget, Optional<Power> power) {
@@ -134,7 +134,7 @@ public record TendingDefinition(Identifier id, List<Identifier> buildings, List<
             power = power == null ? Optional.empty() : power;
         }
 
-        /** A rule with no power source (the 0.21.0 shape). */
+        /** A rule with no power source (the shape of a file without the field). */
         public Machine(Identifier block, List<Stock> inputs, List<Stock> fuel, List<ItemTarget> outputs,
                 Optional<String> outputFace, int budget) {
             this(block, inputs, fuel, outputs, outputFace, budget, Optional.empty());
@@ -145,7 +145,7 @@ public record TendingDefinition(Identifier id, List<Identifier> buildings, List<
             return !this.inputs.isEmpty() || !this.fuel.isEmpty() || !this.outputs.isEmpty();
         }
 
-        /** Whether the colony may draw energy from this block (since 0.22.0). */
+        /** Whether the colony may draw energy from this block (since 1.0.0). */
         public boolean powerSource() {
             return this.power.isPresent();
         }

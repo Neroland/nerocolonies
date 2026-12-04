@@ -1,6 +1,6 @@
 # Mod buildings
 
-Since 0.18.0 another mod can add buildings to NeroColonies' colonies. It ships them as ordinary
+Since 1.0.0 another mod can add buildings to NeroColonies' colonies. It ships them as ordinary
 [blueprints](Content-Format.md#blueprints) in its own namespace, and a colony builds them like any other
 building, with a few extra rules that keep a colony safe when that mod is later removed.
 
@@ -48,7 +48,7 @@ A blueprint that breaks any rule is **dropped** at load time with the reason in 
 [bad content](Content-Format.md#bad-content-is-never-fatal). The rest of the mod's blueprints still
 load.
 
-NeroColonies' own blocks are allowed since 0.19.0 because a building's function comes from them: a
+NeroColonies' own blocks are allowed because a building's function comes from them: a
 building houses Nerans only through habitat blocks (Habitat Pod, Module or Block) and gives work only
 through the work stations (Farm, Hydroponics, Refinery, Fabricator). They are always there when a mod
 building loads, since NeroColonies is what loads it.
@@ -103,7 +103,7 @@ upgrading.
 ## Levels from another mod
 
 The upgrade rule above is about mod buildings. A NeroColonies building may itself name a mod building
-as its next level: since 0.19.0 the twelve [planetary buildings](Planetary-Colonies.md) are level I of
+as its next level: the twelve [planetary buildings](Planetary-Colonies.md) are level I of
 chains whose levels II and III Nerospace ships. Without that mod the next level simply does not exist:
 the building has no upgrade, its plot covers only its own footprint, and the load notes it quietly
 instead of warning on every reload. With it, the plot is reserved for the largest level that loads, as
@@ -145,20 +145,20 @@ page. `check_blueprints.py --mod` checks the mod's `wonders` folder as well.
 A mod building can hold the mod's own machines, and a tending file tells a colony how to keep them fed:
 what goes in, what fuel they burn and what comes out. The colony's Engineer does the carrying, and the
 colony cycle does it directly when no Engineer is at work. See [Machine tending](Machine-Tending.md).
-`check_blueprints.py --mod` checks the mod's `tending` folder as well. Since 0.22.0 a tending file can
+`check_blueprints.py --mod` checks the mod's `tending` folder as well. A tending file can
 also mark blocks as power sources, so a power house shares energy with the colony's other buildings: see
 [Colony power](Colony-Power.md).
 
 ## Colony crops
 
-A crops file (since 0.23.0) names some of a mod's buildings and the mod's own crops. While a colony has
+A crops file (since 1.0.0) names some of a mod's buildings and the mod's own crops. While a colony has
 one of those buildings finished, its Farmers sow those crops in the outer ring of their fields from the
 seeds in colony storage. See [Colony crops](Colony-Crops.md). `check_blueprints.py --mod` checks the mod's
 `crops` folder as well.
 
 ## Export sales
 
-An export sales file (since 0.24.0) names some of a mod's buildings and how many export items each sells
+An export sales file (since 1.0.0) names some of a mod's buildings and how many export items each sells
 at a time. While a colony has one of those buildings finished, it sells part of its export buffer on its own
 every few colony cycles, through the same sale as the beacon's Sell button. See
 [Export sales](Export-Sales.md). `check_blueprints.py --mod` checks the mod's `export_sales` folder as well.

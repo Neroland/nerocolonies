@@ -20,7 +20,7 @@ import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-/** Mod buildings (0.18.0, 0.19.0): which blueprints are one, and the purity rule they keep. */
+/** Mod buildings (1.0.0): which blueprints are one, and the purity rule they keep. */
 class ModBuildingRulesTest {
 
     /** Mods "loaded" in these tests. */
@@ -84,7 +84,7 @@ class ModBuildingRulesTest {
     }
 
     @Test
-    @DisplayName("NeroColonies' own blocks and items are allowed (0.19.0): pods and work stations give the function")
+    @DisplayName("NeroColonies' own blocks and items are allowed (1.0.0): pods and work stations give the function")
     void colonyBlocksAllowed() {
         Blueprint colony = mod("\"#\": \"examplemod:core\", \"p\": \"nerocolonies:habitat_pod\", "
                 + "\"s\": \"nerocolonies:refinery_station[facing=south]\"",

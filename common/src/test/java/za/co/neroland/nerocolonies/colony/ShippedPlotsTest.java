@@ -100,7 +100,7 @@ class ShippedPlotsTest {
             }
             Blueprint successor = all.get(next.get());
             if (successor == null && !"nerocolonies".equals(next.get().getNamespace())) {
-                continue; // a level another mod ships (0.19.0): PlanetaryChainsTest checks it with the sibling
+                continue; // a level another mod ships (1.0.0): PlanetaryChainsTest checks it with the sibling
             }
             assertNotNull(successor, blueprint.id() + " upgrades to a missing " + next.get());
             assertFalse(Plots.shrinks(blueprint, successor), blueprint.id() + " shrinks into " + successor.id());

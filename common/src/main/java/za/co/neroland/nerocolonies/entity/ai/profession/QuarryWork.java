@@ -154,7 +154,7 @@ final class QuarryWork {
 
     /**
      * The Miner without a work site (the feature off, the gallery sandbox, or a workplace that is not in a
-     * building): its own pit for the session, remembered only in its {@link WorkMemory}, as before 0.14.0.
+     * building): its own pit for the session, remembered only in its {@link WorkMemory}, as before 1.0.0.
      */
     private static boolean workAlone(ServerLevel level, ColonistEntity neran, Colony colony,
             ProfessionDefinition profession, BlockPos anchor) {

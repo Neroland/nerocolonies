@@ -174,7 +174,7 @@ See [Nerans and professions](Nerans-and-Professions.md#goods-on-foot).
 
 | Key | Type | Default | Range | Server-authoritative | Purpose |
 | --- | --- | --- | --- | --- | --- |
-| `carryGoodsOnFoot` | boolean | `true` | — | yes | Whether Miners, Farmers and Foresters carry what they gather to the nearest Storage Crate or Colony Depot on foot. `false` puts every drop straight into colony storage, as before 0.15.0. Fishers, Ranchers and Porters carry the same way. |
+| `carryGoodsOnFoot` | boolean | `true` | — | yes | Whether Miners, Farmers and Foresters carry what they gather to the nearest Storage Crate or Colony Depot on foot. `false` puts every drop straight into colony storage, as before 1.0.0. Fishers, Ranchers and Porters carry the same way. |
 | `porterEnabled` | boolean | `true` | — | yes | Whether Porters pick up loose items in the claim and take over the loads of Miners, Farmers and Foresters carrying 16 items or more. `false` leaves Porters standing at their post. |
 
 ## Self-repair

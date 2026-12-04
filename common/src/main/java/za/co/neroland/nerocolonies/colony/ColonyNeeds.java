@@ -38,7 +38,7 @@ import za.co.neroland.nerocolonies.entity.ColonistEntity;
  *   <li><b>Food</b> — the shortfall against a few cycles of what the colony eats.</li>
  *   <li><b>Tools</b> — tradespeople without their trade's tool.</li>
  *   <li><b>Repairs</b>, <b>wonders</b> and <b>machines</b> — what the repair queue, the next wonder phase and
- *       the tended machines (since 0.21.0) are short of.</li>
+ *       the tended machines (since 1.0.0) are short of.</li>
  * </ol>
  *
  * <p>Each need shows two times. <em>Alone</em> is how long the colony's own gatherers will take at
@@ -56,20 +56,20 @@ public final class ColonyNeeds {
     /** Why the colony needs something. Lower-case name is the payload value. */
     public enum Reason {
         STORAGE, STARTER, CONSTRUCTION, FOOD, TOOLS,
-        /** Materials for repairing the colony's buildings (since 0.17.0). Never a morale penalty. */
+        /** Materials for repairing the colony's buildings (since 1.0.0). Never a morale penalty. */
         REPAIR,
         /**
-         * The bill of the next wonder phase, which starts only once all of it is in storage (since 0.20.0).
+         * The bill of the next wonder phase, which starts only once all of it is in storage (since 1.0.0).
          * Never a morale penalty, and last: a wonder never comes before what the colony needs to live.
          */
         WONDER,
         /**
-         * An input or fuel a tended machine wants while colony storage is at that line's reserve (since 0.21.0).
+         * An input or fuel a tended machine wants while colony storage is at that line's reserve (since 1.0.0).
          * Never a morale penalty, and last: a machine is fed only from what the colony can spare.
          */
         MACHINES,
         /**
-         * Seed for the colony's resource crops, when storage holds none and none is growing (since 0.23.0). Never
+         * Seed for the colony's resource crops, when storage holds none and none is growing (since 1.0.0). Never
          * a morale penalty, and last: a resource crop never comes before food or a machine.
          */
         CROPS;
@@ -182,7 +182,7 @@ public final class ColonyNeeds {
             }
         });
 
-        // 4. Repairs (since 0.17.0): what the repair queue is short of. No morale effect.
+        // 4. Repairs (since 1.0.0): what the repair queue is short of. No morale effect.
         for (ColonyRepairs.Shortfall shortfall : ColonyRepairs.shortfalls(colony.colonyId())) {
             ItemTarget target = shortfall.target();
             int have = ColonyStorage.count(server, colony.colonyId(), target);
@@ -191,7 +191,7 @@ public final class ColonyNeeds {
             }
         }
 
-        // 5. The next wonder phase's bill (since 0.20.0), while it waits for all of it. No morale effect.
+        // 5. The next wonder phase's bill (since 1.0.0), while it waits for all of it. No morale effect.
         Blueprint wonderPhase = Construction.awaitingWonderPhase(server, colony, stage);
         if (wonderPhase != null) {
             for (ItemTarget material : wonderPhase.materials()) {
@@ -202,13 +202,13 @@ public final class ColonyNeeds {
             }
         }
 
-        // 6. Tended machines (since 0.21.0): what storage cannot spare above its reserve. No morale effect.
+        // 6. Tended machines (since 1.0.0): what storage cannot spare above its reserve. No morale effect.
         for (MachineTending.Shortfall shortfall : MachineTending.shortfalls(level, colony)) {
             needs.add(need(shortfall.target(), shortfall.needed(), shortfall.have(), Reason.MACHINES, rates, priority,
                     priorityTag));
         }
 
-        // 7. Resource crops (since 0.23.0): seed when storage holds none and none is growing. No morale effect.
+        // 7. Resource crops (since 1.0.0): seed when storage holds none and none is growing. No morale effect.
         for (ColonyCrops.Shortfall shortfall : ColonyCrops.shortfalls(level, colony)) {
             needs.add(need(shortfall.target(), shortfall.needed(), shortfall.have(), Reason.CROPS, rates, priority,
                     priorityTag));

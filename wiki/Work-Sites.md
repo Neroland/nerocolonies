@@ -63,7 +63,7 @@ A site is not counted as a built-up area: walking and land rules treat its groun
   the biggest size its reserve allows is marked **exhausted** and is left alone.
 - **Fields.** Every Farmer at the building tends the same field: harvesting, sowing and tilling it, with
   one water source in the middle. On a level 2 or level 3 field the outer rows may lie beyond that
-  water's reach; they still grow, only more slowly. Since 0.23.0 a field's outer ring can grow
+  water's reach; they still grow, only more slowly. Since 1.0.0 a field's outer ring can grow
   another mod's crops when the colony has a building that teaches them: see
   [Colony crops](Colony-Crops.md).
 - **Animal pens.** See [Animal pens](#animal-pens) below.
@@ -93,7 +93,7 @@ quarry or field grows, its old fence and lights go back to storage and the wider
 place. When a pen grows, the wider ring, gate included, is laid in full **first**, and only then does the
 old ring go back to storage, so the animals inside never have a gap to leave by. A pen that loses a post
 is walked round again until it is whole. A working quarry or field that loses a post or a corner light is
-fenced and lit again too, checked at most once a colony cycle (since 0.17.0, see
+fenced and lit again too, checked at most once a colony cycle (since 1.0.0, see
 [Repairs](Repairs.md#work-site-rings)); a dug-out quarry is not. Fencing never counts as productive work.
 
 ## Animal pens

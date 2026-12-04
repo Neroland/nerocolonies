@@ -26,7 +26,7 @@ import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-/** Export sales (0.24.0): the file rules, the loader, how much a sale takes and when one is due. */
+/** Export sales (1.0.0): the file rules, the loader, how much a sale takes and when one is due. */
 class ExportSaleRulesTest {
 
     private static final Predicate<String> LOADED = Set.of("examplemod", "nerolandcore")::contains;

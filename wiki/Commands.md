@@ -107,11 +107,11 @@ One colony in full:
 - how many **Allies**, **Chiefs** and **Enemies** it has;
 - one line per standing [wonder](Wonders.md): its phase and how far its terraform overlay reaches;
 - one line per [power source](Colony-Power.md) the colony reached last cycle: its block, how much energy it
-  shared and how many blocks that reached, or that it is empty (since 0.22.0). No positions.
+  shared and how many blocks that reached, or that it is empty (since 1.0.0). No positions.
 - one line per [colony crop](Colony-Crops.md) its buildings bring: the seed, how many are in colony storage
-  and the smallest field level it is sown in (since 0.23.0).
+  and the smallest field level it is sown in (since 1.0.0).
 - while it has a finished [selling building](Export-Sales.md): how many export items an automatic sale
-  takes and every how many colony cycles, or that automatic selling is off on this server (since 0.24.0).
+  takes and every how many colony cycles, or that automatic selling is off on this server (since 1.0.0).
 
 The member, access and role lines are **counts**, not rosters, and that is true for operators as well — see
 [Privacy](#privacy) below.

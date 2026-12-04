@@ -71,7 +71,7 @@ public interface NerospaceCompat {
     }
 
     /**
-     * Sets a wonder's terraform overlay (since 0.20.0): one region, named {@code regionId}, a horizontal disc of
+     * Sets a wonder's terraform overlay (since 1.0.0): one region, named {@code regionId}, a horizontal disc of
      * {@code radius} blocks around {@code centre} reporting terraform {@code stage}. Applying the same id again
      * replaces the region. Writes no block and loads no chunk: nothing happens while the centre's chunk is not
      * loaded.
@@ -88,7 +88,7 @@ public interface NerospaceCompat {
         return -1;
     }
 
-    /** Removes a wonder's overlay region (since 0.20.0). Returns whether one was removed. */
+    /** Removes a wonder's overlay region (since 1.0.0). Returns whether one was removed. */
     default boolean terraformRollback(ServerLevel level, Identifier regionId) {
         return false;
     }

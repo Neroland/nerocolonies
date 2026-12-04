@@ -561,7 +561,7 @@ public final class NeroColoniesCommands {
         source.sendSuccess(() -> Component.literal(
                 "  §7life support§r " + LifeSupport.stateOf(colony)
                         + " §7generators§r " + LifeSupport.generatorCount(id)), false);
-        // Colony power (0.22.0): one line per power source, by block name; never a position.
+        // Colony power (1.0.0): one line per power source, by block name; never a position.
         for (za.co.neroland.nerocolonies.colony.ColonyPower.Report power
                 : za.co.neroland.nerocolonies.colony.ColonyPower.lastCycle(id)) {
             Component block = Component.translatable("block." + power.block().getNamespace() + "."
@@ -570,7 +570,7 @@ public final class NeroColoniesCommands {
                     ? "command.nerocolonies.info.power_empty" : "command.nerocolonies.info.power",
                     block, power.shared(), power.consumers()), false);
         }
-        // Colony crops (0.23.0): one line per resource crop its buildings bring, with the seeds in storage.
+        // Colony crops (1.0.0): one line per resource crop its buildings bring, with the seeds in storage.
         ServerLevel cropLevel = server.getLevel(colony.dimension());
         if (cropLevel != null) {
             for (za.co.neroland.nerocolonies.colony.ColonyCrops.Active crop
@@ -592,7 +592,7 @@ public final class NeroColoniesCommands {
                         + ExportBuffer.usableSlots()
                         + " §7worth§r " + ExportBuffer.previewValue(server, colony)
                         + " §7outposts§r " + colony.outpostIds().size()), false);
-        // Export sales (0.24.0): one line while a finished selling building sells the buffer on its own.
+        // Export sales (1.0.0): one line while a finished selling building sells the buffer on its own.
         if (cropLevel != null) {
             int perSale = za.co.neroland.nerocolonies.colony.ExportAutoSale.itemsPerSale(cropLevel, colony);
             if (perSale > 0) {
@@ -621,7 +621,7 @@ public final class NeroColoniesCommands {
         source.sendSuccess(() -> Component.literal(
                 "  §7allies§r " + roles[0] + " §7chiefs§r " + roles[1] + " §7enemies§r " + roles[2]),
                 false);
-        // Wonders (0.20.0): the phase standing and how far its terraform overlay has spread.
+        // Wonders (1.0.0): the phase standing and how far its terraform overlay has spread.
         for (za.co.neroland.nerocolonies.colony.Wonders.Standing wonder
                 : za.co.neroland.nerocolonies.colony.Wonders.standing(
                         za.co.neroland.nerocolonies.colony.ColonyConstruction.get(server).peek(id),

@@ -29,7 +29,7 @@ import za.co.neroland.nerocolonies.entity.ColonistEntity;
  * </ul>
  *
  * <p>Each batch counts as productive work. With nothing to make a Mason repairs damaged blocks of the
- * colony's buildings ({@link RepairWork}, since 0.17.0); otherwise the Neran stands at its post and the
+ * colony's buildings ({@link RepairWork}, since 1.0.0); otherwise the Neran stands at its post and the
  * trade's modest rolled output applies.
  */
 final class WorkshopWork {
