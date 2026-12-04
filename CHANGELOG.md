@@ -9,8 +9,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [1.0.0] - 2026-12-04
 
-The first full release. It ships, as one version, everything built since 0.11.0: fourteen steps that were
+The first full release. It ships, as one version, everything built since 0.11.0: fifteen steps that were
 developed one after another and never released on their own. Each has its own section below, newest first.
+
+### Doors that open for Nerans
+
+#### Added
+
+- **Doors from other mods.** A new block tag, `nerocolonies:neran_doors` (shipped empty), lists doors that open for
+  Nerans by themselves. Nerans plan their paths through a closed door in the tag and walk up to it; the door's own
+  mod opens it. NeroSecurity (0.11.0 and later) adds its Security and Blast Doors. Wooden doors work as before.
+- NeroColonies adds its Nerans (`nerocolonies:colonist`) to NeroSecurity's `nerosecurity:door_residents` entity
+  type tag, so NeroSecurity's doors open for them inside the colony's claim (inert without NeroSecurity). The
+  Gatehouse NeroSecurity ships for colonies uses one as its entrance.
+- `entity/ai/nav/NeranNodeEvaluator` (the Nerans' walk evaluator, used by `NeranNavigation`); `ShippedDoorTagsTest`.
+
+#### Privacy
+
+- Nothing new is stored or sent. The tags are data; a door that opens for a Neran learns only that a Neran stands
+  near it.
 
 ### Building morale
 

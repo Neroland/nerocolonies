@@ -102,6 +102,12 @@ The colony's people are **Nerans**. Each one belongs to one colony, has a home a
 has buildings that open trades — a trade, a workplace and a tool. They keep a daily round of work, a
 midday meal, an evening together and a night at home, open and close doors, and may carry a name.
 
+Nerans open wooden doors themselves. They also walk through doors from other mods that open for them on their own:
+a mod lists such a door in the block tag `nerocolonies:neran_doors` (shipped empty; NeroSecurity adds its Security
+and Blast Doors), and Nerans then plan their paths through it and wait at it until it opens. NeroColonies also adds
+its Nerans to NeroSecurity's `nerosecurity:door_residents` entity type tag, so a NeroSecurity door opens for them
+inside the colony's claim. Other mods can add their doors to the tag, and a data pack can add or remove entries.
+
 A Neran carries **nothing player-shaped at all**. It does not know who owns its colony.
 
 Most Nerans never fight. **Guards** do: they attack hostile mobs, and players the colony has marked

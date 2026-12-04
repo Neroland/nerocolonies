@@ -245,7 +245,7 @@
 - Static analysis: `./gradlew :fabric:26.2:ecjCheck` (the VS Code Problems panel, via `tools/ecj.prefs`).
   The task only FAILS on errors.
 - Tests: `./gradlew :neoforge:26.2:test` runs the pure-JVM JUnit suite in `common/src/test/java`
-  (452 tests in 68 classes; also part of every `:neoforge:<mc>:build`). `common` is source-only, so
+  (453 tests in 69 classes; also part of every `:neoforge:<mc>:build`). `common` is source-only, so
   the NeoForge nodes own test execution. Model tests only: no server or client is started. Put the
   pure half of new logic where a test can reach it.
 - A Cowork agent sandbox cannot decompile Minecraft — run builds natively (or via the local gradle MCP)
@@ -313,7 +313,8 @@ za.co.neroland.nerocolonies
 ├── registry/ block/ item/ menu/  registration, blocks and block entities, menus (via MenuOpener)
 ├── entity/                       ColonistEntity (the Neran), NeranStatus
 │   └── ai/                       DayCycle, WalkToGoal + the walk goals, WorkGoal, GuardTargetGoal,
-│                                 nav/ (NeranNavigation, TargetResolver, StuckDetector),
+│                                 nav/ (NeranNavigation, TargetResolver, StuckDetector,
+│                                 NeranNodeEvaluator: plans through nerocolonies:neran_doors),
 │                                 profession/ProfessionBehaviours (the nineteen behaviours),
 │                                 profession/SiteDressing (work-site fences, gates and lights),
 │                                 profession/PenWork (the Beastkeeper's pen), profession/GoodsWork
