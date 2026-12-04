@@ -221,7 +221,7 @@ public final class WonderRules {
      * around {@code (cx, cz)}; negative when the point is outside that claim.
      */
     public static long ownLimit(int cx, int cz, int claim, int x, int z) {
-        return (long) claim - Math.max(Math.abs((long) x - cx), Math.abs((long) z - cz));
+        return claim - Math.max(Math.abs((long) x - cx), Math.abs((long) z - cz));
     }
 
     /**
@@ -236,7 +236,7 @@ public final class WonderRules {
             return -1L;
         }
         // the largest r with r * r < d2
-        long r = (long) Math.floor(Math.sqrt((double) d2));
+        long r = (long) Math.floor(Math.sqrt(d2));
         while (r * r >= d2) {
             r--;
         }
@@ -273,7 +273,7 @@ public final class WonderRules {
         for (Claim other : others) {
             limit = Math.min(limit, clearOf(other.x(), other.z(), other.radius(), x, z));
         }
-        return (int) Math.clamp(limit, 0L, (long) MAX_RADIUS);
+        return (int) Math.clamp(limit, 0L, MAX_RADIUS);
     }
 
     /**

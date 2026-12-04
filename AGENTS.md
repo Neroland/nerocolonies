@@ -52,15 +52,15 @@
   `planetary/*` blueprints level I of chains whose levels II and III Nerospace 2.8.0 ships as mod
   buildings (`upgrade_to` into `nerospace:`; a missing level in an absent or blueprint-less namespace is
   noted quietly through `ModBuildingRules.absentOptionalTarget`) and lets mod buildings use
-  `nerocolonies:` blocks and items. Up to 0.19 verified by the cell builds, `ecjCheck` and the JUnit suite.
-  0.20 adds wonders (**written, not yet built**): `content/WonderDefinition` files under
+  `nerocolonies:` blocks and items.
+  0.20 adds wonders: `content/WonderDefinition` files under
   `data/<ns>/nerocolonies/wonders/` name a phase chain (an ordinary `upgrade_to` chain, phase 1 at level 1),
   `min_stage`, `colony_types` and an `effect`; `WonderRules` (pure) validates them and computes the
   overlay reach; phases are supply-only, one of each wonder per colony (`Construction.wonderAllows`), and
   wait on the needs list (`Reason.WONDER`); `colony/Wonders` + the `ColonyWonders` side store fire
   `nerocolonies:wonder_phase` and, with Nerospace 2.9.0, spread a `terraform` overlay ring by ring
   (`NerospaceTerraforming.applyTrusted`, inside the claim unless `wonderTerraformPastClaim`, never into
-  another claim, never loading a chunk) and relieve oxygen demand in `LifeSupport`.
+  another claim, never loading a chunk) and relieve oxygen demand in `LifeSupport`. Up to 0.20 verified by the cell builds, `ecjCheck` and the JUnit suite.
   **Nothing has been run in a game client**, so never write that it was.
 - Targets **MC 1.20 through 26.3** (`mc_versions`) on **NeoForge (1.20.2+), MinecraftForge/Forge (all but 1.20.5), and
   Fabric** → **54 cells**, the same matrix as Neroland Core (old-version code lives in `//?` blocks and the rename list in
@@ -203,7 +203,7 @@
 - Static analysis: `./gradlew :fabric:26.2:ecjCheck` (the VS Code Problems panel, via `tools/ecj.prefs`).
   The task only FAILS on errors.
 - Tests: `./gradlew :neoforge:26.2:test` runs the pure-JVM JUnit suite in `common/src/test/java`
-  (375 tests in 60 classes; also part of every `:neoforge:<mc>:build`). `common` is source-only, so
+  (390 tests in 62 classes; also part of every `:neoforge:<mc>:build`). `common` is source-only, so
   the NeoForge nodes own test execution. Model tests only: no server or client is started. Put the
   pure half of new logic where a test can reach it.
 - A Cowork agent sandbox cannot decompile Minecraft — run builds natively (or via the local gradle MCP)
