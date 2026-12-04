@@ -29,11 +29,44 @@ class PenRulesTest {
     void handled() {
         assertTrue(COW.handled());
         assertFalse(new PenRules.Animal(false, false, false, false, false, false).handled(), "not a penned kind");
-        assertFalse(new PenRules.Animal(true, true, false, false, false, false).handled(), "tamable");
+        assertFalse(new PenRules.Animal(true, true, false, false, false, false).handled(), "somebody's pet");
         assertFalse(new PenRules.Animal(true, false, true, false, false, false).handled(), "a guardian");
         assertFalse(new PenRules.Animal(true, false, false, true, false, false).handled(), "on a lead");
         assertFalse(new PenRules.Animal(true, false, false, false, true, false).handled(), "named");
         assertFalse(new PenRules.Animal(true, false, false, false, false, true).handled(), "ridden");
+    }
+
+    @Test
+    @DisplayName("an untamed, ownerless tamable animal is nobody's pet; a tame or owned one always is")
+    void claimedPet() {
+        assertFalse(PenRules.claimedPet(false, false, false), "cannot be tamed");
+        assertFalse(PenRules.claimedPet(false, true, true), "not tamable: never a pet");
+        assertFalse(PenRules.claimedPet(true, false, false), "untamed and ownerless");
+        assertTrue(PenRules.claimedPet(true, true, false), "tame");
+        assertTrue(PenRules.claimedPet(true, false, true), "owned");
+        assertTrue(PenRules.claimedPet(true, true, true), "tame and owned");
+        PenRules.Animal untamed = new PenRules.Animal(true, PenRules.claimedPet(true, false, false), false, false,
+                false, false);
+        assertTrue(untamed.handled(), "an untamed tamable animal of a penned kind is penned like any other");
+        assertTrue(PenRules.mayHerd(untamed, true, false, true, 0, 6));
+        assertTrue(PenRules.mayCull(untamed, false));
+        assertTrue(PenRules.mayTend(untamed, false));
+        PenRules.Animal pet = new PenRules.Animal(true, PenRules.claimedPet(true, true, false), false, false, false,
+                false);
+        assertFalse(PenRules.mayHerd(pet, true, false, true, 0, 6), "a tame animal is never herded");
+        assertFalse(PenRules.mayCull(pet, false), "a tame animal is never culled");
+        assertFalse(PenRules.mayTend(pet, false), "a tame animal is never tended");
+    }
+
+    @Test
+    @DisplayName("pen-less breeding takes any animal but a pet, and a tamable one only of a penned kind")
+    void breedLoose() {
+        assertTrue(PenRules.mayBreedLoose(false, false, false), "a cow outside the tag breeds as before");
+        assertTrue(PenRules.mayBreedLoose(false, false, true));
+        assertTrue(PenRules.mayBreedLoose(true, false, true), "untamed tamable of a penned kind");
+        assertFalse(PenRules.mayBreedLoose(true, false, false), "untamed tamable of another kind");
+        assertFalse(PenRules.mayBreedLoose(true, true, true), "somebody's pet");
+        assertFalse(PenRules.mayBreedLoose(true, true, false));
     }
 
     @Test

@@ -22,14 +22,16 @@ import za.co.neroland.nerocolonies.colony.Colony;
 import za.co.neroland.nerocolonies.colony.ColonyDefence;
 import za.co.neroland.nerocolonies.colony.ColonyStorage;
 import za.co.neroland.nerocolonies.colony.ColonyStores;
+import za.co.neroland.nerocolonies.colony.PenRules;
 import za.co.neroland.nerocolonies.content.ItemTarget;
 import za.co.neroland.nerocolonies.entity.ColonistEntity;
 
 /**
  * Breeding the colony's livestock: the Beastkeeper's main work, and something a Farmer does between
  * rounds of the field. Two grown animals of a kind inside the claim are fed one item each of their
- * breeding food from colony storage and fall in love, the way a player breeds them; vanilla does the
- * rest. Tamed animals and the colony's guardians are left alone, and a kind is not bred past
+ * breeding food from colony storage and fall in love with no player cause ({@code setInLove(null)}); vanilla
+ * does the rest. Somebody's pets (tame or owned), the colony's guardians and untamed tamable animals of a kind
+ * not in {@code nerocolonies:penned} are left alone ({@link PenRules#mayBreedLoose}), and a kind is not bred past
  * {@value #HERD_CAP} head within reach, so the pens do not fill the claim.
  */
 final class BreedWork {
@@ -75,7 +77,8 @@ final class BreedWork {
         AABB box = new AABB(anchor).inflate(RANGE);
         Map<EntityType<?>, List<Animal>> herds = new HashMap<>();
         for (Animal animal : level.getEntitiesOfClass(Animal.class, box, a -> a.isAlive()
-                && !(a instanceof TamableAnimal) && !ColonyDefence.isGuardian(a)
+                && PenRules.mayBreedLoose(a instanceof TamableAnimal, PenWork.claimedPet(a), PenWork.pennedKind(a))
+                && !ColonyDefence.isGuardian(a)
                 && colony.contains(a.blockPosition()))) {
             herds.computeIfAbsent(animal.getType(), key -> new ArrayList<>()).add(animal);
         }

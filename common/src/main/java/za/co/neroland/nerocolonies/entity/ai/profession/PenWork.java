@@ -60,7 +60,11 @@ import za.co.neroland.nerocolonies.entity.NeranStatus;
  * </ol>
  *
  * <p>Only animals the colony may handle are touched ({@link PenRules.Animal#handled()}): a penned kind,
- * not tamed, not a guardian, not on a lead, not named and not ridden. A Farmer breeds in the colony's
+ * nobody's pet (an untamed, ownerless tamable animal is fine; a tame or owned one never is), not a guardian,
+ * not on a lead, not named and not ridden. The pen never tames an animal or sets an owner: breeding puts a
+ * pair in love with no player cause ({@code setInLove(null)}). A handled animal standing inside a whole pen
+ * is marked persistent (vanilla {@code Mob#setPersistenceRequired}) so it does not despawn out of the pen;
+ * that is a flag on the animal and nothing else. A Farmer breeds in the colony's
  * nearest pen too, when there is one; without a pen both trades breed as before (see {@link BreedWork}).
  * Every piece of work here counts as productive work. Shearing and milking are the Rancher's.
  *
@@ -176,6 +180,7 @@ public final class PenWork {
             return false;
         }
         if (insidePen(site, animal.blockPosition())) {
+            animal.setPersistenceRequired(); // penned now: never despawned out of the pen
             release(level, neran, colony); // in: the gate shuts behind it
             memory.markProductive(now);
             return true;
@@ -274,6 +279,9 @@ public final class PenWork {
         Map<EntityType<?>, List<Animal>> out = new HashMap<>();
         for (Animal animal : level.getEntitiesOfClass(Animal.class, activeBox(site),
                 a -> a.isAlive() && insidePen(site, a.blockPosition()) && handled(a))) {
+            if (!animal.isPersistenceRequired()) {
+                animal.setPersistenceRequired(); // kept in the pen: never despawned out of it
+            }
             out.computeIfAbsent(animal.getType(), key -> new ArrayList<>()).add(animal);
         }
         return out;
@@ -419,8 +427,26 @@ public final class PenWork {
 
     /** The facts about an animal that decide whether the colony may handle it. */
     static PenRules.Animal facts(Animal animal) {
-        return new PenRules.Animal(BuiltInRegistries.ENTITY_TYPE.wrapAsHolder(animal.getType()).is(PENNED), animal instanceof TamableAnimal,
+        return new PenRules.Animal(pennedKind(animal), claimedPet(animal),
                 ColonyDefence.isGuardian(animal), animal.isLeashed(), animal.hasCustomName(), animal.isVehicle());
+    }
+
+    /** Whether the animal's kind is in {@code nerocolonies:penned}. */
+    static boolean pennedKind(Animal animal) {
+        return BuiltInRegistries.ENTITY_TYPE.wrapAsHolder(animal.getType()).is(PENNED);
+    }
+
+    /** Whether the animal is somebody's pet: a tamable animal that is tame or has an owner ({@link PenRules#claimedPet}). */
+    static boolean claimedPet(Animal animal) {
+        if (!(animal instanceof TamableAnimal tamable)) {
+            return false;
+        }
+        //? if >=1.21.5 {
+        boolean owned = tamable.getOwnerReference() != null;
+        //?} else {
+        /*boolean owned = tamable.getOwnerUUID() != null;
+        *///?}
+        return PenRules.claimedPet(true, tamable.isTame(), owned);
     }
 
     private static boolean handled(Animal animal) {

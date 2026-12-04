@@ -117,9 +117,15 @@ whole, a Beastkeeper with no guardian to heal does one of these per visit, in th
    ends, and whenever it gives up (after a minute, or when the animal is gone). A Beastkeeper that dies,
    leaves or stops work shuts the gate too.
 
-A Beastkeeper works the pen from outside its fence; it never goes in. It leaves alone any tamed animal,
-any of the colony's guardian wolves and golems, any animal on a lead, any named animal and any animal
-being ridden. The Beastkeeper does not shear; the Rancher does.
+A Beastkeeper works the pen from outside its fence; it never goes in. It always leaves alone somebody's
+pet (a tame animal, or one with an owner), any of the colony's guardian wolves and golems, any animal on a
+lead, any named animal and any animal being ridden. An animal of a kind that can be tamed but is untamed and
+has no owner is penned like any other when its kind is in `nerocolonies:penned`. The pen never tames an
+animal or gives it an owner: a pair is bred with no player behind it, so the young are born wild. The
+Beastkeeper does not shear; the Rancher does.
+
+An animal the colony may handle that stands inside a whole pen is marked as kept, so it does not despawn
+when nobody is near (the same flag a name tag sets). Nothing else is recorded about it.
 
 ### The Rancher
 
@@ -144,6 +150,10 @@ trades. A Beastkeeper with no pen, or with no animals to tend, works and produce
 breeds the animals in that pen (under the same cap) instead of the livestock around its workplace.
 
 The `nerocolonies:penned` tag is datapack content; add a kind to it and pens herd and keep that kind too.
+Other mods add their own livestock to it (`"replace": false`); NeroCreatures adds its four livestock
+species, for example. Breeding uses each animal's own food check, and gathering takes whatever lies in the
+pen, so a mod's animals that lay eggs or drop goods in the pen have them gathered like any other drop. The
+Rancher's shearing and milking are for sheep and cows only.
 
 ## When the building goes
 

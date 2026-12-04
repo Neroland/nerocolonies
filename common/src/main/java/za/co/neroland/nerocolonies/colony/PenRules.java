@@ -6,7 +6,9 @@ package za.co.neroland.nerocolonies.colony;
  * every decision is unit-tested without a level.
  *
  * <p>An animal is only ever herded, bred or culled if it is a kind in {@code nerocolonies:penned}, not
- * tamed, not one of the colony's guardians, not on a lead, not named and not being ridden. A pen holds
+ * somebody's pet (a tamable animal that is tame or has an owner, see {@link #claimedPet}), not one of the
+ * colony's guardians, not on a lead, not named and not being ridden. An untamed, ownerless tamable animal
+ * of a penned kind is penned like any other; the pen never tames an animal or gives it an owner. A pen holds
  * at most {@link WorkSites#penCap(int)} head of a kind (young included). Culling takes one grown
  * animal of a kind that is <b>over</b> that cap, and never leaves fewer than {@value #MIN_ADULTS}
  * grown animals of the kind. A Rancher at the same building shears and milks the grown animals the
@@ -22,14 +24,35 @@ public final class PenRules {
     private PenRules() {
     }
 
-    /** The facts about one animal that decide whether the colony may handle it at all. */
-    public record Animal(boolean penned, boolean tamable, boolean guardian, boolean leashed, boolean named,
+    /**
+     * The facts about one animal that decide whether the colony may handle it at all.
+     *
+     * @param claimed somebody's pet: see {@link #claimedPet}
+     */
+    public record Animal(boolean penned, boolean claimed, boolean guardian, boolean leashed, boolean named,
             boolean ridden) {
 
         /** Whether the colony may handle this animal: a penned kind, nobody's pet, guardian or mount. */
         public boolean handled() {
-            return this.penned && !this.tamable && !this.guardian && !this.leashed && !this.named && !this.ridden;
+            return this.penned && !this.claimed && !this.guardian && !this.leashed && !this.named && !this.ridden;
         }
+    }
+
+    /**
+     * Whether an animal is somebody's pet and so always left alone: a tamable animal that is tame or has an
+     * owner. An animal that cannot be tamed is never one; an untamed, ownerless tamable animal is not one.
+     */
+    public static boolean claimedPet(boolean tamable, boolean tame, boolean owned) {
+        return tamable && (tame || owned);
+    }
+
+    /**
+     * Whether the old, pen-less breeding round (a Farmer or Beastkeeper with no pen) may breed an animal: never
+     * somebody's pet, and a tamable animal only when its kind is in {@code nerocolonies:penned}. Any other
+     * animal breeds as before.
+     */
+    public static boolean mayBreedLoose(boolean tamable, boolean claimed, boolean penned) {
+        return !claimed && (!tamable || penned);
     }
 
     /**
@@ -65,7 +88,7 @@ public final class PenRules {
 
     /**
      * Whether a Rancher may tend (shear or milk) an animal in the pen: one the colony may handle at all
-     * ({@link Animal#handled()}: a penned kind, not tamed, not a guardian, not on a lead, not named, not
+     * ({@link Animal#handled()}: a penned kind, nobody's pet, not a guardian, not on a lead, not named, not
      * ridden) and grown. The Rancher never kills anything.
      */
     public static boolean mayTend(Animal animal, boolean baby) {

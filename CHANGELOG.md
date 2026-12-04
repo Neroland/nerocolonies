@@ -9,8 +9,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [1.0.0] - 2026-12-04
 
-The first full release. It ships, as one version, everything built since 0.11.0: fifteen steps that were
+The first full release. It ships, as one version, everything built since 0.11.0: sixteen steps that were
 developed one after another and never released on their own. Each has its own section below, newest first.
+
+### Pens keep other mods' livestock
+
+#### Changed
+
+- An animal pen now keeps an untamed, ownerless animal of a tamable kind when its kind is in
+  `nerocolonies:penned`, so other mods' livestock built on the tameable animal type can be herded, bred,
+  culled and tended. Somebody's pet (a tame animal, or one with an owner) is still always left alone, and the
+  pen never tames an animal or gives it an owner: pairs are bred with no player cause, so young are born wild.
+  The decision is `PenRules.claimedPet`; the pen-less breeding round uses `PenRules.mayBreedLoose` (a tamable
+  animal only of a penned kind). NeroCreatures adds its four livestock species to the tag.
+- An animal the colony may handle that stands inside a whole pen is marked persistent (vanilla's
+  `setPersistenceRequired`, the flag a name tag sets), so it does not despawn out of the pen.
+
+#### Privacy
+
+- Nothing new is stored or sent. The persistence flag is a vanilla flag on the animal.
 
 ### Doors that open for Nerans
 
