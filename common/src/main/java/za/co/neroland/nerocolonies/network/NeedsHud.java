@@ -76,7 +76,7 @@ public final class NeedsHud {
     /** Starts the overlay for {@code player} on {@code colonyId}, if they are a member of it. */
     public static void watch(MinecraftServer server, ServerPlayer player, @Nullable UUID colonyId) {
         Colony colony = colonyId == null ? null : ColonyState.get(server).colony(colonyId);
-        if (!mayWatch(server, player, colony)) {
+        if (colony == null || !mayWatch(server, player, colony)) {
             WATCHING.remove(player.getUUID());
             Services.NETWORK.sendToPlayer(player, NeedsHudPayload.STOP);
             return;
@@ -112,7 +112,7 @@ public final class NeedsHud {
                 WATCHING.remove(entry.getKey());
                 continue;
             }
-            if (!mayWatch(server, player, colony)) {
+            if (colony == null || !mayWatch(server, player, colony)) {
                 WATCHING.remove(entry.getKey());
                 Services.NETWORK.sendToPlayer(player, NeedsHudPayload.STOP);
                 continue;

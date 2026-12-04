@@ -503,6 +503,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   default footprint limit.
 - Wiki: Buildings (Plots, the new levels), Content format, Progression and Data storage.
 
+### Fixed
+
+- The needs overlay is switched off cleanly when the colony it follows no longer exists, instead of
+  reading a missing colony.
+
 ## [0.11.0] - 2026-12-03
 
 ### Added
