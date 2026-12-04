@@ -561,6 +561,15 @@ public final class NeroColoniesCommands {
         source.sendSuccess(() -> Component.literal(
                 "  §7life support§r " + LifeSupport.stateOf(colony)
                         + " §7generators§r " + LifeSupport.generatorCount(id)), false);
+        // Colony power (0.22.0): one line per power source, by block name; never a position.
+        for (za.co.neroland.nerocolonies.colony.ColonyPower.Report power
+                : za.co.neroland.nerocolonies.colony.ColonyPower.lastCycle(id)) {
+            Component block = Component.translatable("block." + power.block().getNamespace() + "."
+                    + power.block().getPath().replace('/', '.'));
+            source.sendSuccess(() -> Component.translatable(power.empty()
+                    ? "command.nerocolonies.info.power_empty" : "command.nerocolonies.info.power",
+                    block, power.shared(), power.consumers()), false);
+        }
         source.sendSuccess(() -> Component.literal(
                 "  §7job slots§r " + JobBoard.activeCount(id) + " / " + ResearchEffects.jobSlots(colony)
                         + " §7stations§r " + JobBoard.stationCount(id)

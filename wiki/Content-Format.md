@@ -37,6 +37,8 @@ Building styles, which give a colony's buildings a different look, have their ow
 [Colony styles](Colony-Styles.md). So do wonders, great buildings raised in phases (since 0.20.0):
 [Wonders](Wonders.md#the-wonder-file). So does machine tending, which tells a colony how to keep the
 machines inside a mod building fed (since 0.21.0): [Machine tending](Machine-Tending.md#the-tending-file).
+Since 0.22.0 a tending rule may carry a `power` field that makes its block a power source:
+[Colony power](Colony-Power.md#marking-a-power-source).
 
 Three more things a pack can change live in vanilla locations rather than here: the block tags that
 govern land clearing ([Buildings](Buildings.md#land-clearing)), the item tags that define colony

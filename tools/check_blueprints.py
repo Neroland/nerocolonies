@@ -32,7 +32,8 @@ Machine tending (0.21.0+): in either mode, the ``tending`` folder beside the blu
 (``<dir>/../tending``), when there is one, is checked too. Each file names one to 16 buildings, blueprints of its
 own namespace in that folder and none named by an earlier file, and one to 16 machine rules, each for a different
 block of its own namespace or ``nerolandcore`` (never a Storage Crate or Colony Depot) that every named building
-places, with at least one input, fuel or output line, every stocked line a ``keep`` of 1 to 256 and a ``reserve``
+places, with at least one input, fuel or output line or a ``power`` source (0.22.0+: ``{"share": N}``, N a
+whole number from 1 to 10000000 energy a colony cycle), every stocked line a ``keep`` of 1 to 256 and a ``reserve``
 of 0 to 100000, every face ``up``, ``down`` or ``side``, and every item line exactly one of ``item`` or ``tag``.
 A ``budget`` outside 1 to 256 is only noted: the game clamps it.
 """
@@ -366,6 +367,7 @@ TENDING_MAX_MACHINES = 16
 TENDING_MAX_KEEP = 256
 TENDING_MAX_RESERVE = 100000
 TENDING_MAX_BUDGET = 256
+TENDING_MAX_SHARE = 10000000
 TENDING_FACES = {"up", "down", "side"}
 TENDING_BOXES = {"nerocolonies:storage_crate", "nerocolonies:colony_depot"}
 
@@ -415,8 +417,13 @@ def tending_violation(ns, doc, blueprints, claimed):
             return "lists machine %s twice" % block
         blocks.add(block)
         stocked = list(m.get("inputs", [])) + list(m.get("fuel", []))
-        if not stocked and not m.get("outputs"):
-            return "machine %s lists no input, fuel or output" % block
+        power = m.get("power")
+        if not stocked and not m.get("outputs") and power is None:
+            return "machine %s lists no input, fuel, output or power" % block
+        if power is not None:
+            share = power.get("share") if isinstance(power, dict) else None
+            if isinstance(share, bool) or not isinstance(share, int) or share < 1 or share > TENDING_MAX_SHARE:
+                return "machine %s: power share %r must be 1 to %d" % (block, share, TENDING_MAX_SHARE)
         for line in stocked:
             if not _item_line(line):
                 return "machine %s: a line needs exactly one of item or tag" % block

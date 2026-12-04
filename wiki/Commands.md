@@ -105,7 +105,9 @@ One colony in full:
   reported and how many **births** it has had;
 - how many members have access and whether it still has an owner;
 - how many **Allies**, **Chiefs** and **Enemies** it has;
-- one line per standing [wonder](Wonders.md): its phase and how far its terraform overlay reaches.
+- one line per standing [wonder](Wonders.md): its phase and how far its terraform overlay reaches;
+- one line per [power source](Colony-Power.md) the colony reached last cycle: its block, how much energy it
+  shared and how many blocks that reached, or that it is empty (since 0.22.0). No positions.
 
 The member, access and role lines are **counts**, not rosters, and that is true for operators as well — see
 [Privacy](#privacy) below.

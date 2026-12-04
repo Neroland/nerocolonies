@@ -68,6 +68,9 @@ overlay or fires a wonder signal.
 line, `Tended machines: <machines> (Nerans keep them fed)`, and the Engineer among the trades it opens.
 The machines stand in it as placed blocks; the gallery's colony never feeds them.
 
+**Power sources.** A mod building whose tending file marks [power sources](Colony-Power.md) has a
+`Shares power: <block> up to <share>` label line (since 0.22.0). The gallery's colony never shares power.
+
 **The court**, in the middle:
 
 - the colony **beacon**;
@@ -142,6 +145,7 @@ record, and the beacon is what drives a colony. So the sandbox has none of the f
 | Work sites and paths | It records none. The quarry, field, pen and paths on show are placed blocks only, and its Miner, Farmer and Beastkeeper work the old way |
 | Repair survey | Nothing is checked or repaired; the damaged wall on show stays damaged |
 | Machine tending | No machine is fed or emptied |
+| Colony power | No energy is shared |
 | Food, morale, life support | Nothing decays |
 | Gratitude Cache stocking | The cache holds its opening rolls and no more |
 | Stage advance, progression gates, threshold events | No quest or progression trigger in another mod ever fires for it |

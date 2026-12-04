@@ -221,6 +221,8 @@
   "command.nerocolonies.info.header": "Colony %s (%s)",
   "command.nerocolonies.info.members": "  members with access: %s, owned: %s",
   "command.nerocolonies.info.wonder": "  wonder %s: phase %s of %s, terraform reach %s blocks",
+  "command.nerocolonies.info.power": "  power source %s: shared %s energy last cycle, reaching %s consumers",
+  "command.nerocolonies.info.power_empty": "  power source %s: empty (shared %s energy last cycle, reaching %s consumers)",
   "command.nerocolonies.rename.done": "Colony renamed to %s.",
   "command.nerocolonies.export.header": "Your stored NeroColonies data:",
   "command.nerocolonies.export.footer": "That is everything NeroColonies stores about you. See PRIVACY.md.",
@@ -498,6 +500,8 @@
   "gallery.nerocolonies.label.mod_building": "Mod building from %s",
   "gallery.nerocolonies.label.wonder": "Wonder: %s, phase %s of %s",
   "gallery.nerocolonies.label.tending": "Tended machines: %s (Nerans keep them fed)",
+  "gallery.nerocolonies.label.power": "Shares power: %s (energy each block may give a colony cycle)",
+  "gallery.nerocolonies.label.power_entry": "%s up to %s",
 
   "gallery.nerocolonies.category.housing": "Housing",
   "gallery.nerocolonies.category.farm": "Farm",

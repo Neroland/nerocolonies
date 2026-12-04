@@ -30,7 +30,8 @@ import za.co.neroland.nerocolonies.colony.WorkAccounting;
  *   <li>one to {@link #MAX_MACHINES} machine rules, each for a different block in the file's own namespace or
  *       {@code nerolandcore} (never a colony Storage Crate or Colony Depot), and each block placed by every
  *       building the file names;</li>
- *   <li>every rule has at least one input, fuel or output line; every stocked line keeps 1 to
+ *   <li>every rule has at least one input, fuel or output line or is a power source (since 0.22.0, with a
+ *       {@code share} of 1 to {@link #MAX_SHARE} energy a colony cycle); every stocked line keeps 1 to
  *       {@link #MAX_KEEP} in the machine and a reserve from 0 to {@link #MAX_RESERVE}; every face is
  *       {@code up}, {@code down} or {@code side}. A budget outside {@code 1..}{@link #MAX_BUDGET} is clamped,
  *       not fatal.</li>
@@ -64,6 +65,8 @@ public final class TendingRules {
     public static final int MAX_RESERVE = 100_000;
     public static final int DEFAULT_BUDGET = 16;
     public static final int MAX_BUDGET = 256;
+    /** The largest power share a rule may name, in energy per colony cycle (since 0.22.0). */
+    public static final long MAX_SHARE = 10_000_000L;
 
     public static final String UP = "up";
     public static final String DOWN = "down";
@@ -171,8 +174,11 @@ public final class TendingRules {
         if (!machineBlockAllowed(namespace, machine.block())) {
             return "machine " + machine.block() + " is not a block of its own namespace or nerolandcore";
         }
-        if (machine.inputs().isEmpty() && machine.fuel().isEmpty() && machine.outputs().isEmpty()) {
-            return "machine " + machine.block() + " lists no input, fuel or output";
+        if (!machine.tended() && !machine.powerSource()) {
+            return "machine " + machine.block() + " lists no input, fuel, output or power";
+        }
+        if (machine.powerSource() && !shareValid(machine.share())) {
+            return "machine " + machine.block() + ": power share must be 1 to " + MAX_SHARE;
         }
         for (TendingDefinition.Stock stock : machine.stocked()) {
             if (stock.keep() < 1 || stock.keep() > MAX_KEEP) {
@@ -191,6 +197,11 @@ public final class TendingRules {
             return "machine " + machine.block() + ": unknown output face '" + machine.outputFace().get() + "'";
         }
         return null;
+    }
+
+    /** Whether a power share is in range: 1 to {@value #MAX_SHARE} energy per colony cycle (since 0.22.0). */
+    public static boolean shareValid(long share) {
+        return share >= 1L && share <= MAX_SHARE;
     }
 
     /** Whether the budget is outside its range (reported, then clamped). */
@@ -297,12 +308,37 @@ public final class TendingRules {
         return inventory ? Access.OK : Access.NO_INVENTORY;
     }
 
-    /** The buildings a tending file adds the Engineer to, in order, given what the loader accepted. */
+    /**
+     * The buildings a tending file adds the Engineer to, in order, given what the loader accepted. A file whose
+     * rules are all power sources (since 0.22.0) tends no items, so it opens no Engineer.
+     */
     public static List<Identifier> tendedBuildings(Iterable<TendingDefinition> accepted) {
         List<Identifier> out = new java.util.ArrayList<>();
         for (TendingDefinition tending : accepted) {
-            out.addAll(tending.buildings());
+            if (tendsItems(tending)) {
+                out.addAll(tending.buildings());
+            }
         }
         return List.copyOf(out);
+    }
+
+    /** Whether any rule of the file tends items (rather than only sharing power). */
+    public static boolean tendsItems(TendingDefinition tending) {
+        for (TendingDefinition.Machine machine : tending.machines()) {
+            if (machine.tended()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Whether any rule of the file is a power source (since 0.22.0). */
+    public static boolean sharesPower(TendingDefinition tending) {
+        for (TendingDefinition.Machine machine : tending.machines()) {
+            if (machine.powerSource()) {
+                return true;
+            }
+        }
+        return false;
     }
 }

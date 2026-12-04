@@ -220,7 +220,9 @@ checked are also memory only: nothing about a player, never saved, forgotten whe
 dissolved and when the server stops.
 
 Per [tended machine](Machine-Tending.md) (since 0.21.0), when an Engineer last tended it, which colony
-cycle last served it and how many items moved this cycle are memory only in the same way.
+cycle last served it and how many items moved this cycle are memory only in the same way. So is
+[colony power](Colony-Power.md) (since 0.22.0): where each colony's power sources and consumers are and
+what each source shared last cycle.
 
 ### What is *not* stored, anywhere
 

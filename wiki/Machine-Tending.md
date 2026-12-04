@@ -19,8 +19,8 @@ colony to run their machines.
   [needs list](Construction.md#the-needs-list) with the reason `machines`.
 
 Tending only moves items. It never opens a machine's screen, never breaks, replaces or turns a
-machine, and never changes its settings. A machine that needs power still needs it: tending does not
-supply energy.
+machine, and never changes its settings. Tending itself does not supply energy; since 0.22.0 a
+colony with a power house shares energy with its machines (see [Colony power](Colony-Power.md)).
 
 ## Who does the work
 
@@ -99,6 +99,7 @@ data/<modid>/nerocolonies/tending/<name>.json
 | `machines[].outputs` | list of [item targets](Content-Format.md#item-targets-and-item-amounts) | `[]` | what is taken out; with none listed, anything that is not an input or fuel |
 | `machines[].output_face` | `up`, `down` or `side` | `down` | the face outputs come out through |
 | `machines[].budget` | integer | `16` | most items moved in and out of one machine in one colony cycle, 1 to 256 (clamped) |
+| `machines[].power` | object | none | since 0.22.0, marks the block as a power source with a `share`; see [Colony power](Colony-Power.md#marking-a-power-source) |
 
 A **stock line** is an item target (`item` or `tag`) plus:
 
@@ -125,7 +126,8 @@ namespace loads nothing; a file in `minecraft` is dropped.
 | No machine, more than 16, the same block twice | DROPPED |
 | A machine block outside the file's namespace and `nerolandcore`, or a Storage Crate or Colony Depot | DROPPED |
 | A machine that is not placed by every building named | DROPPED |
-| A machine with no input, fuel or output | DROPPED |
+| A machine with no input, fuel, output or power | DROPPED |
+| A `power` share outside 1 to 10,000,000 | DROPPED |
 | A `keep` or `reserve` out of range, or an unknown face | DROPPED |
 | A `budget` out of range | IGNORED — clamped to 1 to 256 |
 
@@ -152,4 +154,5 @@ any player, and is forgotten when the colony goes or the server stops.
 - [Mod buildings](Mod-Buildings.md) — the buildings that hold tended machines
 - [Nerans and professions](Nerans-and-Professions.md#trades) — the Engineer among the other trades
 - [Construction](Construction.md#the-needs-list) — the needs list
+- [Colony power](Colony-Power.md) — power sources and sharing energy
 - [Content format](Content-Format.md) — the other content files

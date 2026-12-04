@@ -176,7 +176,7 @@ class TendingRulesTest {
                 machine("minecraft:furnace", List.of(stock("minecraft:coal", 4, 0, null)))), bps)
                 .contains("own namespace or nerolandcore"), "never a vanilla block");
         assertTrue(violation(file("examplemod:t", List.of("examplemod:relay_post"),
-                machine("examplemod:relay_core", List.of())), bps).contains("no input, fuel or output"));
+                machine("examplemod:relay_core", List.of())), bps).contains("no input, fuel, output or power"));
         assertTrue(violation(file("examplemod:t", List.of("examplemod:relay_post"),
                 machine("examplemod:relay_core", List.of(stock("examplemod:signal_crystal", 0, 0, null)))), bps)
                 .contains("keep"));

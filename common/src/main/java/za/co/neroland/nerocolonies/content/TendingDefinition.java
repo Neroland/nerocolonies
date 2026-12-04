@@ -25,10 +25,17 @@ import net.minecraft.resources.Identifier;
  *       "fuel":   [ { "tag": "minecraft:coals", "keep": 8, "reserve": 4 } ],
  *       "outputs": [ { "tag": "c:dusts" } ],
  *       "budget": 32
- *     }
+ *     },
+ *     { "block": "examplemod:battery", "power": { "share": 4000 } }
  *   ]
  * }
  * }</pre>
+ *
+ * <p>Since 0.22.0 a rule may also mark its block as a <b>power source</b> ({@code "power": {"share": N}}): each
+ * colony cycle the colony draws up to {@code N} energy from it, through Neroland Core's shared energy
+ * capability, and shares it with the energy-taking blocks of its other buildings and its oxygen generators
+ * ({@code colony/ColonyPower}). A rule may be a power source only, with no item lines; such a rule is never
+ * tended for items. Files written before 0.22.0 are unchanged.
  *
  * <p>A tending file is not a field on {@link Blueprint}, and it adds nothing to the colony record: which cells
  * are machines comes from the building's own blueprint (every cell whose block is the rule's {@code block}).
@@ -82,6 +89,18 @@ public record TendingDefinition(Identifier id, List<Identifier> buildings, List<
     }
 
     /**
+     * A power source (since 0.22.0): energy the colony may draw from the block and share.
+     *
+     * @param share the most energy drawn from one such block in one colony cycle
+     */
+    public record Power(long share) {
+
+        public static final Codec<Power> CODEC = RecordCodecBuilder.<Power>mapCodec(inst -> inst.group(
+                Codec.LONG.fieldOf("share").forGetter(Power::share)
+        ).apply(inst, Power::new)).codec();
+    }
+
+    /**
      * The rule for one machine block.
      *
      * @param block      the machine's block id (the file's own namespace, or {@code nerolandcore})
@@ -90,9 +109,10 @@ public record TendingDefinition(Identifier id, List<Identifier> buildings, List<
      * @param outputs    what is taken out; empty means anything that is not an input or fuel
      * @param outputFace the face outputs come out through; absent: {@value TendingRules#DEFAULT_OUTPUT_FACE}
      * @param budget     the most items moved in and out of one machine in one colony cycle
+     * @param power      present when the block is a power source the colony shares (since 0.22.0)
      */
     public record Machine(Identifier block, List<Stock> inputs, List<Stock> fuel, List<ItemTarget> outputs,
-            Optional<String> outputFace, int budget) {
+            Optional<String> outputFace, int budget, Optional<Power> power) {
 
         private static final MapCodec<Machine> MAP_CODEC = RecordCodecBuilder.mapCodec(inst -> inst.group(
                 Identifier.CODEC.fieldOf("block").forGetter(Machine::block),
@@ -100,7 +120,8 @@ public record TendingDefinition(Identifier id, List<Identifier> buildings, List<
                 Stock.CODEC.listOf().optionalFieldOf("fuel", List.of()).forGetter(Machine::fuel),
                 ItemTarget.CODEC.listOf().optionalFieldOf("outputs", List.of()).forGetter(Machine::outputs),
                 Codec.STRING.optionalFieldOf("output_face").forGetter(Machine::outputFace),
-                Codec.INT.optionalFieldOf("budget", TendingRules.DEFAULT_BUDGET).forGetter(Machine::budget)
+                Codec.INT.optionalFieldOf("budget", TendingRules.DEFAULT_BUDGET).forGetter(Machine::budget),
+                Power.CODEC.optionalFieldOf("power").forGetter(Machine::power)
         ).apply(inst, Machine::new));
 
         public static final Codec<Machine> CODEC = MAP_CODEC.codec();
@@ -110,6 +131,28 @@ public record TendingDefinition(Identifier id, List<Identifier> buildings, List<
             fuel = fuel == null ? List.of() : List.copyOf(fuel);
             outputs = outputs == null ? List.of() : List.copyOf(outputs);
             outputFace = outputFace == null ? Optional.empty() : outputFace;
+            power = power == null ? Optional.empty() : power;
+        }
+
+        /** A rule with no power source (the 0.21.0 shape). */
+        public Machine(Identifier block, List<Stock> inputs, List<Stock> fuel, List<ItemTarget> outputs,
+                Optional<String> outputFace, int budget) {
+            this(block, inputs, fuel, outputs, outputFace, budget, Optional.empty());
+        }
+
+        /** Whether items are tended at this block: it has at least one input, fuel or output line. */
+        public boolean tended() {
+            return !this.inputs.isEmpty() || !this.fuel.isEmpty() || !this.outputs.isEmpty();
+        }
+
+        /** Whether the colony may draw energy from this block (since 0.22.0). */
+        public boolean powerSource() {
+            return this.power.isPresent();
+        }
+
+        /** The power share per colony cycle, or 0 when the block is not a power source. */
+        public long share() {
+            return this.power.map(Power::share).orElse(0L);
         }
 
         /** Inputs first, then fuel: every line that is stocked. */

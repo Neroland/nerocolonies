@@ -100,6 +100,36 @@ class GalleryModBuildingsTest {
         }
     }
 
+    @Test
+    @DisplayName("a power building (0.22.0) joins the mod district like any mod building, inside the size limit")
+    void powerBuildingInDistrict() throws java.io.IOException {
+        java.nio.file.Path dir = repoRoot().resolve("common/src/test/resources/data/examplemod/nerocolonies/blueprints");
+        List<Blueprint> exhibits = new ArrayList<>(natives());
+        try (java.util.stream.Stream<java.nio.file.Path> files = java.nio.file.Files.list(dir)) {
+            for (java.nio.file.Path file : files.sorted().toList()) {
+                String name = file.getFileName().toString();
+                exhibits.add(Blueprint.CODEC.parse(JsonOps.INSTANCE,
+                        JsonParser.parseString(java.nio.file.Files.readString(file))).getOrThrow()
+                        .withId(Identifier.fromNamespaceAndPath("examplemod", name.substring(0, name.length() - 5))));
+            }
+        }
+        List<Blueprint> shown = GalleryLayout.exhibits(map(exhibits));
+        GalleryLayout.Plan plan = GalleryLayout.plan(shown, COURT, MODS);
+        assertEquals(shown.size(), plan.slots().size(), "every exhibit placed once");
+        assertTrue(plan.side() <= GalleryLayout.MAX_SIDE, "side " + plan.side());
+        assertEquals(1, plan.slots().stream()
+                .filter(slot -> slot.blueprint().id().getPath().equals("power_shed")).count());
+    }
+
+    private static java.nio.file.Path repoRoot() {
+        java.nio.file.Path dir = java.nio.file.Path.of("").toAbsolutePath();
+        while (dir != null && !java.nio.file.Files.isDirectory(dir.resolve("common").resolve("src").resolve("main"))) {
+            dir = dir.getParent();
+        }
+        org.junit.jupiter.api.Assertions.assertNotNull(dir, "repository root not found");
+        return dir;
+    }
+
     private static Map<Identifier, Blueprint> map(List<Blueprint> blueprints) {
         Map<Identifier, Blueprint> out = new java.util.LinkedHashMap<>();
         for (Blueprint blueprint : blueprints) {

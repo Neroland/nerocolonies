@@ -74,6 +74,8 @@ Minecraft 1.20.5 on NeoForge requires loader 20.5.21-beta.
   them, and the wonder file format.
 - [Machine tending](Machine-Tending.md) — machines inside mod buildings that a colony keeps fed, the
   Engineer, the fallback on the colony cycle, and the tending file format.
+- [Colony power](Colony-Power.md) — power houses that share energy with a colony's other buildings and
+  its oxygen generators, and the `power` field of a tending file.
 
 ### Running a server
 

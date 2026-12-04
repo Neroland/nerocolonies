@@ -145,7 +145,9 @@ page. `check_blueprints.py --mod` checks the mod's `wonders` folder as well.
 A mod building can hold the mod's own machines, and a tending file tells a colony how to keep them fed:
 what goes in, what fuel they burn and what comes out. The colony's Engineer does the carrying, and the
 colony cycle does it directly when no Engineer is at work. See [Machine tending](Machine-Tending.md).
-`check_blueprints.py --mod` checks the mod's `tending` folder as well.
+`check_blueprints.py --mod` checks the mod's `tending` folder as well. Since 0.22.0 a tending file can
+also mark blocks as power sources, so a power house shares energy with the colony's other buildings: see
+[Colony power](Colony-Power.md).
 
 ## See also
 
@@ -153,5 +155,6 @@ colony cycle does it directly when no Engineer is at work. See [Machine tending]
 - [Content format](Content-Format.md#blueprints) — the blueprint format
 - [Wonders](Wonders.md) — buildings raised in phases
 - [Machine tending](Machine-Tending.md) — keeping a mod building's machines fed
+- [Colony power](Colony-Power.md) — power houses that share energy
 - [Construction](Construction.md) — supplied builds and the needs list
 - [Gallery](Gallery.md) — the creative showcase

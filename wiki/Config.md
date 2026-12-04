@@ -135,6 +135,15 @@ terraform wonder standing.
 | `wonderTerraformPastClaim` | boolean | `true` | — | yes | Whether a terraform wonder's overlay may reach past the colony's own claim. It never enters another colony's claim or outpost either way. |
 | `wonderRingStepPerCycle` | integer | `2` | 0–16 | yes | Blocks a terraform wonder's overlay spreads per colony cycle. `0` holds every overlay where it is. |
 
+## Colony power
+
+See [Colony power](Colony-Power.md).
+
+| Key | Type | Default | Range | Server-authoritative | Purpose |
+| --- | --- | --- | --- | --- | --- |
+| `colonyPowerSharing` | boolean | `true` | — | yes | Whether colonies share energy from their power sources with their other buildings and oxygen generators. |
+| `colonyPowerPerCycle` | integer | `200000` | 0–100000000 | yes | The most energy one colony shares in one colony cycle, over all its power sources. `0` stops sharing. |
+
 ## Paths
 
 See [Paths](Paths.md).

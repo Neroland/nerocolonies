@@ -111,6 +111,9 @@ public final class MachineTending {
             }
             Blueprint look = building.blueprint();
             for (TendingDefinition.Machine rule : file.machines()) {
+                if (!rule.tended()) {
+                    continue; // a power source only (0.22.0): ColonyPower draws from it, nothing tends it
+                }
                 for (BlockPos cell : look.cellsOf(rule.block())) {
                     out.add(new Machine(structure.origin().offset(look.rotate(cell, structure.rotation())), rule,
                             structure));

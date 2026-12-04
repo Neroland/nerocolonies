@@ -478,6 +478,20 @@ public final class NeroColoniesConfig {
             "Blocks a terraforming wonder's overlay spreads outward per colony tick, while the wonder's chunk "
                     + "is loaded. 0 stops it spreading (what has spread stays).");
 
+    // --- Colony power (server-authoritative, since 0.22.0) --------------------------
+
+    public static final ConfigValue<Boolean> COLONY_POWER_SHARING = SCHEMA.bool(
+            "colonyPowerSharing", true, true,
+            "Whether a colony shares the energy of its power sources (blocks a mod's tending file marks as one, "
+                    + "in the colony's own finished buildings) with the energy-taking blocks of its other "
+                    + "finished buildings and its oxygen generators, once a colony tick, without cable. Only "
+                    + "loaded chunks inside the claim. false turns it off; nothing else changes.");
+
+    public static final ConfigValue<Long> COLONY_POWER_PER_CYCLE = SCHEMA.longRange(
+            "colonyPowerPerCycle", 200_000L, 0L, 100_000_000L, true,
+            "The most energy one colony shares in one colony tick, over all its power sources. 0 stops "
+                    + "sharing.");
+
     // --- Living colony: defence and gratitude (server-authoritative) -------------
 
     public static final ConfigValue<Boolean> GUARDS_ATTACK_ENEMY_PLAYERS = SCHEMA.bool(

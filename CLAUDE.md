@@ -17,7 +17,7 @@
   stay `*Colonist*`, so existing worlds and configs load. Never rename any of them.
 - Mod id: **`nerocolonies`** (matches the registry namespace + every loader manifest). Package root:
   `za.co.neroland.nerocolonies`. Author: **Neroland**.
-- Version: **0.21.0** (`mod_version`). 0.3 was the living-colony rework (stages, professions, 51 blueprints,
+- Version: **0.22.0** (`mod_version`). 0.3 was the living-colony rework (stages, professions, 51 blueprints,
   roles and defence, the Gratitude Cache, the Colony Planner, link schema 2, the gallery); 0.4 added
   NeroEconomy payouts; 0.5 ships the Colony Chronicle quest chapter, nine record gates, three new
   threshold channels and the two quest-hook rewards; 0.7 adds planetary colony types (`ColonyType`,
@@ -70,6 +70,15 @@
   block, a `Container`; faces through `WorldlyContainer`), the moves and the colony cycle's fallback for
   machines no Engineer tended within `WINDOW_CYCLES`; shortfalls go on the needs list (`Reason.MACHINES`);
   all of its state is session memory.
+  0.22 adds colony power sharing (**written, not yet built**): a tending rule's optional `power` field
+  (`{"share": 1..10000000}`) marks its block as a power source; `content/PowerRules` (pure) holds the guard order,
+  the fair split (water-filling, odd units to the first) and the simulate-then-commit rounds over Core's
+  `NeroEnergyStorage`; `colony/ColonyPower` is the world side: once a colony cycle it draws from its own power
+  buildings' blueprint cells up to each share and inserts into the energy-taking blocks of its other finished
+  buildings and its oxygen generators (filed with `LifeSupport` whether or not they run; the one player-placed
+  exception), through Core's `EnergyLookup` on a face, with the same guard as tending plus `colonyPowerSharing`
+  and `colonyPowerPerCycle`; never in the sandbox, never gating life support; session memory only;
+  `/nerocolonies colony info` reports each source.
   **Nothing has been run in a game client**, so never write that it was.
 - Targets **MC 1.20 through 26.3** (`mc_versions`) on **NeoForge (1.20.2+), MinecraftForge/Forge (all but 1.20.5), and
   Fabric** → **54 cells**, the same matrix as Neroland Core (old-version code lives in `//?` blocks and the rename list in
@@ -131,7 +140,7 @@
   `ColonyConstruction` (builds, finished structures, plans), `ColonyRoles` (Chiefs and Enemies),
   `ColonyLife` (stage, counters, Gratitude Cache, prioritised need, sandbox flag), `ColonyPaths`
   (routed buildings, queued path cells), `ColonyWorkSites` (work sites) and `ColonyWonders`
-  (wonders, 0.20). Machine tending (0.21) adds no store: `MachineTending` is session memory. Every dissolve
+  (wonders, 0.20). Machine tending (0.21) and colony power (0.22) add no store: `MachineTending` and `ColonyPower` are session memory. Every dissolve
   path, erasure under the `dissolve` policy included, must forget all of them at once:
   `Construction.forget` drops the build record, the role lists, the life record, the path
   network, the work sites and the wonders (rolling their overlays back), and the goods
@@ -212,7 +221,7 @@
 - Static analysis: `./gradlew :fabric:26.2:ecjCheck` (the VS Code Problems panel, via `tools/ecj.prefs`).
   The task only FAILS on errors.
 - Tests: `./gradlew :neoforge:26.2:test` runs the pure-JVM JUnit suite in `common/src/test/java`
-  (408 tests in 64 classes; also part of every `:neoforge:<mc>:build`). `common` is source-only, so
+  (422 tests in 65 classes; also part of every `:neoforge:<mc>:build`). `common` is source-only, so
   the NeoForge nodes own test execution. Model tests only: no server or client is started. Put the
   pure half of new logic where a test can reach it.
 - A Cowork agent sandbox cannot decompile Minecraft — run builds natively (or via the local gradle MCP)
@@ -264,12 +273,14 @@ za.co.neroland.nerocolonies
 │                                 OrphanRules (pure) + ColonyOrphans (forgetting removed
 │                                 mods' buildings), Wonders + ColonyWonders (wonders and their
 │                                 terraform overlays), MachineTending (tended machines: guard,
-│                                 moves, fallback; session only)
+│                                 moves, fallback; session only), ColonyPower (power sharing;
+│                                 session only)
 ├── content/                      ColonyDefinitions + the six datapack record types + effects;
 │                                 Blueprint, BlockStateText, StructureNbt, ProfessionDefinition,
 │                                 ModBuildingRules (pure) + ModBuildingValidator (mod buildings),
 │                                 WonderDefinition + WonderRules (pure) (wonders),
-│                                 TendingDefinition + TendingRules (pure) (machine tending)
+│                                 TendingDefinition + TendingRules (pure) (machine tending),
+│                                 PowerRules (pure) (colony power sharing)
 ├── registry/ block/ item/ menu/  registration, blocks and block entities, menus (via MenuOpener)
 ├── entity/                       ColonistEntity (the Neran), NeranStatus
 │   └── ai/                       DayCycle, WalkToGoal + the walk goals, WorkGoal, GuardTargetGoal,

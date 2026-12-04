@@ -1,0 +1,25 @@
+{
+  "name": "blueprint.examplemod.power_shed",
+  "category": "industry",
+  "stage": "settled",
+  "priority": 400,
+  "max": 1,
+  "level": 1,
+  "palette": {
+    "#": "nerolandcore:starsteel_block",
+    "B": "examplemod:battery",
+    "G": "examplemod:generator",
+    "_": "minecraft:air"
+  },
+  "layers": [
+    [ "#####", "#####", "#####" ],
+    [ "#GBG#", "#_B_#", "#___#" ],
+    [ "#___#", "#___#", "#___#" ],
+    [ "#####", "#####", "#####" ]
+  ],
+  "materials": [
+    { "tag": "nerolandcore:materials/starsteel", "count": 42 },
+    { "item": "examplemod:battery", "count": 2 },
+    { "item": "examplemod:generator", "count": 2 }
+  ]
+}

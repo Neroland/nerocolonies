@@ -69,7 +69,7 @@ class ModBuildingFixturesTest {
     @DisplayName("the example mod's buildings parse and keep the purity rule")
     void fixturesPass() throws IOException {
         List<ModBuildingValidator.Result> results = ModBuildingValidator.validateDirectory("examplemod", fixtures());
-        assertEquals(5, results.size());
+        assertEquals(6, results.size());
         for (ModBuildingValidator.Result result : results) {
             assertTrue(result.ok(), result.id() + ": " + result.problems());
         }

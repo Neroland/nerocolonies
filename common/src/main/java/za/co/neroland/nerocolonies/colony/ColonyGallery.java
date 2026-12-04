@@ -38,6 +38,7 @@ import za.co.neroland.nerocolonies.colony.GalleryKit.Tally;
 import za.co.neroland.nerocolonies.config.NeroColoniesConfig;
 import za.co.neroland.nerocolonies.content.Blueprint;
 import za.co.neroland.nerocolonies.content.ColonyDefinitions;
+import za.co.neroland.nerocolonies.content.PowerRules;
 import za.co.neroland.nerocolonies.content.ProfessionDefinition;
 import za.co.neroland.nerocolonies.content.WonderDefinition;
 import za.co.neroland.nerocolonies.entity.ColonistEntity;
@@ -401,9 +402,31 @@ public final class ColonyGallery {
                     .withStyle(ChatFormatting.GOLD);
             return source == null ? GalleryKit.lines(name, tier, phase) : GalleryKit.lines(name, tier, source, phase);
         }
-        if (blueprint.unlocks().isEmpty()) {
-            return source == null ? GalleryKit.lines(name, tier) : GalleryKit.lines(name, tier, source);
+        // A tended building (0.21.0) names the machines its Engineers keep fed; a power building (0.22.0) names
+        // the blocks the colony draws energy from and shares.
+        za.co.neroland.nerocolonies.content.TendingDefinition file =
+                ColonyDefinitions.tendingFor(blueprint.id()).orElse(null);
+        PowerRules.Label label = file == null ? PowerRules.Label.NONE : PowerRules.label(file);
+        List<Component> lines = new java.util.ArrayList<>();
+        lines.add(name);
+        lines.add(tier);
+        if (source != null) {
+            lines.add(source);
         }
+        if (!blueprint.unlocks().isEmpty()) {
+            lines.add(unlocksLine(server, blueprint));
+        }
+        if (!label.tended().isEmpty()) {
+            lines.add(tendingLine(label.tended()));
+        }
+        if (!label.power().isEmpty()) {
+            lines.add(powerLine(label.power()));
+        }
+        return GalleryKit.lines(lines.toArray(new Component[0]));
+    }
+
+    /** The "opens trades" label line. */
+    private static Component unlocksLine(MinecraftServer server, Blueprint blueprint) {
         Map<Identifier, ProfessionDefinition> trades = ColonyDefinitions.professionsForServer(server);
         MutableComponent names = Component.empty();
         boolean first = true;
@@ -416,37 +439,43 @@ public final class ColonyGallery {
             names.append(trade == null ? Component.literal(unlock.toString())
                     : Component.translatable(trade.nameKey()));
         }
-        Component unlocks = Component.translatable("gallery.nerocolonies.label.unlocks", names)
-                .withStyle(ChatFormatting.GREEN);
-        // A tended building (0.21.0) names the machines its Engineers keep fed.
-        Component tended = tendingLine(blueprint);
-        if (tended != null) {
-            return source == null ? GalleryKit.lines(name, tier, unlocks, tended)
-                    : GalleryKit.lines(name, tier, source, unlocks, tended);
-        }
-        return source == null ? GalleryKit.lines(name, tier, unlocks) : GalleryKit.lines(name, tier, source, unlocks);
+        return Component.translatable("gallery.nerocolonies.label.unlocks", names).withStyle(ChatFormatting.GREEN);
     }
 
-    /** The "tended machines" label line for a building a tending file names, or null. */
-    @org.jetbrains.annotations.Nullable
-    private static Component tendingLine(Blueprint blueprint) {
-        za.co.neroland.nerocolonies.content.TendingDefinition file =
-                ColonyDefinitions.tendingFor(blueprint.id()).orElse(null);
-        if (file == null) {
-            return null;
-        }
+    /** A block's display name from its id. */
+    private static Component blockName(Identifier block) {
+        return Component.translatable("block." + block.getNamespace() + "." + block.getPath().replace('/', '.'));
+    }
+
+    /** The "tended machines" label line. */
+    private static Component tendingLine(List<Identifier> tended) {
         MutableComponent machines = Component.empty();
         boolean first = true;
-        for (za.co.neroland.nerocolonies.content.TendingDefinition.Machine machine : file.machines()) {
+        for (Identifier block : tended) {
             if (!first) {
                 machines.append(", ");
             }
             first = false;
-            machines.append(Component.translatable("block." + machine.block().getNamespace() + "."
-                    + machine.block().getPath().replace('/', '.')));
+            machines.append(blockName(block));
         }
         return Component.translatable("gallery.nerocolonies.label.tending", machines)
                 .withStyle(ChatFormatting.YELLOW);
+    }
+
+    /** The "shares power" label line (0.22.0): each power source and its share per colony cycle. */
+    private static Component powerLine(List<PowerRules.Share> power) {
+        MutableComponent sources = Component.empty();
+        boolean first = true;
+        for (PowerRules.Share share : power) {
+            if (!first) {
+                sources.append(", ");
+            }
+            first = false;
+            sources.append(Component.translatable("gallery.nerocolonies.label.power_entry", blockName(share.block()),
+                    share.share()));
+        }
+        return Component.translatable("gallery.nerocolonies.label.power", sources)
+                .withStyle(ChatFormatting.AQUA);
     }
 
     /**

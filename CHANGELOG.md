@@ -7,6 +7,44 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.22.0] - 2026-12-04
+
+"Colony power." Written, not yet built or run in a game client.
+
+### Added
+
+- **Colony power sharing.** A tending file's machine rule may carry `"power": { "share": <1..10000000> }`,
+  marking its block as a power source. Once each colony cycle the colony draws from every power source of
+  its own finished buildings, up to the rule's share, and gives the energy to the energy-taking blocks of
+  its other finished buildings (at most 256) and to its oxygen generators. Power buildings never feed each
+  other. Simulate, then commit, through Neroland Core's `EnergyLookup` (Forge Energy too on NeoForge and
+  Forge), in up to 20 rounds; whatever a consumer does not take goes back to its source. The split is fair
+  and deterministic (sources in order, consumers by water-filling, odd units to the first).
+- **The guard.** Every access re-checks: a cell the colony's own finished building placed (or an oxygen
+  generator in the claim, the one player-placed exception), the colony's dimension, a loaded chunk, inside
+  the claim, still the expected block, energy on a face. Never in the gallery sandbox; never gates life
+  support.
+- Config `colonyPowerSharing` (default on) and `colonyPowerPerCycle` (default 200,000; `0` stops sharing),
+  both server-authoritative.
+- `/nerocolonies colony info` adds one line per power source reached last cycle (block, energy shared,
+  consumers reached, or empty). No positions.
+- The gallery: a `Shares power` label line on a power building, and a test that a power building takes its
+  place in the mod district.
+- `tools/check_blueprints.py` checks the `power` field.
+- `content/PowerRules` (pure, unit-tested) and `colony/ColonyPower`; wiki page `Colony-Power.md`.
+
+### Changed
+
+- A tending rule with only a `power` field is not tended for items, and a file of only such rules adds no
+  Engineer. A rule must now list an input, fuel, output or power (the message says so).
+- Oxygen generators file themselves with life support's new power registry whether or not they run, so a
+  generator stopped for want of energy can be topped up.
+
+### Privacy
+
+- Nothing new is stored. Power sources, consumers and last cycle's report are session memory, hold nothing
+  player-shaped and are forgotten with the colony and when the server stops.
+
 ## [0.21.0] - 2026-12-04
 
 "Machine tending." Written, not yet built or run in a game client.

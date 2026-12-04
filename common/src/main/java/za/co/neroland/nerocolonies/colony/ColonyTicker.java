@@ -284,6 +284,15 @@ public final class ColonyTicker {
                     "[NeroColonies] Colony machine tending failed this cycle; the colony tick continued.", e);
         }
 
+        // 4b''''. Colony power (0.22.0): share the power sources' energy with the colony's own energy-taking
+        //         blocks and its oxygen generators. Loaded chunks only; it only adds power and gates nothing.
+        try {
+            ColonyPower.tick(level, updated);
+        } catch (RuntimeException e) {
+            NeroColoniesCommon.LOGGER.warn(
+                    "[NeroColonies] Colony power sharing failed this cycle; the colony tick continued.", e);
+        }
+
         // 4c. The colony tick's half of every trade: gathered goods, tools, meals, the cache, guardians.
         updated = Professions.produce(level, updated);
 
