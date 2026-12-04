@@ -79,7 +79,7 @@
   exception), through Core's `EnergyLookup` on a face, with the same guard as tending plus `colonyPowerSharing`
   and `colonyPowerPerCycle`; never in the sandbox, never gating life support; session memory only;
   `/nerocolonies colony info` reports each source.
-  0.23 adds colony crops (written, not yet built or run in a game client): `content/CropDefinition` files under
+  0.23 adds colony crops (verified by the cell builds, `ecjCheck` and the JUnit suite; not run in a game client): `content/CropDefinition` files under
   `data/<ns>/nerocolonies/crops/` name a mod's buildings and its crops (`seed` item, `crop` block, both of the
   file's own namespace, `min_field_level` 1..3 default 3, `keep` 1..256); `CropRules` (pure) validates them
   (a plain crop block without a block entity only) and holds the share rule (a field's outer ring, its resource
@@ -229,7 +229,7 @@
 - Static analysis: `./gradlew :fabric:26.2:ecjCheck` (the VS Code Problems panel, via `tools/ecj.prefs`).
   The task only FAILS on errors.
 - Tests: `./gradlew :neoforge:26.2:test` runs the pure-JVM JUnit suite in `common/src/test/java`
-  (422 tests in 65 classes; also part of every `:neoforge:<mc>:build`). `common` is source-only, so
+  (435 tests in 66 classes; also part of every `:neoforge:<mc>:build`). `common` is source-only, so
   the NeoForge nodes own test execution. Model tests only: no server or client is started. Put the
   pure half of new logic where a test can reach it.
 - A Cowork agent sandbox cannot decompile Minecraft — run builds natively (or via the local gradle MCP)
