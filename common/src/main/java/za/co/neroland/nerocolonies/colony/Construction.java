@@ -55,6 +55,12 @@ import za.co.neroland.nerocolonies.entity.ColonistEntity;
  * and the whole rate scales with colony size (see {@link Growth}), with professional Builders on
  * site and with {@code SPEED} modules in the beacon.
  *
+ * <p><b>Mod buildings</b> (since 0.18.0, see {@link za.co.neroland.nerocolonies.content.ModBuildingRules})
+ * are supply-only at every stage, like the Starter Works while founding: never from scrap. One is started
+ * only when colony storage holds its whole bill ({@link #awaitingBill}); until then the planner passes it
+ * over, so it never stands at the head of the queue. They are never Starter Works, so they never hold a
+ * stage back.
+ *
  * <h2>Materials stay in storage until they are used</h2>
  *
  * <p>A building's materials are not taken all at once. They stay in colony storage, where players can
@@ -265,11 +271,11 @@ public final class Construction {
             state.status = IdleReason.BUILDING;
             return null;
         }
-        boolean scrapAllowed = !(blueprint.starter() && stage == ColonyStage.FOUNDING);
+        boolean scrapAllowed = !supplyOnly(blueprint, stage);
         if (!scrapAllowed && !ColonyStorageBlocks.get(server).hasStorage(colony.colonyId())
                 && !ColonyLife.isSandbox(server, colony.colonyId())) {
-            // The Starter Works are built from what the player hands over, and that has to be kept
-            // somewhere: a Colony Depot or Storage Crate in the claim. The needs list says so.
+            // The Starter Works (and every mod building) are built from what is handed over, and that has
+            // to be kept somewhere: a Colony Depot or Storage Crate in the claim. The needs list says so.
             state.status = IdleReason.NO_STORAGE;
             return null;
         }
@@ -278,8 +284,8 @@ public final class Construction {
         boolean stocked = prepaid || ColonyStorage.hasAll(server, colony.colonyId(),
                 remainingMaterials(blueprint, plan.cursor(), plan.total()));
         if (!stocked && !scrapAllowed) {
-            // Starter Works while founding: the player's materials or nothing. Materials taken back
-            // out of storage pause the build here until they are returned.
+            // Starter Works while founding, and mod buildings always: the materials or nothing. Materials
+            // taken back out of storage pause the build here until they are returned.
             state.status = IdleReason.AWAITING_MATERIALS;
             return null;
         }
@@ -370,8 +376,7 @@ public final class Construction {
         if (order.size() != plan.total() || plan.cursor() >= plan.total() || plan.credit() < 1.0D) {
             return false;
         }
-        boolean scrapAllowed = !(blueprint.starter()
-                && ColonyProgress.stage(server, colony) == ColonyStage.FOUNDING);
+        boolean scrapAllowed = !supplyOnly(blueprint, ColonyProgress.stage(server, colony));
         boolean prepaid = plan.supplied();
         boolean stocked = prepaid || ColonyStorage.hasAll(server, colony.colonyId(),
                 remainingMaterials(blueprint, plan.cursor(), plan.total()));
@@ -409,9 +414,9 @@ public final class Construction {
         }
         Blueprint blueprint = activeBlueprint(server, plan);
         boolean founding = ColonyProgress.stage(server, colony) == ColonyStage.FOUNDING;
-        if (blueprint != null && blueprint.starter() && founding
+        if (blueprint != null && supplyOnly(blueprint, founding ? ColonyStage.FOUNDING : ColonyStage.SETTLED)
                 && !suppliedNow(server, colony.colonyId(), plan)) {
-            return; // no scrap fabrication for the Starter Works, offline or not
+            return; // no scrap fabrication for the Starter Works or a mod building, offline or not
         }
         boolean stocked = blueprint != null && suppliedNow(server, colony.colonyId(), plan);
         double factor = stocked ? 1.0D : NeroColoniesConfig.CONSTRUCTION_UNSUPPLIED_FACTOR.get();
@@ -514,6 +519,38 @@ public final class Construction {
             }
         }
         return out;
+    }
+
+    /**
+     * Whether {@code blueprint} builds only from materials in colony storage, never from scrap: the Starter
+     * Works while the colony is founding, and every mod building at every stage (since 0.18.0), so the colony
+     * never fabricates another mod's blocks.
+     */
+    public static boolean supplyOnly(Blueprint blueprint, ColonyStage stage) {
+        return supplyOnly(blueprint, stage, ColonyDefinitions.isModBuilding(blueprint.id()));
+    }
+
+    /** {@link #supplyOnly(Blueprint, ColonyStage)} with the mod-building answer given. Pure; unit-tested. */
+    static boolean supplyOnly(Blueprint blueprint, ColonyStage stage, boolean modBuilding) {
+        return modBuilding || (blueprint.starter() && stage == ColonyStage.FOUNDING);
+    }
+
+    /**
+     * Whether the planner passes a blueprint over this cycle for want of its bill: only a mod building, and only
+     * while storage lacks part of it. Pure; unit-tested.
+     */
+    static boolean awaitingBill(boolean modBuilding, boolean billInStorage) {
+        return modBuilding && !billInStorage;
+    }
+
+    /**
+     * Whether a mod building still waits for its bill: it is started only once colony storage holds every
+     * material it lists (since 0.18.0). Until then it is passed over, so it never holds up the rest of the
+     * queue. Always false for any other blueprint.
+     */
+    static boolean awaitingBill(MinecraftServer server, UUID colonyId, Blueprint blueprint) {
+        boolean modBuilding = ColonyDefinitions.isModBuilding(blueprint.id());
+        return modBuilding && awaitingBill(true, ColonyStorage.hasAll(server, colonyId, blueprint.materials()));
     }
 
     /** The construction-speed factor from {@code SPEED} modules in the colony's beacon. */
@@ -661,6 +698,7 @@ public final class Construction {
         ColonyWorkSites.get(server).forget(colonyId);
         WorkSiteWork.forget(colonyId);
         ColonyRepairs.forget(colonyId);
+        ColonyOrphans.forget(colonyId);
         HAND_WORK.remove(colonyId);
     }
 
@@ -747,12 +785,19 @@ public final class Construction {
     @Nullable
     private static Blueprint startNext(MinecraftServer server, ServerLevel level, Colony colony,
             ColonyStage stage, State state, ColonyConstruction.Plan plan, ColonyConstruction index) {
-        // 1. Hand-placed plans first. A plan whose site has been blocked since is dropped.
-        ColonyConstruction.Planned planned;
-        while ((planned = plan.pollPlanned()) != null) {
-            index.touch();
+        // 1. Hand-placed plans first. A plan whose site has been blocked since is dropped. A mod building
+        //    whose bill is not in storage yet keeps its place in the queue and lets the next plan go ahead.
+        int queued = 0;
+        while (queued < plan.queue().size()) {
+            ColonyConstruction.Planned planned = plan.queue().get(queued);
             Identifier style = ColonyStyles.styleOf(server, colony.colonyId());
             Blueprint blueprint = ColonyStyles.look(server, planned.blueprint(), style);
+            if (blueprint != null && blueprint.hasGrid() && awaitingBill(server, colony.colonyId(), blueprint)) {
+                queued++;
+                continue;
+            }
+            plan.cancelPlanned(queued);
+            index.touch();
             if (blueprint == null || !blueprint.hasGrid()) {
                 continue;
             }
@@ -782,7 +827,8 @@ public final class Construction {
             Blueprint next = ColonyStyles.look(server, nextBase.id(), structure.styleOrNull());
             if (next == null || !next.hasGrid() || !stage.atLeast(next.stage())
                     || !next.availableTo(colony.colonyType())
-                    || !researched(colony, next)) {
+                    || !researched(colony, next)
+                    || awaitingBill(server, colony.colonyId(), next)) {
                 continue;
             }
             BlockPos corner = upgradeCorner(server, level, colony, plan, i, structure, current, next);
@@ -822,6 +868,9 @@ public final class Construction {
                 continue;
             }
             Blueprint blueprint = ColonyStyles.look(styles, candidate, style);
+            if (awaitingBill(server, colony.colonyId(), blueprint)) {
+                continue; // a mod building waits, unseen, until its whole bill is in storage
+            }
             if (blueprint.height() > NeroColoniesConfig.MAX_BLUEPRINT_HEIGHT.get()) {
                 continue; // this style's version is taller than the server builds
             }

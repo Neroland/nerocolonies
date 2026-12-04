@@ -462,6 +462,49 @@ public final class ColonyConstruction extends SavedData {
             }
         }
 
+        /**
+         * Forgets every record naming an orphaned blueprint (since 0.18.0; see {@link OrphanRules}): its
+         * finished buildings (and their tally), its build under way, its hand-placed plans. Blocks in the world
+         * are not touched. Idempotent.
+         *
+         * @return the verdict applied, or {@code null} when nothing changed
+         */
+        @Nullable
+        OrphanRules.Verdict forgetOrphans(java.util.function.Predicate<Identifier> orphan) {
+            List<Identifier> structureIds = new ArrayList<>(this.structures.size());
+            for (Structure structure : this.structures) {
+                structureIds.add(structure.blueprint());
+            }
+            List<Identifier> queuedIds = new ArrayList<>(this.queue.size());
+            for (Planned planned : this.queue) {
+                queuedIds.add(planned.blueprint());
+            }
+            OrphanRules.Verdict verdict = OrphanRules.plan(structureIds, this.active, this.upgrading, queuedIds,
+                    this.built.keySet(), orphan);
+            if (!verdict.changes(this.structures.size(), this.queue.size())) {
+                return null;
+            }
+            List<Structure> keptStructures = new ArrayList<>(verdict.keepStructures().size());
+            for (int index : verdict.keepStructures()) {
+                keptStructures.add(this.structures.get(index));
+            }
+            List<Planned> keptQueue = new ArrayList<>(verdict.keepQueued().size());
+            for (int index : verdict.keepQueued()) {
+                keptQueue.add(this.queue.get(index));
+            }
+            this.structures.clear();
+            this.structures.addAll(keptStructures);
+            this.queue.clear();
+            this.queue.addAll(keptQueue);
+            this.built.keySet().removeIf(orphan);
+            if (verdict.abandonActive()) {
+                abandon();
+            } else if (this.active != null) {
+                this.upgrading = verdict.upgrading();
+            }
+            return verdict;
+        }
+
         boolean isEmpty() {
             return this.active == null && this.built.isEmpty() && this.credit <= 0.0D
                     && this.structures.isEmpty() && this.queue.isEmpty();

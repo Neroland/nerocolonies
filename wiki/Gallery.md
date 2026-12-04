@@ -49,6 +49,11 @@ running west to east, sorted by stage and then category, the earliest stages nea
 all facing it. Landmarks and Metropolis buildings stand round the outer ring. Each has a floating
 label: its name, its stage, category and level, and the trades it opens.
 
+**Mod buildings.** Buildings added by other mods ([Mod buildings](Mod-Buildings.md)), landmarks
+included, stand in a district of their own: extra avenues after the ordinary ones, grouped by mod.
+Their label has one more line, `Mod building from <modid>`. With no such mod installed the gallery is
+laid out exactly as before.
+
 **The court**, in the middle:
 
 - the colony **beacon**;

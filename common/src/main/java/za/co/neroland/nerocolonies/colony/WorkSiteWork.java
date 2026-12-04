@@ -232,6 +232,15 @@ public final class WorkSiteWork {
         return null;
     }
 
+    /**
+     * Drops the sites whose building no longer stands now, past the usual throttle: for a colony that has just
+     * forgotten buildings whose blueprint is gone ({@link ColonyOrphans}). Gates are shut first.
+     */
+    static void pruneNow(ServerLevel level, Colony colony) {
+        LAST_PRUNE.remove(colony.colonyId());
+        prune(level, colony, ColonyWorkSites.get(level.getServer()));
+    }
+
     /** Drops the sites whose building no longer stands, at most every {@value #PRUNE_TICKS} ticks per colony. */
     private static void prune(ServerLevel level, Colony colony, ColonyWorkSites store) {
         long now = level.getGameTime();

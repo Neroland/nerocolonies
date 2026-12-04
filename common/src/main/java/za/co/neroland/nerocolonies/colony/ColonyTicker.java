@@ -196,6 +196,17 @@ public final class ColonyTicker {
         // Pick up a /reload cheaply: the common case is one reference comparison.
         ColonyDefinitions.refreshIfReloaded(level.getServer());
 
+        // 0. Once per content load (first cycle after start, first after a /reload): forget buildings whose
+        //    blueprint is gone, typically a removed mod's buildings (0.18.0). Cheap otherwise: one map lookup.
+        try {
+            if (ColonyOrphans.sweep(level, colony)) {
+                state.housing.requestRescan();
+            }
+        } catch (RuntimeException e) {
+            NeroColoniesCommon.LOGGER.warn(
+                    "[NeroColonies] Forgetting removed buildings failed this cycle; the colony tick continued.", e);
+        }
+
         int interval = NeroColoniesConfig.colonyTickInterval();
         Colony updated = colony;
 

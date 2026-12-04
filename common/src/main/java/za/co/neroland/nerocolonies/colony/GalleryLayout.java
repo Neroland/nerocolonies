@@ -6,6 +6,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Predicate;
 
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Rotation;
@@ -33,6 +34,10 @@ import za.co.neroland.nerocolonies.content.Blueprint;
  * street and turned to face the court. Showpieces ({@link Blueprint.Category#LANDMARK} or
  * {@link ColonyStage#METROPOLIS}) are dealt round the four sides of the outer ring. The avenue
  * width is whichever one gives the smallest square.
+ *
+ * <p>Mod buildings (since 0.18.0: blueprints another mod ships) get avenues of their own, outside the
+ * ordinary ones and inside the ring, sorted by mod, so they read as one "from other mods" district. With
+ * none loaded, nothing changes.
  */
 final class GalleryLayout {
 
@@ -119,13 +124,30 @@ final class GalleryLayout {
                 || blueprint.stage() == ColonyStage.METROPOLIS;
     }
 
-    /** The layout with the smallest square, over every avenue width worth trying. */
+    /** Mod buildings in their district's order: by mod, then as {@link #ORDER}. */
+    static final Comparator<Blueprint> MOD_ORDER = Comparator
+            .comparing((Blueprint blueprint) -> blueprint.id().getNamespace())
+            .thenComparing(ORDER);
+
+    /** The layout with the smallest square, over every avenue width worth trying. No mod buildings. */
     static Plan plan(List<Blueprint> exhibits, Court court) {
+        return plan(exhibits, court, blueprint -> false);
+    }
+
+    /**
+     * The layout with the smallest square, over every avenue width worth trying, with the blueprints
+     * {@code modBuilding} picks out in their own avenues.
+     */
+    static Plan plan(List<Blueprint> exhibits, Court court, Predicate<Blueprint> modBuilding) {
         List<Blueprint> ordinary = new ArrayList<>();
         List<Blueprint> showpieces = new ArrayList<>();
+        List<Blueprint> mods = new ArrayList<>();
         int widest = 2 * court.halfWidth() + 1;
         for (Blueprint blueprint : exhibits) {
-            if (showpiece(blueprint)) {
+            if (modBuilding.test(blueprint)) {
+                mods.add(blueprint);
+                widest = Math.max(widest, blueprint.width());
+            } else if (showpiece(blueprint)) {
                 showpieces.add(blueprint);
             } else {
                 ordinary.add(blueprint);
@@ -134,7 +156,7 @@ final class GalleryLayout {
         }
         Plan best = null;
         for (int width = widest; width <= Math.max(widest, WIDEST_AVENUE); width += WIDTH_STEP) {
-            Plan candidate = plan(ordinary, showpieces, court, width);
+            Plan candidate = plan(ordinary, mods, showpieces, court, width);
             if (best == null || candidate.radius() < best.radius()) {
                 best = candidate;
             }
@@ -143,14 +165,19 @@ final class GalleryLayout {
                 Math.max(court.north(), court.south())) + EDGE) : best;
     }
 
-    private static Plan plan(List<Blueprint> ordinary, List<Blueprint> showpieces, Court court, int avenueWidth) {
+    private static Plan plan(List<Blueprint> ordinary, List<Blueprint> mods, List<Blueprint> showpieces, Court court,
+            int avenueWidth) {
         List<Slot> slots = new ArrayList<>();
         int north = court.north();
         int south = court.south();
         int half = court.halfWidth();
 
         // Avenues, nearest the court first, each on whichever side is shorter so far.
-        for (List<Blueprint> row : rows(ordinary, avenueWidth)) {
+        List<List<Blueprint>> avenues = new ArrayList<>(rows(ordinary, avenueWidth));
+        List<Blueprint> sortedMods = new ArrayList<>(mods);
+        sortedMods.sort(MOD_ORDER);
+        avenues.addAll(rows(sortedMods, avenueWidth)); // the mod district, outside the ordinary avenues
+        for (List<Blueprint> row : avenues) {
             boolean goNorth = north <= south;
             half = Math.max(half, (span(row, false) + 1) / 2);
             int depth = placeRow(slots, row, goNorth, goNorth ? north : south);

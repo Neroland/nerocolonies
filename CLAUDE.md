@@ -17,7 +17,7 @@
   stay `*Colonist*`, so existing worlds and configs load. Never rename any of them.
 - Mod id: **`nerocolonies`** (matches the registry namespace + every loader manifest). Package root:
   `za.co.neroland.nerocolonies`. Author: **Neroland**.
-- Version: **0.17.0** (`mod_version`). 0.3 was the living-colony rework (stages, professions, 51 blueprints,
+- Version: **0.18.0** (`mod_version`). 0.3 was the living-colony rework (stages, professions, 51 blueprints,
   roles and defence, the Gratitude Cache, the Colony Planner, link schema 2, the gallery); 0.4 added
   NeroEconomy payouts; 0.5 ships the Colony Chronicle quest chapter, nine record gates, three new
   threshold channels and the two quest-hook rewards; 0.7 adds planetary colony types (`ColonyType`,
@@ -44,6 +44,11 @@
   them from storage through `RepairWork` and `Construction.layBlock`; dug-up laid path cells are re-queued,
   fallen path lights forgotten, quarry and field rings re-dressed; `/nerocolonies colony repairs`;
   the gallery's repairs exhibit). Up to 0.17 verified by the cell builds, `ecjCheck` and the JUnit suite.
+  0.18 adds mod buildings (blueprints other mods ship under `data/<modid>/nerocolonies/blueprints/`,
+  derived by namespace in `ModBuildingRules`, checked by `ModBuildingValidator` and
+  `tools/check_blueprints.py --mod`; supply-only, started only with the full bill in storage; orphans
+  forgotten once per content load by `OrphanRules` + `ColonyOrphans`; their own gallery district) and is
+  written but not yet built: run the cells, `ecjCheck` and the JUnit suite before relying on it.
   **Nothing has been run in a game client**, so never write that it was.
 - Targets **MC 1.20 through 26.3** (`mc_versions`) on **NeoForge (1.20.2+), MinecraftForge/Forge (all but 1.20.5), and
   Fabric** → **54 cells**, the same matrix as Neroland Core (old-version code lives in `//?` blocks and the rename list in
@@ -164,6 +169,15 @@
 - **Graceful failure, always.** Life support loss → morale decay → work stop → idle. Nerans are
   never removed as a punishment (losing housing is the only removal path); produced goods are
   never voided, and a Gratitude Cache roll that does not fit is skipped whole, never half added.
+- **Mod buildings are derived, pure and supply-only.** A blueprint is a mod building when its namespace
+  is not `nerocolonies` or `minecraft` and belongs to a loaded mod (`content/ModBuildingRules`, no
+  Blueprint field). It places only its own, `nerolandcore` or air blocks and lists only own/core items or
+  own/`nerolandcore`/`neroland` tags (never `c:`), at least one material, is never a Starter Works and
+  upgrades only within its namespace; a violator is dropped. It is never built from scrap, starts only
+  with its whole bill in storage, is never a stage requirement and never blocks the queue. Orphans
+  (blueprint gone) are forgotten once per content load by `colony/ColonyOrphans`: records, builds, plans,
+  work sites, path routes and repairs go, Nerans only lose a trade, blocks are never touched, and a
+  `nerocolonies:` id or a failed load is never orphaned.
 - **The link module is registered LAST in `NeroColoniesCommon.init()`, wholly inside a `try/catch`.**
   Bump `ColonyLinkModule.SCHEMA_VERSION` (now 3) whenever a section's shape changes.
 
@@ -175,7 +189,7 @@
 - Static analysis: `./gradlew :fabric:26.2:ecjCheck` (the VS Code Problems panel, via `tools/ecj.prefs`).
   The task only FAILS on errors.
 - Tests: `./gradlew :neoforge:26.2:test` runs the pure-JVM JUnit suite in `common/src/test/java`
-  (348 tests in 53 classes; also part of every `:neoforge:<mc>:build`). `common` is source-only, so
+  (371 tests in 59 classes; also part of every `:neoforge:<mc>:build`). `common` is source-only, so
   the NeoForge nodes own test execution. Model tests only: no server or client is started. Put the
   pure half of new logic where a test can reach it.
 - A Cowork agent sandbox cannot decompile Minecraft — run builds natively (or via the local gradle MCP)
@@ -223,9 +237,12 @@ za.co.neroland.nerocolonies
 │                                 WorkSites + PenRules (pure) + WorkSiteWork + ColonyWorkSites
 │                                 (work sites and animal pens), GalleryWorks (pure, the gallery's
 │                                 path, work-site and repairs exhibits), RepairRules (pure) +
-│                                 RepairQueue + ColonyRepairs (self-maintenance, session only)
+│                                 RepairQueue + ColonyRepairs (self-maintenance, session only),
+│                                 OrphanRules (pure) + ColonyOrphans (forgetting removed
+│                                 mods' buildings)
 ├── content/                      ColonyDefinitions + the six datapack record types + effects;
-│                                 Blueprint, BlockStateText, StructureNbt, ProfessionDefinition
+│                                 Blueprint, BlockStateText, StructureNbt, ProfessionDefinition,
+│                                 ModBuildingRules (pure) + ModBuildingValidator (mod buildings)
 ├── registry/ block/ item/ menu/  registration, blocks and block entities, menus (via MenuOpener)
 ├── entity/                       ColonistEntity (the Neran), NeranStatus
 │   └── ai/                       DayCycle, WalkToGoal + the walk goals, WorkGoal, GuardTargetGoal,

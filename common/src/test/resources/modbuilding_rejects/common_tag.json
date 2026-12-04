@@ -1,0 +1,6 @@
+{
+  "stage": "settled",
+  "palette": { "#": "examplemod:relay_core" },
+  "layers": [ [ "###" ] ],
+  "materials": [ { "tag": "c:ingots/iron", "count": 3 } ]
+}

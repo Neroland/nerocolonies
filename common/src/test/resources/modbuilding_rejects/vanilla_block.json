@@ -1,0 +1,6 @@
+{
+  "stage": "settled",
+  "palette": { "#": "nerolandcore:starsteel_block", "P": "minecraft:oak_planks" },
+  "layers": [ [ "#P#" ] ],
+  "materials": [ { "item": "nerolandcore:starsteel_block", "count": 2 } ]
+}

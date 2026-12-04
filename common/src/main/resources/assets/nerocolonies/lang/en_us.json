@@ -298,6 +298,7 @@
   "stage.nerocolonies.thriving": "Thriving",
   "stage.nerocolonies.metropolis": "Metropolis",
   "message.nerocolonies.stage_advanced": "%s has grown: it is now %s.",
+  "message.nerocolonies.building_forgotten": "%s has forgotten its %s buildings: their mod or pack is no longer installed. What still stands is left as it is.",
 
   "need.nerocolonies.food": "Food",
   "need.nerocolonies.storage": "A Storage Crate in the claim",
@@ -492,6 +493,7 @@
   "gallery.nerocolonies.title.text": "A sandbox colony: it never runs a colony cycle and reports nowhere.\n/nerocolonies gallery release starts the held demos.\n/nerocolonies gallery clear removes everything.",
   "gallery.nerocolonies.label.tier": "%s - %s - Level %s",
   "gallery.nerocolonies.label.unlocks": "Unlocks: %s",
+  "gallery.nerocolonies.label.mod_building": "Mod building from %s",
 
   "gallery.nerocolonies.category.housing": "Housing",
   "gallery.nerocolonies.category.farm": "Farm",

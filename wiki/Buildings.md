@@ -331,6 +331,13 @@ Reading the tables:
 Every design is original to this mod; see [`CREDITS.md`](https://github.com/Neroland/nerocolonies/blob/main/CREDITS.md). Blueprints are datapack
 content: the file format is on [Content format](Content-Format.md#blueprints).
 
+## Buildings from other mods
+
+Other mods can add buildings of their own. These are always built from supplied materials, start only
+when their whole bill is in storage, are never a stage requirement and never hold up the queue. When
+such a mod is removed, the colony forgets its buildings and leaves what stands as it is. See
+[Mod buildings](Mod-Buildings.md).
+
 ## Configuration
 
 | Key | Default | Effect |
@@ -351,3 +358,4 @@ See [Config](Config.md) for ranges.
 - [Nerans and professions](Nerans-and-Professions.md) — the trades buildings open
 - [Roles and defence](Roles-and-Defence.md) — who may plan, and what the defence buildings do
 - [Content format](Content-Format.md) — writing your own blueprints
+- [Mod buildings](Mod-Buildings.md) — buildings shipped by other mods

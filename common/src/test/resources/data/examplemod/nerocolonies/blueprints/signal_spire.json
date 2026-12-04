@@ -1,0 +1,23 @@
+{
+  "name": "blueprint.examplemod.signal_spire",
+  "category": "landmark",
+  "stage": "thriving",
+  "priority": 900,
+  "max": 1,
+  "palette": {
+    "#": "nerolandcore:nero_alloy_block",
+    "V": "nerolandcore:void_crystal_block",
+    "S": "examplemod:signal_emitter",
+    "_": "minecraft:cave_air"
+  },
+  "layers": [
+    [ "###", "###", "###" ],
+    [ "#V#", "V_V", "#_#" ],
+    [ "_#_", "#S#", "_#_" ]
+  ],
+  "materials": [
+    { "item": "nerolandcore:nero_alloy_block", "count": 12 },
+    { "item": "nerolandcore:void_crystal_block", "count": 3 },
+    { "item": "examplemod:signal_emitter", "count": 1 }
+  ]
+}

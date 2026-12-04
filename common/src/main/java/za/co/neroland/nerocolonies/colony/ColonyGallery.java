@@ -191,7 +191,9 @@ public final class ColonyGallery {
         Blueprint guardPost = GalleryCourt.smallest(blueprints, ColonyBuildings.ROLE_GUARD);
         Blueprint kennel = GalleryCourt.smallest(blueprints, ColonyBuildings.ROLE_KENNEL);
         GalleryLayout.Court court = GalleryCourt.extent(GalleryCourt.trades(server).size(), guardPost, kennel);
-        GalleryLayout.Plan plan = GalleryLayout.plan(exhibits, court);
+        // Mod buildings (0.18.0) stand in their own avenues; with none loaded the layout is unchanged.
+        GalleryLayout.Plan plan = GalleryLayout.plan(exhibits, court,
+                blueprint -> ColonyDefinitions.isModBuilding(blueprint.id()));
         int radius = plan.radius();
 
         if (find(server) != null) {
@@ -382,8 +384,13 @@ public final class ColonyGallery {
                 Component.translatable("stage.nerocolonies." + blueprint.stage().key()),
                 Component.translatable("gallery.nerocolonies.category." + blueprint.category().serialised()),
                 blueprint.level());
+        // A mod building says which mod it came from: a namespace, content and never player data.
+        Component source = ColonyDefinitions.isModBuilding(blueprint.id())
+                ? Component.translatable("gallery.nerocolonies.label.mod_building", blueprint.id().getNamespace())
+                        .withStyle(ChatFormatting.AQUA)
+                : null;
         if (blueprint.unlocks().isEmpty()) {
-            return GalleryKit.lines(name, tier);
+            return source == null ? GalleryKit.lines(name, tier) : GalleryKit.lines(name, tier, source);
         }
         Map<Identifier, ProfessionDefinition> trades = ColonyDefinitions.professionsForServer(server);
         MutableComponent names = Component.empty();
@@ -397,8 +404,9 @@ public final class ColonyGallery {
             names.append(trade == null ? Component.literal(unlock.toString())
                     : Component.translatable(trade.nameKey()));
         }
-        return GalleryKit.lines(name, tier,
-                Component.translatable("gallery.nerocolonies.label.unlocks", names).withStyle(ChatFormatting.GREEN));
+        Component unlocks = Component.translatable("gallery.nerocolonies.label.unlocks", names)
+                .withStyle(ChatFormatting.GREEN);
+        return source == null ? GalleryKit.lines(name, tier, unlocks) : GalleryKit.lines(name, tier, source, unlocks);
     }
 
     /**

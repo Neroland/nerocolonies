@@ -1,0 +1,25 @@
+{
+  "name": "blueprint.examplemod.relay_post_2",
+  "category": "industry",
+  "stage": "growing",
+  "priority": 400,
+  "max": 1,
+  "level": 2,
+  "palette": {
+    "#": "nerolandcore:starsteel_block",
+    "R": "examplemod:relay_core",
+    "G": "nerolandcore:plasma_glass_block",
+    "_": "minecraft:air"
+  },
+  "layers": [
+    [ "#####", "#####", "#####" ],
+    [ "#G_G#", "GR_RG", "#___#" ],
+    [ "#G_G#", "G___G", "#___#" ],
+    [ "#####", "#####", "#####" ]
+  ],
+  "materials": [
+    { "tag": "neroland:materials/starsteel", "count": 32 },
+    { "item": "nerolandcore:plasma_glass_block", "count": 8 },
+    { "item": "examplemod:relay_core", "count": 2 }
+  ]
+}

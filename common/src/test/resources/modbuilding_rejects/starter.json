@@ -1,0 +1,6 @@
+{
+  "stage": "founding",
+  "palette": { "#": "examplemod:relay_core" },
+  "layers": [ [ "###" ] ],
+  "materials": [ { "item": "examplemod:relay_core", "count": 3 } ]
+}

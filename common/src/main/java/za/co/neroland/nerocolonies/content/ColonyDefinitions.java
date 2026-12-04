@@ -101,6 +101,16 @@ public final class ColonyDefinitions {
      */
     private static List<Blueprint> blueprintsByPriority = List.of();
 
+    /**
+     * The loaded blueprints that are mod buildings (since 0.18.0): namespace not {@code nerocolonies} or
+     * {@code minecraft} and the id of a loaded mod. Derived at load from the id alone; see
+     * {@link ModBuildingRules}.
+     */
+    private static Set<Identifier> modBuildings = Set.of();
+
+    /** Whether the last load threw and left no content active (orphan cleanup must then stand still). */
+    private static boolean loadFailed;
+
     /** What the last load complained about, in the order it complained. Replaced wholesale. */
     private static List<ValidationIssue> issues = List.of();
 
@@ -265,6 +275,34 @@ public final class ColonyDefinitions {
         return styles;
     }
 
+    /** Whether the loaded blueprint with this id is a mod building (since 0.18.0). */
+    public static boolean isModBuilding(@org.jetbrains.annotations.Nullable Identifier id) {
+        return id != null && modBuildings.contains(id);
+    }
+
+    /** The ids of the loaded mod buildings. */
+    public static Set<Identifier> modBuildings() {
+        return modBuildings;
+    }
+
+    /**
+     * Whether the last load produced usable content: it did not fail and at least one blueprint survived.
+     * Forgetting buildings whose blueprint is gone is only safe when this holds; a load that failed, or one
+     * that found no blueprints at all, says nothing about which mods are installed.
+     */
+    public static boolean contentHealthy() {
+        return !loadFailed && !blueprints.isEmpty();
+    }
+
+    /** The platform's answer to "is this mod loaded?", asked only while content loads. */
+    private static boolean modLoaded(String namespace) {
+        try {
+            return za.co.neroland.nerocolonies.platform.Services.PLATFORM.isModLoaded(namespace);
+        } catch (RuntimeException | LinkageError e) {
+            return false; // treated as a plain datapack namespace: today's behaviour
+        }
+    }
+
     // --- loading ------------------------------------------------------------
 
     private static void load(MinecraftServer server) {
@@ -281,6 +319,8 @@ public final class ColonyDefinitions {
         Map<Identifier, Blueprint> loadedBlueprints = Map.of();
         Map<Identifier, ProfessionDefinition> loadedProfessions = Map.of();
         Map<Identifier, ColonyStyle> loadedStyles = Map.of();
+        Set<Identifier> loadedModBuildings = new HashSet<>();
+        boolean failed = false;
         List<ValidationIssue> collected = new ArrayList<>();
         try {
             ResourceManager resources = server.getResourceManager();
@@ -310,7 +350,7 @@ public final class ColonyDefinitions {
                     cleanColonyTypes(read(resources, BLUEPRINT_DIRECTORY, Blueprint.CODEC, Blueprint::withId,
                             "blueprint", collected), Blueprint::colonyTypes, Blueprint::withColonyTypes,
                             collected),
-                    loadedResearch, collected);
+                    loadedResearch, collected, ColonyDefinitions::modLoaded, loadedModBuildings);
             loadedProfessions = validateProfessions(
                     read(resources, PROFESSION_DIRECTORY, ProfessionDefinition.CODEC,
                             ProfessionDefinition::withId, "profession", collected),
@@ -318,7 +358,7 @@ public final class ColonyDefinitions {
             // Styles after blueprints: each look is applied to the blueprint it names.
             loadedStyles = validateStyles(resources,
                     read(resources, STYLE_DIRECTORY, ColonyStyle.CODEC, ColonyStyle::withId, "style", collected),
-                    loadedBlueprints, collected);
+                    loadedBlueprints, loadedModBuildings, collected);
         } catch (RuntimeException e) {
             NeroColoniesCommon.LOGGER.warn(
                     "[NeroColonies] Colony content load failed; no colony content is active.", e);
@@ -329,6 +369,8 @@ public final class ColonyDefinitions {
             loadedBlueprints = Map.of();
             loadedProfessions = Map.of();
             loadedStyles = Map.of();
+            loadedModBuildings.clear();
+            failed = true;
             collected.clear();
             // The exception's own message can carry a filesystem path, so only its type is kept for
             // the operator-facing report; the full trace stays in the log line above.
@@ -340,6 +382,9 @@ public final class ColonyDefinitions {
         housing = loadedHousing;
         exports = loadedExports;
         blueprints = loadedBlueprints;
+        loadedModBuildings.retainAll(loadedBlueprints.keySet());
+        modBuildings = Set.copyOf(loadedModBuildings);
+        loadFailed = failed;
         professions = loadedProfessions;
         styles = loadedStyles;
         housingByBlock = indexHousingByBlock(loadedHousing);
@@ -347,9 +392,10 @@ public final class ColonyDefinitions {
         issues = List.copyOf(collected);
         NeroColoniesCommon.LOGGER.info(
                 "[NeroColonies] Loaded {} job(s), {} research node(s), {} housing tier(s), "
-                        + "{} export entr(ies), {} blueprint(s), {} profession(s), {} style(s){}.",
+                        + "{} export entr(ies), {} blueprint(s) ({} from other mods), {} profession(s), "
+                        + "{} style(s){}.",
                 jobs.size(), research.size(), housing.size(), exports.size(), blueprints.size(),
-                professions.size(), styles.size(),
+                modBuildings.size(), professions.size(), styles.size(),
                 issues.isEmpty() ? "" : " with " + issues.size() + " validation issue(s)");
     }
 
@@ -644,7 +690,8 @@ public final class ColonyDefinitions {
      */
     private static Map<Identifier, Blueprint> validateBlueprints(ResourceManager resources,
             Map<Identifier, Blueprint> parsed, Map<Identifier, ResearchNode> validResearch,
-            List<ValidationIssue> collected) {
+            List<ValidationIssue> collected, java.util.function.Predicate<String> modLoaded,
+            Set<Identifier> modBuildingsOut) {
         Map<Identifier, Blueprint> accepted = new LinkedHashMap<>();
         for (Blueprint declared : parsed.values()) {
             Blueprint blueprint = declared;
@@ -656,6 +703,10 @@ public final class ColonyDefinitions {
                     continue;
                 }
                 blueprint = declared.withGrid(grid.result().get());
+            }
+            // Mod buildings (0.18.0): another mod's blueprint, made of its own and Neroland Core blocks only.
+            if (!acceptModBuilding(blueprint, modLoaded, collected, modBuildingsOut)) {
+                continue;
             }
             // Colony-type content may name another mod's blocks and items on purpose; reported quietly.
             boolean typeFiltered = !blueprint.colonyTypes().isEmpty();
@@ -697,6 +748,27 @@ public final class ColonyDefinitions {
     }
 
     /**
+     * Applies the mod-building rules to one blueprint (see {@link ModBuildingRules}). A blueprint that is not
+     * a mod building passes untouched; a mod building that keeps the rules passes and is recorded in
+     * {@code modBuildingsOut}; one that breaks them is dropped with the reason. Package-private for the tests.
+     *
+     * @return whether the blueprint stays
+     */
+    static boolean acceptModBuilding(Blueprint blueprint, java.util.function.Predicate<String> modLoaded,
+            List<ValidationIssue> collected, Set<Identifier> modBuildingsOut) {
+        if (!ModBuildingRules.isModBuilding(blueprint.id(), modLoaded)) {
+            return true;
+        }
+        String reason = ModBuildingRules.violation(blueprint);
+        if (reason != null) {
+            warn(collected, blueprint.id(), reason, true);
+            return false;
+        }
+        modBuildingsOut.add(blueprint.id());
+        return true;
+    }
+
+    /**
      * Resolves every style's looks against the loaded blueprints. A look for an unknown blueprint, one
      * whose structure cannot be read, one with a different footprint or one that places nothing is
      * dropped from its style (the building keeps its standard look); the style itself stays. A file
@@ -705,7 +777,7 @@ public final class ColonyDefinitions {
      */
     private static Map<Identifier, ColonyStyle> validateStyles(ResourceManager resources,
             Map<Identifier, ColonyStyle> parsed, Map<Identifier, Blueprint> validBlueprints,
-            List<ValidationIssue> collected) {
+            Set<Identifier> modBuildingIds, List<ValidationIssue> collected) {
         List<Identifier> ids = new ArrayList<>(parsed.keySet());
         ids.sort(java.util.Comparator.comparing(Identifier::toString));
         Map<Identifier, ColonyStyle> accepted = new LinkedHashMap<>();
@@ -724,6 +796,11 @@ public final class ColonyDefinitions {
                     warn(collected, styleId, "restyles unknown blueprint " + baseId + " (ignored)", false);
                     continue;
                 }
+                if (modBuildingIds.contains(baseId) && !baseId.getNamespace().equals(styleId.getNamespace())) {
+                    warn(collected, styleId, "restyles mod building " + baseId
+                            + ", which only its own mod may restyle (it keeps its standard look)", false);
+                    continue;
+                }
                 var grid = look.usesStructure()
                         ? StructureNbt.load(resources, look.structure().get())
                         : Blueprint.grid(look.palette(), look.layers());
@@ -739,6 +816,12 @@ public final class ColonyDefinitions {
                     continue;
                 }
                 Blueprint variant = applied.result().get();
+                String impure = modBuildingIds.contains(baseId) ? ModBuildingRules.violation(variant) : null;
+                if (impure != null) {
+                    warn(collected, styleId, "building " + baseId + " " + impure + " (it keeps its standard look)",
+                            false);
+                    continue;
+                }
                 for (Identifier missing : variant.missingBlocks()) {
                     warn(collected, styleId, "building " + baseId + " names unregistered block " + missing
                             + " (those cells are left empty)", false);
@@ -766,8 +849,8 @@ public final class ColonyDefinitions {
                 List<Identifier> baseIds = new ArrayList<>(validBlueprints.keySet());
                 baseIds.sort(java.util.Comparator.comparing(Identifier::toString));
                 for (Identifier baseId : baseIds) {
-                    if (style.looks().containsKey(baseId)) {
-                        continue;
+                    if (style.looks().containsKey(baseId) || modBuildingIds.contains(baseId)) {
+                        continue; // a block swap never reaches into a mod building (its purity rule)
                     }
                     Blueprint base = validBlueprints.get(baseId);
                     Blueprint swapped = ColonyStyle.swapBlocks(base, style.blocks());

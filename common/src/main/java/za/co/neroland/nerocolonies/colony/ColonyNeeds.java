@@ -329,7 +329,7 @@ public final class ColonyNeeds {
             }
         }
         int viaGather = gather < 0 || help < 0 ? -1 : gather + help;
-        boolean scrap = !(building.starter() && stage == ColonyStage.FOUNDING);
+        boolean scrap = !Construction.supplyOnly(building, stage); // never for Starter Works or mod buildings
         int viaScrap = scrap ? etaMinutes(remaining,
                 rate * NeroColoniesConfig.CONSTRUCTION_UNSUPPLIED_FACTOR.get(), cycle) : -1;
         int solo = viaGather < 0 ? viaScrap : (viaScrap < 0 ? viaGather : Math.min(viaGather, viaScrap));

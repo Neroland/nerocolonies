@@ -7,6 +7,43 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.18.0] - 2026-12-04
+
+"Other mods can build here too."
+
+### Added
+
+- **Mod buildings.** Another mod can ship colony buildings as blueprint JSON under
+  `data/<modid>/nerocolonies/blueprints/`. A blueprint counts as a mod building when its namespace is
+  not `nerocolonies` or `minecraft` and belongs to a loaded mod; there is no new blueprint field.
+- **The purity rule.** A mod building may place only its own mod's blocks, Neroland Core's blocks and
+  air, and its materials may name only its own or Neroland Core's items, or tags in its own namespace,
+  `nerolandcore` or `neroland` (`c:` and vanilla tags are refused). It must list at least one material,
+  may not be a Starter Works, and may upgrade only to a blueprint in its own namespace. A blueprint that
+  breaks the rule is dropped with a reason in the load log. Styles from another namespace never restyle
+  a mod building, and block swaps skip it.
+- **Supply-only.** A mod building is never built from scrap or substitutes, and the colony starts one
+  only when its whole bill of materials is in storage. It is never a stage requirement and never holds
+  up the build queue: a hand-placed mod building waiting for its bill lets later plans go first.
+- **Removing a mod.** On the first colony cycle after the server starts and after every reload, a
+  colony forgets the buildings whose blueprint is gone: the building records, an active build or
+  upgrade, hand-placed plans, work sites, path routes and the repair queue. Nerans who worked there lose
+  their trade and are never removed; housing is recounted. Blocks in the world are never touched, so
+  what is left stands as a ruin. Members online are told once per blueprint id. NeroColonies' own
+  blueprints are never forgotten this way, and a failed content load forgets nothing.
+- `tools/check_blueprints.py --mod <modid> <dir>` and the `ModBuildingValidator` class check a mod's
+  blueprints offline against the same rules.
+- The gallery puts every mod building in a district of its own, after the ordinary avenues, each
+  labelled with the mod it comes from.
+
+### Not in this release
+
+- A colony is checked only when it runs a cycle, so one whose beacon stays unloaded keeps its records
+  until it next loads.
+- A disabled datapack that shipped buildings under its own namespace is treated like a removed mod.
+- Structure-backed mod buildings have their blocks checked in game only; the offline check covers their
+  materials, stage and upgrade.
+
 ## [0.17.0] - 2026-12-03
 
 "The colony maintains itself."

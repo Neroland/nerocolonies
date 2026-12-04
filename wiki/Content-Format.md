@@ -314,6 +314,9 @@ A blueprint is one building a colony can put up. An example that uses every fiel
 | `materials` | list of item targets | `[]` | What the colony pays, once, to build at full speed. An empty list always builds at full speed |
 | `rotate` | boolean | `true` | Whether the colony may turn the building so its front faces the beacon |
 
+A blueprint in another mod's namespace is a mod building and follows extra rules: see
+[Mod buildings](Mod-Buildings.md).
+
 ### The layout
 
 `layers` is a list of horizontal slices **bottom-up**. Each slice is a list of rows running

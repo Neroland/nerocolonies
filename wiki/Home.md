@@ -68,6 +68,8 @@ Minecraft 1.20.5 on NeoForge requires loader 20.5.21-beta.
 - [Planetary colonies](Planetary-Colonies.md) — the six colony types a colony founded on a planet
   takes, their buildings, jobs and research, terraforming inside a claim, and the `colony_types`
   datapack filter.
+- [Mod buildings](Mod-Buildings.md) — buildings other mods add to a colony, why they are always
+  supplied, and what a colony forgets when such a mod is removed.
 
 ### Running a server
 
@@ -87,6 +89,8 @@ Minecraft 1.20.5 on NeoForge requires loader 20.5.21-beta.
   exports, blueprints and professions, with worked examples, and what happens to bad content.
 - [Colony styles](Colony-Styles.md#making-a-style-step-by-step) — a tutorial for building-style
   packs.
+- [Mod buildings](Mod-Buildings.md#where-the-files-go) — shipping colony buildings from another mod:
+  the purity rule and the offline check.
 - [Link module](Link-Module.md) — what a Neroland companion app can see and do.
 - [NeroQuests integration](NeroQuests-Integration.md) — the Colony Chronicle quest chapter, the
   record gates and threshold channels behind it, and the two rewards a quest can send to a colony.

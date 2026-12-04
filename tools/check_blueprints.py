@@ -6,6 +6,17 @@ Run from the repository root (``tools/gen_blueprints.py`` calls it automatically
     python3 tools/check_blueprints.py [blueprint_dir]
 
 Exits non-zero if any blueprint breaks a rule, after printing a summary table.
+
+Another mod that ships colony buildings (mod buildings, NeroColonies 0.18.0+) checks its own folder
+against the mod-building rules, with the Python standard library only:
+
+    python3 check_blueprints.py --mod <modid> <dir>
+
+where ``<dir>`` is that mod's ``data/<modid>/nerocolonies/blueprints`` folder. The rules are the ones
+the game applies when it loads the files: every palette block is ``<modid>:``, ``nerolandcore:`` or
+air; every material item is ``<modid>:`` or ``nerolandcore:``; every material tag is ``#<modid>:``,
+``#nerolandcore:`` or ``#neroland:``; at least one material; ``upgrade_to`` stays in ``<modid>``; and
+never ``"stage": "founding"``. Exits non-zero on the first file that breaks one, after listing all.
 """
 import json
 import os
@@ -119,8 +130,91 @@ def research_ids_from(bp_dir):
     return ids
 
 
+MOD_AIR = {"minecraft:air", "minecraft:cave_air", "minecraft:void_air"}
+CORE = "nerolandcore"
+ECOSYSTEM_TAGS = "neroland"
+
+
+def full_id(raw):
+    raw = raw.strip()
+    return raw if ":" in raw else "minecraft:" + raw
+
+
+def mod_violation(modid, doc):
+    """The first mod-building rule ``doc`` breaks, or None. Mirrors ModBuildingRules.violation."""
+    if doc.get("stage", "settled") == "founding":
+        return "is a mod building and may not be one of the Starter Works (stage founding)"
+    materials = doc.get("materials", [])
+    if not materials:
+        return "is a mod building and lists no materials"
+    pal = doc.get("palette", {})
+    for key in sorted(pal):
+        block = full_id(block_id(pal[key]))
+        ns = block.split(":", 1)[0]
+        if ns not in (modid, CORE) and block not in MOD_AIR:
+            return "places %s, which is neither %s nor %s" % (block, modid, CORE)
+    for m in materials:
+        if "item" in m and "tag" not in m:
+            ns = full_id(m["item"]).split(":", 1)[0]
+            if ns not in (modid, CORE):
+                return "lists material %s, which is neither %s nor %s" % (m["item"], modid, CORE)
+        elif "tag" in m and "item" not in m:
+            ns = full_id(m["tag"]).split(":", 1)[0]
+            if ns not in (modid, CORE, ECOSYSTEM_TAGS):
+                return "lists material tag #%s, which is not in %s, %s or %s" % (
+                    m["tag"], modid, CORE, ECOSYSTEM_TAGS)
+        else:
+            return "has a material with neither or both of 'item' and 'tag'"
+    up = doc.get("upgrade_to")
+    if up and full_id(up).split(":", 1)[0] != modid:
+        return "upgrades to %s, outside its own namespace" % up
+    return None
+
+
+def check_mod(modid, folder):
+    """Checks every blueprint under ``folder`` as a mod building of ``modid``. Returns the error count."""
+    failed = 0
+    count = 0
+    for base, _, files in os.walk(folder):
+        for f in sorted(files):
+            if not f.endswith(".json"):
+                continue
+            count += 1
+            path = os.path.join(base, f)
+            rel = os.path.relpath(path, folder)[:-5].replace(os.sep, "/")
+            bid = "%s:%s" % (modid, rel)
+            try:
+                with open(path, encoding="utf-8") as fh:
+                    doc = json.load(fh)
+            except (OSError, ValueError) as e:
+                print("ERROR %s: could not be read (%s)" % (bid, type(e).__name__))
+                failed += 1
+                continue
+            problems = []
+            if not doc.get("layers") and not doc.get("structure"):
+                problems.append("needs layers or a structure")
+            if doc.get("stage", "settled") not in STAGES:
+                problems.append("bad stage %r" % doc.get("stage"))
+            for k in doc.get("palette", {}):
+                if len(k) != 1:
+                    problems.append("palette key %r is not one character" % k)
+            reason = mod_violation(modid, doc)
+            if reason:
+                problems.append(reason)
+            for p in problems:
+                print("ERROR %s: %s" % (bid, p))
+                failed += 1
+    print("%d mod building(s) checked for %s, %d error(s)" % (count, modid, failed))
+    return failed
+
+
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
+    if argv and argv[0] == "--mod":
+        if len(argv) != 3:
+            print("usage: check_blueprints.py --mod <modid> <dir>")
+            return 2
+        return 1 if check_mod(argv[1], argv[2]) else 0
     bp_dir = argv[0] if argv else DEFAULT_DIR
     research = research_ids_from(bp_dir)
     files = sorted(f for f in os.listdir(bp_dir) if f.endswith(".json"))
