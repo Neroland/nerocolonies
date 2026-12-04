@@ -43,12 +43,12 @@
   each colony cycle queues damaged cells (session memory only, capped at 512), Builders and Masons repair
   them from storage through `RepairWork` and `Construction.layBlock`; dug-up laid path cells are re-queued,
   fallen path lights forgotten, quarry and field rings re-dressed; `/nerocolonies colony repairs`;
-  the gallery's repairs exhibit). Up to 0.17 verified by the cell builds, `ecjCheck` and the JUnit suite.
+  the gallery's repairs exhibit).
   0.18 adds mod buildings (blueprints other mods ship under `data/<modid>/nerocolonies/blueprints/`,
   derived by namespace in `ModBuildingRules`, checked by `ModBuildingValidator` and
   `tools/check_blueprints.py --mod`; supply-only, started only with the full bill in storage; orphans
-  forgotten once per content load by `OrphanRules` + `ColonyOrphans`; their own gallery district) and is
-  written but not yet built: run the cells, `ecjCheck` and the JUnit suite before relying on it.
+  forgotten once per content load by `OrphanRules` + `ColonyOrphans`; their own gallery district).
+  Up to 0.18 verified by the cell builds, `ecjCheck` and the JUnit suite.
   **Nothing has been run in a game client**, so never write that it was.
 - Targets **MC 1.20 through 26.3** (`mc_versions`) on **NeoForge (1.20.2+), MinecraftForge/Forge (all but 1.20.5), and
   Fabric** → **54 cells**, the same matrix as Neroland Core (old-version code lives in `//?` blocks and the rename list in
