@@ -46,9 +46,10 @@ Each completed phase has a **radius** and an **oxygen relief**:
   `wonderRingStepPerCycle` blocks (2 by default) toward the completed phase's radius. It only grows
   while the wonder's chunk is loaded, and nothing is ever loaded for it. The overlay changes what
   Nerospace reports about the ground (its terraform stage); it places and breaks no blocks.
-- **It stays inside the claim.** The overlay never reaches past the colony's own claim unless the
-  server turns on `wonderTerraformPastClaim`. Even then it always stops short of every other colony's
-  claim and every other colony's outpost, and pulls back at once if a neighbour's claim comes closer.
+- **It spreads past the claim.** The overlay reaches each phase's full radius, even beyond the colony's
+  own claim. A server can keep it inside the claim by turning off `wonderTerraformPastClaim`. Either way
+  it always stops short of every other colony's claim and every other colony's outpost, and pulls back
+  at once if a neighbour's claim comes closer.
 - **It lifts oxygen demand.** A completed phase lowers the colony's [life support](Life-Support.md#the-demand)
   demand by its relief share. A wonder's final phase may lift all of it: a relief of 1 means the colony
   needs no oxygen at all.
@@ -134,7 +135,7 @@ beside it too.
 
 | Key | Default | Meaning |
 | --- | --- | --- |
-| `wonderTerraformPastClaim` | `false` | Let a terraform wonder's overlay reach past the colony's own claim (never into another claim) |
+| `wonderTerraformPastClaim` | `true` | Let a terraform wonder's overlay reach past the colony's own claim (never into another claim) |
 | `wonderRingStepPerCycle` | `2` | Blocks the overlay spreads per colony cycle, 0 to 16. `0` holds every overlay where it is |
 
 See [Config](Config.md#wonders).
