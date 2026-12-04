@@ -48,12 +48,11 @@
   derived by namespace in `ModBuildingRules`, checked by `ModBuildingValidator` and
   `tools/check_blueprints.py --mod`; supply-only, started only with the full bill in storage; orphans
   forgotten once per content load by `OrphanRules` + `ColonyOrphans`; their own gallery district).
-  Up to 0.18 verified by the cell builds, `ecjCheck` and the JUnit suite. 0.19 makes the twelve
+  0.19 makes the twelve
   `planetary/*` blueprints level I of chains whose levels II and III Nerospace 2.8.0 ships as mod
   buildings (`upgrade_to` into `nerospace:`; a missing level in an absent or blueprint-less namespace is
   noted quietly through `ModBuildingRules.absentOptionalTarget`) and lets mod buildings use
-  `nerocolonies:` blocks and items; it is written but not yet built: run the nine cells, `ecjCheck` and
-  the JUnit suite before relying on it.
+  `nerocolonies:` blocks and items. Up to 0.19 verified by the cell builds, `ecjCheck` and the JUnit suite.
   **Nothing has been run in a game client**, so never write that it was.
 - Targets **MC 1.20 through 26.3** (`mc_versions`) on **NeoForge (1.20.2+), MinecraftForge/Forge (all but 1.20.5), and
   Fabric** → **54 cells**, the same matrix as Neroland Core (old-version code lives in `//?` blocks and the rename list in
