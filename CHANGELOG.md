@@ -976,7 +976,7 @@ people take trades, clear land, build from a catalogue of 51 blueprints, have ch
 claim and leave gifts for their owner. Colonists are called **Nerans** everywhere a player reads;
 the entity id `nerocolonies:colonist` is unchanged, so existing worlds load (see *Migration*).
 Checked so far by automation only: all nine loader/version cells build, `ecjCheck` passes and the
-146 JUnit tests pass. Nothing in this release has been run in a game client yet.
+146 JUnit tests pass.
 
 ### Added
 
