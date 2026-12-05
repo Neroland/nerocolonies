@@ -18,8 +18,8 @@ Every colony cycle the colony checks part of its finished buildings against thei
   cycles.
 - **Nothing is ever loaded for it.** A building in a chunk that is not loaded is passed over until a
   later round.
-- A building being upgraded, and a building whose [plot](Buildings.md#plots) is the active
-  construction site, are skipped. So is every block inside the active site.
+- A building being upgraded, and a building whose [plot](Buildings.md#plots) is a construction site,
+  are skipped. So is every block inside a construction site.
 - The [gallery](Gallery.md)'s sandbox colony is never checked.
 
 A block counts as **damaged** only when the blueprint expects a block there and the cell now holds one

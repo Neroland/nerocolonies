@@ -670,11 +670,13 @@ public final class NeroColoniesCommands {
         ColonyStage stage = ColonyProgress.stage(server, colony);
         ColonyLife.Life life = ColonyLife.get(server).life(id);
         int structures = Construction.structuresBuilt(server, id);
+        int sites = Construction.activeSites(server, id);
         long stuck = life.stuckEvents();
         int births = life.births();
         source.sendSuccess(() -> Component.literal("  §7stage§r ")
                 .append(Component.translatable("stage.nerocolonies." + stage.key()))
                 .append(Component.literal(" §7structures§r " + structures
+                        + " §7building§r " + sites
                         + " §7stuck events§r " + stuck
                         + " §7births§r " + births)), false);
         // Counts, never a roster — see the class notes.

@@ -458,18 +458,20 @@ public final class ColonyRepairs {
         };
     }
 
-    /** A building passed over by the survey: under upgrade, or standing on the active site's plot. */
+    /** A building passed over by the survey: under upgrade, or standing on a build site's plot. */
     private static boolean skipped(ColonyConstruction.Plan plan, ColonyConstruction.Structure structure) {
-        if (plan.active() == null) {
-            return false;
-        }
-        ColonyConstruction.Structure target = plan.upgradeTarget();
-        if (target != null && target.origin().equals(structure.origin())) {
-            return true;
-        }
-        ColonyConstruction.PlotRect activePlot = plan.activePlot();
         ColonyConstruction.PlotRect plot = structure.plotOrNull();
-        return activePlot != null && activePlot.equals(plot);
+        for (ColonyConstruction.Plan.Build build : plan.builds()) {
+            ColonyConstruction.Structure target = build.upgradeTarget();
+            if (target != null && target.origin().equals(structure.origin())) {
+                return true;
+            }
+            ColonyConstruction.PlotRect activePlot = build.activePlot();
+            if (activePlot != null && activePlot.equals(plot)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Tallies the queue's materials against colony storage: which labels have none, and what is short. */

@@ -5,6 +5,35 @@ All notable changes to **NeroColonies** are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.3] - 2026-12-05
+
+### Added
+
+- **Several buildings at once.** A colony with more than one Builder now builds up to one site per Builder at
+  the same time (at most `maxConcurrentBuilds`, default 3, range 1 to 8). Buildings still start in queue order:
+  the next one starts only once every building ahead of it has laid its first block. Builders are shared out
+  over the sites, each site keeps its own progress and reserved ground, and `/nerocolonies colony info` shows
+  how many buildings are under way. Existing saves load unchanged.
+- **Water and lava are cleared around buildings.** Builders clear water and lava (and seagrass and bubble
+  columns) from a building's footprint and the block around it, up to its height, while they build, and keep
+  finished buildings clear through the repair survey. Water fed from outside that band, such as a lake beside
+  a building, is left alone, and buildings that are meant to hold water (farms, the harbour, the biodome) are
+  skipped. `/nerocolonies colony clearfluids` (owner, Chief or operator) queues the clearing for every finished
+  building at once. Config key `fluidClearingEnabled` (default on).
+
+### Fixed
+
+- Nerans at farms, quarries and pens now work their building's own field, quarry or pen. A trade's workplace
+  is the spot just outside its building, which was not recognised as the building's, so those trades fell
+  back to a field or pit of their own that a built-up colony rarely has room for, and stood at their posts.
+- Farmers sow from the seeds they carry as well as from colony storage, so seeds from harvests and cut grass
+  are planted straight away. Grass is cut for seed only when there are none.
+- Upgrading a building takes the old level down. Old blocks in cells the new level leaves empty or above its
+  height (such as the old roof) were left in place, so the new level appeared built on top of the old one. They
+  now go into colony storage, a few a cycle, before the upgrade is finished. Only blocks the old level placed
+  are removed.
+- The colony day cycle keeps turning in dimensions whose clock cannot be read on Minecraft 26.x.
+
 ## [1.0.1] - 2026-12-05
 
 ### Fixed

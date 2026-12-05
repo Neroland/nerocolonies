@@ -8,13 +8,15 @@ the stages that gate the buildings, see [Progression](Progression.md).
 
 ## What gets built next
 
-Whenever a colony has nothing under construction it takes the first of these that applies:
+Whenever a colony has room for another building site it takes the first of these that applies:
 
 1. **A building you placed by hand** with the Colony Planner, oldest first.
 2. **An upgrade** of a building that already stands.
 3. **Its own choice**: the most urgent blueprint it is eligible for, at the best site it can find.
 
-One building is under construction at a time.
+A colony with no Builders builds one thing at a time. Each Neran with the Builder trade lets it keep one
+more site going, up to `maxConcurrentBuilds` (default 3), and the next building starts only once every
+building already under way has been started. See [Construction](Construction.md#several-sites-at-once).
 
 ### What the colony is eligible to choose
 
@@ -210,6 +212,10 @@ narrower or shallower.
 - It needs the successor's materials, and builds from scrap without them like anything else.
 - Blocks that differ are swapped, and what comes out goes to colony storage. Protected blocks and
   blocks with a block entity are left alone.
+- Every block of the old level that the next level does not replace is taken down into colony
+  storage, a few a cycle, before the upgrade is finished: where the next level has air, where it places
+  nothing at all (the corners beside a gable, for instance), and anything above its top. Only blocks the
+  old level itself placed come down, so the old roof never stays standing inside or under the new one.
 - It replaces the building's record rather than adding one, so the structure count does not change.
   Its `max` still counts it: a colony with its one Mine Head upgraded to Mine Head II does not build
   another Mine Head.

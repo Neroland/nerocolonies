@@ -33,11 +33,31 @@ on its own — the colony waits for you to build the first housing by hand.
 
 ## The build loop
 
-Every colony cycle (`colonyTickIntervalTicks`, default 100 ticks) a colony with nothing under
-construction chooses what to build next and where, and starts. The order of choice — your
+Every colony cycle (`colonyTickIntervalTicks`, default 100 ticks) a colony with room for another
+site chooses what to build next and where, and starts. The order of choice — your
 hand-placed plans, then upgrades, then its own pick — and the rules for a site are on
 [Buildings](Buildings.md#what-gets-built-next). Thereafter it clears the site and lays blocks, bottom
 layer first, until the structure is finished, then chooses again.
+
+### Several sites at once
+
+A colony keeps one site going for each Neran with the **Builder** trade, never fewer than one and never
+more than `maxConcurrentBuilds` (default 3). A colony without Builders builds one thing at a time, as
+before.
+
+- Buildings still start in queue order. The next one starts only once **every** building already under
+  way has been started (its first block worked), so nothing jumps ahead of a building that has not got
+  going, such as Starter Works or a mod building still waiting for its materials.
+- At most one new building starts per colony cycle.
+- The Builders, and the adults with no trade of their own, are spread over the sites in turn. Each site
+  has its own building credit and its own Builders-on-site bonus.
+- Each site keeps the same street as a finished building: no other building, plot, path or work site is
+  placed on it or within two blocks of it.
+- What stands and what is under way count together against a blueprint's `max`, against
+  `maxAutoStructures`, and against the one-of-each limit of a wonder. One building is upgraded at one site
+  at a time, and only one new house is built at a time.
+- The needs list asks for what all the sites still need, together. The beacon and the companion app show
+  the oldest site; `/nerocolonies colony info` shows how many are under way.
 
 ### How fast it builds
 
