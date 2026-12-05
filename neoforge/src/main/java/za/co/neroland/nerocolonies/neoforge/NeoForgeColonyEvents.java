@@ -1,5 +1,6 @@
 package za.co.neroland.nerocolonies.neoforge;
 
+import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
@@ -40,5 +41,11 @@ public final class NeoForgeColonyEvents {
         // The planner's in-memory selection does not outlive the session.
         NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedOutEvent event) ->
                 ServerStateReset.playerLeft(event.getEntity().getUUID()));
+        // The needs overlay comes back after rejoining (the client offers what it remembers).
+        NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedInEvent event) -> {
+            if (event.getEntity() instanceof ServerPlayer player) {
+                ServerStateReset.playerJoined(player);
+            }
+        });
     }
 }

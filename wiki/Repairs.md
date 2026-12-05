@@ -18,8 +18,8 @@ Every colony cycle the colony checks part of its finished buildings against thei
   cycles.
 - **Nothing is ever loaded for it.** A building in a chunk that is not loaded is passed over until a
   later round.
-- A building being upgraded, and a building whose [plot](Buildings.md#plots) is the active
-  construction site, are skipped. So is every block inside the active site.
+- A building being upgraded, and a building whose [plot](Buildings.md#plots) is a construction site,
+  are skipped. So is every block inside a construction site.
 - The [gallery](Gallery.md)'s sandbox colony is never checked.
 
 A block counts as **damaged** only when the blueprint expects a block there and the cell now holds one
@@ -70,6 +70,20 @@ A block that has no item of its own is never queued. Nothing is taken until the 
 When a queued block's material is not in store, the block waits and the material shows on the
 colony's **Needs** list with the reason *repair* (see [Construction](Construction.md)). Repairs never
 cost morale.
+
+## Water and lava
+
+Alongside the block survey, a second pass with the same budget checks each finished building's band —
+its footprint and one block round it, up to its height — for water and lava (with `fluidClearingEnabled`
+on, the default). What the colony may take away goes on the same repair queue, and the Builders and
+Masons clear it one cell per stroke, like any repair but with nothing taken from storage. What counts,
+and what is always left (fluid fed from past the band or the claim, other people's waterlogged blocks,
+buildings that place fluid themselves), is on [Buildings](Buildings.md#water-and-lava).
+
+To have the colony deal with existing water and lava at once, an owner, a Chief or an operator can run
+`/nerocolonies colony clearfluids` standing in the claim: it queues every such cell round the colony's
+finished buildings (in loaded chunks, up to the queue's 512). Nothing is removed by the command itself;
+the Builders and Masons do the work. See [Commands](Commands.md#colony-clearfluids).
 
 ## Paths and lights
 

@@ -89,6 +89,14 @@ public final class ServerStateReset {
     }
 
     /**
+     * Called when a player joins: lets their client offer to switch the needs overlay back on.
+     * Loaders call it from their login event.
+     */
+    public static void playerJoined(net.minecraft.server.level.ServerPlayer player) {
+        za.co.neroland.nerocolonies.network.NeedsHud.joined(player);
+    }
+
+    /**
      * Drops what is held in memory for one player who has left the server: the Colony Planner's
      * selection and the needs overlay they had on. Loaders call it from their disconnect event.
      */

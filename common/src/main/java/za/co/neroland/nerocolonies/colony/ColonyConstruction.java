@@ -35,8 +35,10 @@ import za.co.neroland.nerolandcore.data.SavedDataRecovery;
  * and nothing else.
  *
  * <ul>
- *   <li><b>The active build</b> — blueprint, minimum corner, rotation, cursor, credit, supplied,
- *       and whether it is an upgrade of a standing structure.</li>
+ *   <li><b>The builds under way</b> — for each: blueprint, minimum corner, rotation, cursor, credit,
+ *       supplied, and whether it is an upgrade of a standing structure. Since 1.0.3 a colony with Builders
+ *       may have several (see {@link ConcurrentBuilds}); the oldest is saved in the row as before, the others
+ *       in {@code extra_builds}.</li>
  *   <li><b>Structures</b> — every finished building: blueprint, corner, rotation, level. This is
  *       what makes upgrades, land-clearing protection, building anchors (where Nerans eat, meet and
  *       work) and the link module's building list possible. A building whose later levels are
@@ -224,28 +226,158 @@ public final class ColonyConstruction extends SavedData {
         private final List<Structure> structures = new ArrayList<>();
         private final List<Planned> queue = new ArrayList<>();
 
-        @Nullable
-        private Identifier active;
+        /**
+         * The builds under way, oldest first (since 1.0.3 a colony with more Builders works more than one
+         * site at once, see {@link ConcurrentBuilds}). The first is the <em>primary</em> build: the one the
+         * single-build accessors below read, and the one saved in the legacy fields, so a save with one build
+         * loads unchanged.
+         */
+        private final List<Build> builds = new ArrayList<>();
 
-        @Nullable
-        private BlockPos origin;
+        /**
+         * One build under way: blueprint, minimum corner, rotation, style, plot, cursor, credit, supplied,
+         * and the structure it upgrades.
+         */
+        public final class Build {
 
-        private Rotation rotation = Rotation.NONE;
+            private final Identifier active;
+            private final BlockPos origin;
+            private final Rotation rotation;
+            /** The style the build is being built in, or null for the standard look. */
+            @Nullable
+            private final Identifier activeStyle;
+            /** The plot the build stands in, or null when it has none. */
+            @Nullable
+            private final PlotRect activePlot;
+            private final int total;
+            private int cursor;
+            private double credit;
+            private boolean supplied;
+            /** Index into {@link #structures} of the building being upgraded, or -1. */
+            private int upgrading;
 
-        /** The style the active build is being built in, or null for the standard look. */
-        @Nullable
-        private Identifier activeStyle;
+            Build(Identifier active, @Nullable Identifier style, BlockPos origin, Rotation rotation, int total,
+                    @Nullable PlotRect plot, int upgrading) {
+                this.active = active;
+                this.activeStyle = style;
+                this.origin = origin.immutable();
+                this.rotation = rotation == null ? Rotation.NONE : rotation;
+                this.total = Math.max(0, total);
+                this.activePlot = plot;
+                this.upgrading = upgrading;
+            }
 
-        /** The plot the active build stands in, or null when it has none. */
-        @Nullable
-        private PlotRect activePlot;
-        private int cursor;
-        private int total;
-        private double credit;
-        private boolean supplied;
+            public Identifier active() {
+                return this.active;
+            }
 
-        /** Index into {@link #structures} of the building being upgraded, or -1. */
-        private int upgrading = -1;
+            public BlockPos origin() {
+                return this.origin;
+            }
+
+            public Rotation rotation() {
+                return this.rotation;
+            }
+
+            @Nullable
+            public Identifier activeStyle() {
+                return this.activeStyle;
+            }
+
+            @Nullable
+            public PlotRect activePlot() {
+                return this.activePlot;
+            }
+
+            public int cursor() {
+                return this.cursor;
+            }
+
+            public int total() {
+                return this.total;
+            }
+
+            public double credit() {
+                return this.credit;
+            }
+
+            public boolean supplied() {
+                return this.supplied;
+            }
+
+            /** Whether this build replaces a standing structure (an upgrade). */
+            public boolean isUpgrade() {
+                return this.upgrading >= 0;
+            }
+
+            /** The index of the structure this build upgrades, or -1. */
+            public int upgradingIndex() {
+                return this.upgrading;
+            }
+
+            /** The structure being upgraded, or null. */
+            @Nullable
+            public Structure upgradeTarget() {
+                return this.upgrading >= 0 && this.upgrading < Plan.this.structures.size()
+                        ? Plan.this.structures.get(this.upgrading) : null;
+            }
+
+            /** Whether the build has been started: at least one of its cells has been worked. */
+            public boolean started() {
+                return ConcurrentBuilds.started(this.cursor, this.total);
+            }
+
+            public int progressPercent() {
+                if (this.total <= 0) {
+                    return 0;
+                }
+                return (int) Math.clamp(this.cursor * 100L / this.total, 0L, 100L);
+            }
+
+            /** Whether this build is still under way (not finished or abandoned). */
+            public boolean live() {
+                return Plan.this.builds.contains(this);
+            }
+
+            void advanceCursor(int cells) {
+                this.cursor = Math.clamp(this.cursor + cells, 0, this.total);
+            }
+
+            void addCredit(double blocks, double cap) {
+                this.credit = Math.clamp(this.credit + Math.max(0.0D, blocks), 0.0D, Math.max(0.0D, cap));
+            }
+
+            void spendCredit(double blocks) {
+                this.credit = Math.max(0.0D, this.credit - Math.max(0.0D, blocks));
+            }
+
+            void markSupplied() {
+                this.supplied = true;
+            }
+
+            /**
+             * Records this build as finished. An upgrade replaces its structure's entry (same corner, next
+             * level); a new build appends one. Either way it leaves the builds under way.
+             */
+            void complete(int level) {
+                Plan.this.built.merge(this.active, 1, Integer::sum);
+                Structure done = new Structure(this.active, this.origin, this.rotation, level,
+                        Optional.ofNullable(this.activeStyle), Optional.ofNullable(this.activePlot));
+                if (this.upgrading >= 0 && this.upgrading < Plan.this.structures.size()) {
+                    Structure old = Plan.this.structures.get(this.upgrading);
+                    Plan.this.built.computeIfPresent(old.blueprint(), (k, v) -> v > 1 ? v - 1 : null);
+                    Plan.this.structures.set(this.upgrading, done);
+                } else if (Plan.this.structures.size() < MAX_STRUCTURES) {
+                    Plan.this.structures.add(done);
+                }
+                abandon();
+            }
+
+            /** Drops this build; what stands, stays. */
+            void abandon() {
+                Plan.this.builds.remove(this);
+            }
+        }
 
         public int builtCount(Identifier blueprint) {
             return this.built.getOrDefault(blueprint, 0);
@@ -269,6 +401,38 @@ public final class ColonyConstruction extends SavedData {
             return count;
         }
 
+        /** New buildings (not upgrades) of {@code blueprint} under way right now. */
+        public int newBuildsOf(Identifier blueprint) {
+            int count = 0;
+            for (Build build : this.builds) {
+                if (!build.isUpgrade() && build.active.equals(blueprint)) {
+                    count++;
+                }
+            }
+            return count;
+        }
+
+        /** New buildings (not upgrades) under way right now. */
+        public int newBuilds() {
+            int count = 0;
+            for (Build build : this.builds) {
+                if (!build.isUpgrade()) {
+                    count++;
+                }
+            }
+            return count;
+        }
+
+        /** Whether some build under way upgrades the structure at {@code structureIndex}. */
+        public boolean upgrading(int structureIndex) {
+            for (Build build : this.builds) {
+                if (build.upgrading == structureIndex) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
         public int totalBuilt() {
             int sum = 0;
             for (int count : this.built.values()) {
@@ -277,65 +441,86 @@ public final class ColonyConstruction extends SavedData {
             return sum;
         }
 
+        /** Every build under way, oldest (primary) first. */
+        public List<Build> builds() {
+            return List.copyOf(this.builds);
+        }
+
+        /** The primary build (the oldest under way), or null when nothing is being built. */
+        @Nullable
+        public Build primary() {
+            return this.builds.isEmpty() ? null : this.builds.get(0);
+        }
+
+        // The single-build view: the primary build, as before 1.0.3.
+
         @Nullable
         public Identifier active() {
-            return this.active;
+            Build build = primary();
+            return build == null ? null : build.active;
         }
 
         @Nullable
         public BlockPos origin() {
-            return this.origin;
+            Build build = primary();
+            return build == null ? null : build.origin;
         }
 
-        /** The style the active build is being built in, or {@code null} for the standard look. */
+        /** The style the primary build is being built in, or {@code null} for the standard look. */
         @Nullable
         public Identifier activeStyle() {
-            return this.activeStyle;
+            Build build = primary();
+            return build == null ? null : build.activeStyle;
         }
 
         public Rotation rotation() {
-            return this.rotation;
+            Build build = primary();
+            return build == null ? Rotation.NONE : build.rotation;
         }
 
-        /** The plot the active build stands in, or {@code null} when it has none. */
+        /** The plot the primary build stands in, or {@code null} when it has none. */
         @Nullable
         public PlotRect activePlot() {
-            return this.activePlot;
+            Build build = primary();
+            return build == null ? null : build.activePlot;
         }
 
         public int cursor() {
-            return this.cursor;
+            Build build = primary();
+            return build == null ? 0 : build.cursor;
         }
 
         public int total() {
-            return this.total;
+            Build build = primary();
+            return build == null ? 0 : build.total;
         }
 
         public double credit() {
-            return this.credit;
+            Build build = primary();
+            return build == null ? 0.0D : build.credit;
         }
 
         public boolean supplied() {
-            return this.supplied;
+            Build build = primary();
+            return build != null && build.supplied;
         }
 
-        /** Whether the active build replaces a standing structure (an upgrade). */
+        /** Whether the primary build replaces a standing structure (an upgrade). */
         public boolean isUpgrade() {
-            return this.upgrading >= 0;
+            Build build = primary();
+            return build != null && build.isUpgrade();
         }
 
-        /** The structure being upgraded, or null. */
+        /** The structure the primary build upgrades, or null. */
         @Nullable
         public Structure upgradeTarget() {
-            return this.upgrading >= 0 && this.upgrading < this.structures.size()
-                    ? this.structures.get(this.upgrading) : null;
+            Build build = primary();
+            return build == null ? null : build.upgradeTarget();
         }
 
         public int progressPercent() {
-            if (this.active == null || this.total <= 0) {
-                return 0;
-            }
-            return (int) Math.clamp(this.cursor * 100L / this.total, 0L, 100L);
+            Build build = primary();
+            return build == null ? 0 : build.progressPercent();
         }
 
         /** Every finished structure, oldest first. */
@@ -350,17 +535,12 @@ public final class ColonyConstruction extends SavedData {
 
         // --- mutation (construction and planner only) -----------------------
 
-        void begin(Identifier blueprint, @Nullable Identifier style, BlockPos corner, Rotation turn, int cells,
+        /** Starts a new building alongside any already under way, and returns its build. */
+        Build begin(Identifier blueprint, @Nullable Identifier style, BlockPos corner, Rotation turn, int cells,
                 @Nullable PlotRect plot) {
-            this.active = blueprint;
-            this.activeStyle = style;
-            this.activePlot = plot;
-            this.origin = corner.immutable();
-            this.rotation = turn == null ? Rotation.NONE : turn;
-            this.cursor = 0;
-            this.total = Math.max(0, cells);
-            this.supplied = false;
-            this.upgrading = -1;
+            Build build = new Build(blueprint, style, corner, turn, cells, plot, -1);
+            this.builds.add(build);
+            return build;
         }
 
         /**
@@ -368,11 +548,13 @@ public final class ColonyConstruction extends SavedData {
          * {@code corner} (the same corner for a same-size level; inside the plot for a bigger one). The
          * building keeps its style, facing and plot.
          */
-        void beginUpgrade(int structureIndex, Identifier blueprint, BlockPos corner, int cells) {
+        Build beginUpgrade(int structureIndex, Identifier blueprint, BlockPos corner, int cells) {
             Structure target = this.structures.get(structureIndex);
             // An upgrade keeps the building's own style, whatever the colony builds in now.
-            begin(blueprint, target.styleOrNull(), corner, target.rotation(), cells, target.plotOrNull());
-            this.upgrading = structureIndex;
+            Build build = new Build(blueprint, target.styleOrNull(), corner, target.rotation(), cells,
+                    target.plotOrNull(), structureIndex);
+            this.builds.add(build);
+            return build;
         }
 
         /** Sets aside a plot for a standing structure (one built before its bigger levels existed). */
@@ -382,52 +564,53 @@ public final class ColonyConstruction extends SavedData {
             }
         }
 
-        /**
-         * Records the active build as finished. An upgrade replaces its structure's entry (same
-         * corner, next level); a new build appends one.
-         */
+        /** Records the primary build as finished (see {@link Build#complete}). */
         void complete(int level) {
-            if (this.active != null && this.origin != null) {
-                this.built.merge(this.active, 1, Integer::sum);
-                Structure done = new Structure(this.active, this.origin, this.rotation, level,
-                        Optional.ofNullable(this.activeStyle), Optional.ofNullable(this.activePlot));
-                if (this.upgrading >= 0 && this.upgrading < this.structures.size()) {
-                    Structure old = this.structures.get(this.upgrading);
-                    this.built.computeIfPresent(old.blueprint(), (k, v) -> v > 1 ? v - 1 : null);
-                    this.structures.set(this.upgrading, done);
-                } else if (this.structures.size() < MAX_STRUCTURES) {
-                    this.structures.add(done);
-                }
+            Build build = primary();
+            if (build != null) {
+                build.complete(level);
             }
-            abandon();
         }
 
+        /** Drops the primary build. */
         void abandon() {
-            this.active = null;
-            this.activeStyle = null;
-            this.activePlot = null;
-            this.origin = null;
-            this.rotation = Rotation.NONE;
-            this.cursor = 0;
-            this.total = 0;
-            this.supplied = false;
-            this.upgrading = -1;
+            Build build = primary();
+            if (build != null) {
+                build.abandon();
+            }
+        }
+
+        /** Drops every build under way. */
+        void abandonAll() {
+            this.builds.clear();
         }
 
         void advanceCursor(int cells) {
-            this.cursor = Math.clamp(this.cursor + cells, 0, Math.max(0, this.total));
+            Build build = primary();
+            if (build != null) {
+                build.advanceCursor(cells);
+            }
         }
 
         void addCredit(double blocks, double cap) {
-            this.credit = Math.clamp(this.credit + Math.max(0.0D, blocks), 0.0D, Math.max(0.0D, cap));
+            Build build = primary();
+            if (build != null) {
+                build.addCredit(blocks, cap);
+            }
         }
 
         void spendCredit(double blocks) {
-            this.credit = Math.max(0.0D, this.credit - Math.max(0.0D, blocks));
+            Build build = primary();
+            if (build != null) {
+                build.spendCredit(blocks);
+            }
         }
 
         void markSupplied() {
-            this.supplied = true;
+            Build build = primary();
+            if (build != null) {
+                build.markSupplied();
+            }
         }
 
         /** Adds a hand-placed plan. Returns false when the queue is full. */
@@ -479,11 +662,31 @@ public final class ColonyConstruction extends SavedData {
             for (Planned planned : this.queue) {
                 queuedIds.add(planned.blueprint());
             }
-            OrphanRules.Verdict verdict = OrphanRules.plan(structureIds, this.active, this.upgrading, queuedIds,
-                    this.built.keySet(), orphan);
-            if (!verdict.changes(this.structures.size(), this.queue.size())) {
+            Build primary = primary();
+            OrphanRules.Verdict verdict = OrphanRules.plan(structureIds, primary == null ? null : primary.active,
+                    primary == null ? -1 : primary.upgrading, queuedIds, this.built.keySet(), orphan);
+            // Every other build under way gets the same verdict over the same structures (since 1.0.3).
+            List<OrphanRules.Verdict> others = new ArrayList<>();
+            java.util.TreeMap<String, Identifier> names = new java.util.TreeMap<>();
+            for (Identifier id : verdict.orphans()) {
+                names.put(id.toString(), id);
+            }
+            boolean othersChange = false;
+            for (int i = 1; i < this.builds.size(); i++) {
+                Build build = this.builds.get(i);
+                OrphanRules.Verdict fate = OrphanRules.plan(structureIds, build.active, build.upgrading, List.of(),
+                        List.of(), orphan);
+                others.add(fate);
+                othersChange |= fate.abandonActive();
+                for (Identifier id : fate.orphans()) {
+                    names.put(id.toString(), id);
+                }
+            }
+            if (!verdict.changes(this.structures.size(), this.queue.size()) && !othersChange) {
                 return null;
             }
+            verdict = new OrphanRules.Verdict(verdict.keepStructures(), verdict.abandonActive(), verdict.upgrading(),
+                    verdict.keepQueued(), List.copyOf(names.values()));
             List<Structure> keptStructures = new ArrayList<>(verdict.keepStructures().size());
             for (int index : verdict.keepStructures()) {
                 keptStructures.add(this.structures.get(index));
@@ -497,17 +700,30 @@ public final class ColonyConstruction extends SavedData {
             this.queue.clear();
             this.queue.addAll(keptQueue);
             this.built.keySet().removeIf(orphan);
-            if (verdict.abandonActive()) {
-                abandon();
-            } else if (this.active != null) {
-                this.upgrading = verdict.upgrading();
+            List<Build> dropped = new ArrayList<>();
+            if (primary != null) {
+                if (verdict.abandonActive()) {
+                    dropped.add(primary);
+                } else {
+                    primary.upgrading = verdict.upgrading();
+                }
             }
+            for (int i = 0; i < others.size(); i++) {
+                Build build = this.builds.get(i + 1);
+                OrphanRules.Verdict fate = others.get(i);
+                if (fate.abandonActive()) {
+                    dropped.add(build);
+                } else {
+                    build.upgrading = fate.upgrading();
+                }
+            }
+            this.builds.removeAll(dropped);
             return verdict;
         }
 
         boolean isEmpty() {
-            return this.active == null && this.built.isEmpty() && this.credit <= 0.0D
-                    && this.structures.isEmpty() && this.queue.isEmpty();
+            return this.builds.isEmpty() && this.built.isEmpty() && this.structures.isEmpty()
+                    && this.queue.isEmpty();
         }
     }
 
@@ -548,14 +764,44 @@ public final class ColonyConstruction extends SavedData {
         ).apply(instance, Row::new));
     }
 
-    private static Codec<ColonyConstruction> codec() {
-        return RecordCodecBuilder.create(instance -> instance.group(
-                LenientCodecs.list(Row.CODEC, "build plan").optionalFieldOf("plans", List.of())
-                        .forGetter(ColonyConstruction::rows)
-        ).apply(instance, ColonyConstruction::fromRows));
+    /**
+     * A build under way past a colony's primary one (since 1.0.3), saved beside the plans so a row keeps
+     * its shape: a save from before has none, and an older version reading a newer save just drops them.
+     */
+    record ExtraBuild(UUID colony, Identifier active, BlockPos origin, Rotation rotation, int cursor, int total,
+            double credit, boolean supplied, int upgrading, Optional<Identifier> activeStyle,
+            Optional<PlotRect> activePlot) {
+
+        static final Codec<ExtraBuild> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Colony.UUID_CODEC.fieldOf("colony").forGetter(ExtraBuild::colony),
+                Identifier.CODEC.fieldOf("active").forGetter(ExtraBuild::active),
+                BlockPos.CODEC.fieldOf("origin").forGetter(ExtraBuild::origin),
+                Rotation.CODEC.optionalFieldOf("rotation", Rotation.NONE).forGetter(ExtraBuild::rotation),
+                Codec.INT.optionalFieldOf("cursor", 0).forGetter(ExtraBuild::cursor),
+                Codec.INT.optionalFieldOf("total", 0).forGetter(ExtraBuild::total),
+                Codec.DOUBLE.optionalFieldOf("credit", 0.0D).forGetter(ExtraBuild::credit),
+                Codec.BOOL.optionalFieldOf("supplied", false).forGetter(ExtraBuild::supplied),
+                Codec.INT.optionalFieldOf("upgrading", -1).forGetter(ExtraBuild::upgrading),
+                Identifier.CODEC.optionalFieldOf("active_style").forGetter(ExtraBuild::activeStyle),
+                PlotRect.CODEC.optionalFieldOf("active_plot").forGetter(ExtraBuild::activePlot)
+        ).apply(instance, ExtraBuild::new));
     }
 
-    private List<Row> rows() {
+    /** The saved form: one row per colony (its primary build in the row) and every further build. */
+    record Saved(List<Row> plans, List<ExtraBuild> extraBuilds) {
+    }
+
+    private static Codec<ColonyConstruction> codec() {
+        return RecordCodecBuilder.<Saved>create(instance -> instance.group(
+                LenientCodecs.list(Row.CODEC, "build plan").optionalFieldOf("plans", List.of())
+                        .forGetter(Saved::plans),
+                LenientCodecs.list(ExtraBuild.CODEC, "extra build").optionalFieldOf("extra_builds", List.of())
+                        .forGetter(Saved::extraBuilds)
+        ).apply(instance, Saved::new)).xmap(saved -> fromRows(saved.plans(), saved.extraBuilds()),
+                index -> new Saved(index.rows(), index.extraBuilds()));
+    }
+
+    List<Row> rows() {
         List<Row> out = new ArrayList<>(this.byColony.size());
         this.byColony.forEach((colony, plan) -> {
             if (plan.isEmpty()) {
@@ -563,16 +809,40 @@ public final class ColonyConstruction extends SavedData {
             }
             List<Tally> tallies = new ArrayList<>(plan.built.size());
             plan.built.forEach((blueprint, count) -> tallies.add(new Tally(blueprint, count)));
-            out.add(new Row(colony, tallies, Optional.ofNullable(plan.active),
-                    Optional.ofNullable(plan.origin), plan.cursor, plan.total, plan.credit,
-                    plan.supplied, plan.rotation, plan.upgrading, List.copyOf(plan.structures),
-                    List.copyOf(plan.queue), Optional.ofNullable(plan.activeStyle),
-                    Optional.ofNullable(plan.activePlot)));
+            Plan.Build primary = plan.primary();
+            out.add(new Row(colony, tallies,
+                    primary == null ? Optional.empty() : Optional.of(primary.active()),
+                    primary == null ? Optional.empty() : Optional.of(primary.origin()),
+                    primary == null ? 0 : primary.cursor(), primary == null ? 0 : primary.total(),
+                    primary == null ? 0.0D : primary.credit(), primary != null && primary.supplied(),
+                    primary == null ? Rotation.NONE : primary.rotation(),
+                    primary == null ? -1 : primary.upgradingIndex(), List.copyOf(plan.structures),
+                    List.copyOf(plan.queue),
+                    primary == null ? Optional.empty() : Optional.ofNullable(primary.activeStyle()),
+                    primary == null ? Optional.empty() : Optional.ofNullable(primary.activePlot())));
         });
         return out;
     }
 
-    private static ColonyConstruction fromRows(List<Row> rows) {
+    List<ExtraBuild> extraBuilds() {
+        List<ExtraBuild> out = new ArrayList<>();
+        this.byColony.forEach((colony, plan) -> {
+            List<Plan.Build> builds = plan.builds;
+            for (int i = 1; i < builds.size(); i++) {
+                Plan.Build build = builds.get(i);
+                out.add(new ExtraBuild(colony, build.active(), build.origin(), build.rotation(), build.cursor(),
+                        build.total(), build.credit(), build.supplied(), build.upgradingIndex(),
+                        Optional.ofNullable(build.activeStyle()), Optional.ofNullable(build.activePlot())));
+            }
+        });
+        return out;
+    }
+
+    static ColonyConstruction fromRows(List<Row> rows) {
+        return fromRows(rows, List.of());
+    }
+
+    static ColonyConstruction fromRows(List<Row> rows, List<ExtraBuild> extras) {
         ColonyConstruction index = new ColonyConstruction();
         for (Row row : rows) {
             Plan plan = index.plan(row.colony());
@@ -594,18 +864,34 @@ public final class ColonyConstruction extends SavedData {
             // A row that names an active blueprint but no origin (a hand-edited file, or a partial
             // decode) is treated as idle rather than as a build with nowhere to put itself.
             if (row.active().isPresent() && row.origin().isPresent() && row.total() > 0) {
-                plan.active = row.active().get();
-                plan.activeStyle = row.activeStyle().orElse(null);
-                plan.activePlot = row.activePlot().orElse(null);
-                plan.origin = row.origin().get().immutable();
-                plan.rotation = row.rotation();
-                plan.total = row.total();
-                plan.cursor = Math.clamp(row.cursor(), 0, row.total());
-                plan.supplied = row.supplied();
-                plan.upgrading = row.upgrading() < plan.structures.size() ? row.upgrading() : -1;
+                restore(plan, row.active().get(), row.activeStyle().orElse(null), row.origin().get(),
+                        row.rotation(), row.total(), row.cursor(), row.credit(), row.supplied(),
+                        row.activePlot().orElse(null), row.upgrading());
             }
-            plan.credit = Math.max(0.0D, row.credit());
+        }
+        for (ExtraBuild extra : extras) {
+            Plan plan = index.peek(extra.colony());
+            if (plan == null || extra.total() <= 0 || plan.builds.size() >= ConcurrentBuilds.MAX_SITES) {
+                continue; // a build with no colony row, or past the hard cap, is dropped
+            }
+            restore(plan, extra.active(), extra.activeStyle().orElse(null), extra.origin(), extra.rotation(),
+                    extra.total(), extra.cursor(), extra.credit(), extra.supplied(), extra.activePlot().orElse(null),
+                    extra.upgrading());
         }
         return index;
+    }
+
+    private static void restore(Plan plan, Identifier active, @Nullable Identifier style, BlockPos origin,
+            Rotation rotation, int total, int cursor, double credit, boolean supplied, @Nullable PlotRect plot,
+            int upgrading) {
+        int target = upgrading >= 0 && upgrading < plan.structures.size() && !plan.upgrading(upgrading)
+                ? upgrading : -1;
+        Plan.Build build = plan.new Build(active, style, origin, rotation, total, plot, target);
+        build.advanceCursor(cursor);
+        build.addCredit(credit, Math.max(0.0D, credit));
+        if (supplied) {
+            build.markSupplied();
+        }
+        plan.builds.add(build);
     }
 }

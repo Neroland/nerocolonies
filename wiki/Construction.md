@@ -33,11 +33,31 @@ on its own — the colony waits for you to build the first housing by hand.
 
 ## The build loop
 
-Every colony cycle (`colonyTickIntervalTicks`, default 100 ticks) a colony with nothing under
-construction chooses what to build next and where, and starts. The order of choice — your
+Every colony cycle (`colonyTickIntervalTicks`, default 100 ticks) a colony with room for another
+site chooses what to build next and where, and starts. The order of choice — your
 hand-placed plans, then upgrades, then its own pick — and the rules for a site are on
 [Buildings](Buildings.md#what-gets-built-next). Thereafter it clears the site and lays blocks, bottom
 layer first, until the structure is finished, then chooses again.
+
+### Several sites at once
+
+A colony keeps one site going for each Neran with the **Builder** trade, never fewer than one and never
+more than `maxConcurrentBuilds` (default 3). A colony without Builders builds one thing at a time, as
+before.
+
+- Buildings still start in queue order. The next one starts only once **every** building already under
+  way has been started (its first block worked), so nothing jumps ahead of a building that has not got
+  going, such as Starter Works or a mod building still waiting for its materials.
+- At most one new building starts per colony cycle.
+- The Builders, and the adults with no trade of their own, are spread over the sites in turn. Each site
+  has its own building credit and its own Builders-on-site bonus.
+- Each site keeps the same street as a finished building: no other building, plot, path or work site is
+  placed on it or within two blocks of it.
+- What stands and what is under way count together against a blueprint's `max`, against
+  `maxAutoStructures`, and against the one-of-each limit of a wonder. One building is upgraded at one site
+  at a time, and only one new house is built at a time.
+- The needs list asks for what all the sites still need, together. The beacon and the companion app show
+  the oldest site; `/nerocolonies colony info` shows how many are under way.
 
 ### How fast it builds
 
@@ -55,6 +75,8 @@ blocks per cycle = constructionBlocksPerCycle          (default 2)
 - Fractions carry over from one cycle to the next, so an unsupplied new colony still places a block
   every other cycle rather than none.
 - Clearing a natural block out of the way costs the same as placing one.
+- Water and lava in and around the site are taken away first, a few cells a cycle, at no cost to the
+  build (see [Buildings](Buildings.md#water-and-lava)).
 
 Deliberately slow at first. A colony growing visibly over minutes reads as a colony; one that snaps
 into existence reads as a command block.
@@ -183,8 +205,11 @@ count Builders on site, so a staffed site finishes sooner than it says.
   line to read it in full if its name was shortened.
 - **While you play**: press **Show colony needs** on the Needs tab and the top six needs stay in a
   small panel in the top-left corner of the screen, refreshed every two seconds. Press **Hide colony
-  needs** to close it. It is for one colony at a time, only for its members, and it switches off
-  when you leave the world or server or stop being a member.
+  needs** to close it. It is for one colony at a time and only for its members. It stays on when you
+  leave and come back: your game remembers which colonies you had it on for (their ids only, in
+  `config/nerocolonies-needs-overlay.txt` on your own computer) and switches it back on when you rejoin.
+  It switches off for good when you hide it or stop being a member. Other Nero mods' on-screen
+  notifications stack below the panel instead of covering it.
 - **A Needs Board** (`nerocolonies:needs_board`) prints the list in chat when a member uses it
   empty-handed, up to eight lines.
 - **A companion app** — see [Link module](Link-Module.md).
@@ -301,6 +326,7 @@ colony can put up a refinery; it cannot run a cable to it.
 | `constructionRequiresColonist` | true | Whether an empty roster stops building |
 | `growthMaxBuildMultiplier` | 3.0 | Ceiling of the growth multiplier |
 | `maxAutoStructures` | 12 | Structures a Settled colony builds unprompted; multiplied at later stages |
+| `fluidClearingEnabled` | true | Whether water and lava are taken away from sites and finished buildings |
 
 See [Config](Config.md) for the full table.
 

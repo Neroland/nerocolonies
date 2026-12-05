@@ -56,6 +56,8 @@ public final class ForgeClientSetup {
         /*modBusGroup.addListener(ForgeClientSetup::onRegisterEntityRenderers);
         *///?}
         registerNeedsHud(modBusGroup);
+        // The needs panel keeps its place in Core's notification stack (since 1.0.2).
+        za.co.neroland.nerocolonies.client.ClientNeedsHud.init();
         // Drop the synced colony mirrors on leaving a world/server. Forge 26.x has no global event
         // bus — each event class owns a static BUS — and a statement-bodied lambda keeps the
         // Consumer/Predicate overloads unambiguous.

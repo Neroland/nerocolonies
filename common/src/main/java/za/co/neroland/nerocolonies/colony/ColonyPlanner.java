@@ -101,9 +101,7 @@ public final class ColonyPlanner {
                     planned++;
                 }
             }
-            if (blueprint.id().equals(plan.active())) {
-                planned++;
-            }
+            planned += plan.newBuildsOf(blueprint.id()); // every site under way (since 1.0.3)
         }
         int built = plan == null ? 0 : plan.builtCountWithUpgrades(blueprint, ColonyDefinitions.blueprints());
         if (!Construction.wonderAllows(colony, stage, blueprint, built + planned)) {

@@ -12,12 +12,16 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 
@@ -144,6 +148,12 @@ public final class Construction {
     /** Clear cells examined per cycle. */
     private static final int MAX_CLEAR_CELLS_PER_CYCLE = 64;
 
+    /** Band cells looked at for fluid per construction cycle (since 1.0.0). */
+    private static final int MAX_FLUID_CELLS_PER_CYCLE = 128;
+
+    /** Fluid cells taken away per construction cycle at most, so a flooded site never starves the build. */
+    private static final int MAX_FLUID_CLEARS_PER_CYCLE = 16;
+
     /** Builders within this distance of the access spot count as on site. */
     private static final double BUILDER_RANGE_SQR = 64.0D;
 
@@ -156,7 +166,17 @@ public final class Construction {
      * site ({@link #placeByHand}); with nobody there (an unloaded site, a quiet colony) the cycle
      * lays the blocks itself, as before.
      */
-    private static final java.util.Map<UUID, Long> HAND_WORK = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final java.util.Map<SiteKey, Long> HAND_WORK = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** One build site of one colony, by the build's minimum corner. Session memory only. */
+    private record SiteKey(UUID colony, long origin) {
+    }
+
+    /** Old-level cells looked at for taking down per construction cycle, during an upgrade (since 1.0.3). */
+    private static final int MAX_TAKE_DOWN_CELLS_PER_CYCLE = 64;
+
+    /** Old-level blocks taken down per construction cycle at most, during an upgrade (since 1.0.3). */
+    private static final int MAX_TAKE_DOWNS_PER_CYCLE = 32;
     private static final int MAX_COUNTED_BUILDERS = 4;
 
     /** Flood-fill bound for the entrance check. */
@@ -176,8 +196,22 @@ public final class Construction {
         private int cooldown;
         private boolean hadSite;
         private boolean sweptOut;
-        private int clearCursor;
+        /** Per build site (by its corner): where its clearing, fluid and take-down passes stand. */
+        private final java.util.Map<Long, SiteMemory> sites = new java.util.HashMap<>();
         private IdleReason status = IdleReason.NOTHING_NEEDED;
+
+        SiteMemory site(ColonyConstruction.Plan.Build build) {
+            SiteMemory memory = this.sites.get(build.origin().asLong());
+            if (memory == null || !build.active().equals(memory.blueprint)) {
+                memory = new SiteMemory(build.active());
+                this.sites.put(build.origin().asLong(), memory);
+            }
+            return memory;
+        }
+
+        void forgetSite(BlockPos origin) {
+            this.sites.remove(origin.asLong());
+        }
 
         public IdleReason status() {
             return this.status;
@@ -188,6 +222,28 @@ public final class Construction {
             this.blueprintOffset = 0;
             this.cooldown = 0;
             this.sweptOut = false;
+        }
+    }
+
+    /** One build site's passes. Never saved: after a restart each pass simply starts again. */
+    static final class SiteMemory {
+        /** The blueprint the site is building; a different build on the same corner starts afresh. */
+        private final Identifier blueprint;
+        private int clearCursor;
+        /** Where the fluid pass stands in the site's band; wraps round for the whole build. */
+        private int fluidCursor;
+        /** The old level's cells the new one leaves empty, top first; computed once per upgrade. */
+        @Nullable
+        private List<BlockPos> takeDown;
+        private int takeDownCursor;
+
+        SiteMemory(Identifier blueprint) {
+            this.blueprint = blueprint;
+        }
+
+        /** Whether every old-level block the new level does not replace has been dealt with. */
+        boolean takenDown() {
+            return this.takeDown != null && this.takeDownCursor >= this.takeDown.size();
         }
     }
 
@@ -209,7 +265,7 @@ public final class Construction {
             return Readout.NONE;
         }
         return new Readout(plan.progressPercent(), plan.totalBuilt(),
-                plan.active() != null && suppliedNow(server, colonyId, plan));
+                plan.active() != null && allSupplied(server, colonyId, plan));
     }
 
     // --- the cycle ----------------------------------------------------------
@@ -237,165 +293,336 @@ public final class Construction {
         ColonyConstruction.Plan plan = index.plan(colony.colonyId());
         ColonyStage stage = ColonyProgress.stage(server, colony);
 
-        Blueprint blueprint = activeBlueprint(server, plan);
-        if (blueprint == null) {
-            if (plan.active() != null) {
-                plan.abandon(); // the blueprint left with a datapack change; what stands, stays
+        // A build whose blueprint left with a datapack change, or was reshaped by a reload mid-build, is
+        // dropped: what stands, stays, and a chimera is never built.
+        for (ColonyConstruction.Plan.Build build : plan.builds()) {
+            Blueprint blueprint = activeBlueprint(server, build);
+            if (blueprint == null || blueprint.buildOrder().size() != build.total()) {
+                build.abandon();
+                state.forgetSite(build.origin());
                 index.touch();
-            }
-            blueprint = startNext(server, level, colony, stage, state, plan, index);
-            if (blueprint == null) {
-                releaseBuilders(level, colony, state);
-                return null;
             }
         }
 
-        List<BlockPos> order = blueprint.buildOrder();
-        if (order.size() != plan.total()) {
-            plan.abandon(); // reshaped by a reload mid-build: never build a chimera
-            index.touch();
+        // The next building starts when there is room for another site (one per Builder, up to
+        // maxConcurrentBuilds) and every build already under way has been started (since 1.0.3).
+        List<ColonyConstruction.Plan.Build> builds = plan.builds();
+        IdleReason startStatus = null;
+        if (ConcurrentBuilds.mayStartAnother(startedFlags(builds), allowedSites(level, colony))) {
+            startNext(server, level, colony, stage, state, plan, index);
+            startStatus = state.status;
+            builds = plan.builds();
+        }
+        if (builds.isEmpty()) {
             releaseBuilders(level, colony, state);
             return null;
         }
 
         state.hadSite = true;
-        if (plan.cursor() >= plan.total()) {
-            // Laid to the last block by hand since the last cycle.
-            return finish(level, colony, blueprint, plan, index, state);
+        List<Blueprint> looks = new java.util.ArrayList<>(builds.size());
+        List<BlockPos> spots = new java.util.ArrayList<>(builds.size());
+        for (ColonyConstruction.Plan.Build build : builds) {
+            Blueprint blueprint = activeBlueprint(server, build);
+            looks.add(blueprint);
+            spots.add(blueprint == null ? null
+                    : accessSpot(level, colony, build.origin(), blueprint, build.rotation()));
         }
-        BlockPos spot = accessSpot(level, colony, plan.origin(), blueprint, plan.rotation());
-        assignBuilder(level, colony, spot);
+        assignBuilders(level, colony, spots);
+
+        Identifier completed = null;
+        IdleReason first = null;
+        boolean anyBuilding = false;
+        for (int i = 0; i < builds.size(); i++) {
+            Blueprint blueprint = looks.get(i);
+            if (blueprint == null) {
+                continue;
+            }
+            SiteTick result = tickSite(level, colony, state, index, stage, builds.get(i), blueprint, spots.get(i),
+                    completed == null);
+            if (result.completed() != null && completed == null) {
+                completed = result.completed();
+            }
+            if (first == null) {
+                first = result.status();
+            }
+            anyBuilding |= result.status() == IdleReason.BUILDING;
+        }
+        state.status = anyBuilding || first == null ? IdleReason.BUILDING : first;
+        if (startStatus == IdleReason.BUILDING) {
+            state.status = IdleReason.BUILDING;
+        }
+        return completed;
+    }
+
+    /** What one site did this cycle: its status, and the blueprint it finished, if any. */
+    private record SiteTick(IdleReason status, @Nullable Identifier completed) {
+    }
+
+    /** Whether each build under way has been started, in order. */
+    private static List<Boolean> startedFlags(List<ColonyConstruction.Plan.Build> builds) {
+        List<Boolean> out = new java.util.ArrayList<>(builds.size());
+        for (ColonyConstruction.Plan.Build build : builds) {
+            out.add(build.started());
+        }
+        return out;
+    }
+
+    /** How many sites this colony may keep going: one per professional Builder, within the config cap. */
+    private static int allowedSites(ServerLevel level, Colony colony) {
+        int builders = 0;
+        for (ColonistEntity colonist : Population.colonistsOf(level, colony)) {
+            if (!colonist.isChildNeran() && BUILDER_PROFESSION.equals(colonist.professionId())) {
+                builders++;
+            }
+        }
+        return ConcurrentBuilds.allowedSites(builders, NeroColoniesConfig.MAX_CONCURRENT_BUILDS.get());
+    }
+
+    /**
+     * Advances one build site by one colony cycle. Only one build is recorded as finished per cycle
+     * ({@code mayFinish}); another that is done waits for the next.
+     */
+    private static SiteTick tickSite(ServerLevel level, Colony colony, State state, ColonyConstruction index,
+            ColonyStage stage, ColonyConstruction.Plan.Build build, Blueprint blueprint, @Nullable BlockPos spot,
+            boolean mayFinish) {
+        MinecraftServer server = level.getServer();
+        SiteMemory memory = state.site(build);
+        // An upgrade first takes down what the old level placed where the new one puts nothing (since
+        // 1.0.3): a few blocks a cycle, at no cost to the build, and before the upgrade can be finished.
+        boolean takenDown = takeDown(level, colony, blueprint, build, memory);
+        if (build.cursor() >= build.total()) {
+            // Laid to the last block by hand since the last cycle.
+            Identifier done = takenDown && mayFinish ? finish(level, colony, blueprint, build, index, state) : null;
+            return new SiteTick(IdleReason.BUILDING, done);
+        }
 
         int base = NeroColoniesConfig.constructionBlocksPerCycle();
         if (base <= 0) {
-            state.status = IdleReason.BUILDING;
-            return null;
+            return new SiteTick(IdleReason.BUILDING, null);
         }
         boolean scrapAllowed = !supplyOnly(blueprint, stage);
         if (!scrapAllowed && !ColonyStorageBlocks.get(server).hasStorage(colony.colonyId())
                 && !ColonyLife.isSandbox(server, colony.colonyId())) {
             // The Starter Works (and every mod building) are built from what is handed over, and that has
             // to be kept somewhere: a Colony Depot or Storage Crate in the claim. The needs list says so.
-            state.status = IdleReason.NO_STORAGE;
-            return null;
+            return new SiteTick(IdleReason.NO_STORAGE, null);
         }
         // Prepaid (a build started before materials were drawn as they are used) or stocked now.
-        boolean prepaid = plan.supplied();
+        boolean prepaid = build.supplied();
         boolean stocked = prepaid || ColonyStorage.hasAll(server, colony.colonyId(),
-                remainingMaterials(blueprint, plan.cursor(), plan.total()));
+                remainingMaterials(blueprint, build.cursor(), build.total()));
         if (!stocked && !scrapAllowed) {
             // Starter Works while founding, and mod buildings always: the materials or nothing. Materials
             // taken back out of storage pause the build here until they are returned.
-            state.status = IdleReason.AWAITING_MATERIALS;
-            return null;
+            return new SiteTick(IdleReason.AWAITING_MATERIALS, null);
         }
-        state.status = IdleReason.BUILDING;
 
+        ColonyConstruction.Plan plan = index.plan(colony.colonyId());
         double rate = base * Growth.buildMultiplierFor(colony.population(), plan.totalBuilt())
                 * (1.0D + BUILDER_BONUS * buildersOnSite(level, colony, spot))
                 * beaconSpeed(level, colony);
         double factor = stocked ? 1.0D : NeroColoniesConfig.CONSTRUCTION_UNSUPPLIED_FACTOR.get();
-        plan.addCredit(rate * factor, rate * CATCH_UP_CREDIT_CYCLES);
+        build.addCredit(rate * factor, rate * CATCH_UP_CREDIT_CYCLES);
 
-        int placeable = (int) Math.floor(plan.credit());
+        // Water and lava in and around the site go first, a few cells a cycle, at no cost to the build.
+        clearFluids(level, colony, blueprint, build, memory);
+
+        int placeable = (int) Math.floor(build.credit());
         if (placeable <= 0) {
             index.touch();
-            return null;
+            return new SiteTick(IdleReason.BUILDING, null);
         }
 
-        int cursorBefore = plan.cursor();
-        int used = clearSite(level, colony, blueprint, plan, state, placeable);
+        List<BlockPos> order = blueprint.buildOrder();
+        int cursorBefore = build.cursor();
+        int used = clearSite(level, colony, blueprint, build, memory, placeable);
         // Nerans on site lay the blocks themselves; the cycle only lays them when nobody is there.
-        int placed = handRecent(level, colony.colonyId()) ? 0
-                : place(level, colony, blueprint, plan, order, placeable - used);
-        plan.spendCredit(used + placed);
-        if (stocked && !prepaid && plan.cursor() > cursorBefore) {
+        int placed = handRecent(level, colony.colonyId(), build.origin()) ? 0
+                : place(level, colony, blueprint, build, order, placeable - used);
+        build.spendCredit(used + placed);
+        if (stocked && !prepaid && build.cursor() > cursorBefore) {
             // Take the share of the materials the blocks just laid used, and no more.
             ColonyStorage.consume(server, colony.colonyId(),
-                    materialsUsed(blueprint, cursorBefore, plan.cursor(), plan.total()));
+                    materialsUsed(blueprint, cursorBefore, build.cursor(), build.total()));
         }
         index.touch();
 
-        if (plan.cursor() >= plan.total()) {
-            return finish(level, colony, blueprint, plan, index, state);
+        if (build.cursor() >= build.total() && mayFinish && memory.takenDown()) {
+            return new SiteTick(IdleReason.BUILDING, finish(level, colony, blueprint, build, index, state));
         }
-        return null;
+        return new SiteTick(IdleReason.BUILDING, null);
     }
 
     private static Identifier finish(ServerLevel level, Colony colony, Blueprint blueprint,
-            ColonyConstruction.Plan plan, ColonyConstruction index, State state) {
-        Identifier completed = plan.active();
-        BlockPos origin = plan.origin();
-        Rotation rotation = plan.rotation();
-        plan.complete(blueprint.level());
+            ColonyConstruction.Plan.Build build, ColonyConstruction index, State state) {
+        Identifier completed = build.active();
+        BlockPos origin = build.origin();
+        Rotation rotation = build.rotation();
+        build.complete(blueprint.level());
         index.touch();
-        state.clearCursor = 0;
-        releaseBuilders(level, colony, state);
-        if (origin != null) {
-            ensureEntrance(level, colony, blueprint, origin, rotation);
-        }
+        state.forgetSite(origin);
+        HAND_WORK.remove(new SiteKey(colony.colonyId(), origin.asLong()));
+        ensureEntrance(level, colony, blueprint, origin, rotation);
         NeroColoniesCommon.LOGGER.debug(
                 "[NeroColonies] A colony finished building {} ({} structure(s) total).",
-                completed, plan.totalBuilt());
+                completed, index.plan(colony.colonyId()).totalBuilt());
         return completed;
     }
 
-    /** Whether a Neran has worked this colony's site by hand within the last two colony cycles. */
-    private static boolean handRecent(ServerLevel level, UUID colonyId) {
-        Long last = HAND_WORK.get(colonyId);
+    /**
+     * Takes down, into colony storage, the old level's blocks that an upgrade's new level does not replace
+     * (see {@link UpgradeRules}): only the block the old level placed there, never a protected block or a
+     * block entity, inside the claim. A few a cycle, top first.
+     *
+     * @return whether nothing is left to take down (always true for a new building)
+     */
+    private static boolean takeDown(ServerLevel level, Colony colony, Blueprint blueprint,
+            ColonyConstruction.Plan.Build build, SiteMemory memory) {
+        if (memory.takeDown == null) {
+            OldLevel old = OldLevel.of(level.getServer(), build);
+            memory.takeDown = old == null ? List.of() : UpgradeRules.takeDown(old.look().buildOrder(),
+                    old.origin(), old.look().width(), old.look().depth(), build.origin(), blueprint.width(),
+                    blueprint.depth(), blueprint.height(), build.rotation(),
+                    cell -> blueprint.stateAt(cell.getX(), cell.getY(), cell.getZ()) != null);
+            memory.takeDownCursor = 0;
+        }
+        if (memory.takenDown()) {
+            return true;
+        }
+        OldLevel old = OldLevel.of(level.getServer(), build);
+        if (old == null) {
+            memory.takeDownCursor = memory.takeDown.size(); // the old level is no longer known: nothing to read
+            return true;
+        }
+        int examined = 0;
+        int removed = 0;
+        while (memory.takeDownCursor < memory.takeDown.size() && examined < MAX_TAKE_DOWN_CELLS_PER_CYCLE
+                && removed < MAX_TAKE_DOWNS_PER_CYCLE) {
+            BlockPos pos = memory.takeDown.get(memory.takeDownCursor);
+            if (!level.isLoaded(pos)) {
+                return false; // the chunk is away; hold the cursor
+            }
+            examined++;
+            memory.takeDownCursor++;
+            if (!colony.contains(pos)) {
+                continue;
+            }
+            BlockState existing = level.getBlockState(pos);
+            if (!existing.isAir() && old.placed(level, pos, existing)) {
+                breakToStorage(level, colony, pos, existing);
+                removed++;
+            }
+        }
+        return memory.takenDown();
+    }
+
+    /** Whether a Neran has worked this build site by hand within the last two colony cycles. */
+    private static boolean handRecent(ServerLevel level, UUID colonyId, BlockPos origin) {
+        Long last = HAND_WORK.get(new SiteKey(colonyId, origin.asLong()));
         return last != null
                 && level.getGameTime() - last <= 2L * Math.max(20, NeroColoniesConfig.colonyTickInterval());
     }
 
+    /** {@link #placeByHand(ServerLevel, Colony, BlockPos)} at the colony's oldest build site. */
+    public static boolean placeByHand(ServerLevel level, Colony colony) {
+        return placeByHand(level, colony, null);
+    }
+
     /**
-     * A Neran at the site lays the next block of the build by hand: one block, paid for from the
-     * build's banked credit (the same rate the cycle uses), its share of the materials taken from
-     * storage, under the same rules as the cycle (the Starter Works need a box and their materials).
-     * Calling this marks the site as worked by hand even when nothing can be laid yet, so the cycle
-     * leaves the laying to the Nerans.
+     * A Neran at a site lays the next block of that build by hand: one block, paid for from the build's
+     * banked credit (the same rate the cycle uses), its share of the materials taken from storage, under the
+     * same rules as the cycle (the Starter Works need a box and their materials). The site is the build the
+     * Neran's post {@code anchor} belongs to ({@link #buildFor}). Calling this marks the site as worked by hand
+     * even when nothing can be laid yet, so the cycle leaves the laying to the Nerans.
      *
      * @return whether a block was laid
      */
-    public static boolean placeByHand(ServerLevel level, Colony colony) {
+    public static boolean placeByHand(ServerLevel level, Colony colony, @Nullable BlockPos anchor) {
         MinecraftServer server = level.getServer();
         if (server == null || !NeroColoniesConfig.CONSTRUCTION_ENABLED.get() || workBlocker(colony) != null
                 || !level.dimension().equals(colony.dimension())) {
             return false;
         }
         ColonyConstruction index = ColonyConstruction.get(server);
-        ColonyConstruction.Plan plan = index.peek(colony.colonyId());
-        if (plan == null || plan.active() == null || plan.origin() == null) {
+        ColonyConstruction.Plan.Build build = buildFor(server, colony.colonyId(), anchor);
+        if (build == null) {
             return false;
         }
-        Blueprint blueprint = activeBlueprint(server, plan);
+        Blueprint blueprint = activeBlueprint(server, build);
         if (blueprint == null) {
             return false;
         }
-        HAND_WORK.put(colony.colonyId(), level.getGameTime());
+        HAND_WORK.put(new SiteKey(colony.colonyId(), build.origin().asLong()), level.getGameTime());
         List<BlockPos> order = blueprint.buildOrder();
-        if (order.size() != plan.total() || plan.cursor() >= plan.total() || plan.credit() < 1.0D) {
+        if (order.size() != build.total() || build.cursor() >= build.total() || build.credit() < 1.0D) {
             return false;
         }
         boolean scrapAllowed = !supplyOnly(blueprint, ColonyProgress.stage(server, colony));
-        boolean prepaid = plan.supplied();
+        boolean prepaid = build.supplied();
         boolean stocked = prepaid || ColonyStorage.hasAll(server, colony.colonyId(),
-                remainingMaterials(blueprint, plan.cursor(), plan.total()));
+                remainingMaterials(blueprint, build.cursor(), build.total()));
         if (!scrapAllowed && (!stocked || (!ColonyStorageBlocks.get(server).hasStorage(colony.colonyId())
                 && !ColonyLife.isSandbox(server, colony.colonyId())))) {
             return false;
         }
-        int before = plan.cursor();
-        int placed = place(level, colony, blueprint, plan, order, 1);
+        int before = build.cursor();
+        int placed = place(level, colony, blueprint, build, order, 1);
         if (placed <= 0) {
             return false;
         }
-        plan.spendCredit(placed);
-        if (stocked && !prepaid && plan.cursor() > before) {
+        build.spendCredit(placed);
+        if (stocked && !prepaid && build.cursor() > before) {
             ColonyStorage.consume(server, colony.colonyId(),
-                    materialsUsed(blueprint, before, plan.cursor(), plan.total()));
+                    materialsUsed(blueprint, before, build.cursor(), build.total()));
         }
         index.touch();
         return true;
+    }
+
+    /**
+     * The build a Neran posted at {@code anchor} works: the one whose ground (its plot, else its footprint)
+     * lies within a few blocks of the anchor, else the nearest; the oldest build when there is no anchor.
+     * {@code null} when nothing is being built.
+     */
+    @Nullable
+    public static ColonyConstruction.Plan.Build buildFor(@Nullable MinecraftServer server, @Nullable UUID colonyId,
+            @Nullable BlockPos anchor) {
+        ColonyConstruction.Plan plan = planOf(server, colonyId);
+        if (plan == null || server == null) {
+            return null;
+        }
+        List<ColonyConstruction.Plan.Build> builds = plan.builds();
+        if (builds.isEmpty()) {
+            return null;
+        }
+        if (anchor == null || builds.size() == 1) {
+            return builds.get(0);
+        }
+        ColonyConstruction.Plan.Build nearest = null;
+        double best = Double.MAX_VALUE;
+        for (ColonyConstruction.Plan.Build build : builds) {
+            ColonyConstruction.PlotRect area = areaOf(server, build);
+            if (area != null && area.containsColumn(anchor.getX(), anchor.getZ(), 3)) {
+                return build;
+            }
+            double distance = build.origin().distSqr(anchor);
+            if (distance < best) {
+                best = distance;
+                nearest = build;
+            }
+        }
+        return nearest;
+    }
+
+    /** A build's ground in world axes: its plot, else its turned footprint; null when its blueprint is gone. */
+    @Nullable
+    private static ColonyConstruction.PlotRect areaOf(MinecraftServer server, ColonyConstruction.Plan.Build build) {
+        if (build.activePlot() != null) {
+            return build.activePlot();
+        }
+        Blueprint look = activeBlueprint(server, build);
+        return look == null ? null : new ColonyConstruction.PlotRect(build.origin(), look.width(build.rotation()),
+                look.depth(build.rotation()));
     }
 
     /** Advances credit for an offline colony. <b>Places nothing.</b> */
@@ -405,22 +632,24 @@ public final class Construction {
         }
         ColonyConstruction index = ColonyConstruction.get(server);
         ColonyConstruction.Plan plan = index.peek(colony.colonyId());
-        if (plan == null || plan.active() == null) {
+        if (plan == null || plan.builds().isEmpty()) {
             return;
         }
         int budget = NeroColoniesConfig.constructionBlocksPerCycle();
         if (budget <= 0) {
             return;
         }
-        Blueprint blueprint = activeBlueprint(server, plan);
         boolean founding = ColonyProgress.stage(server, colony) == ColonyStage.FOUNDING;
-        if (blueprint != null && supplyOnly(blueprint, founding ? ColonyStage.FOUNDING : ColonyStage.SETTLED)
-                && !suppliedNow(server, colony.colonyId(), plan)) {
-            return; // no scrap fabrication for the Starter Works or a mod building, offline or not
+        for (ColonyConstruction.Plan.Build build : plan.builds()) {
+            Blueprint blueprint = activeBlueprint(server, build);
+            boolean stocked = blueprint != null && suppliedNow(server, colony.colonyId(), build);
+            if (blueprint != null && supplyOnly(blueprint, founding ? ColonyStage.FOUNDING : ColonyStage.SETTLED)
+                    && !stocked) {
+                continue; // no scrap fabrication for the Starter Works or a mod building, offline or not
+            }
+            double factor = stocked ? 1.0D : NeroColoniesConfig.CONSTRUCTION_UNSUPPLIED_FACTOR.get();
+            build.addCredit((double) cycles * budget * factor * yield, budget * (double) CATCH_UP_CREDIT_CYCLES);
         }
-        boolean stocked = blueprint != null && suppliedNow(server, colony.colonyId(), plan);
-        double factor = stocked ? 1.0D : NeroColoniesConfig.CONSTRUCTION_UNSUPPLIED_FACTOR.get();
-        plan.addCredit((double) cycles * budget * factor * yield, budget * (double) CATCH_UP_CREDIT_CYCLES);
         index.touch();
     }
 
@@ -450,34 +679,62 @@ public final class Construction {
      */
     public static boolean isSupplied(@Nullable MinecraftServer server, @Nullable UUID colonyId) {
         ColonyConstruction.Plan plan = planOf(server, colonyId);
-        return plan != null && plan.active() != null && suppliedNow(server, colonyId, plan);
+        return plan != null && plan.active() != null && allSupplied(server, colonyId, plan);
+    }
+
+    /** Whether every build under way is supplied (see {@link #isSupplied}). */
+    private static boolean allSupplied(@Nullable MinecraftServer server, @Nullable UUID colonyId,
+            ColonyConstruction.Plan plan) {
+        for (ColonyConstruction.Plan.Build build : plan.builds()) {
+            if (!suppliedNow(server, colonyId, build)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private static boolean suppliedNow(@Nullable MinecraftServer server, @Nullable UUID colonyId,
-            ColonyConstruction.Plan plan) {
-        if (plan.supplied()) {
+            ColonyConstruction.Plan.Build build) {
+        if (build.supplied()) {
             return true;
         }
         if (server == null || colonyId == null) {
             return false;
         }
-        Blueprint blueprint = activeBlueprint(server, plan);
+        Blueprint blueprint = activeBlueprint(server, build);
         return blueprint != null && ColonyStorage.hasAll(server, colonyId,
-                remainingMaterials(blueprint, plan.cursor(), plan.total()));
+                remainingMaterials(blueprint, build.cursor(), build.total()));
+    }
+
+    /** How many builds this colony has under way (since 1.0.3 there may be more than one). */
+    public static int activeSites(@Nullable MinecraftServer server, @Nullable UUID colonyId) {
+        ColonyConstruction.Plan plan = planOf(server, colonyId);
+        return plan == null ? 0 : plan.builds().size();
     }
 
     /**
-     * What the building under way still needs from storage: each material less the share the blocks
-     * already laid have used. Empty when it is prepaid or there is no build.
+     * What the buildings under way still need from storage, together: each material less the share the
+     * blocks already laid have used. A prepaid build adds nothing. Empty when nothing is being built.
      */
     public static List<ItemTarget> remainingMaterials(@Nullable MinecraftServer server,
             @Nullable UUID colonyId) {
         ColonyConstruction.Plan plan = planOf(server, colonyId);
-        if (plan == null || plan.active() == null || plan.supplied() || server == null) {
+        if (plan == null || server == null) {
             return List.of();
         }
-        Blueprint blueprint = activeBlueprint(server, plan);
-        return blueprint == null ? List.of() : remainingMaterials(blueprint, plan.cursor(), plan.total());
+        java.util.Map<String, ItemTarget> merged = new java.util.LinkedHashMap<>();
+        for (ColonyConstruction.Plan.Build build : plan.builds()) {
+            Blueprint blueprint = build.supplied() ? null : activeBlueprint(server, build);
+            if (blueprint == null) {
+                continue;
+            }
+            for (ItemTarget material : remainingMaterials(blueprint, build.cursor(), build.total())) {
+                String key = material.item().map(Object::toString).orElse("") + "#"
+                        + material.tag().map(Object::toString).orElse("");
+                merged.merge(key, material, (a, b) -> new ItemTarget(a.item(), a.tag(), a.count() + b.count()));
+            }
+        }
+        return List.copyOf(merged.values());
     }
 
     /** {@link #remainingMaterials(int, int, int)} for each of a blueprint's materials. */
@@ -593,8 +850,12 @@ public final class Construction {
             return null;
         }
         ColonyConstruction.Plan plan = ColonyConstruction.get(server).peek(colony.colonyId());
-        if (plan != null && ColonyDefinitions.isWonderPhase(plan.active())) {
-            return null;
+        if (plan != null) {
+            for (ColonyConstruction.Plan.Build build : plan.builds()) {
+                if (ColonyDefinitions.isWonderPhase(build.active())) {
+                    return null;
+                }
+            }
         }
         java.util.Map<Identifier, Blueprint> standard = ColonyDefinitions.blueprintsForServer(server);
         for (za.co.neroland.nerocolonies.content.WonderDefinition wonder : wonders.values()) {
@@ -644,29 +905,44 @@ public final class Construction {
     @Nullable
     public static Blueprint activeBlueprint(@Nullable MinecraftServer server, @Nullable UUID colonyId) {
         ColonyConstruction.Plan plan = planOf(server, colonyId);
-        return plan == null || server == null ? null : activeBlueprint(server, plan);
+        ColonyConstruction.Plan.Build build = plan == null ? null : plan.primary();
+        return build == null || server == null ? null : activeBlueprint(server, build);
     }
 
     /**
-     * Whether {@code pos} lies inside the footprint (and height) of the structure this colony is
-     * building right now.
+     * Whether {@code pos} lies inside the footprint (and height) of a structure this colony is building
+     * right now (any of its sites). During an upgrade the old level's height counts too.
      */
     public static boolean insideActiveSite(@Nullable MinecraftServer server, @Nullable UUID colonyId,
             BlockPos pos) {
         ColonyConstruction.Plan plan = planOf(server, colonyId);
-        if (plan == null || plan.active() == null || plan.origin() == null || server == null) {
+        if (plan == null || server == null) {
             return false;
         }
-        Blueprint blueprint = ColonyStyles.look(server, plan.active(), plan.activeStyle());
+        for (ColonyConstruction.Plan.Build build : plan.builds()) {
+            if (insideSite(server, build, pos)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean insideSite(MinecraftServer server, ColonyConstruction.Plan.Build build, BlockPos pos) {
+        Blueprint blueprint = activeBlueprint(server, build);
         if (blueprint == null) {
             return false;
         }
-        ColonyConstruction.PlotRect plot = plan.activePlot();
+        OldLevel old = OldLevel.of(server, build);
+        if (old != null && old.look().height() > blueprint.height()
+                && inside(pos, old.origin(), old.look(), old.rotation(), 1)) {
+            return true;
+        }
+        ColonyConstruction.PlotRect plot = build.activePlot();
         if (plot != null) {
             // The ground set aside for the building's bigger levels is part of the site.
-            return plot.containsColumn(pos.getX(), pos.getZ(), 1) && insideHeight(pos, plan.origin(), blueprint, 1);
+            return plot.containsColumn(pos.getX(), pos.getZ(), 1) && insideHeight(pos, build.origin(), blueprint, 1);
         }
-        return inside(pos, plan.origin(), blueprint, plan.rotation(), 1);
+        return inside(pos, build.origin(), blueprint, build.rotation(), 1);
     }
 
     /** How far a boxed-in Neran may be moved by {@link #rescue}. */
@@ -782,7 +1058,7 @@ public final class Construction {
         ExportAutoSale.forget(colonyId); // session memory only
         ColonyMoraleBonus.forget(colonyId); // session memory only
         Wonders.forget(server, colonyId); // and rolls back their overlays
-        HAND_WORK.remove(colonyId);
+        HAND_WORK.keySet().removeIf(key -> key.colony().equals(colonyId));
     }
 
     /**
@@ -817,14 +1093,10 @@ public final class Construction {
             out.add(structure.area(look == null ? 1 : look.width(structure.rotation()),
                     look == null ? 1 : look.depth(structure.rotation())));
         }
-        if (plan.active() != null && plan.origin() != null) {
-            ColonyConstruction.PlotRect plot = plan.activePlot();
-            Blueprint look = ColonyStyles.look(server, plan.active(), plan.activeStyle());
-            if (plot != null) {
-                out.add(plot);
-            } else if (look != null) {
-                out.add(new ColonyConstruction.PlotRect(plan.origin(), look.width(plan.rotation()),
-                        look.depth(plan.rotation())));
+        for (ColonyConstruction.Plan.Build build : plan.builds()) {
+            ColonyConstruction.PlotRect area = areaOf(server, build);
+            if (area != null) {
+                out.add(area);
             }
         }
         return out;
@@ -855,12 +1127,9 @@ public final class Construction {
     }
 
     @Nullable
-    private static Blueprint activeBlueprint(MinecraftServer server, ColonyConstruction.Plan plan) {
-        if (plan.active() == null || plan.origin() == null) {
-            return null;
-        }
+    private static Blueprint activeBlueprint(MinecraftServer server, ColonyConstruction.Plan.Build build) {
         // The look the build was started in, so a style change never reshapes a building mid-build.
-        return ColonyStyles.look(server, plan.active(), plan.activeStyle());
+        return ColonyStyles.look(server, build.active(), build.activeStyle());
     }
 
     // --- choosing what, and where -------------------------------------------
@@ -898,6 +1167,9 @@ public final class Construction {
         List<ColonyConstruction.Structure> structures = plan.structures();
         for (int i = 0; i < structures.size(); i++) {
             ColonyConstruction.Structure structure = structures.get(i);
+            if (plan.upgrading(i)) {
+                continue; // already being upgraded at another site
+            }
             Blueprint current = standard.get(structure.blueprint());
             if (current == null || current.upgradeTo().isEmpty()) {
                 continue;
@@ -925,7 +1197,7 @@ public final class Construction {
             return next;
         }
 
-        if (plan.totalBuilt() >= autoStructureCap(stage)) {
+        if (plan.totalBuilt() + plan.newBuilds() >= autoStructureCap(stage)) {
             state.status = IdleReason.CAP_REACHED;
             return null;
         }
@@ -1019,8 +1291,10 @@ public final class Construction {
     /** Whether the colony may start this blueprint on its own right now. */
     static boolean eligible(Colony colony, ColonyStage stage, ColonyConstruction.Plan plan,
             Blueprint blueprint) {
-        if (!blueprint.hasGrid() || blueprint.max() <= 0
-                || plan.builtCountWithUpgrades(blueprint, ColonyDefinitions.blueprints()) >= blueprint.max()) {
+        // Buildings under way count as standing, so concurrent sites never overshoot a max (since 1.0.3).
+        int standing = plan.builtCountWithUpgrades(blueprint, ColonyDefinitions.blueprints())
+                + plan.newBuildsOf(blueprint.id());
+        if (!blueprint.hasGrid() || blueprint.max() <= 0 || standing >= blueprint.max()) {
             return false;
         }
         if (!blueprint.availableTo(colony.colonyType())) {
@@ -1032,8 +1306,7 @@ public final class Construction {
         if (blueprint.level() > 1) {
             return false; // higher levels arrive only as upgrades of the level below
         }
-        if (!wonderAllows(colony, stage, blueprint,
-                plan.builtCountWithUpgrades(blueprint, ColonyDefinitions.blueprints()))) {
+        if (!wonderAllows(colony, stage, blueprint, standing)) {
             return false; // a wonder: its stage and colony types, and one of it per colony
         }
         if (blueprint.width() > NeroColoniesConfig.MAX_BLUEPRINT_FOOTPRINT.get()
@@ -1045,9 +1318,21 @@ public final class Construction {
             return false;
         }
         if (blueprint.category() == Blueprint.Category.HOUSING && !blueprint.starter()) {
-            return colony.housingCapacity() - colony.population() < HOUSING_HEADROOM;
+            // One new house at a time: the headroom it answers is only read once it stands.
+            return colony.housingCapacity() - colony.population() < HOUSING_HEADROOM && !housingUnderWay(plan);
         }
         return true;
+    }
+
+    /** Whether a new (not upgraded) house is being built right now. */
+    private static boolean housingUnderWay(ColonyConstruction.Plan plan) {
+        for (ColonyConstruction.Plan.Build build : plan.builds()) {
+            if (!build.isUpgrade() && ColonyDefinitions.blueprint(build.active())
+                    .map(b -> b.category() == Blueprint.Category.HOUSING && !b.starter()).orElse(false)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -1365,6 +1650,18 @@ public final class Construction {
                 return true;
             }
         }
+        // Every site under way keeps the same street (since 1.0.3 there may be several). An upgrade's own
+        // site stands on its structure's ground, which the caller already leaves out.
+        for (ColonyConstruction.Plan.Build build : plan.builds()) {
+            if (build.isUpgrade() && build.upgradingIndex() == skip) {
+                continue;
+            }
+            ColonyConstruction.PlotRect area = areaOf(server, build);
+            if (area != null && !Plots.apart(x, z, sizeX, sizeZ, area.origin().getX(), area.origin().getZ(),
+                    area.sizeX(), area.sizeZ(), SITE_GAP)) {
+                return true;
+            }
+        }
         // Work sites (quarries and fields) keep the same street gap as buildings.
         return WorkSiteWork.overlapsReserve(server, colony.colonyId(), x, z, sizeX, sizeZ, SITE_GAP);
     }
@@ -1404,7 +1701,7 @@ public final class Construction {
      * bigger building); anything else there stays. Returns budget used.
      */
     private static int clearSite(ServerLevel level, Colony colony, Blueprint blueprint,
-            ColonyConstruction.Plan plan, State state, int budget) {
+            ColonyConstruction.Plan.Build plan, SiteMemory state, int budget) {
         boolean clearing = NeroColoniesConfig.LAND_CLEARING_ENABLED.get();
         OldLevel old = OldLevel.of(level.getServer(), plan);
         if ((!clearing && old == null) || plan.origin() == null || budget <= 0) {
@@ -1438,6 +1735,200 @@ public final class Construction {
         return used;
     }
 
+    // --- fluids (since 1.0.0) ----------------------------------------------------
+
+    /**
+     * Takes water and lava away from the active site's band (its footprint and {@value FluidRules#MARGIN} block
+     * round it, up to its height), a few cells a cycle, wrapping round so fluid that flows back in is met again.
+     * A wet building (see {@link FluidRules#wetPalette}) keeps its fluids, and so does the level it upgrades.
+     */
+    private static void clearFluids(ServerLevel level, Colony colony, Blueprint blueprint,
+            ColonyConstruction.Plan.Build plan, SiteMemory state) {
+        if (!NeroColoniesConfig.FLUID_CLEARING_ENABLED.get() || plan.origin() == null || wet(blueprint)) {
+            return;
+        }
+        OldLevel old = OldLevel.of(level.getServer(), plan);
+        if (old != null && wet(old.look())) {
+            return;
+        }
+        FluidBand band = new FluidBand(blueprint, plan.origin(), plan.rotation());
+        int size = band.size();
+        if (size <= 0) {
+            return;
+        }
+        int cleared = 0;
+        for (int n = 0; n < Math.min(size, MAX_FLUID_CELLS_PER_CYCLE) && cleared < MAX_FLUID_CLEARS_PER_CYCLE; n++) {
+            int index = Math.floorMod(state.fluidCursor, size);
+            BlockPos pos = band.cell(index);
+            if (pos == null || !level.isLoaded(pos)) {
+                state.fluidCursor = 0; // the chunk is away: start again from the top next cycle
+                return;
+            }
+            state.fluidCursor = index + 1;
+            FluidRules.Action action = fluidAction(level, colony, band, pos);
+            if (action != FluidRules.Action.LEAVE && applyFluid(level, colony, pos, action)) {
+                cleared++;
+            }
+        }
+    }
+
+    /** Whether a building keeps its own fluids: its blueprint places water, lava or a waterlogged block. */
+    static boolean wet(@Nullable Blueprint look) {
+        return look != null && FluidRules.wetPalette(look.palette().values());
+    }
+
+    /**
+     * One building's fluid band, in world axes: its footprint (turned) from {@code origin}, grown by
+     * {@value FluidRules#MARGIN}, from its base layer up to its height.
+     */
+    record FluidBand(Blueprint look, BlockPos origin, Rotation rotation) {
+
+        int sizeX() {
+            return this.look.width(this.rotation);
+        }
+
+        int sizeZ() {
+            return this.look.depth(this.rotation);
+        }
+
+        int size() {
+            return FluidRules.bandSize(sizeX(), sizeZ(), this.look.height(), FluidRules.MARGIN);
+        }
+
+        @Nullable
+        BlockPos cell(int index) {
+            int[] rel = FluidRules.bandCell(index, sizeX(), sizeZ(), this.look.height(), FluidRules.MARGIN);
+            return rel == null ? null : this.origin.offset(rel[0], rel[1], rel[2]);
+        }
+
+        boolean contains(BlockPos pos) {
+            return FluidRules.inBand(pos.getX() - this.origin.getX(), pos.getY() - this.origin.getY(),
+                    pos.getZ() - this.origin.getZ(), sizeX(), sizeZ(), this.look.height(), FluidRules.MARGIN);
+        }
+
+        boolean inFootprint(BlockPos pos) {
+            return FluidRules.inFootprint(pos.getX() - this.origin.getX(), pos.getZ() - this.origin.getZ(),
+                    sizeX(), sizeZ());
+        }
+
+        /** The state the blueprint has at a cell of the footprint, or null (air, a clear cell, or outside). */
+        @Nullable
+        BlockState expectedAt(BlockPos pos) {
+            int rx = pos.getX() - this.origin.getX();
+            int ry = pos.getY() - this.origin.getY();
+            int rz = pos.getZ() - this.origin.getZ();
+            if (rx < 0 || ry < 0 || rz < 0 || rx >= sizeX() || rz >= sizeZ() || ry >= this.look.height()) {
+                return null;
+            }
+            BlockPos cell = Blueprint.unrotate(new BlockPos(rx, ry, rz), this.look.width(), this.look.depth(),
+                    this.rotation);
+            return this.look.stateAt(cell.getX(), cell.getY(), cell.getZ(), this.rotation);
+        }
+    }
+
+    /** What a cell holds, fluid-wise, as {@link FluidRules} sees it. */
+    static FluidRules.Kind fluidKind(BlockState state) {
+        boolean waterOrLava = !state.getFluidState().isEmpty()
+                && (state.getFluidState().is(FluidTags.WATER) || state.getFluidState().is(FluidTags.LAVA));
+        return FluidRules.kind(waterOrLava, state.getBlock() instanceof LiquidBlock, waterlogged(state),
+                state.canBeReplaced());
+    }
+
+    private static boolean waterlogged(BlockState state) {
+        return state.hasProperty(BlockStateProperties.WATERLOGGED)
+                && state.getValue(BlockStateProperties.WATERLOGGED);
+    }
+
+    private static boolean guarded(ServerLevel level, BlockPos pos, BlockState state) {
+        return state.is(PROTECTED) || state.hasBlockEntity() || level.getBlockEntity(pos) != null;
+    }
+
+    /**
+     * What to do with the fluid in one cell of a building's band, re-reading the world: the claim, a protected
+     * block or block entity, the building's own block there, and whether a neighbour the colony leaves feeds it.
+     * Cells of the margin that belong to another of the colony's buildings are left to that building.
+     */
+    static FluidRules.Action fluidAction(ServerLevel level, Colony colony, FluidBand band, BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        FluidRules.Kind kind = fluidKind(state);
+        if (kind == FluidRules.Kind.NONE || kind == FluidRules.Kind.OTHER) {
+            return FluidRules.Action.LEAVE;
+        }
+        BlockState expected = band.expectedAt(pos);
+        boolean own = expected != null && state.is(expected.getBlock()) && !waterlogged(expected);
+        boolean fed = false;
+        if (kind != FluidRules.Kind.WATERLOGGED) {
+            for (Direction side : new Direction[] {Direction.NORTH, Direction.SOUTH, Direction.EAST,
+                    Direction.WEST, Direction.UP}) {
+                BlockPos next = pos.relative(side);
+                if (!level.isLoaded(next)) {
+                    fed = true; // unknown: leave it
+                    break;
+                }
+                BlockState near = level.getBlockState(next);
+                FluidRules.Kind nearKind = fluidKind(near);
+                if (FluidRules.feeds(nearKind != FluidRules.Kind.NONE, band.contains(next), colony.contains(next),
+                        nearKind, nearKind != FluidRules.Kind.NONE && guarded(level, next, near))) {
+                    fed = true;
+                    break;
+                }
+            }
+        }
+        FluidRules.Action action = FluidRules.decide(kind, colony.contains(pos), guarded(level, pos, state), fed,
+                expected != null, own);
+        if (action != FluidRules.Action.LEAVE && !band.inFootprint(pos) && level.getServer() != null
+                && insideOtherStructure(level.getServer(), colony.colonyId(), pos, band.origin())) {
+            return FluidRules.Action.LEAVE;
+        }
+        return action;
+    }
+
+    /**
+     * Takes the fluid out of one cell: a liquid or a water plant becomes air (a plant's drops go to colony
+     * storage), the building's own waterlogged block is drained. The caller decided the cell with
+     * {@link #fluidAction}. Returns whether anything changed.
+     */
+    static boolean applyFluid(ServerLevel level, Colony colony, BlockPos pos, FluidRules.Action action) {
+        BlockState state = level.getBlockState(pos);
+        switch (action) {
+            case REMOVE -> {
+                if (!(state.getBlock() instanceof LiquidBlock)) {
+                    breakToStorage(level, colony, pos, state); // seagrass and the like: drops to storage
+                }
+                return level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+            }
+            case DRAIN -> {
+                if (!waterlogged(state)) {
+                    return false;
+                }
+                return level.setBlock(pos, state.setValue(BlockStateProperties.WATERLOGGED, false),
+                        Block.UPDATE_ALL);
+            }
+            default -> {
+                return false;
+            }
+        }
+    }
+
+    /** Whether {@code pos} lies in the footprint of a finished structure other than the one at {@code ownOrigin}. */
+    private static boolean insideOtherStructure(MinecraftServer server, UUID colonyId, BlockPos pos,
+            BlockPos ownOrigin) {
+        ColonyConstruction.Plan plan = planOf(server, colonyId);
+        if (plan == null) {
+            return false;
+        }
+        for (ColonyConstruction.Structure structure : plan.structures()) {
+            if (structure.origin().equals(ownOrigin)) {
+                continue;
+            }
+            Blueprint look = ColonyStyles.look(server, structure.blueprint(), structure.styleOrNull());
+            if (look != null && inside(pos, structure.origin(), look, structure.rotation(), 0)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /**
      * The level a build is upgrading, as it stands: its look (in the building's style), corner and
      * facing. Only ever read during an upgrade.
@@ -1445,7 +1936,7 @@ public final class Construction {
     private record OldLevel(Blueprint look, BlockPos origin, Rotation rotation) {
 
         @Nullable
-        static OldLevel of(@Nullable MinecraftServer server, ColonyConstruction.Plan plan) {
+        static OldLevel of(@Nullable MinecraftServer server, ColonyConstruction.Plan.Build plan) {
             ColonyConstruction.Structure target = plan.upgradeTarget();
             if (server == null || target == null) {
                 return null;
@@ -1482,7 +1973,7 @@ public final class Construction {
     }
 
     private static int place(ServerLevel level, Colony colony, Blueprint blueprint,
-            ColonyConstruction.Plan plan, List<BlockPos> order, int budget) {
+            ColonyConstruction.Plan.Build plan, List<BlockPos> order, int budget) {
         BlockPos origin = plan.origin();
         if (origin == null || budget <= 0) {
             return 0;
@@ -1731,24 +2222,40 @@ public final class Construction {
     }
 
     /**
-     * Points Builders, and every adult with no trade of its own (the founders, before the colony
-     * has workplaces), at the site's access spot: they go and lay the building by hand.
+     * Points Builders, and every adult with no trade of its own (the founders, before the colony has
+     * workplaces), at the build sites' access spots: they go and lay the buildings by hand. With more than one
+     * site they are spread over the sites in turn, Builders first (since 1.0.3, see {@link ConcurrentBuilds}).
      */
-    private static void assignBuilder(ServerLevel level, Colony colony, @Nullable BlockPos spot) {
-        if (spot == null) {
+    private static void assignBuilders(ServerLevel level, Colony colony, List<BlockPos> spots) {
+        List<BlockPos> live = new java.util.ArrayList<>();
+        for (BlockPos spot : spots) {
+            if (spot != null) {
+                live.add(spot);
+            }
+        }
+        if (live.isEmpty()) {
             return;
         }
+        List<ColonistEntity> builders = new java.util.ArrayList<>();
+        List<ColonistEntity> idle = new java.util.ArrayList<>();
         for (ColonistEntity colonist : Population.colonistsOf(level, colony)) {
             if (colonist.isChildNeran()) {
                 continue;
             }
-            boolean builder = BUILDER_PROFESSION.equals(colonist.professionId());
-            boolean idle = colonist.professionId() == null
-                    && (colonist.jobStationPos() == null || BUILDER_JOB.equals(colonist.jobId()));
-            if (builder || idle) {
-                colonist.setJobStationPos(spot);
-                colonist.setJobId(BUILDER_JOB);
+            if (BUILDER_PROFESSION.equals(colonist.professionId())) {
+                builders.add(colonist);
+            } else if (colonist.professionId() == null
+                    && (colonist.jobStationPos() == null || BUILDER_JOB.equals(colonist.jobId()))) {
+                idle.add(colonist);
             }
+        }
+        builders.sort(java.util.Comparator.comparingInt(ColonistEntity::getId));
+        idle.sort(java.util.Comparator.comparingInt(ColonistEntity::getId));
+        builders.addAll(idle);
+        for (int k = 0; k < builders.size(); k++) {
+            ColonistEntity colonist = builders.get(k);
+            colonist.setJobStationPos(live.get(ConcurrentBuilds.siteFor(k, live.size())));
+            colonist.setJobId(BUILDER_JOB);
         }
     }
 

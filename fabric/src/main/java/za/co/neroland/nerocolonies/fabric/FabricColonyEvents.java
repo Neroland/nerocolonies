@@ -35,6 +35,9 @@ public final class FabricColonyEvents {
         // Colony defence: an enemy who kills a colony's owner has had their retribution.
         ServerLivingEntityEvents.AFTER_DEATH.register(ColonyDefence::onLivingDeath);
         // The planner's in-memory selection does not outlive the session.
+        // The needs overlay comes back after rejoining (the client offers what it remembers).
+        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) ->
+                ServerStateReset.playerJoined(handler.getPlayer()));
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) ->
                 ServerStateReset.playerLeft(handler.getPlayer().getUUID()));
     }

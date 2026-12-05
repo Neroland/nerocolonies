@@ -25,7 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Dependencies: Neroland Core 1.27.0 (the map layer API's lines, cards and located alerts), NeroEconomy 0.10.0
+- Dependencies: Neroland Core 1.28.0 (the map layer API's lines, cards and located alerts), NeroEconomy 0.10.0
   and Nerospace 2.11.0 (both optional APIs), and the newest NeoForge, Forge and Fabric API patch builds on each
   Minecraft line.
 - `ColonyLinkEvents.alertRecipients` exposes who a colony alert goes to, so the map alert reaches the same players.
@@ -35,6 +35,47 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Nothing new is stored. Path lines come from cells the colony has already laid (no player's movement), the card
   shows only what the link module already shows that player, and a map alert is handed to Core's listeners and
   forgotten. The gallery's sandbox colony draws no line, card or alert.
+
+## [1.0.3] - 2026-12-05
+
+### Added
+
+- **Several buildings at once.** A colony with more than one Builder now builds up to one site per Builder at
+  the same time (at most `maxConcurrentBuilds`, default 3, range 1 to 8). Buildings still start in queue order:
+  the next one starts only once every building ahead of it has laid its first block. Builders are shared out
+  over the sites, each site keeps its own progress and reserved ground, and `/nerocolonies colony info` shows
+  how many buildings are under way. Existing saves load unchanged.
+- **Water and lava are cleared around buildings.** Builders clear water and lava (and seagrass and bubble
+  columns) from a building's footprint and the block around it, up to its height, while they build, and keep
+  finished buildings clear through the repair survey. Water fed from outside that band, such as a lake beside
+  a building, is left alone, and buildings that are meant to hold water (farms, the harbour, the biodome) are
+  skipped. `/nerocolonies colony clearfluids` (owner, Chief or operator) queues the clearing for every finished
+  building at once. Config key `fluidClearingEnabled` (default on).
+
+### Fixed
+
+- The colony needs panel comes back after you leave and rejoin a world or server. Your game remembers which
+  colonies you had it on for (their ids only, on your own computer) and switches it back on when you join.
+  Hiding the panel or losing membership forgets that colony.
+- Nerans at farms, quarries and pens now work their building's own field, quarry or pen. A trade's workplace
+  is the spot just outside its building, which was not recognised as the building's, so those trades fell
+  back to a field or pit of their own that a built-up colony rarely has room for, and stood at their posts.
+- Farmers sow from the seeds they carry as well as from colony storage, so seeds from harvests and cut grass
+  are planted straight away. Grass is cut for seed only when there are none.
+- Upgrading a building takes the old level down. Old blocks in cells the new level leaves empty or above its
+  height (such as the old roof) were left in place, so the new level appeared built on top of the old one. They
+  now go into colony storage, a few a cycle, before the upgrade is finished. Only blocks the old level placed
+  are removed.
+- The colony day cycle keeps turning in dimensions whose clock cannot be read on Minecraft 26.x.
+
+## [1.0.2] - 2026-12-05
+
+### Changed
+
+- The colony needs panel keeps its place in Neroland Core's shared notification stack, so other Nero mods'
+  on-screen notifications stack below it instead of covering it.
+- Requires Neroland Core 1.28.0.
+- Build pins updated.
 
 ## [1.0.1] - 2026-12-05
 

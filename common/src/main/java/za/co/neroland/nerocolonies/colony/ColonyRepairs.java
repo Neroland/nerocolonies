@@ -48,6 +48,14 @@ import za.co.neroland.nerocolonies.content.ItemTarget;
  * that no longer stand leave the lit list, so the Lamplighter sets them again. Quarry and field rings are checked by
  * their own workers at most once a colony cycle ({@link #ringCheckDue}).
  *
+ * <h2>Water and lava</h2>
+ *
+ * <p>A second budgeted pass, the fluid survey, walks each finished building's band (its footprint and
+ * {@value FluidRules#MARGIN} block round it, up to its height) and queues the water and lava the colony may take
+ * away ({@link FluidRules}, re-read by {@link Construction#fluidAction}). Builders and Masons clear a queued fluid
+ * cell like any repair, with nothing taken from storage. {@link #sweepFluids} queues a whole colony at once for
+ * {@code /nerocolonies colony clearfluids}. A wet building (one whose blueprint places fluid) is passed over.
+ *
  * <h2>State</h2>
  *
  * <p>All of it is session memory: the queue (at most {@value #MAX_QUEUE} cells per colony), the survey cursor
@@ -73,6 +81,9 @@ public final class ColonyRepairs {
     /** Queued cells a Neran looks through for the nearest one it can repair now. */
     private static final int NEXT_CELL_SCAN = 64;
 
+    /** Band cells {@code /nerocolonies colony clearfluids} looks at, at most (loaded chunks only). */
+    public static final int FLUID_SWEEP_LIMIT = 65536;
+
     private static final Map<UUID, State> STATES = new java.util.concurrent.ConcurrentHashMap<>();
 
     private ColonyRepairs() {
@@ -93,10 +104,15 @@ public final class ColonyRepairs {
         int lightCursor;
         /** When each work site's ring was last checked, by the site's reserve corner. */
         final Map<Long, Long> ringChecked = new HashMap<>();
+        /** Queued cells that hold water or lava to take away (no material), not a block to put back. */
+        final java.util.Set<Long> fluids = new java.util.HashSet<>();
+        /** Where the fluid survey stands: a structure and a cell of its band. */
+        RepairRules.Cursor fluidCursor = RepairRules.Cursor.START;
 
         void drop(long cell) {
             this.queue.remove(cell);
             this.materials.remove(cell);
+            this.fluids.remove(cell);
         }
     }
 
@@ -142,6 +158,7 @@ public final class ColonyRepairs {
         }
         State st = state(colony.colonyId());
         survey(level, colony, st);
+        surveyFluids(level, colony, st);
         recount(level.getServer(), colony, st);
         checkPaths(level, colony, st);
         checkLights(level, colony, st);
@@ -211,8 +228,13 @@ public final class ColonyRepairs {
         long key = pos.asLong();
         RepairRules.Verdict verdict = RepairRules.decide(true, classify(level, pos, level.getBlockState(pos), expected));
         if (verdict != RepairRules.Verdict.REPAIR) {
-            st.drop(key);
+            if (!st.fluids.contains(key)) {
+                st.drop(key); // a fluid cell (the building's own block, waterlogged) is the fluid survey's
+            }
             return;
+        }
+        if (st.fluids.contains(key)) {
+            st.drop(key); // the block itself is gone now: it is put back, not drained
         }
         if (st.queue.contains(key)) {
             return;
@@ -221,6 +243,182 @@ public final class ColonyRepairs {
         if (material != null && st.queue.offer(key, structure.origin().asLong())) {
             st.materials.put(key, material);
         }
+    }
+
+    // --- fluids around the buildings (since 1.0.0) ----------------------------------------
+
+    /**
+     * The fluid survey: the bands of the colony's finished buildings (footprint and one block round, up to the
+     * height, see {@link FluidRules}) round-robin, top down, with the same budget as the block survey. Water and
+     * lava the colony may take away go on the repair queue, for the Builders and Masons to clear.
+     */
+    static void surveyFluids(ServerLevel level, Colony colony, State st) {
+        MinecraftServer server = level.getServer();
+        if (!NeroColoniesConfig.FLUID_CLEARING_ENABLED.get()) {
+            return;
+        }
+        ColonyConstruction.Plan plan = ColonyConstruction.get(server).peek(colony.colonyId());
+        if (plan == null) {
+            return;
+        }
+        List<ColonyConstruction.Structure> structures = plan.structures();
+        int budget = RepairRules.surveyBudget(NeroColoniesConfig.REPAIR_SURVEY_BLOCKS_PER_CYCLE.get(),
+                st.queue.size(), MAX_QUEUE);
+        if (structures.isEmpty() || budget <= 0) {
+            return;
+        }
+        boolean building = plan.active() != null;
+        RepairRules.Cursor cursor = RepairRules.normalise(st.fluidCursor, structures.size());
+        int bandIndex = -1;
+        Construction.FluidBand band = null;
+        int size = 0;
+        int steps = 0;
+        int hops = 0;
+        while (steps < budget && hops <= structures.size() && !st.queue.isFull()) {
+            ColonyConstruction.Structure structure = structures.get(cursor.structure());
+            if (bandIndex != cursor.structure()) {
+                bandIndex = cursor.structure();
+                band = bandOf(server, plan, structure);
+                size = band == null ? 0 : band.size();
+            }
+            steps++;
+            if (band == null || cursor.cell() >= size) {
+                cursor = RepairRules.nextStructure(cursor, structures.size());
+                hops++;
+                continue;
+            }
+            BlockPos pos = band.cell(cursor.cell());
+            if (pos == null || !level.isLoaded(pos)) {
+                cursor = RepairRules.nextStructure(cursor, structures.size());
+                hops++;
+                continue;
+            }
+            considerFluid(level, colony, st, band, structure, pos, building);
+            RepairRules.Cursor next = RepairRules.nextCell(cursor, size, structures.size());
+            if (next.structure() != cursor.structure()) {
+                hops++;
+            }
+            cursor = next;
+        }
+        st.fluidCursor = cursor;
+    }
+
+    /** Queues one band cell's fluid, or lets go of a queued fluid cell that no longer needs clearing. */
+    private static boolean considerFluid(ServerLevel level, Colony colony, State st, Construction.FluidBand band,
+            ColonyConstruction.Structure structure, BlockPos pos, boolean building) {
+        long key = pos.asLong();
+        boolean clear = colony.contains(pos)
+                && !(building && Construction.insideActiveSite(level.getServer(), colony.colonyId(), pos))
+                && Construction.fluidAction(level, colony, band, pos) != FluidRules.Action.LEAVE;
+        if (!clear) {
+            if (st.fluids.contains(key)) {
+                st.drop(key);
+            }
+            return false;
+        }
+        if (st.queue.contains(key)) {
+            return false;
+        }
+        if (st.queue.offer(key, structure.origin().asLong())) {
+            st.fluids.add(key);
+            return true;
+        }
+        return false;
+    }
+
+    /** A finished building's fluid band, or null when it is passed over (under upgrade, wet, no grid). */
+    @Nullable
+    private static Construction.FluidBand bandOf(MinecraftServer server, ColonyConstruction.Plan plan,
+            ColonyConstruction.Structure structure) {
+        if (skipped(plan, structure)) {
+            return null;
+        }
+        Blueprint look = ColonyStyles.look(server, structure.blueprint(), structure.styleOrNull());
+        if (look == null || !look.hasGrid() || Construction.wet(look)) {
+            return null;
+        }
+        return new Construction.FluidBand(look, structure.origin(), structure.rotation());
+    }
+
+    /** What {@code /nerocolonies colony clearfluids} did: buildings looked at, cells queued, queue now full. */
+    public record FluidSweep(int buildings, int queued, boolean full) {
+    }
+
+    /**
+     * Queues the water and lava around every finished building of the colony at once (loaded chunks only, at
+     * most {@value #FLUID_SWEEP_LIMIT} cells), for the Builders and Masons to clear. Nothing is removed here.
+     * The caller has checked the permission ({@link ColonyPermissions}).
+     */
+    public static FluidSweep sweepFluids(ServerLevel level, Colony colony) {
+        MinecraftServer server = level.getServer();
+        if (!enabled(level, colony) || !NeroColoniesConfig.FLUID_CLEARING_ENABLED.get()) {
+            return new FluidSweep(0, 0, false);
+        }
+        ColonyConstruction.Plan plan = ColonyConstruction.get(server).peek(colony.colonyId());
+        if (plan == null) {
+            return new FluidSweep(0, 0, false);
+        }
+        State st = state(colony.colonyId());
+        boolean building = plan.active() != null;
+        int looked = 0;
+        int buildings = 0;
+        int queued = 0;
+        for (ColonyConstruction.Structure structure : plan.structures()) {
+            if (looked >= FLUID_SWEEP_LIMIT || st.queue.isFull()) {
+                break;
+            }
+            Construction.FluidBand band = bandOf(server, plan, structure);
+            if (band == null) {
+                continue;
+            }
+            buildings++;
+            int size = band.size();
+            for (int i = 0; i < size && looked < FLUID_SWEEP_LIMIT && !st.queue.isFull(); i++) {
+                looked++;
+                BlockPos pos = band.cell(i);
+                if (pos != null && level.isLoaded(pos)
+                        && considerFluid(level, colony, st, band, structure, pos, building)) {
+                    queued++;
+                }
+            }
+        }
+        return new FluidSweep(buildings, queued, st.queue.isFull());
+    }
+
+    /** Takes the fluid out of one queued fluid cell, re-checking everything first. */
+    private static Result clearFluid(ServerLevel level, Colony colony, State st, long origin, BlockPos pos) {
+        MinecraftServer server = level.getServer();
+        long key = pos.asLong();
+        if (!NeroColoniesConfig.FLUID_CLEARING_ENABLED.get()) {
+            st.drop(key);
+            return Result.DROPPED;
+        }
+        if (!level.isLoaded(pos)) {
+            return Result.WAIT;
+        }
+        ColonyConstruction.Plan plan = ColonyConstruction.get(server).peek(colony.colonyId());
+        Construction.FluidBand band = null;
+        if (plan != null) {
+            for (ColonyConstruction.Structure structure : plan.structures()) {
+                if (structure.origin().asLong() == origin) {
+                    band = bandOf(server, plan, structure);
+                    break;
+                }
+            }
+        }
+        if (band == null || !band.contains(pos) || !colony.contains(pos)
+                || Construction.insideActiveSite(server, colony.colonyId(), pos)) {
+            st.drop(key);
+            return Result.DROPPED;
+        }
+        FluidRules.Action action = Construction.fluidAction(level, colony, band, pos);
+        if (action == FluidRules.Action.LEAVE) {
+            st.drop(key);
+            return Result.DROPPED;
+        }
+        boolean changed = Construction.applyFluid(level, colony, pos, action);
+        st.drop(key);
+        return changed ? Result.REPAIRED : Result.DROPPED;
     }
 
     /** What a cell holds, as {@link RepairRules} sees it. */
@@ -260,18 +458,20 @@ public final class ColonyRepairs {
         };
     }
 
-    /** A building passed over by the survey: under upgrade, or standing on the active site's plot. */
+    /** A building passed over by the survey: under upgrade, or standing on a build site's plot. */
     private static boolean skipped(ColonyConstruction.Plan plan, ColonyConstruction.Structure structure) {
-        if (plan.active() == null) {
-            return false;
-        }
-        ColonyConstruction.Structure target = plan.upgradeTarget();
-        if (target != null && target.origin().equals(structure.origin())) {
-            return true;
-        }
-        ColonyConstruction.PlotRect activePlot = plan.activePlot();
         ColonyConstruction.PlotRect plot = structure.plotOrNull();
-        return activePlot != null && activePlot.equals(plot);
+        for (ColonyConstruction.Plan.Build build : plan.builds()) {
+            ColonyConstruction.Structure target = build.upgradeTarget();
+            if (target != null && target.origin().equals(structure.origin())) {
+                return true;
+            }
+            ColonyConstruction.PlotRect activePlot = build.activePlot();
+            if (activePlot != null && activePlot.equals(plot)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Tallies the queue's materials against colony storage: which labels have none, and what is short. */
@@ -434,7 +634,8 @@ public final class ColonyRepairs {
         double bestDistance = Double.MAX_VALUE;
         for (Long packed : st.queue.first(NEXT_CELL_SCAN)) {
             ItemTarget material = st.materials.get(packed);
-            if (material == null || st.empty.contains(material.label())) {
+            boolean fluid = st.fluids.contains(packed); // nothing to pay with: water and lava are taken away
+            if (!fluid && (material == null || st.empty.contains(material.label()))) {
                 continue;
             }
             BlockPos cell = BlockPos.of(packed);
@@ -473,6 +674,9 @@ public final class ColonyRepairs {
         Long origin = st == null ? null : st.queue.originOf(key);
         if (st == null || origin == null) {
             return Result.DROPPED;
+        }
+        if (st.fluids.contains(key)) {
+            return clearFluid(level, colony, st, origin, pos);
         }
         if (!level.isLoaded(pos)) {
             return Result.WAIT;
