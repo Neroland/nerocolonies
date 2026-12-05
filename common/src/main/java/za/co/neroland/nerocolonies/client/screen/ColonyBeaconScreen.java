@@ -746,7 +746,8 @@ public class ColonyBeaconScreen extends NeroColoniesScreen<ColonyBeaconMenu> {
      */
     private int carried(ColonySnapshotPayload.NeedLine line) {
         int missing = line.needed() - line.have();
-        if (missing <= 0 || STORAGE_NAME_KEY.equals(line.nameKey())) {
+        if (missing <= 0 || STORAGE_NAME_KEY.equals(line.nameKey())
+                || "need.nerocolonies.storage_full".equals(line.nameKey())) {
             return 0;
         }
         String label = line.label();

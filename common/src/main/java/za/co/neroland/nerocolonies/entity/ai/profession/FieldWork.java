@@ -29,6 +29,7 @@ import za.co.neroland.nerocolonies.colony.ColonyWorkSites;
 import za.co.neroland.nerocolonies.colony.Construction;
 import za.co.neroland.nerocolonies.colony.WorkSiteWork;
 import za.co.neroland.nerocolonies.colony.WorkSites;
+import za.co.neroland.nerocolonies.config.NeroColoniesConfig;
 import za.co.neroland.nerocolonies.content.CropRules;
 import za.co.neroland.nerocolonies.content.ProfessionDefinition;
 import za.co.neroland.nerocolonies.entity.ColonistEntity;
@@ -72,7 +73,8 @@ final class FieldWork {
     static boolean work(ServerLevel level, ColonistEntity neran, Colony colony, ProfessionDefinition profession,
             BlockPos anchor) {
         WorkMemory memory = neran.workMemory();
-        int radius = profession.workRadius();
+        int radius = JobSchedule.scanRadius(JobSchedule.searchRadius(profession.workRadius(),
+                NeroColoniesConfig.JOB_WORK_RADIUS.get(), 0));
         long now = level.getGameTime();
         Boolean trip = GoodsWork.carryOn(level, neran, colony, false);
         if (trip != null) {
@@ -96,12 +98,24 @@ final class FieldWork {
                 WorkSiteWork.refresh(level, colony, site, owner);
                 half = site.activeSide() / 2;
                 cells = cellsFor(half);
-            } else if (!memory.siteSearch.due(now)) {
-                // A whole search found no room for the building's field: keep a field of its own for the session,
-                // as a Farmer at a workplace in the open does, rather than stand at its post until the retry.
+                field = WorkSiteWork.fieldCentre(site);
+            } else {
+                // No saved field. Till the patch derived from this building so an existing farm still has ground.
+                var structure = owner.structure();
+                var area = owner.area();
+                BlockPos ground = area.origin();
+                int floor = structure.origin().getY();
+                BlockPos derived = WorkArea.fieldCentre(ground.getX(), floor, ground.getZ(),
+                        area.sizeX(), area.sizeZ(), owner.level());
+                if (memory.field == null || !memory.field.equals(derived)) {
+                    memory.field = derived;
+                    memory.fieldCellCursor = 0;
+                }
+                half = WorkArea.fieldSide(owner.level()) / 2;
+                cells = cellsFor(half);
+                field = memory.field;
                 owner = null;
             }
-            field = site != null ? WorkSiteWork.fieldCentre(site) : owner == null ? memory.field : null;
         } else {
             field = memory.field;
         }
@@ -158,6 +172,8 @@ final class FieldWork {
                 }
                 WorkSupport.strike(neran, grass);
                 GoodsWork.collect(level, colony, neran, grass, level.getBlockState(grass));
+                ToolSupply.wear(level, colony, neran);
+                WorkLedger.note(neran, WorkLedger.Task.HARVESTING, WorkLedger.Result.HARVESTED, true);
                 return true;
             }
         }
@@ -216,6 +232,8 @@ final class FieldWork {
                 WorkSupport.strike(neran, water);
                 Construction.breakToStorage(level, colony, water, level.getBlockState(water));
                 level.setBlock(water, Blocks.WATER.defaultBlockState(), Block.UPDATE_ALL);
+                ToolSupply.wear(level, colony, neran);
+                WorkLedger.note(neran, WorkLedger.Task.TILLING, WorkLedger.Result.TILLED, false);
                 return true;
             }
         }
@@ -224,12 +242,16 @@ final class FieldWork {
             if (!WorkSupport.reach(neran, till.above())) {
                 return false;
             }
-            WorkSupport.strike(neran, till);
+            if (!WorkBreak.finished(level, neran, till, level.getBlockState(till))) {
+                return false;
+            }
             BlockState above = level.getBlockState(till.above());
             if (!above.isAir()) {
                 Construction.breakToStorage(level, colony, till.above(), above);
             }
             level.setBlock(till, Blocks.FARMLAND.defaultBlockState(), Block.UPDATE_ALL);
+            ToolSupply.wear(level, colony, neran);
+            WorkLedger.note(neran, WorkLedger.Task.TILLING, WorkLedger.Result.TILLED, false);
             return true;
         }
         return null;
@@ -244,6 +266,8 @@ final class FieldWork {
     // --- harvest and sow --------------------------------------------------------
 
     private static boolean ripe(BlockPos pos, BlockState state) {
+        // CropBlock.isMaxAge is HarvestRules.mature for a vanilla crop, and a mod crop's own rule when it
+        // overrides the age check. Colony crops arrive as CropBlock through content/CropRules.
         return state.getBlock() instanceof CropBlock crop && crop.isMaxAge(state);
     }
 
@@ -263,8 +287,12 @@ final class FieldWork {
                 || !WorkSupport.mayBreak(level, colony, pos, state)) {
             return false;
         }
-        WorkSupport.strike(neran, pos);
+        if (!WorkBreak.finished(level, neran, pos, state)) {
+            return false;
+        }
         GoodsWork.collect(level, colony, neran, pos, state);
+        ToolSupply.wear(level, colony, neran);
+        WorkLedger.note(neran, WorkLedger.Task.HARVESTING, WorkLedger.Result.HARVESTED, true);
         neran.workMemory().markProductive(level.getGameTime());
         if (!level.getBlockState(pos).isAir() || !WorkSupport.mayPlace(level, colony, pos)) {
             return true;
@@ -380,6 +408,7 @@ final class FieldWork {
             if (ColonyStorage.consume(level.getServer(), colony.colonyId(), List.of(crop.target(1)))) {
                 WorkSupport.strike(neran, pos);
                 level.setBlock(pos, crop.block().defaultBlockState(), Block.UPDATE_ALL);
+                WorkLedger.note(neran, WorkLedger.Task.SOWING, WorkLedger.Result.SOWN, false);
                 return true;
             }
         }
@@ -399,6 +428,7 @@ final class FieldWork {
         }
         WorkSupport.strike(neran, pos);
         level.setBlock(pos, crop.defaultBlockState(), Block.UPDATE_ALL);
+        WorkLedger.note(neran, WorkLedger.Task.SOWING, WorkLedger.Result.SOWN, false);
         if (WorkSupport.carrying(neran)) {
             WorkSupport.showCarried(neran);
         } else {
@@ -552,6 +582,7 @@ final class FieldWork {
     @Nullable
     static BlockPos nearest(ServerLevel level, Colony colony, BlockPos centre, int radius, int below, int above,
             BiPredicate<BlockPos, BlockState> test) {
+        radius = JobSchedule.scanRadius(radius);
         BlockPos best = null;
         double bestDistance = Double.MAX_VALUE;
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();

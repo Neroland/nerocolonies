@@ -107,6 +107,8 @@ final class FishWork {
             WorkSupport.store(level, colony, caught, spot);
         }
         neran.setStatus(NeranStatus.WORKING);
+        ToolSupply.wear(level, colony, neran);
+        WorkLedger.note(neran, WorkLedger.Task.FISHING, WorkLedger.Result.CAUGHT, true);
         memory.markProductive(now);
         return true;
     }

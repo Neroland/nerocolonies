@@ -6,6 +6,7 @@ import org.jetbrains.annotations.Nullable;
 
 import za.co.neroland.nerocolonies.colony.Colony;
 import za.co.neroland.nerocolonies.config.NeroColoniesConfig;
+import za.co.neroland.nerocolonies.content.ProfessionDefinition;
 import za.co.neroland.nerocolonies.entity.ColonistEntity;
 
 /**
@@ -44,6 +45,19 @@ public class MoveToWorkstationGoal extends WalkToGoal {
             this.working = colony == null
                     || colony.morale() >= NeroColoniesConfig.MORALE_WORK_STOP_THRESHOLD.get();
         }
-        return this.working;
+        if (!this.working) {
+            return false;
+        }
+        // Close enough to work. Holding the move flag here kept WorkGoal from ever starting, so a
+        // Neran that had reached its building kept walking, or stood, and never broke a block.
+        BlockPos station = this.colonist.jobStationPos();
+        ProfessionDefinition trade = WorkGoal.tradeOf(this.colonist);
+        if (station != null && trade != null) {
+            int radius = Math.max(1, trade.workRadius());
+            if (this.colonist.blockPosition().distSqr(station) <= (double) radius * radius) {
+                return false;
+            }
+        }
+        return true;
     }
 }

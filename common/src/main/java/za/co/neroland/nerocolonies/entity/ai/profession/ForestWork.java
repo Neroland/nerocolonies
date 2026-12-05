@@ -1,6 +1,8 @@
 package za.co.neroland.nerocolonies.entity.ai.profession;
 
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -24,14 +26,16 @@ import org.jetbrains.annotations.Nullable;
 import za.co.neroland.nerocolonies.colony.Colony;
 import za.co.neroland.nerocolonies.colony.ColonyLife;
 import za.co.neroland.nerocolonies.colony.ColonyStorage;
+import za.co.neroland.nerocolonies.config.NeroColoniesConfig;
 import za.co.neroland.nerocolonies.content.ProfessionDefinition;
 import za.co.neroland.nerocolonies.entity.ColonistEntity;
 
 /**
  * The Forester: walks to the nearest tree in the claim, fells all of it one log at a time (drops to
  * colony storage, carried on foot to a Storage Crate or Colony Depot when one stands; see
- * {@link GoodsWork}), replants a sapling from storage where the trunk stood, and gathers the saplings,
- * sticks and apples the tree's leaves drop as they decay.
+ * {@link GoodsWork}), replants a sapling of the same kind from storage where the trunk stood, and
+ * gathers the saplings, sticks and apples the leaves drop. With {@code foresterFellsLeaves} it also
+ * breaks up to {@link TreeRules#LEAF_CAP} natural leaves of that tree. Player-placed leaves are left.
  *
  * <p>A tree is a connected mass of at most {@value WorkGeometry#TREE_CAP} logs standing on dirt with
  * natural (non-persistent) leaves on it. Logs inside the colony's own buildings or the active site,
@@ -40,10 +44,11 @@ import za.co.neroland.nerocolonies.entity.ColonistEntity;
  */
 final class ForestWork {
 
-    /** How far from the workplace a Forester looks for trees (it never leaves the claim). */
+    /** How far from the workplace a Forester looks for trees when {@code jobWorkRadius} is 0. */
     private static final int SEARCH_RADIUS = 20;
 
-    private static final List<int[]> COLUMNS = WorkGeometry.ringOffsets(0, SEARCH_RADIUS);
+    /** Column rings by search radius, built once. A sweep walks a few columns per call, never the whole disc. */
+    private static final Map<Integer, List<int[]>> COLUMNS_BY_RADIUS = new ConcurrentHashMap<>();
 
     private static final int COLUMNS_PER_CALL = 48;
 
@@ -69,6 +74,8 @@ final class ForestWork {
             BlockPos anchor) {
         WorkMemory memory = neran.workMemory();
         long now = level.getGameTime();
+        int radius = JobSchedule.searchRadius(profession.workRadius(), NeroColoniesConfig.JOB_WORK_RADIUS.get(),
+                SEARCH_RADIUS);
         Boolean trip = GoodsWork.carryOn(level, neran, colony, false);
         if (trip != null) {
             return trip; // walking a load to storage
@@ -92,11 +99,51 @@ final class ForestWork {
                 return false;
             }
             memory.stall = 0;
-            WorkSupport.strike(neran, log);
+            if (!WorkBreak.finished(level, neran, log, state)) {
+                return false;
+            }
             GoodsWork.collect(level, colony, neran, log, state);
+            ToolSupply.wear(level, colony, neran);
             memory.tree.remove(0);
+            memory.leavesReady = false;
+            WorkLedger.note(neran, WorkLedger.Task.FELLING, WorkLedger.Result.FELLED, true);
             neran.workMemory().markProductive(now);
             return true;
+        }
+
+        // 1b. Natural leaves, when a server has asked for them. One leaf a call, then the stumps.
+        if (NeroColoniesConfig.FORESTER_FELLS_LEAVES.get() && !memory.stumps.isEmpty()) {
+            if (!memory.leavesReady) {
+                memory.leaves.clear();
+                memory.leaves.addAll(TreeRules.collectLeaves(memory.stumps,
+                        pos -> fellableLeaf(level, colony, pos), TreeRules.LEAF_CAP, TreeRules.LEAF_REACH));
+                memory.leavesReady = true;
+            }
+            while (!memory.leaves.isEmpty()) {
+                BlockPos leaf = memory.leaves.remove(0);
+                BlockState state = level.getBlockState(leaf);
+                if (!fellableLeaf(level, colony, leaf)) {
+                    continue;
+                }
+                if (!inReach(neran, leaf)) {
+                    if (++memory.stall > MAX_STALL) {
+                        memory.leaves.clear();
+                        break;
+                    }
+                    WorkSupport.reach(neran, leaf, 0.0D);
+                    return false;
+                }
+                memory.stall = 0;
+                if (!WorkBreak.finished(level, neran, leaf, state)) {
+                    memory.leaves.add(0, leaf); // put it back; the cracks continue next stroke
+                    return false;
+                }
+                GoodsWork.collect(level, colony, neran, leaf, state);
+                ToolSupply.wear(level, colony, neran);
+                WorkLedger.note(neran, WorkLedger.Task.FELLING, WorkLedger.Result.FELLED, true);
+                memory.markProductive(now);
+                return true;
+            }
         }
 
         // 2. Replant where the trunk stood, and gather what the tree dropped.
@@ -113,23 +160,26 @@ final class ForestWork {
             replant(level, colony, stump, memory.treeSapling);
             gather(level, colony, stump, 6);
             WorkSupport.strike(neran, stump);
+            WorkLedger.note(neran, WorkLedger.Task.REPLANTING, WorkLedger.Result.REPLANTED, false);
             return true;
         }
 
         // 3. Find the next tree.
         if (now < memory.treeRetryAt) {
             if (now % 100L < 20L) {
-                gather(level, colony, anchor, SEARCH_RADIUS);
+                gather(level, colony, anchor, radius);
             }
             return GoodsWork.idle(level, neran, colony, anchor, profession.workRadius());
         }
-        findTree(level, colony, anchor, memory, now);
+        findTree(level, colony, anchor, memory, now, radius);
         return GoodsWork.idle(level, neran, colony, anchor, profession.workRadius());
     }
 
     private static void giveUp(WorkMemory memory, long now) {
         memory.tree.clear();
         memory.stumps.clear();
+        memory.leaves.clear();
+        memory.leavesReady = false;
         memory.stall = 0;
         memory.treeRetryAt = now + RETRY_TICKS / 4;
     }
@@ -147,16 +197,27 @@ final class ForestWork {
                 && !WorkSupport.builtUp(level, colony, pos, 0);
     }
 
+    /** A natural leaf the Forester may break: not player-placed, not a building, inside the claim. */
+    private static boolean fellableLeaf(ServerLevel level, Colony colony, BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        boolean persistent = state.hasProperty(LeavesBlock.PERSISTENT) && state.getValue(LeavesBlock.PERSISTENT);
+        return TreeRules.mayFellLeaf(state.is(BlockTags.LEAVES), persistent)
+                && WorkSupport.mayBreak(level, colony, pos, state)
+                && !WorkSupport.builtUp(level, colony, pos, 0);
+    }
+
     // --- finding a tree -------------------------------------------------------------
 
-    private static void findTree(ServerLevel level, Colony colony, BlockPos anchor, WorkMemory memory, long now) {
+    private static void findTree(ServerLevel level, Colony colony, BlockPos anchor, WorkMemory memory, long now,
+            int radius) {
+        List<int[]> columns = columns(radius);
         for (int n = 0; n < COLUMNS_PER_CALL; n++) {
-            if (memory.treeSearchCursor >= COLUMNS.size()) {
+            if (memory.treeSearchCursor >= columns.size()) {
                 memory.treeSearchCursor = 0;
                 memory.treeRetryAt = now + RETRY_TICKS;
                 return;
             }
-            int[] column = COLUMNS.get(memory.treeSearchCursor++);
+            int[] column = columns.get(memory.treeSearchCursor++);
             for (int dy = -BASE_BELOW; dy <= BASE_ABOVE; dy++) {
                 BlockPos pos = anchor.offset(column[0], dy, column[1]);
                 if (!WorkSupport.inClaim(level, colony, pos)) {
@@ -186,6 +247,8 @@ final class ForestWork {
                         ? WorkGeometry.saplingFor(logId.getPath()) : null;
                 memory.treeSearchCursor = 0;
                 memory.stall = 0;
+                memory.leaves.clear();
+                memory.leavesReady = false;
                 return;
             }
         }
@@ -217,14 +280,23 @@ final class ForestWork {
                 || !WorkSupport.mayPlace(level, colony, pos)) {
             return;
         }
-        if (preferred != null && plant(level, colony, pos, preferred)) {
-            return;
-        }
-        for (String name : SAPLINGS) {
+        for (String name : TreeRules.replantOrder(preferred, SAPLINGS,
+                candidate -> plantable(level, colony, candidate))) {
             if (plant(level, colony, pos, name)) {
                 return;
             }
         }
+    }
+
+    /** Whether storage holds a sapling of this vanilla item, and the item places a block. */
+    private static boolean plantable(ServerLevel level, Colony colony, String name) {
+        return WorkSupport.item(name) instanceof BlockItem
+                && WorkSupport.stored(level.getServer(), colony, name) > 0;
+    }
+
+    private static List<int[]> columns(int radius) {
+        int clamped = Math.max(1, Math.min(32, radius));
+        return COLUMNS_BY_RADIUS.computeIfAbsent(clamped, key -> WorkGeometry.ringOffsets(0, key));
     }
 
     private static boolean plant(ServerLevel level, Colony colony, BlockPos pos, String name) {
