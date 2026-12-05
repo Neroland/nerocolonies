@@ -53,10 +53,11 @@ import za.co.neroland.nerolandcore.data.SavedDataRecovery;
  *       produced for sale.</li>
  * </ul>
  *
- * <p>Both regions are allocated at their maximum size and gated down to the currently <em>usable</em>
- * slot count by {@link ColonyStorage} / {@link ExportBuffer}. Sizing the list by config would mean a
- * config change could strand items in slots that no longer exist; a fixed backing list with a moving
- * gate cannot lose anything.
+ * <p>The export region is allocated at its full size and gated down to the usable slot count by
+ * {@link ExportBuffer}. The storage region <b>grows</b> with the colony's boxes (since 1.2.0 there is
+ * no fixed total: every Storage Crate and Colony Depot adds its slots) and never shrinks while the
+ * server runs, so a gate that moves down strands nothing: slots past it still read and extract.
+ * Trailing empty slots are not saved.
  *
  * <h2>Privacy (POPIA/GDPR)</h2>
  *
@@ -75,8 +76,12 @@ public final class ColonyStores extends SavedData {
     public static final SavedDataType<ColonyStores> TYPE =
             SavedDataCompat.type(ID, ColonyStores::new, codec());
 
-    /** Backing size of the storage region. The usable part is gated by {@link ColonyStorage}. */
-    public static final int STORAGE_SLOTS = 270;
+    /**
+     * The most storage slots a colony can have: 1,200 Storage Crates' worth. Not a design limit but a
+     * wire one: the storage screen syncs slot counts and offsets as 16-bit values. Was a hard 270
+     * (ten boxes) before 1.2.0.
+     */
+    public static final int MAX_STORAGE_SLOTS = 32_400;
 
     /** Backing size of the export region. The usable part is gated by {@link ExportBuffer}. */
     public static final int EXPORT_SLOTS = 54;
@@ -144,15 +149,28 @@ public final class ColonyStores extends SavedData {
     /** One colony's goods: the working stock and the export buffer, both at their backing size. */
     public static final class Store {
 
-        private final NonNullList<ItemStack> storage =
-                NonNullList.withSize(STORAGE_SLOTS, ItemStack.EMPTY);
+        private final NonNullList<ItemStack> storage = NonNullList.create();
 
         private final NonNullList<ItemStack> exports =
                 NonNullList.withSize(EXPORT_SLOTS, ItemStack.EMPTY);
 
-        /** The working stock, live. Callers that mutate it must mark the index dirty. */
+        /**
+         * The working stock, live, at its current backing size (at least the usable slots once
+         * {@link #ensureStorage} ran for them). Callers that mutate it must mark the index dirty.
+         */
         public NonNullList<ItemStack> storage() {
             return this.storage;
+        }
+
+        /**
+         * Grows the working stock to at least {@code slots} (at most {@link #MAX_STORAGE_SLOTS}) with
+         * empty slots. Never shrinks it: what sits past a lowered gate stays readable.
+         */
+        public void ensureStorage(int slots) {
+            int target = Math.min(slots, MAX_STORAGE_SLOTS);
+            while (this.storage.size() < target) {
+                this.storage.add(ItemStack.EMPTY);
+            }
         }
 
         /** The export buffer, live. Callers that mutate it must mark the index dirty. */
@@ -179,8 +197,8 @@ public final class ColonyStores extends SavedData {
     // --- persistence --------------------------------------------------------
 
     /**
-     * One colony's row. Stacks are stored as a plain list and re-seated by index on load, so a jar
-     * that changes {@link #STORAGE_SLOTS} reads an old file without losing anything that still fits.
+     * One colony's row. Stacks are stored as a plain list and re-seated by index on load; the
+     * storage list grows to whatever the file holds, so nothing is lost on load.
      */
     private record Row(UUID colony, List<ItemStack> storage, List<ItemStack> exports) {
 
@@ -203,7 +221,7 @@ public final class ColonyStores extends SavedData {
         List<Row> out = new ArrayList<>(this.byColony.size());
         this.byColony.forEach((colony, store) -> {
             if (!store.isEmpty()) {
-                out.add(new Row(colony, List.copyOf(store.storage()), List.copyOf(store.exports())));
+                out.add(new Row(colony, trimmed(store.storage()), List.copyOf(store.exports())));
             }
         });
         return out;
@@ -213,10 +231,20 @@ public final class ColonyStores extends SavedData {
         ColonyStores stores = new ColonyStores();
         for (Row row : rows) {
             Store store = stores.store(row.colony());
+            store.ensureStorage(row.storage().size());
             seat(row.storage(), store.storage());
             seat(row.exports(), store.exports());
         }
         return stores;
+    }
+
+    /** The list without its trailing empty slots: a grown store saves only what it holds. */
+    private static List<ItemStack> trimmed(List<ItemStack> items) {
+        int end = items.size();
+        while (end > 0 && items.get(end - 1).isEmpty()) {
+            end--;
+        }
+        return List.copyOf(items.subList(0, end));
     }
 
     private static void seat(List<ItemStack> source, NonNullList<ItemStack> target) {

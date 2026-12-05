@@ -30,9 +30,17 @@ class ColonyStorageCapacityTest {
     }
 
     @Test
-    @DisplayName("Capacity is capped at the backing size")
-    void capped() {
-        assertEquals(ColonyStores.STORAGE_SLOTS, ColonyStorage.usableSlots(10_000, 4));
+    @DisplayName("There is no 270-slot total: every box adds its slots")
+    void noFixedTotal() {
+        assertEquals(ColonyStorageBlocks.CRATE_SLOTS * 11, ColonyStorage.usableSlots(ColonyStorageBlocks.CRATE_SLOTS * 11, 0));
+        assertEquals(10_000 + 36, ColonyStorage.usableSlots(10_000, 4));
+    }
+
+    @Test
+    @DisplayName("Capacity stops only at what the storage screen can sync")
+    void wireBound() {
+        assertEquals(ColonyStores.MAX_STORAGE_SLOTS, ColonyStorage.usableSlots(Integer.MAX_VALUE, Integer.MAX_VALUE));
+        assertEquals(ColonyStores.MAX_STORAGE_SLOTS, ColonyStorageBlocks.CRATE_SLOTS * 1_200);
     }
 
     @Test

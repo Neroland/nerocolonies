@@ -38,8 +38,8 @@ import za.co.neroland.nerocolonies.registry.NeroColoniesMenus;
  */
 public class ColonyStorageMenu extends AbstractContainerMenu {
 
-    /** Backing slot count — the colony store's full size. */
-    public static final int SLOTS = ColonyDepotBlockEntity.SLOTS;
+    /** The most storage slots a colony can unlock (no fixed total since 1.2.0; a wire bound). */
+    public static final int MAX_SLOTS = za.co.neroland.nerocolonies.colony.ColonyStores.MAX_STORAGE_SLOTS;
 
     public static final int COLUMNS = 9;
     public static final int ROWS = 3;
@@ -198,7 +198,7 @@ public class ColonyStorageMenu extends AbstractContainerMenu {
 
     /** How many of the storage slots this colony has unlocked. */
     public int usableSlots() {
-        return Math.max(0, Math.min(this.data.get(ColonyDepotBlockEntity.DATA_USABLE_SLOTS), SLOTS));
+        return Math.max(0, Math.min(this.data.get(ColonyDepotBlockEntity.DATA_USABLE_SLOTS), MAX_SLOTS));
     }
 
     /** How many of the unlocked slots hold something. */

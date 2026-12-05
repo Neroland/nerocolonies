@@ -132,7 +132,7 @@ public class ColonyStorageScreen extends NeroColoniesScreen<ColonyStorageMenu> {
         }
     }
 
-    /** "143 / 270 slots used" and a meter that fills with it; the hover gives the rest. */
+    /** "143 / 324 slots used" and a meter that fills with it; the hover gives the rest. */
     private void drawFill(GuiGraphicsExtractor g) {
         int used = this.menu.usedSlots();
         int usable = this.menu.usableSlots();
@@ -151,9 +151,8 @@ public class ColonyStorageScreen extends NeroColoniesScreen<ColonyStorageMenu> {
         }
         gaugeTip(CONTENT_X, ColonyStorageMenu.STATUS_Y - 1, CONTENT_WIDTH, LINE, lines -> {
             lines.add(Component.translatable("gui.nerocolonies.depot.tip.used", used, usable, percent));
-            lines.add(Component.translatable("gui.nerocolonies.depot.tip.unlocked", usable,
-                    ColonyStorageMenu.SLOTS));
-            lines.add(Component.translatable(usable < ColonyStorageMenu.SLOTS
+            lines.add(Component.translatable("gui.nerocolonies.depot.tip.unlocked_slots", usable));
+            lines.add(Component.translatable(usable < ColonyStorageMenu.MAX_SLOTS
                     ? "gui.nerocolonies.depot.tip.more" : "gui.nerocolonies.depot.tip.max"));
         });
     }

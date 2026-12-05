@@ -29,8 +29,8 @@ import net.minecraft.world.item.ItemStack;
  *
  * <h2>The usable gate</h2>
  *
- * <p>The backing lists are always at their maximum size; {@link #usable} says how much of that the
- * colony has actually unlocked (base slots plus {@code CAPACITY} upgrade modules, or the configured
+ * <p>The export list is always at its full size and the storage list is grown to at least the usable
+ * slots; {@link #usable} says how much of that the colony has actually unlocked (base slots plus {@code CAPACITY} upgrade modules, or the configured
  * export-buffer size). Slots at or past the gate read empty and refuse insertion — but anything
  * already sitting in them is still readable and extractable, so lowering the gate strands nothing.
  */
@@ -68,7 +68,8 @@ public final class ColonyContainer implements Container {
 
     /** How many of this window's slots the colony has currently unlocked. */
     public int usableSlots() {
-        return Math.clamp(this.usable.getAsInt(), 0, getContainerSize());
+        int usable = this.usable.getAsInt();
+        return Math.clamp(usable, 0, getContainerSize());
     }
 
     /** Whether {@code slot} is inside the unlocked region. */
@@ -78,9 +79,19 @@ public final class ColonyContainer implements Container {
 
     // --- Container ----------------------------------------------------------
 
+    /**
+     * The window's size: the export buffer's fixed size, or for storage the backing list, grown to at
+     * least the usable slots first. Storage has no fixed total since 1.2.0, so this changes as boxes
+     * come and go; the loaders' item wrappers read it on every call.
+     */
     @Override
     public int getContainerSize() {
-        return this.region == Region.STORAGE ? ColonyStores.STORAGE_SLOTS : ColonyStores.EXPORT_SLOTS;
+        if (this.region != Region.STORAGE) {
+            return ColonyStores.EXPORT_SLOTS;
+        }
+        ColonyStores.Store store = ColonyStores.get(this.server).store(this.colonyId);
+        store.ensureStorage(this.usable.getAsInt());
+        return store.storage().size();
     }
 
     @Override
