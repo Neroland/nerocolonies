@@ -25,7 +25,7 @@ class ColonyStorageCapacityTest {
     void boxesAndModules() {
         assertEquals(ColonyStorageBlocks.DEPOT_SLOTS, ColonyStorage.usableSlots(ColonyStorageBlocks.DEPOT_SLOTS, 0));
         assertEquals(27 + 18, ColonyStorage.usableSlots(ColonyStorageBlocks.CRATE_SLOTS, 2));
-        assertEquals(27 * 2 + 18 + 9, ColonyStorage.usableSlots(
+        assertEquals(27 * 2 + 27 + 9, ColonyStorage.usableSlots(
                 ColonyStorageBlocks.CRATE_SLOTS * 2 + ColonyStorageBlocks.DEPOT_SLOTS, 1));
     }
 

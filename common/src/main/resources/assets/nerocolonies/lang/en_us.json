@@ -7,7 +7,7 @@
   "block.nerocolonies.outpost_beacon.tooltip": "Place near one of your colonies to found an outpost: a small remote claim whose job stations feed the parent colony",
 
   "block.nerocolonies.colony_depot": "Colony Depot",
-  "block.nerocolonies.colony_depot.tooltip": "Colony storage: holds 18 slots of the colony's shared goods. Every depot and crate in a claim shows the same goods",
+  "block.nerocolonies.colony_depot.tooltip": "Colony storage: holds 27 slots of the colony's shared goods. Every depot and crate in a claim shows the same goods",
   "block.nerocolonies.storage_crate": "Storage Crate",
   "block.nerocolonies.storage_crate.tooltip": "Where the colony keeps its goods: adds 27 slots of colony storage",
 
@@ -26,7 +26,7 @@
   "entity.nerocolonies.colonist": "Neran",
 
   "info.nerocolonies.colony_beacon": "Place it to found a colony. It claims the ground around it, two founders arrive at once, and from then on the colony builds its own housing and grows. Feed it from the food supply slots, hand over building materials with Give needed items, and add upgrade modules to widen the claim or speed up work.",
-  "info.nerocolonies.colony_depot": "A window onto the colony's shared storage, holding 18 slots of it. Every depot and Storage Crate in a claim shows the same goods. A colony needs a depot or crate before it can be given its Starter Works materials. Breaking one moves its goods into the colony's other depots and crates; only what no longer fits drops.",
+  "info.nerocolonies.colony_depot": "A window onto the colony's shared storage, holding 27 slots of it. Every depot and Storage Crate in a claim shows the same goods. A colony needs a depot or crate before it can be given its Starter Works materials. Breaking one moves its goods into the colony's other depots and crates; only what no longer fits drops.",
   "info.nerocolonies.storage_crate": "Where a colony keeps its goods. Each crate in the claim adds 27 slots of colony storage and opens onto the same shared stock as every depot. Materials you give the colony go into its crates, and you can take them back out; a building whose materials are taken out waits for them again. Breaking a crate moves its goods into the colony's other crates and depots; only what no longer fits drops.",
   "info.nerocolonies.housing": "Housing. The colony counts every housing block inside its claim; each one raises how many Nerans can live there. Higher tiers are unlocked by research and are more comfortable.",
   "info.nerocolonies.job_station": "A job station. Inside a claim it gives the colony a job to work, using colony storage for inputs and outputs. Production stops if morale collapses.",

@@ -22,10 +22,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Enemy alerts on the map.** When enemies enter a claim, the same players who get the `enemy` link alert (the
   colony's owner and access list) also get a located alert at the colony beacon (`map/ColonyMapAlerts`). It clears
   when the last enemy leaves, or after ten minutes. It names no player and carries no count.
-- Create compatibility (optional data, loaded only when Create is installed): the Colony Beacon, Outpost Beacon,
-  Colony Depot, Storage Crate, Oxygen Generator, Research Station and the four job stations are tagged
-  `create:non_movable`. Each is recorded by its position (claim centre, storage box, life support, job board), so
-  a contraption may no longer carry one away from its record. See the wiki page *Create compatibility*.
 
 ### Changed
 
@@ -39,6 +35,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Nothing new is stored. Path lines come from cells the colony has already laid (no player's movement), the card
   shows only what the link module already shows that player, and a map alert is handed to Core's listeners and
   forgotten. The gallery's sandbox colony draws no line, card or alert.
+
+## [1.0.1] - 2026-12-05
+
+### Fixed
+
+- A Colony Depot's screen now takes items in all three rows. 1.0.0 gave a depot 18 slots, so only the first
+  two rows of its chest-shaped screen were usable. A depot now holds 27 slots (three rows of nine), the same as
+  a Storage Crate, and adds 27 slots to the colony's storage. Existing depots gain the extra row on load;
+  nothing is moved or dropped.
+- Breaking a Storage Crate or Colony Depot no longer drops the colony's whole stock. On Minecraft 1.21.5 and
+  later the game's default removal step dropped everything the box could see, which is every item the colony
+  holds. Now the goods move into the colony's other crates and depots, and only what does not fit drops where
+  the box stood (everything, if it was the colony's last box).
+
+### Added
+
+- Create compatibility (optional data, loaded only when Create is installed): the Colony Beacon, Outpost Beacon,
+  Colony Depot, Storage Crate, Oxygen Generator, Research Station and the four job stations are tagged
+  `create:non_movable`. Each is recorded by its position (claim centre, storage box, life support, job board), so
+  a contraption may no longer carry one away from its record. See the wiki page *Create compatibility*.
+
+### Changed
+
+- Dependencies: Neroland Core 1.26.4, NeroEconomy 0.10.0 (optional API), Nerospace 2.11.0 (optional bridge),
+  and the newest NeoForge, Forge and Fabric API patch builds on each Minecraft line.
 
 ## [1.0.0] - 2026-12-04
 

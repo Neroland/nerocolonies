@@ -13,13 +13,13 @@ class StorageSectionsTest {
 
     @Test
     void opensOnTheBoxThatWasOpened() {
-        // crate, depot, crate; 27 + 18 + 27 = 72 unlocked
-        StorageSections.Layout layout = StorageSections.plan(List.of(true, false, true), 2, 72, 0, CAP);
+        // crate, depot, crate; 27 + 27 + 27 = 81 unlocked
+        StorageSections.Layout layout = StorageSections.plan(List.of(true, false, true), 2, 81, 0, CAP);
         assertEquals(3, layout.sections().size());
         assertEquals(2, layout.home());
         assertEquals(new StorageSections.Section(0, 27, StorageSections.KIND_CRATE, 1), layout.get(0));
-        assertEquals(new StorageSections.Section(27, 18, StorageSections.KIND_DEPOT, 1), layout.get(1));
-        assertEquals(new StorageSections.Section(45, 27, StorageSections.KIND_CRATE, 2), layout.get(2));
+        assertEquals(new StorageSections.Section(27, 27, StorageSections.KIND_DEPOT, 1), layout.get(1));
+        assertEquals(new StorageSections.Section(54, 27, StorageSections.KIND_CRATE, 2), layout.get(2));
     }
 
     @Test
@@ -51,7 +51,16 @@ class StorageSectionsTest {
 
     @Test
     void sandboxWithoutBoxes() {
-        StorageSections.Layout layout = StorageSections.plan(List.of(), -1, 18, 0, CAP);
-        assertEquals(new StorageSections.Section(0, 18, StorageSections.KIND_DEPOT, 1), layout.get(0));
+        StorageSections.Layout layout = StorageSections.plan(List.of(), -1, 27, 0, CAP);
+        assertEquals(new StorageSections.Section(0, 27, StorageSections.KIND_DEPOT, 1), layout.get(0));
+    }
+
+    @Test
+    void depotOpensOnThreeFullRows() {
+        // 1.0.0 gave a depot 18 slots, so only two rows of its chest-shaped screen took items.
+        StorageSections.Layout layout = StorageSections.plan(List.of(false), 0, 27, 0, CAP);
+        StorageSections.Section depot = layout.get(layout.home());
+        assertEquals(StorageSections.KIND_DEPOT, depot.kind());
+        assertEquals(3 * 9, depot.size());
     }
 }
