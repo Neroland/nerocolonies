@@ -484,10 +484,9 @@ public final class NeroColoniesCommands {
             BlockPos target = neran.workMemory().activeTarget(source.getLevel().getGameTime());
             String path = !neran.getNavigation().isInProgress() ? "path none"
                     : neran.getNavigation().isDone() ? "path done" : "path moving";
-            String targetText = target == null ? "target none"
-                    : target.getX() + " " + target.getY() + " " + target.getZ();
-            String line = neran.getName().getString() + " — " + (why == null ? "canUse" : why)
-                    + ", " + path + ", target " + targetText;
+            String line = neran.getName().getString() + " — "
+                    + za.co.neroland.nerocolonies.entity.ai.WorkGoal.statusLine(
+                            why == null ? "canUse" : why, path, target);
             source.sendSuccess(() -> Component.literal(line), false);
         }
         return nerans.size();

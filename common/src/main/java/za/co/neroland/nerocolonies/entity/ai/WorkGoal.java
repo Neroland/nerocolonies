@@ -90,8 +90,8 @@ public class WorkGoal extends Goal {
      */
     @org.jetbrains.annotations.Nullable
     public static String whyNot(ColonistEntity neran, boolean gateAi) {
-        if (gateAi && !neran.aiActive()) {
-            return "ai quiet";
+        if (neran.isNoAi()) {
+            return "no ai";
         }
         if (neran.isChildNeran()) {
             return "child";
@@ -115,19 +115,44 @@ public class WorkGoal extends Goal {
             return "morale " + (int) colony.morale();
         }
         if (neran.professionId() == null && neran.jobStationPos() == null) {
-            return colony.contains(neran.blockPosition()) ? null : "outside claim";
+            if (!colony.contains(neran.blockPosition())) {
+                return "outside claim";
+            }
+        } else if (!withinLeash(neran, colony, profession, anchor)) {
+            return "too far";
         }
+        // Named after the real checks, so a missing colony or a night phase is not reported as a
+        // generic quiet AI. The budget only blocks starting.
+        if (gateAi && !neran.aiActive()) {
+            return neran.quietReason();
+        }
+        return null;
+    }
+
+    /** Whether the Neran is inside its work radius, or on a leash to a real target still in the claim. */
+    private static boolean withinLeash(ColonistEntity neran, Colony colony, ProfessionDefinition profession,
+            BlockPos anchor) {
         int reach = profession.workRadius() + LEASH;
         if (neran.blockPosition().distSqr(anchor) <= (double) reach * reach) {
-            return null;
+            return true;
         }
         BlockPos target = neran.workMemory().activeTarget(neran.level().getGameTime());
         if (target == null || !colony.contains(target) || !colony.contains(neran.blockPosition())) {
-            return "too far";
+            return false;
         }
         double leash = Math.min(MAX_TARGET_LEASH, Math.sqrt(target.distSqr(anchor)) + LEASH);
-        double distance = neran.blockPosition().distSqr(anchor);
-        return distance <= leash * leash ? null : "too far";
+        return neran.blockPosition().distSqr(anchor) <= leash * leash;
+    }
+
+    /**
+     * One debug line: the reason, the path, and the target. The target word is written once
+     * ({@code target none}, or {@code target x y z}).
+     */
+    public static String statusLine(String why, String path, @org.jetbrains.annotations.Nullable BlockPos target) {
+        String where = target == null ? "none"
+                : target.getX() + " " + target.getY() + " " + target.getZ();
+        String reason = why == null || why.isEmpty() ? "canUse" : why;
+        return reason + ", " + path + ", target " + where;
     }
 
     private String whyNot(boolean gateAi) {
@@ -141,12 +166,15 @@ public class WorkGoal extends Goal {
             }
             return;
         }
-        BlockPos target = this.colonist.workMemory().activeTarget(this.colonist.level().getGameTime());
-        String path = !this.colonist.getNavigation().isInProgress() ? "path none"
-                : this.colonist.getNavigation().isDone() ? "path done" : "path moving";
-        String targetText = target == null ? "target none"
-                : "target " + target.getX() + " " + target.getY() + " " + target.getZ();
-        this.colonist.setDebugLine(why + ", " + path + ", " + targetText);
+        this.colonist.setDebugLine(statusLine(why, pathText(),
+                this.colonist.workMemory().activeTarget(this.colonist.level().getGameTime())));
+    }
+
+    private String pathText() {
+        if (!this.colonist.getNavigation().isInProgress()) {
+            return "path none";
+        }
+        return this.colonist.getNavigation().isDone() ? "path done" : "path moving";
     }
 
     /** The trade this Neran works as: its own, or a labourer's (builder at a site, else forester). */
@@ -283,13 +311,9 @@ public class WorkGoal extends Goal {
             trace("");
             return;
         }
-        BlockPos target = this.colonist.workMemory().activeTarget(level.getGameTime());
-        String path = !this.colonist.getNavigation().isInProgress() ? "path none"
-                : this.colonist.getNavigation().isDone() ? "path done" : "path moving";
-        String targetText = target == null ? "target none"
-                : "target " + target.getX() + " " + target.getY() + " " + target.getZ();
-        String line = where + ", " + path + ", " + targetText;
-        trace(line);
+        String line = statusLine(where, pathText(),
+                this.colonist.workMemory().activeTarget(level.getGameTime()));
+        this.colonist.setDebugLine(line);
         String previous = this.colonist.workMemory().debugLogged;
         if (!line.equals(previous)) {
             this.colonist.workMemory().debugLogged = line;

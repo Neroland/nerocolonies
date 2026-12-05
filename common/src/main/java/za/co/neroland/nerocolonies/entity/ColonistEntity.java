@@ -84,8 +84,9 @@ import za.co.neroland.nerocolonies.entity.ai.profession.WorkLoad;
  * <h2>Performance</h2>
  *
  * <p>With no member within {@code aiActiveRadius} a Neran goes <em>quiet</em>: goals start only
- * during a short pulse every {@value #QUIET_PERIOD} ticks, which always overlaps a full
- * goal-selector tick whatever the entity id's parity. A walk that has started always finishes.
+ * during a short pulse every {@value za.co.neroland.nerocolonies.entity.ai.AiBudget#QUIET_PERIOD}
+ * ticks, which always overlaps a full goal-selector tick whatever the entity id's parity. A walk
+ * that has started always finishes.
  */
 public class ColonistEntity extends PathfinderMob {
 
@@ -114,10 +115,6 @@ public class ColonistEntity extends PathfinderMob {
     /** Size of the lang-file name pool ({@code neran.nerocolonies.name.0..N-1}). */
     public static final int NAME_POOL = 64;
 
-    private static final int PRESENCE_CHECK_INTERVAL = 40;
-    private static final int QUIET_PERIOD = 8;
-    private static final int QUIET_PULSE = 2;
-    private static final int COLONY_CACHE_TICKS = 20;
     private static final int DAY_CYCLE_INTERVAL = 20;
     private static final int GROWTH_CHECK_INTERVAL = 200;
     private static final long TICKS_PER_DAY = 24_000L;
@@ -164,7 +161,7 @@ public class ColonistEntity extends PathfinderMob {
 
     @Nullable
     private Colony cachedColony;
-    private long colonyCachedAt = Long.MIN_VALUE;
+    private long colonyCachedAt = ColonyLookup.UNSEEN;
 
     public ColonistEntity(EntityType<? extends ColonistEntity> type, Level level) {
         super(type, level);
@@ -541,14 +538,18 @@ public class ColonistEntity extends PathfinderMob {
         }
     }
 
-    /** The colony record this Neran belongs to, cached for {@value #COLONY_CACHE_TICKS} ticks. */
+    /**
+     * The colony record this Neran belongs to, cached for {@value ColonyLookup#CACHE_TICKS} ticks.
+     * A Neran that has not looked yet uses {@link ColonyLookup#UNSEEN}, which must count as due:
+     * subtracting the game time from it overflows, and the record would stay null.
+     */
     @Nullable
     public Colony colony() {
         if (this.colonyId == null || !(this.level() instanceof ServerLevel level)) {
             return null;
         }
         long now = level.getGameTime();
-        if (now - this.colonyCachedAt >= COLONY_CACHE_TICKS || now < this.colonyCachedAt) {
+        if (ColonyLookup.due(this.colonyCachedAt, now, ColonyLookup.CACHE_TICKS)) {
             this.cachedColony = ColonyState.get(level.getServer()).colony(this.colonyId);
             this.colonyCachedAt = now;
         }
@@ -558,7 +559,43 @@ public class ColonistEntity extends PathfinderMob {
     // --- AI budget, schedule, growth ------------------------------------------
 
     public boolean aiActive() {
-        return this.memberNearby || this.quietPulse > 0;
+        return new za.co.neroland.nerocolonies.entity.ai.AiBudget.State(
+                this.memberNearby, this.presenceCountdown, this.quietCountdown, this.quietPulse).active();
+    }
+
+    /**
+     * Why {@link #aiActive()} is false, in words the debug line can show. No player name is included.
+     */
+    public String quietReason() {
+        boolean noAi = this.isNoAi();
+        int radius = NeroColoniesConfig.AI_ACTIVE_RADIUS.get();
+        Colony colony = colony();
+        int nearest = -1;
+        if (!noAi && radius > 0 && colony != null && this.level() instanceof ServerLevel level) {
+            nearest = nearestMemberBlocks(level, colony);
+        }
+        return za.co.neroland.nerocolonies.entity.ai.AiBudget.quietReason(
+                noAi, radius, colony != null, nearest);
+    }
+
+    /** Blocks to the nearest owner or access-list member in this dimension, or -1 when there is none. */
+    private int nearestMemberBlocks(ServerLevel level, Colony colony) {
+        double best = Double.MAX_VALUE;
+        boolean found = false;
+        for (ServerPlayer player : level.players()) {
+            if (!colony.isMember(player.getUUID())) {
+                continue;
+            }
+            double distance = player.distanceToSqr(this);
+            if (distance < best) {
+                best = distance;
+                found = true;
+            }
+        }
+        if (!found) {
+            return -1;
+        }
+        return (int) Math.sqrt(best);
     }
 
     //? if >=1.21.2 {
@@ -571,16 +608,14 @@ public class ColonistEntity extends PathfinderMob {
         super.customServerAiStep();
         ServerLevel level = (ServerLevel) this.level();
     *///?}
-        if (--this.presenceCountdown <= 0) {
-            this.presenceCountdown = PRESENCE_CHECK_INTERVAL;
-            this.memberNearby = anyMemberNearby(level);
-        }
-        if (this.quietPulse > 0) {
-            this.quietPulse--;
-        } else if (--this.quietCountdown <= 0) {
-            this.quietCountdown = QUIET_PERIOD;
-            this.quietPulse = QUIET_PULSE;
-        }
+        za.co.neroland.nerocolonies.entity.ai.AiBudget.State budget =
+                new za.co.neroland.nerocolonies.entity.ai.AiBudget.State(
+                        this.memberNearby, this.presenceCountdown, this.quietCountdown, this.quietPulse)
+                        .tick(anyMemberNearby(level));
+        this.memberNearby = budget.memberNearby();
+        this.presenceCountdown = budget.presenceCountdown();
+        this.quietCountdown = budget.quietCountdown();
+        this.quietPulse = budget.quietPulse();
         if (--this.dayCycleCountdown <= 0) {
             this.dayCycleCountdown = DAY_CYCLE_INTERVAL;
             DayCycle.Phase next = DayCycle.phase(level, this.phase);

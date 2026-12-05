@@ -72,7 +72,7 @@ No symbol means nothing in particular: walking somewhere, or idle.
 
 The name also says the current task (Mining, Felling, Harvesting, and so on) when you are within 12 blocks. Right-click a Neran, empty-handed, to be told the task, the last thing it finished, and how much it has gathered since it was loaded. `/nerocolonies colony workers` prints the same for every Neran loaded in the colony you are standing in. A member is the only one told; the count is for this session and is not saved.
 
-`/nerocolonies debug workers` (permission level 2) turns on a trace. Chat lists every loaded Neran with why its work goal can or cannot run, whether it has a path, and the block it is walking to. The same line is written to the server log when it changes, and it is drawn after the Neran's name until you run the command again.
+`/nerocolonies debug workers` (permission level 2) turns on a trace. Chat lists every loaded Neran with why its work goal can or cannot run, whether it has a path, and the block it is walking to. The reason is the check that failed: `no ai`, `no colony`, `phase sleep`, `no trade`, `too far`, `no member in 64, nearest 90`, and so on. The same line is written to the server log when it changes, and it is drawn after the Neran's name until you run the command again.
 
 ## Names
 
