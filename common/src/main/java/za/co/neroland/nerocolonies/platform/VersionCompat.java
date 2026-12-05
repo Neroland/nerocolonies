@@ -43,13 +43,38 @@ public final class VersionCompat {
         *///?}
     }
 
-    /** The level's day clock (ticks), which drives the colony day/night cycle. */
+    /** Once false, the 26.x data-driven clock threw once and is never asked again this process. */
+    private static volatile boolean clockAvailable = true;
+
+    /**
+     * The level's day clock (ticks), which drives the colony day/night cycle. On 26.x
+     * {@code getDefaultClockTime()} throws where the clock's time markers are not loaded (some modded
+     * dimensions); the first throw switches every later read to {@code getGameTime()} for the rest of the
+     * process, so a Neran's day keeps turning instead of the entity tick failing.
+     */
     public static long clockTime(Level level) {
         //? if >=26.1 {
-        return level.getDefaultClockTime();
+        return clockOr(() -> level.getDefaultClockTime(), level::getGameTime);
         //?} else {
         /*return level.getDayTime();
         *///?}
+    }
+
+    /** Pure form of {@link #clockTime}: {@code clock} until it has thrown once, then {@code game}. */
+    static long clockOr(java.util.function.LongSupplier clock, java.util.function.LongSupplier game) {
+        if (clockAvailable) {
+            try {
+                return clock.getAsLong();
+            } catch (RuntimeException ex) {
+                clockAvailable = false;
+            }
+        }
+        return game.getAsLong();
+    }
+
+    /** Test hook: production never resets a clock that failed. */
+    static void resetClockForTest() {
+        clockAvailable = true;
     }
 
     /** The highest block Y a level can hold (inclusive). */

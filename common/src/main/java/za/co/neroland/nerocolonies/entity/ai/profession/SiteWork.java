@@ -10,6 +10,7 @@ import org.jetbrains.annotations.Nullable;
 
 import za.co.neroland.nerocolonies.colony.Colony;
 import za.co.neroland.nerocolonies.colony.ColonyConstruction;
+import za.co.neroland.nerocolonies.colony.ColonyStyles;
 import za.co.neroland.nerocolonies.colony.Construction;
 import za.co.neroland.nerocolonies.colony.PathWork;
 import za.co.neroland.nerocolonies.content.Blueprint;
@@ -44,7 +45,7 @@ final class SiteWork {
 
     static boolean work(ServerLevel level, ColonistEntity neran, Colony colony, ProfessionDefinition profession,
             BlockPos anchor) {
-        BlockPos cell = nextCell(level, colony, neran.workMemory());
+        BlockPos cell = nextCell(level, colony, neran.workMemory(), anchor);
         if (cell == null) {
             // Nothing under construction: repair the colony's buildings, then lay its paths.
             if (RepairWork.work(level, neran, colony)) {
@@ -62,7 +63,7 @@ final class SiteWork {
         }
         WorkSupport.strike(neran, cell);
         if (neran.blockPosition().distSqr(cell) <= HAND_REACH_SQR) {
-            Construction.placeByHand(level, colony);
+            Construction.placeByHand(level, colony, anchor);
         }
         return true;
     }
@@ -83,19 +84,19 @@ final class SiteWork {
         return true;
     }
 
-    /** The world position of the next cell the active build will lay, or null. */
+    /** The world position of the next cell the build at this Neran's post will lay, or null. */
     @Nullable
-    private static BlockPos nextCell(ServerLevel level, Colony colony, WorkMemory memory) {
+    private static BlockPos nextCell(ServerLevel level, Colony colony, WorkMemory memory, BlockPos anchor) {
         MinecraftServer server = level.getServer();
-        ColonyConstruction.Plan plan = ColonyConstruction.get(server).peek(colony.colonyId());
-        if (plan == null || plan.active() == null || plan.origin() == null) {
+        ColonyConstruction.Plan.Build plan = Construction.buildFor(server, colony.colonyId(), anchor);
+        if (plan == null) {
             return null;
         }
-        Blueprint blueprint = Construction.activeBlueprint(server, colony.colonyId());
+        Blueprint blueprint = ColonyStyles.look(server, plan.active(), plan.activeStyle());
         if (blueprint == null) {
             return null;
         }
-        if (!plan.active().equals(memory.orderOf) || memory.order == null) {
+        if (!plan.active().equals(memory.orderOf) || memory.order == null || memory.order.size() != plan.total()) {
             memory.order = List.copyOf(blueprint.buildOrder());
             memory.orderOf = plan.active();
         }

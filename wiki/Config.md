@@ -95,6 +95,7 @@ See [Construction](Construction.md) for what these actually govern.
 | `constructionBlocksPerCycle` | integer | `2` | 0–64 | yes | Blocks a colony places per colony cycle while building, before the growth and Builder multipliers. Deliberately small: a colony growing visibly over minutes reads as a colony, one that snaps into existence reads as a command block. |
 | `constructionUnsuppliedFactor` | double | `0.25` | 0.0–1.0 | yes | Build-rate multiplier while a structure's materials are **not** in colony storage — the Nerans fabricate from scrap instead, for free but slowly. Put the materials in storage and the same build runs at full speed. `0` means an unsupplied colony never builds at all. Does not apply to the Starter Works of a Founding colony, which always wait for materials. |
 | `constructionRequiresColonist` | boolean | `true` | — | yes | Whether a colony needs at least one living Neran to build. This is a roster check, not a proximity one: block placement is colony-cycle logic and never depends on a Neran actually reaching the site. |
+| `maxConcurrentBuilds` | integer | `3` | 1–8 | yes | Buildings a colony may build at once. It keeps one site going per Neran with the Builder trade, never fewer than one and never more than this. The next building in the queue starts only once every building already under way has been started. See [Construction](Construction.md#several-sites-at-once). |
 | `maxAutoStructures` | integer | `12` | 0–128 | yes | Structures a Founding or Settled colony will build for itself. The cap is doubled at Growing, tripled at Thriving and quadrupled at Metropolis. Each blueprint also carries its own smaller `max`. Hand-placed plans and upgrades are not stopped by it. |
 
 ## Stages, growth and breeding
@@ -127,6 +128,7 @@ See [Buildings](Buildings.md).
 | `maxBlueprintFootprint` | integer | `32` | 4–48 | yes | Largest footprint, on either axis, the colony will choose to build or let a member plan. Bigger blueprints are skipped. |
 | `maxBlueprintHeight` | integer | `40` | 4–64 | yes | Tallest blueprint the colony will choose to build or let a member plan. Taller ones are skipped. |
 | `landClearingEnabled` | boolean | `true` | — | yes | Whether a colony clears natural blocks (tag `nerocolonies:clearable`) from a building site. Drops go to colony storage. It never touches `nerocolonies:protected`, a block with a block entity, or another finished structure. |
+| `fluidClearingEnabled` | boolean | `true` | — | yes | Whether a colony takes water and lava away from its buildings: the footprint and one block round it, up to the building's height, inside the claim only. Sites are cleared as they are built; finished buildings through the repair queue (needs `selfRepairEnabled`) and `/nerocolonies colony clearfluids`. A building whose blueprint places fluid keeps it, and fluid fed from past the margin or the claim is left. See [Buildings](Buildings.md#water-and-lava). |
 | `maxConcurrentPlans` | integer | `4` | 0–16 | yes | How many hand-placed building plans a colony may have queued at once. `0` stops new plans being queued. |
 
 ## Wonders

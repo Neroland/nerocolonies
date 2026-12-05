@@ -8,13 +8,15 @@ the stages that gate the buildings, see [Progression](Progression.md).
 
 ## What gets built next
 
-Whenever a colony has nothing under construction it takes the first of these that applies:
+Whenever a colony has room for another building site it takes the first of these that applies:
 
 1. **A building you placed by hand** with the Colony Planner, oldest first.
 2. **An upgrade** of a building that already stands.
 3. **Its own choice**: the most urgent blueprint it is eligible for, at the best site it can find.
 
-One building is under construction at a time.
+A colony with no Builders builds one thing at a time. Each Neran with the Builder trade lets it keep one
+more site going, up to `maxConcurrentBuilds` (default 3), and the next building starts only once every
+building already under way has been started. See [Construction](Construction.md#several-sites-at-once).
 
 ### What the colony is eligible to choose
 
@@ -103,6 +105,37 @@ blueprint's own edges: the crown of a tree taller than the building is left wher
 
 Set `landClearingEnabled` to `false` and a colony builds only where the ground is already clear.
 
+### Water and lava
+
+Since 1.0.0 a colony keeps water and lava out of its buildings. With `fluidClearingEnabled` on (the
+default) it takes away the fluid in a building's **band**: the footprint and one block round it, from
+the floor up to the building's height.
+
+- **A site under construction** is cleared as it is built: a few cells every colony cycle, at no cost
+  to the build, working from the top down and starting again from the top once it has been round, so
+  fluid that flows back in is met again.
+- **Finished buildings** are checked by the repair survey and their Builders and Masons clear what it
+  finds, one cell per stroke, with nothing taken from storage. See [Repairs](Repairs.md#water-and-lava).
+- **`/nerocolonies colony clearfluids`** (owner, Chief or operator) queues the water and lava round
+  every finished building of the colony you stand in at once. See [Commands](Commands.md#colony-clearfluids).
+
+What is taken away, and what is not:
+
+| In the cell | What happens |
+| --- | --- |
+| Water or lava, source or flowing | Removed: the cell becomes air. |
+| Seagrass, a bubble column or another block that gives way and holds water | Removed; any drops go to colony storage. |
+| The building's own block, waterlogged (a stair or slab filled by a bucket) | Drained. |
+| Anybody else's waterlogged block, kelp, or a block with contents | Left alone. |
+| A cell where the blueprint has a block | Left to the build or the repair, which replaces the fluid with the block. |
+
+The land rules hold as always: only inside the claim, never a block in `nerocolonies:protected`, never a
+block with a block entity, and never in another finished building. Fluid that is **fed** from outside
+the band or the claim — a lake beside the building, a lava fall from beyond the claim — is left alone,
+because taking it away would only let it flow straight back; the colony builds no dams. A building whose
+blueprint places water, lava or a waterlogged block itself (a farm, a well, a harbour) keeps its fluids
+and is never cleared.
+
 ### The entrance check
 
 When a building with an interior is finished, the colony checks that the inside can be walked into
@@ -179,6 +212,10 @@ narrower or shallower.
 - It needs the successor's materials, and builds from scrap without them like anything else.
 - Blocks that differ are swapped, and what comes out goes to colony storage. Protected blocks and
   blocks with a block entity are left alone.
+- Every block of the old level that the next level does not replace is taken down into colony
+  storage, a few a cycle, before the upgrade is finished: where the next level has air, where it places
+  nothing at all (the corners beside a gable, for instance), and anything above its top. Only blocks the
+  old level itself placed come down, so the old roof never stays standing inside or under the new one.
 - It replaces the building's record rather than adding one, so the structure count does not change.
   Its `max` still counts it: a colony with its one Mine Head upgraded to Mine Head II does not build
   another Mine Head.
@@ -350,6 +387,7 @@ give them work. See [Mod buildings](Mod-Buildings.md).
 | `maxBlueprintFootprint` | 32 | Largest footprint, on either axis, the colony will build or let you plan |
 | `maxBlueprintHeight` | 40 | Tallest blueprint the colony will build or let you plan |
 | `landClearingEnabled` | true | Whether natural blocks are cleared from a site |
+| `fluidClearingEnabled` | true | Whether water and lava are taken away from sites and finished buildings |
 | `maxConcurrentPlans` | 4 | Hand-placed plans a colony may have queued |
 | `maxAutoStructures` | 12 | Structures a Settled colony builds unprompted; multiplied at later stages |
 

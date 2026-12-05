@@ -157,16 +157,33 @@ public final class WorkSiteWork {
      * The finished building whose ground holds the workplace {@code anchor}, or null (a station in the
      * open). Read from {@link ColonyBuildings}' short-lived cache, so a just-upgraded building's level shows
      * within half a minute.
+     *
+     * <p>A trade's workplace is its building's access spot, which {@code Construction.accessSpot} picks in the
+     * ring of cells just outside the footprint. So a building whose ground does not hold the anchor itself is
+     * still its owner when the anchor touches that ground ({@value #ACCESS_MARGIN} block out); buildings keep a
+     * street gap, so that ring belongs to one building only. Without this a building with no plot never got its
+     * work site, and its Farmers and Miners fell back to a session field or pit that is rarely found in a
+     * built-up colony, and stood at their posts.
      */
     @Nullable
     public static Owner ownerOf(ServerLevel level, Colony colony, BlockPos anchor) {
-        for (ColonyBuildings.Placed placed : ColonyBuildings.placed(level, colony)) {
-            ColonyConstruction.Structure structure = placed.structure();
-            Blueprint look = placed.blueprint();
+        List<ColonyBuildings.Placed> placed = ColonyBuildings.placed(level, colony);
+        Owner owner = ownerOf(placed, anchor, 0);
+        return owner != null ? owner : ownerOf(placed, anchor, ACCESS_MARGIN);
+    }
+
+    /** How far outside a building's ground its access spot may lie and still be that building's workplace. */
+    private static final int ACCESS_MARGIN = 1;
+
+    @Nullable
+    private static Owner ownerOf(List<ColonyBuildings.Placed> placed, BlockPos anchor, int margin) {
+        for (ColonyBuildings.Placed building : placed) {
+            ColonyConstruction.Structure structure = building.structure();
+            Blueprint look = building.blueprint();
             ColonyConstruction.PlotRect area = structure.area(look.width(structure.rotation()),
                     look.depth(structure.rotation()));
             int baseY = structure.origin().getY();
-            if (!area.containsColumn(anchor.getX(), anchor.getZ(), 0) || anchor.getY() < baseY - 1
+            if (!area.containsColumn(anchor.getX(), anchor.getZ(), margin) || anchor.getY() < baseY - 1
                     || anchor.getY() > baseY + look.height()) {
                 continue;
             }

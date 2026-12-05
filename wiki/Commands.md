@@ -16,6 +16,7 @@ it is the same on every loader.
 | `/nerocolonies colony info [<colony>]` | member | One colony in detail. With no id, the one you are standing in |
 | `/nerocolonies colony workers` | member | What each loaded Neran of the colony you stand in is working as, and why it might be idle |
 | `/nerocolonies colony repairs` | member | How many blocks of the colony you stand in wait for repair, and how many wait for materials |
+| `/nerocolonies colony clearfluids` | owner or Chief | Queues the water and lava round the finished buildings of the colony you stand in, for its Builders and Masons |
 | `/nerocolonies colony rename <colony> <name>` | owner | Renames a colony |
 | `/nerocolonies colony role ally add <colony> <player>` | owner or Chief | Makes a player an Ally |
 | `/nerocolonies colony role ally remove <colony> <player>` | owner or Chief | Removes an Ally. Removing one who is a Chief takes the owner |
@@ -134,6 +135,15 @@ only while a colony member is near.
 Counts for the colony you are standing in: how many damaged blocks are queued for repair and how many
 of them wait for materials in storage. Counts only, never positions. With `selfRepairEnabled` off it
 says so. See [Repairs](Repairs.md).
+
+### `colony clearfluids`
+
+Owner, Chief or operator, standing in the claim. Queues the water and lava in and one block round every
+finished building of the colony (in loaded chunks) on the repair queue, and says how many cells it
+queued round how many buildings. Nothing is removed at once: the colony's Builders and Masons clear the
+cells one by one. Fluid fed from beyond the band or the claim, and buildings that place fluid themselves,
+are left alone. With `selfRepairEnabled` or `fluidClearingEnabled` off it says so. See
+[Repairs](Repairs.md#water-and-lava).
 
 ### `colony rename`
 

@@ -265,6 +265,12 @@ public final class NeroColoniesConfig {
             "Structures a Settled colony may build for itself; each stage after Settled adds the same "
                     + "again. Each blueprint also carries its own smaller cap.");
 
+    public static final ConfigValue<Integer> MAX_CONCURRENT_BUILDS = SCHEMA.intRange(
+            "maxConcurrentBuilds", 3, 1, 8, true,
+            "Buildings a colony may build at once. A colony keeps one site going per professional Builder, "
+                    + "never fewer than one and never more than this. The next building in the queue starts "
+                    + "only once every building already under way has been started.");
+
     // --- Outposts (server-authoritative) ------------------------------------
 
     public static final ConfigValue<Integer> OUTPOSTS_PER_COLONY = SCHEMA.intRange(
@@ -397,6 +403,14 @@ public final class NeroColoniesConfig {
             "landClearingEnabled", true, true,
             "Whether Nerans clear natural blocks (tag nerocolonies:clearable) from a building site. "
                     + "Drops go to colony storage. Never touches nerocolonies:protected or other structures.");
+
+    public static final ConfigValue<Boolean> FLUID_CLEARING_ENABLED = SCHEMA.bool(
+            "fluidClearingEnabled", true, true,
+            "Whether the colony takes water and lava away from its buildings: the footprint and one block "
+                    + "round it, up to the building's height, inside the claim only. A site is cleared as it is "
+                    + "built; finished buildings through the repair queue (needs selfRepairEnabled) and "
+                    + "/nerocolonies colony clearfluids. A building whose blueprint places fluid keeps it, and "
+                    + "fluid fed from past the margin or the claim is left. false turns all of it off.");
 
     public static final ConfigValue<Integer> MAX_CONCURRENT_PLANS = SCHEMA.intRange(
             "maxConcurrentPlans", 4, 0, 16, true,

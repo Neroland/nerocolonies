@@ -27,7 +27,9 @@ each kind at level 1, 2 or 3, young ones included.
 ## Where a site goes
 
 A site is found the first time a worker needs one, nearest the building first, within about 16 blocks
-of the building's ground. Its whole reserve must be:
+of the building's ground. A worker's workplace is its building's access spot, just outside the
+footprint; that spot counts as the building's, so a building without a plot gets its site too. Its whole
+reserve must be:
 
 - inside the colony's claim, on ground in chunks that are already loaded (nothing is loaded for a
   site);
@@ -42,7 +44,8 @@ top.
 
 If a full reserve fits nowhere, the colony settles for a **small reserve**: the level-1 size plus its
 rim. A site on a small reserve works at level 1 for good. If nothing fits at all, the worker carries on
-without a site and the colony looks again a minute later.
+without a site and the colony looks again a minute later; a Farmer meanwhile keeps a 9 x 9 field of its
+own near its workplace, when it finds room for one.
 
 ## What keeps off a site
 

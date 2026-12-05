@@ -66,6 +66,10 @@ public final class FabricColonyNetwork implements NetworkPlatform {
 
     @Override
     public void sendToPlayer(ServerPlayer player, CustomPacketPayload payload) {
+        // A player whose client does not run NeroColonies (e.g. a vanilla client) cannot take it.
+        if (!ServerPlayNetworking.canSend(player, payload.type())) {
+            return;
+        }
         ServerPlayNetworking.send(player, payload);
     }
 
