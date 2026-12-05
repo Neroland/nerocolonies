@@ -184,7 +184,8 @@ count Builders on site, so a staffed site finishes sooner than it says.
 - **While you play**: press **Show colony needs** on the Needs tab and the top six needs stay in a
   small panel in the top-left corner of the screen, refreshed every two seconds. Press **Hide colony
   needs** to close it. It is for one colony at a time, only for its members, and it switches off
-  when you leave the world or server or stop being a member.
+  when you leave the world or server or stop being a member. Other Nero mods' on-screen notifications stack
+  below the panel instead of covering it.
 - **A Needs Board** (`nerocolonies:needs_board`) prints the list in chat when a member uses it
   empty-handed, up to eight lines.
 - **A companion app** — see [Link module](Link-Module.md).

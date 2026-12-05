@@ -7,7 +7,11 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 
+import za.co.neroland.nerolandcore.client.notify.NeroNotifications;
+
+import za.co.neroland.nerocolonies.NeroColoniesCommon;
 import za.co.neroland.nerocolonies.network.ColonySnapshotPayload;
 import za.co.neroland.nerocolonies.network.NeedsHudPayload;
 import za.co.neroland.nerocolonies.network.NeedsWatchPayload;
@@ -22,8 +26,9 @@ import za.co.neroland.nerocolonies.platform.Services;
  * {@code present == false} switches the overlay off here too. It lasts for the connection: leaving
  * the world or server switches it off.
  *
- * <p>Each loader registers {@link #render} as a HUD layer. Client-only; never loaded on a dedicated
- * server.
+ * <p>Each loader registers {@link #render} as a HUD layer and calls {@link #init} once from its client
+ * setup, which keeps the panel's place in Neroland Core's shared notification stack (since 1.0.2), so
+ * other mods' cards stack below it. Client-only; never loaded on a dedicated server.
  */
 public final class ClientNeedsHud {
 
@@ -46,7 +51,24 @@ public final class ClientNeedsHud {
     /** The colony the player asked to watch, or empty; set as soon as they ask, before any answer. */
     private static volatile String watching = "";
 
+    /** The bottom edge of the panel as last drawn, in GUI pixels from the top; 0 while it is not drawn. */
+    private static volatile int bottom;
+
     private ClientNeedsHud() {
+    }
+
+    /**
+     * Keeps the panel's place in Neroland Core's notification stack, so other mods' cards start below it.
+     * Call once from each loader's client setup.
+     */
+    public static void init() {
+        NeroNotifications.reserve(Identifier.fromNamespaceAndPath(NeroColoniesCommon.MOD_ID, "colony_needs"),
+                NeroNotifications.Corner.TOP_LEFT, ClientNeedsHud::bottom);
+    }
+
+    /** The bottom edge of the panel as last drawn, in GUI pixels from the top of the screen; 0 while hidden. */
+    public static int bottom() {
+        return bottom;
     }
 
     /** Handles {@link NeedsHudPayload}. Called on the client thread. */
@@ -54,6 +76,7 @@ public final class ClientNeedsHud {
         if (!payload.present()) {
             current = NeedsHudPayload.STOP;
             watching = "";
+            bottom = 0;
             return;
         }
         current = payload;
@@ -64,6 +87,7 @@ public final class ClientNeedsHud {
     public static void disconnected() {
         current = NeedsHudPayload.STOP;
         watching = "";
+        bottom = 0;
     }
 
     /** Whether the overlay is on for this colony (or has been asked for). */
@@ -80,6 +104,7 @@ public final class ClientNeedsHud {
         watching = on ? colonyId : "";
         if (!on) {
             current = NeedsHudPayload.STOP;
+            bottom = 0;
         }
         Services.NETWORK.sendToServer(new NeedsWatchPayload(colonyId, on));
     }
@@ -88,10 +113,12 @@ public final class ClientNeedsHud {
     public static void render(GuiGraphicsExtractor g) {
         NeedsHudPayload payload = current;
         if (!payload.present()) {
+            bottom = 0;
             return;
         }
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || guiHidden(mc)) {
+            bottom = 0;
             return;
         }
         Font font = mc.font;
@@ -119,6 +146,7 @@ public final class ClientNeedsHud {
 
         int x0 = MARGIN;
         int y0 = MARGIN;
+        bottom = y0 + height + 1;  // the edge line's bottom
         g.fill(x0 - 1, y0 - 1, x0 + width + 1, y0 + height + 1, EDGE);
         g.fill(x0, y0, x0 + width, y0 + height, FILL);
         g.fill(x0, y0, x0 + 2, y0 + height, ACCENT);

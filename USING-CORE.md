@@ -2,7 +2,7 @@
 
 Every Neroland Core API NeroColonies consumes, what it is used for, and where.
 
-**Core floor: `1.15.0`** (`nerolandcore_version` in `gradle.properties`). The manifest dependency
+**Core floor: `1.28.0`** (`nerolandcore_version` in `gradle.properties`). The manifest dependency
 range floors at the compiled Core version on purpose, so the loader refuses a Core too old to have
 the APIs this mod compiles against rather than failing later with a `NoSuchMethodError`.
 
@@ -33,6 +33,7 @@ NeroColonies degrades gracefully without them; no third-party mod is depended on
 | `event.CoreEvents.onProgression`, `progression.GateEvents.GateChange`, `progression.GateScope` | Listening for the two hook gates (`nerocolonies:hook/supply_drop`, `hook/morale_boost`) a quest pack's `mod_hook` reward opens for a player, applying the effect to that player's own colony and closing the gate again to re-arm it. The change's target UUID is used only to find the colony and is never logged | `common/.../progression/QuestHooks.java` |
 | `data.PlayerDataErasure` | Registering NeroColonies' eraser so one POPIA/GDPR request purges a player across every Nero mod: the owner slot, every Ally, Chief and Enemy listing, and the access log. Registered early, ahead of the stores it purges | `common/.../data/NeroColoniesData.java` |
 | `worldgen.SpaceTags` | `SpaceTags.isSpace(level)` as the **advisory** signal that a dimension needs life support, used only when no planet mod is installed to answer authoritatively | `common/.../compat/CompatRegistry.java` |
+| `client.notify.NeroNotifications` | `NeroNotifications.reserve(..., Corner.TOP_LEFT, ...)` keeps the colony needs panel's place in Core's shared HUD notification stack, so other mods' cards stack below it (since 1.0.2, Core 1.28.0). Client only; the reserved height is the panel's drawn bottom edge, 0 while it is hidden | `common/.../client/ClientNeedsHud.java`, called from each loader's client setup |
 
 ## Things NeroColonies deliberately does *not* take from Core
 
