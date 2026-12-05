@@ -127,6 +127,7 @@ See [Buildings](Buildings.md).
 | `maxBlueprintFootprint` | integer | `32` | 4–48 | yes | Largest footprint, on either axis, the colony will choose to build or let a member plan. Bigger blueprints are skipped. |
 | `maxBlueprintHeight` | integer | `40` | 4–64 | yes | Tallest blueprint the colony will choose to build or let a member plan. Taller ones are skipped. |
 | `landClearingEnabled` | boolean | `true` | — | yes | Whether a colony clears natural blocks (tag `nerocolonies:clearable`) from a building site. Drops go to colony storage. It never touches `nerocolonies:protected`, a block with a block entity, or another finished structure. |
+| `fluidClearingEnabled` | boolean | `true` | — | yes | Whether a colony takes water and lava away from its buildings: the footprint and one block round it, up to the building's height, inside the claim only. Sites are cleared as they are built; finished buildings through the repair queue (needs `selfRepairEnabled`) and `/nerocolonies colony clearfluids`. A building whose blueprint places fluid keeps it, and fluid fed from past the margin or the claim is left. See [Buildings](Buildings.md#water-and-lava). |
 | `maxConcurrentPlans` | integer | `4` | 0–16 | yes | How many hand-placed building plans a colony may have queued at once. `0` stops new plans being queued. |
 
 ## Wonders

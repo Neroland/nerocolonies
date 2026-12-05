@@ -12,12 +12,16 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 
@@ -144,6 +148,12 @@ public final class Construction {
     /** Clear cells examined per cycle. */
     private static final int MAX_CLEAR_CELLS_PER_CYCLE = 64;
 
+    /** Band cells looked at for fluid per construction cycle (since 1.0.0). */
+    private static final int MAX_FLUID_CELLS_PER_CYCLE = 128;
+
+    /** Fluid cells taken away per construction cycle at most, so a flooded site never starves the build. */
+    private static final int MAX_FLUID_CLEARS_PER_CYCLE = 16;
+
     /** Builders within this distance of the access spot count as on site. */
     private static final double BUILDER_RANGE_SQR = 64.0D;
 
@@ -177,6 +187,8 @@ public final class Construction {
         private boolean hadSite;
         private boolean sweptOut;
         private int clearCursor;
+        /** Where the fluid pass stands in the active site's band; wraps round for the whole build. */
+        private int fluidCursor;
         private IdleReason status = IdleReason.NOTHING_NEEDED;
 
         public IdleReason status() {
@@ -297,6 +309,9 @@ public final class Construction {
         double factor = stocked ? 1.0D : NeroColoniesConfig.CONSTRUCTION_UNSUPPLIED_FACTOR.get();
         plan.addCredit(rate * factor, rate * CATCH_UP_CREDIT_CYCLES);
 
+        // Water and lava in and around the site go first, a few cells a cycle, at no cost to the build.
+        clearFluids(level, colony, blueprint, plan, state);
+
         int placeable = (int) Math.floor(plan.credit());
         if (placeable <= 0) {
             index.touch();
@@ -330,6 +345,7 @@ public final class Construction {
         plan.complete(blueprint.level());
         index.touch();
         state.clearCursor = 0;
+        state.fluidCursor = 0;
         releaseBuilders(level, colony, state);
         if (origin != null) {
             ensureEntrance(level, colony, blueprint, origin, rotation);
@@ -1436,6 +1452,200 @@ public final class Construction {
             }
         }
         return used;
+    }
+
+    // --- fluids (since 1.0.0) ----------------------------------------------------
+
+    /**
+     * Takes water and lava away from the active site's band (its footprint and {@value FluidRules#MARGIN} block
+     * round it, up to its height), a few cells a cycle, wrapping round so fluid that flows back in is met again.
+     * A wet building (see {@link FluidRules#wetPalette}) keeps its fluids, and so does the level it upgrades.
+     */
+    private static void clearFluids(ServerLevel level, Colony colony, Blueprint blueprint,
+            ColonyConstruction.Plan plan, State state) {
+        if (!NeroColoniesConfig.FLUID_CLEARING_ENABLED.get() || plan.origin() == null || wet(blueprint)) {
+            return;
+        }
+        OldLevel old = OldLevel.of(level.getServer(), plan);
+        if (old != null && wet(old.look())) {
+            return;
+        }
+        FluidBand band = new FluidBand(blueprint, plan.origin(), plan.rotation());
+        int size = band.size();
+        if (size <= 0) {
+            return;
+        }
+        int cleared = 0;
+        for (int n = 0; n < Math.min(size, MAX_FLUID_CELLS_PER_CYCLE) && cleared < MAX_FLUID_CLEARS_PER_CYCLE; n++) {
+            int index = Math.floorMod(state.fluidCursor, size);
+            BlockPos pos = band.cell(index);
+            if (pos == null || !level.isLoaded(pos)) {
+                state.fluidCursor = 0; // the chunk is away: start again from the top next cycle
+                return;
+            }
+            state.fluidCursor = index + 1;
+            FluidRules.Action action = fluidAction(level, colony, band, pos);
+            if (action != FluidRules.Action.LEAVE && applyFluid(level, colony, pos, action)) {
+                cleared++;
+            }
+        }
+    }
+
+    /** Whether a building keeps its own fluids: its blueprint places water, lava or a waterlogged block. */
+    static boolean wet(@Nullable Blueprint look) {
+        return look != null && FluidRules.wetPalette(look.palette().values());
+    }
+
+    /**
+     * One building's fluid band, in world axes: its footprint (turned) from {@code origin}, grown by
+     * {@value FluidRules#MARGIN}, from its base layer up to its height.
+     */
+    record FluidBand(Blueprint look, BlockPos origin, Rotation rotation) {
+
+        int sizeX() {
+            return this.look.width(this.rotation);
+        }
+
+        int sizeZ() {
+            return this.look.depth(this.rotation);
+        }
+
+        int size() {
+            return FluidRules.bandSize(sizeX(), sizeZ(), this.look.height(), FluidRules.MARGIN);
+        }
+
+        @Nullable
+        BlockPos cell(int index) {
+            int[] rel = FluidRules.bandCell(index, sizeX(), sizeZ(), this.look.height(), FluidRules.MARGIN);
+            return rel == null ? null : this.origin.offset(rel[0], rel[1], rel[2]);
+        }
+
+        boolean contains(BlockPos pos) {
+            return FluidRules.inBand(pos.getX() - this.origin.getX(), pos.getY() - this.origin.getY(),
+                    pos.getZ() - this.origin.getZ(), sizeX(), sizeZ(), this.look.height(), FluidRules.MARGIN);
+        }
+
+        boolean inFootprint(BlockPos pos) {
+            return FluidRules.inFootprint(pos.getX() - this.origin.getX(), pos.getZ() - this.origin.getZ(),
+                    sizeX(), sizeZ());
+        }
+
+        /** The state the blueprint has at a cell of the footprint, or null (air, a clear cell, or outside). */
+        @Nullable
+        BlockState expectedAt(BlockPos pos) {
+            int rx = pos.getX() - this.origin.getX();
+            int ry = pos.getY() - this.origin.getY();
+            int rz = pos.getZ() - this.origin.getZ();
+            if (rx < 0 || ry < 0 || rz < 0 || rx >= sizeX() || rz >= sizeZ() || ry >= this.look.height()) {
+                return null;
+            }
+            BlockPos cell = Blueprint.unrotate(new BlockPos(rx, ry, rz), this.look.width(), this.look.depth(),
+                    this.rotation);
+            return this.look.stateAt(cell.getX(), cell.getY(), cell.getZ(), this.rotation);
+        }
+    }
+
+    /** What a cell holds, fluid-wise, as {@link FluidRules} sees it. */
+    static FluidRules.Kind fluidKind(BlockState state) {
+        boolean waterOrLava = !state.getFluidState().isEmpty()
+                && (state.getFluidState().is(FluidTags.WATER) || state.getFluidState().is(FluidTags.LAVA));
+        return FluidRules.kind(waterOrLava, state.getBlock() instanceof LiquidBlock, waterlogged(state),
+                state.canBeReplaced());
+    }
+
+    private static boolean waterlogged(BlockState state) {
+        return state.hasProperty(BlockStateProperties.WATERLOGGED)
+                && state.getValue(BlockStateProperties.WATERLOGGED);
+    }
+
+    private static boolean guarded(ServerLevel level, BlockPos pos, BlockState state) {
+        return state.is(PROTECTED) || state.hasBlockEntity() || level.getBlockEntity(pos) != null;
+    }
+
+    /**
+     * What to do with the fluid in one cell of a building's band, re-reading the world: the claim, a protected
+     * block or block entity, the building's own block there, and whether a neighbour the colony leaves feeds it.
+     * Cells of the margin that belong to another of the colony's buildings are left to that building.
+     */
+    static FluidRules.Action fluidAction(ServerLevel level, Colony colony, FluidBand band, BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        FluidRules.Kind kind = fluidKind(state);
+        if (kind == FluidRules.Kind.NONE || kind == FluidRules.Kind.OTHER) {
+            return FluidRules.Action.LEAVE;
+        }
+        BlockState expected = band.expectedAt(pos);
+        boolean own = expected != null && state.is(expected.getBlock()) && !waterlogged(expected);
+        boolean fed = false;
+        if (kind != FluidRules.Kind.WATERLOGGED) {
+            for (Direction side : new Direction[] {Direction.NORTH, Direction.SOUTH, Direction.EAST,
+                    Direction.WEST, Direction.UP}) {
+                BlockPos next = pos.relative(side);
+                if (!level.isLoaded(next)) {
+                    fed = true; // unknown: leave it
+                    break;
+                }
+                BlockState near = level.getBlockState(next);
+                FluidRules.Kind nearKind = fluidKind(near);
+                if (FluidRules.feeds(nearKind != FluidRules.Kind.NONE, band.contains(next), colony.contains(next),
+                        nearKind, nearKind != FluidRules.Kind.NONE && guarded(level, next, near))) {
+                    fed = true;
+                    break;
+                }
+            }
+        }
+        FluidRules.Action action = FluidRules.decide(kind, colony.contains(pos), guarded(level, pos, state), fed,
+                expected != null, own);
+        if (action != FluidRules.Action.LEAVE && !band.inFootprint(pos) && level.getServer() != null
+                && insideOtherStructure(level.getServer(), colony.colonyId(), pos, band.origin())) {
+            return FluidRules.Action.LEAVE;
+        }
+        return action;
+    }
+
+    /**
+     * Takes the fluid out of one cell: a liquid or a water plant becomes air (a plant's drops go to colony
+     * storage), the building's own waterlogged block is drained. The caller decided the cell with
+     * {@link #fluidAction}. Returns whether anything changed.
+     */
+    static boolean applyFluid(ServerLevel level, Colony colony, BlockPos pos, FluidRules.Action action) {
+        BlockState state = level.getBlockState(pos);
+        switch (action) {
+            case REMOVE -> {
+                if (!(state.getBlock() instanceof LiquidBlock)) {
+                    breakToStorage(level, colony, pos, state); // seagrass and the like: drops to storage
+                }
+                return level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+            }
+            case DRAIN -> {
+                if (!waterlogged(state)) {
+                    return false;
+                }
+                return level.setBlock(pos, state.setValue(BlockStateProperties.WATERLOGGED, false),
+                        Block.UPDATE_ALL);
+            }
+            default -> {
+                return false;
+            }
+        }
+    }
+
+    /** Whether {@code pos} lies in the footprint of a finished structure other than the one at {@code ownOrigin}. */
+    private static boolean insideOtherStructure(MinecraftServer server, UUID colonyId, BlockPos pos,
+            BlockPos ownOrigin) {
+        ColonyConstruction.Plan plan = planOf(server, colonyId);
+        if (plan == null) {
+            return false;
+        }
+        for (ColonyConstruction.Structure structure : plan.structures()) {
+            if (structure.origin().equals(ownOrigin)) {
+                continue;
+            }
+            Blueprint look = ColonyStyles.look(server, structure.blueprint(), structure.styleOrNull());
+            if (look != null && inside(pos, structure.origin(), look, structure.rotation(), 0)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**

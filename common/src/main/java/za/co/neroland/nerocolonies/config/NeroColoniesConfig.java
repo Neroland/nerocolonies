@@ -398,6 +398,14 @@ public final class NeroColoniesConfig {
             "Whether Nerans clear natural blocks (tag nerocolonies:clearable) from a building site. "
                     + "Drops go to colony storage. Never touches nerocolonies:protected or other structures.");
 
+    public static final ConfigValue<Boolean> FLUID_CLEARING_ENABLED = SCHEMA.bool(
+            "fluidClearingEnabled", true, true,
+            "Whether the colony takes water and lava away from its buildings: the footprint and one block "
+                    + "round it, up to the building's height, inside the claim only. A site is cleared as it is "
+                    + "built; finished buildings through the repair queue (needs selfRepairEnabled) and "
+                    + "/nerocolonies colony clearfluids. A building whose blueprint places fluid keeps it, and "
+                    + "fluid fed from past the margin or the claim is left. false turns all of it off.");
+
     public static final ConfigValue<Integer> MAX_CONCURRENT_PLANS = SCHEMA.intRange(
             "maxConcurrentPlans", 4, 0, 16, true,
             "How many hand-placed building plans a colony may have queued at once.");

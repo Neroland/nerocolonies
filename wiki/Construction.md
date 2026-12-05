@@ -55,6 +55,8 @@ blocks per cycle = constructionBlocksPerCycle          (default 2)
 - Fractions carry over from one cycle to the next, so an unsupplied new colony still places a block
   every other cycle rather than none.
 - Clearing a natural block out of the way costs the same as placing one.
+- Water and lava in and around the site are taken away first, a few cells a cycle, at no cost to the
+  build (see [Buildings](Buildings.md#water-and-lava)).
 
 Deliberately slow at first. A colony growing visibly over minutes reads as a colony; one that snaps
 into existence reads as a command block.
@@ -301,6 +303,7 @@ colony can put up a refinery; it cannot run a cable to it.
 | `constructionRequiresColonist` | true | Whether an empty roster stops building |
 | `growthMaxBuildMultiplier` | 3.0 | Ceiling of the growth multiplier |
 | `maxAutoStructures` | 12 | Structures a Settled colony builds unprompted; multiplied at later stages |
+| `fluidClearingEnabled` | true | Whether water and lava are taken away from sites and finished buildings |
 
 See [Config](Config.md) for the full table.
 

@@ -176,6 +176,9 @@ public final class NeroColoniesCommands {
                         .then(Commands.literal("repairs")
                                 .executes(ctx -> runSafely(ctx.getSource(), "colony repairs",
                                         () -> repairs(ctx.getSource()))))
+                        .then(Commands.literal("clearfluids")
+                                .executes(ctx -> runSafely(ctx.getSource(), "colony clearfluids",
+                                        () -> clearFluids(ctx.getSource()))))
                         .then(Commands.literal("info")
                                 .executes(ctx -> runSafely(ctx.getSource(), "colony info",
                                         () -> info(ctx.getSource(), null)))
@@ -516,6 +519,56 @@ public final class NeroColoniesCommands {
         source.sendSuccess(() -> Component.translatable("command.nerocolonies.repairs.summary",
                 counts.queued(), counts.waiting()), false);
         return counts.queued();
+    }
+
+    /**
+     * {@code /nerocolonies colony clearfluids}: queues the water and lava around the finished buildings of the
+     * colony the caller stands in, for its Builders and Masons to clear. Nothing is removed at once. Owner, Chief
+     * or operator ({@link ColonyPermissions.Action#PLAN}).
+     */
+    private static int clearFluids(CommandSourceStack source) {
+        MinecraftServer server = source.getServer();
+        ServerLevel level = source.getLevel();
+        if (server == null || level == null) {
+            return noServer(source);
+        }
+        Colony colony = colonyHere(source);
+        if (colony == null) {
+            source.sendFailure(Component.translatable("command.nerocolonies.colony.none_here"));
+            return 0;
+        }
+        ColonyPermissions.Role role;
+        if (isOperator(source)) {
+            role = ColonyPermissions.Role.OWNER;
+        } else {
+            ServerPlayer player = source.getPlayer();
+            role = player == null ? ColonyPermissions.Role.STRANGER
+                    : ColonyPermissions.roleOf(server, colony, player.getUUID());
+        }
+        if (!role.member()) {
+            source.sendFailure(Component.translatable("command.nerocolonies.colony.no_access"));
+            return 0;
+        }
+        if (!ColonyPermissions.allows(role, ColonyPermissions.Action.PLAN, false)) {
+            return refuse(source, ColonyMembership.Result.NOT_ALLOWED);
+        }
+        if (!za.co.neroland.nerocolonies.config.NeroColoniesConfig.SELF_REPAIR_ENABLED.get()
+                || !za.co.neroland.nerocolonies.config.NeroColoniesConfig.FLUID_CLEARING_ENABLED.get()) {
+            source.sendFailure(Component.translatable("command.nerocolonies.clearfluids.off"));
+            return 0;
+        }
+        if (!level.dimension().equals(colony.dimension())) {
+            source.sendFailure(Component.translatable("command.nerocolonies.colony.none_here"));
+            return 0;
+        }
+        za.co.neroland.nerocolonies.colony.ColonyRepairs.FluidSweep sweep =
+                za.co.neroland.nerocolonies.colony.ColonyRepairs.sweepFluids(level, colony);
+        source.sendSuccess(() -> Component.translatable("command.nerocolonies.clearfluids.summary",
+                sweep.queued(), sweep.buildings()), false);
+        if (sweep.full()) {
+            source.sendSuccess(() -> Component.translatable("command.nerocolonies.clearfluids.full"), false);
+        }
+        return sweep.queued();
     }
 
     private static int info(CommandSourceStack source, @Nullable String rawId) {

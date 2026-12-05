@@ -36,7 +36,8 @@ import za.co.neroland.nerocolonies.entity.ColonistEntity;
 /**
  * The Farmer: keeps a real field. It harvests ripe crops (around its workplace, which is where the
  * farm buildings keep their farmland, and in its own field) and replants them, sows bare farmland
- * from the colony's seeds, and lays out and keeps up a field near the workplace: a water source in the
+ * from the seeds it carries (its harvest and cut grass, before they reach a box) and then the colony's stored
+ * seeds, and lays out and keeps up a field near the workplace: a water source in the
  * middle when there is none, and grass or dirt tilled to farmland. With work sites on (the default) the
  * field is the building's: saved, shared by every Farmer who works there, reserved against other
  * construction and paths, 9, 11 or 13 blocks square as the building goes from level 1 to 3, and fenced
@@ -95,8 +96,12 @@ final class FieldWork {
                 WorkSiteWork.refresh(level, colony, site, owner);
                 half = site.activeSide() / 2;
                 cells = cellsFor(half);
+            } else if (!memory.siteSearch.due(now)) {
+                // A whole search found no room for the building's field: keep a field of its own for the session,
+                // as a Farmer at a workplace in the open does, rather than stand at its post until the retry.
+                owner = null;
             }
-            field = site == null ? null : WorkSiteWork.fieldCentre(site);
+            field = site != null ? WorkSiteWork.fieldCentre(site) : owner == null ? memory.field : null;
         } else {
             field = memory.field;
         }
@@ -118,9 +123,9 @@ final class FieldWork {
             return harvest(level, neran, colony, ripe, resourceCell(fieldAt, fieldHalf, ripe), fieldLevel, active);
         }
 
-        // 2. Sow bare farmland from stored seeds: resource seed on the field's resource cells while there is any,
-        // food everywhere else.
-        List<String> seeds = storedSeeds(level.getServer(), colony);
+        // 2. Sow bare farmland from the seeds the Farmer carries, then the stored ones: resource seed on the field's
+        // resource cells while there is any, food everywhere else.
+        List<String> seeds = availableSeeds(level.getServer(), colony, neran);
         List<ColonyCrops.Active> resource = active.isEmpty() ? List.of()
                 : ColonyCrops.sowable(level.getServer(), colony, active, fieldLevel);
         if (!seeds.isEmpty() || !resource.isEmpty()) {
@@ -141,7 +146,8 @@ final class FieldWork {
             }
         }
 
-        // 2b. No seed in store: cut wild grass for it, as a player would. Its drops go to storage.
+        // 2b. No seed carried or in store: cut wild grass for it, as a player would. Its seeds go in the pocket (or
+        // to storage) and are sown on the next call.
         if (seeds.isEmpty()) {
             BlockPos grass = nearest(level, colony, anchor, radius, 1, 1,
                     (pos, state) -> wildGrass(state) && WorkSupport.mayBreak(level, colony, pos, state)
@@ -319,15 +325,34 @@ final class FieldWork {
         return false;
     }
 
-    /** Seed items in storage whose crop exists, in {@link TradeRecipes#SEEDS} order. */
-    private static List<String> storedSeeds(MinecraftServer server, Colony colony) {
-        List<String> out = new ArrayList<>();
+    /**
+     * Seed items the Farmer carries or the colony stores, whose crop exists, in {@link TradeRecipes#SEEDS} order
+     * (see {@link SeedSupply}).
+     */
+    private static List<String> availableSeeds(MinecraftServer server, Colony colony, ColonistEntity neran) {
+        List<String> kinds = new ArrayList<>();
         for (TradeRecipes.Part seed : TradeRecipes.SEEDS) {
-            if (cropBlock(seed.item()) != null && WorkSupport.stored(server, colony, seed.item()) > 0) {
-                out.add(seed.item());
+            if (cropBlock(seed.item()) != null) {
+                kinds.add(seed.item());
             }
         }
-        return out;
+        return SeedSupply.available(kinds, kind -> carriedCount(neran, WorkSupport.item(kind)),
+                kind -> WorkSupport.stored(server, colony, kind));
+    }
+
+    /** How many of {@code item} the Neran carries (0 for a null item). */
+    private static int carriedCount(ColonistEntity neran, @Nullable Item item) {
+        if (item == null) {
+            return 0;
+        }
+        int count = 0;
+        for (int i = 0; i < neran.inventory().getContainerSize(); i++) {
+            ItemStack stack = neran.inventory().getItem(i);
+            if (!stack.isEmpty() && stack.is(item)) {
+                count += stack.getCount();
+            }
+        }
+        return count;
     }
 
     @Nullable
@@ -363,12 +388,22 @@ final class FieldWork {
         }
         String seed = seeds.get(WorkGeometry.seedIndex(pos.getX(), pos.getZ(), seeds.size()));
         Block crop = cropBlock(seed);
-        if (crop == null || !ColonyStorage.consume(level.getServer(), colony.colonyId(),
+        Item seedItem = WorkSupport.item(seed);
+        if (crop == null || seedItem == null) {
+            return false;
+        }
+        // The pocket first (what it harvested or cut and has not walked to a box), then storage; never from nothing.
+        if (!takeCarried(neran, seedItem) && !ColonyStorage.consume(level.getServer(), colony.colonyId(),
                 List.of(WorkSupport.target(seed, 1)))) {
             return false;
         }
         WorkSupport.strike(neran, pos);
         level.setBlock(pos, crop.defaultBlockState(), Block.UPDATE_ALL);
+        if (WorkSupport.carrying(neran)) {
+            WorkSupport.showCarried(neran);
+        } else {
+            neran.updateHeldTool(); // the last carried seed went in: the hoe is back in hand
+        }
         return true;
     }
 

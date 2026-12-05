@@ -71,6 +71,20 @@ When a queued block's material is not in store, the block waits and the material
 colony's **Needs** list with the reason *repair* (see [Construction](Construction.md)). Repairs never
 cost morale.
 
+## Water and lava
+
+Alongside the block survey, a second pass with the same budget checks each finished building's band —
+its footprint and one block round it, up to its height — for water and lava (with `fluidClearingEnabled`
+on, the default). What the colony may take away goes on the same repair queue, and the Builders and
+Masons clear it one cell per stroke, like any repair but with nothing taken from storage. What counts,
+and what is always left (fluid fed from past the band or the claim, other people's waterlogged blocks,
+buildings that place fluid themselves), is on [Buildings](Buildings.md#water-and-lava).
+
+To have the colony deal with existing water and lava at once, an owner, a Chief or an operator can run
+`/nerocolonies colony clearfluids` standing in the claim: it queues every such cell round the colony's
+finished buildings (in loaded chunks, up to the queue's 512). Nothing is removed by the command itself;
+the Builders and Masons do the work. See [Commands](Commands.md#colony-clearfluids).
+
 ## Paths and lights
 
 - A little of the colony's laid [path](Paths.md) is checked every cycle. A path cell that was dug up
