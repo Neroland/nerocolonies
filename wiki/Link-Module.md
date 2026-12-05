@@ -621,4 +621,4 @@ usable as quest-objective triggers. Switch them off with `thresholdEventsEnabled
 
 See [`PRIVACY.md`](https://github.com/Neroland/nerocolonies/blob/main/PRIVACY.md) and [Data storage](Data-Storage.md).
 
-**Maps.** With a map mod that reads Neroland Core's map registry, your colonies' borders, buildings and outposts appear as map layers (Storage Crates and depots for owners and Chiefs only); nobody else's colony is ever shown.
+**Maps.** With a map mod that reads Neroland Core's map registry, your colonies' borders, buildings, outposts and laid paths appear as map layers (Storage Crates and depots for owners and Chiefs only); nobody else's colony is ever shown. A colony's beacon marker carries a card that shows this module's `summary` section for that colony (the `colony` parameter), as you, and the `enemy` alert is also pinned to the beacon on your map for the same players. See [Maps](Maps.md).

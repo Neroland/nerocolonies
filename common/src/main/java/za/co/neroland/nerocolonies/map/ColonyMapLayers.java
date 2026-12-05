@@ -21,14 +21,18 @@ import za.co.neroland.nerocolonies.NeroColoniesCommon;
 import za.co.neroland.nerocolonies.colony.Colony;
 import za.co.neroland.nerocolonies.colony.ColonyPermissions.Role;
 import za.co.neroland.nerocolonies.colony.Outpost;
+import za.co.neroland.nerocolonies.link.ColonyLinkModule;
 import za.co.neroland.nerolandcore.map.MapArea;
 import za.co.neroland.nerolandcore.map.MapAreaStyle;
 import za.co.neroland.nerolandcore.map.MapBounds;
+import za.co.neroland.nerolandcore.map.MapCard;
+import za.co.neroland.nerolandcore.map.MapFlow;
 import za.co.neroland.nerolandcore.map.MapLabel;
 import za.co.neroland.nerolandcore.map.MapLayerInfo;
 import za.co.neroland.nerolandcore.map.MapLayerProvider;
 import za.co.neroland.nerolandcore.map.MapLayerRegistry;
 import za.co.neroland.nerolandcore.map.MapLayerSink;
+import za.co.neroland.nerolandcore.map.MapLine;
 import za.co.neroland.nerolandcore.map.MapMarker;
 import za.co.neroland.nerolandcore.map.MapScope;
 import za.co.neroland.nerolandcore.map.MapViewer;
@@ -37,13 +41,18 @@ import za.co.neroland.nerolandcore.map.MapViewer;
  * NeroColonies' map layers, offered to any map mod through Neroland Core's map registry. NeroColonies depends on
  * no map mod; with none installed this provider is never queried.
  *
- * <p>Three {@link MapScope#MEMBERS} layers, all scoped by {@link ColonyMapAccess} (the link module's rule): the
+ * <p>Four {@link MapScope#MEMBERS} layers, all scoped by {@link ColonyMapAccess} (the link module's rule): the
  * viewer's own colonies and the ones they are an Ally or a Chief of.
  * <ul>
- *   <li>{@code colony_border}: the square claim as an area, labelled with the colony's name.</li>
+ *   <li>{@code colony_border}: the square claim as an area, labelled with the colony's name, and (1.1.0) a beacon
+ *       marker whose card shows the link module's {@code summary} section narrowed to that colony (stage, needs,
+ *       counts and the viewer's own role; membership only as a count). No actions: every colony action takes
+ *       parameters.</li>
  *   <li>{@code colony_buildings}: finished buildings, plus Storage Crates and Colony Depots for the owner and
  *       Chiefs only (Allies never see where the goods are). World map by default.</li>
  *   <li>{@code outposts}: outpost beacons and their claims.</li>
+ *   <li>{@code colony_paths} (1.1.0): the paths the colony has laid, merged into idle lines by {@link PathLines}.
+ *       Never the cells still waiting to be laid. World map by default.</li>
  * </ul>
  * No id, label or detail carries a player's name or id: ids are built from colony and outpost ids and block
  * positions, labels from the colony's own name and lang keys.
@@ -55,15 +64,21 @@ public final class ColonyMapLayers implements MapLayerProvider {
     public static final Identifier BORDER = id("colony_border");
     public static final Identifier BUILDINGS = id("colony_buildings");
     public static final Identifier OUTPOSTS = id("outposts");
+    public static final Identifier PATHS = id("colony_paths");
 
     static final Identifier ICON_BORDER = id("colony_border");
     static final Identifier ICON_BUILDING = id("colony_building");
     static final Identifier ICON_STORAGE = id("colony_storage");
     static final Identifier ICON_OUTPOST = id("outpost");
 
+    /** The link section a colony beacon's card shows, and the parameter that narrows it to one colony (1.1.0). */
+    static final String CARD_SECTION = ColonyLinkModule.SECTION_SUMMARY;
+    static final String CARD_PARAM_COLONY = "colony";
+
     private static final int SKY = 0xFF56B4E9;
     private static final int SKY_FILL = 0x3356B4E9;
     private static final int SKY_FILL_FAINT = 0x2256B4E9;
+    private static final int PATH = 0xFFC8B273;
 
     private static final String KEY_PATTERN = "[a-z0-9_.-]{1,128}";
 
@@ -71,7 +86,9 @@ public final class ColonyMapLayers implements MapLayerProvider {
             MapLayerInfo.of(BORDER, "map.layer.nerocolonies.colony_border", ICON_BORDER, MapScope.MEMBERS),
             MapLayerInfo.of(BUILDINGS, "map.layer.nerocolonies.colony_buildings", ICON_BUILDING, MapScope.MEMBERS)
                     .withDefaults(true, false),
-            MapLayerInfo.of(OUTPOSTS, "map.layer.nerocolonies.outposts", ICON_OUTPOST, MapScope.MEMBERS));
+            MapLayerInfo.of(OUTPOSTS, "map.layer.nerocolonies.outposts", ICON_OUTPOST, MapScope.MEMBERS),
+            MapLayerInfo.of(PATHS, "map.layer.nerocolonies.colony_paths", ICON_BORDER, MapScope.MEMBERS)
+                    .withDefaults(true, false));
 
     private final Function<MinecraftServer, ColonyMapSource> sources;
 
@@ -131,6 +148,12 @@ public final class ColonyMapLayers implements MapLayerProvider {
             border(colony, sink);
         }
         for (Colony colony : colonies) {
+            if (sink.isFull(PATHS)) {
+                break;
+            }
+            paths(colony, source, sink);
+        }
+        for (Colony colony : colonies) {
             if (sink.isFull(BUILDINGS)) {
                 break;
             }
@@ -165,6 +188,41 @@ public final class ColonyMapLayers implements MapLayerProvider {
         MapAreaStyle style = MapAreaStyle.of(SKY_FILL, SKY).withLabel(MapLabel.literal(colony.name()));
         sink.area(new MapArea.Rect("colony/" + colony.colonyId(), BORDER, colony.dimension(), style,
                 b.getX() - r, b.getZ() - r, b.getX() + r, b.getZ() + r));
+        sink.marker(MapMarker.builder("beacon/" + colony.colonyId(), BORDER, colony.dimension(), b)
+                .label(MapLabel.literal(colony.name()))
+                .card(card(colony.colonyId()))
+                .build());
+    }
+
+    /**
+     * The card on a colony beacon: the link module's {@code summary} section narrowed to this colony by its id,
+     * which the viewer already receives. Only ever attached to colonies {@link ColonyMapAccess#visible} allows, and
+     * the link module re-checks the same rule as the viewer when the card is opened.
+     */
+    static MapCard card(UUID colonyId) {
+        return MapCard.of(ColonyLinkModule.MODULE_ID, CARD_SECTION).withParam(CARD_PARAM_COLONY, colonyId.toString());
+    }
+
+    private static void paths(Colony colony, ColonyMapSource source, MapLayerSink sink) {
+        List<Long> laid = source.laidPaths(colony.colonyId());
+        if (laid == null || laid.size() < 2) {
+            return;
+        }
+        int n = Math.min(laid.size(), PathLines.MAX_CELLS);
+        int[] xz = new int[n * 2];
+        for (int i = 0; i < n; i++) {
+            long packed = laid.get(i);
+            xz[i * 2] = BlockPos.getX(packed);
+            xz[i * 2 + 1] = BlockPos.getZ(packed);
+        }
+        int index = 0;
+        for (int[] points : PathLines.polylines(xz, PathLines.MAX_LINES_PER_COLONY, PathLines.MAX_POINTS_PER_COLONY)) {
+            if (sink.isFull(PATHS)) {
+                return;
+            }
+            sink.line(new MapLine("path/" + colony.colonyId() + "/" + index++, PATHS, colony.dimension(), points,
+                    false, MapFlow.IDLE, null, PATH, List.of()));
+        }
     }
 
     private static void buildings(Colony colony, Role role, ColonyMapSource source, BlockPos from,

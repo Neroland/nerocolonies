@@ -33,6 +33,7 @@ import za.co.neroland.nerocolonies.content.ItemTarget;
 import za.co.neroland.nerocolonies.entity.ColonistEntity;
 import za.co.neroland.nerocolonies.link.ColonyLinkEvents;
 import za.co.neroland.nerocolonies.link.ColonyLinkModule;
+import za.co.neroland.nerocolonies.map.ColonyMapAlerts;
 import za.co.neroland.nerocolonies.platform.VersionCompat;
 
 /**
@@ -264,6 +265,7 @@ public final class ColonyDefence {
             }
         }
         Integer previous = LAST_ENEMIES.put(colony.colonyId(), count);
+        ColonyMapAlerts.enemies(colony, previous == null ? 0 : previous, count);
         if (count > 0 && (previous == null || previous == 0)) {
             JsonObject extra = new JsonObject();
             extra.addProperty("enemies", count); // a count, never who

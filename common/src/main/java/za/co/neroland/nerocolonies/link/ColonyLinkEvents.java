@@ -382,6 +382,18 @@ public final class ColonyLinkEvents {
         }
     }
 
+    /**
+     * Who a colony alert goes to right now: the owner (if any) then the access list, or nobody while the link module
+     * is off or for the gallery's sandbox colony. The located map alert ({@code map/ColonyMapAlerts}) uses this, so
+     * it reaches exactly the players the link alert does (1.1.0).
+     */
+    public static java.util.Set<UUID> alertRecipients(Colony colony) {
+        if (colony == null || !enabled() || sandbox(colony)) {
+            return java.util.Set.of();
+        }
+        return members(colony);
+    }
+
     /** Owner (if any) then access-list members, without duplicates. */
     private static java.util.Set<UUID> members(Colony colony) {
         java.util.Set<UUID> out = new java.util.LinkedHashSet<>();

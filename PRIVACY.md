@@ -362,6 +362,16 @@ Concretely, for **schema version 2** (this release):
 - Erasure needs no separate wiring here: every read goes to the live colony index and role store,
   so a player erased through Core's shared hook immediately reads as belonging to nothing.
 
+## Map layers
+
+With a map mod that reads Neroland Core's map registry, a player is shown only the colonies they own or are a
+Chief or an Ally of (never an Enemy, never a stranger, never the sandbox colony): borders, beacons, buildings,
+outposts and (since 1.1.0) the paths the colony has laid. Path lines are built from cells the colony laid, never
+from anybody's movement. A beacon's card makes the map ask the link module's `summary` section as that player,
+so it shows nothing the link module does not already show them. When enemies enter a claim, the players who get
+the `enemy` link alert also get a located map alert at the colony beacon; Core hands it to its listeners and
+forgets it, and it names nobody and carries no count. Nothing is stored for the map.
+
 ## Telemetry
 
 NeroColonies ships anonymous crash reporting via **Sentry** (EU ingest servers), matching the rest

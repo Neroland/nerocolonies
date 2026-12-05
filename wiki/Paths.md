@@ -109,6 +109,8 @@ A Neran standing on a block in `nerocolonies:paths` inside its own colony's clai
 `pathSpeedBonusPercent` percent faster (20% by default). It never applies to players, and the bonus is
 never saved: it is worked out afresh as the Neran walks.
 
+With a map mod installed, the laid paths are drawn as lines for the colony's members; see [Maps](Maps.md).
+
 ## Configuration
 
 | Key | Default | What it does |

@@ -1,6 +1,6 @@
 # NeroColonies Wiki
 
-NeroColonies supports Minecraft 1.20 through 1.20.6, 1.21.1, 1.21.3, 1.21.4, 1.21.5, 1.21.8, 1.21.10, 1.21.11, 26.1, 26.1.1, 26.1.2, 26.2 and 26.3. Fabric has every version, Forge every version but 1.20.5, and NeoForge 1.20.2 and later. NeoForge 1.20.1 uses the Forge 1.20.1 jar. These builds require matching Neroland Core 1.26.4 or newer (below 2.0).
+NeroColonies supports Minecraft 1.20 through 1.20.6, 1.21.1, 1.21.3, 1.21.4, 1.21.5, 1.21.8, 1.21.10, 1.21.11, 26.1, 26.1.1, 26.1.2, 26.2 and 26.3. Fabric has every version, Forge every version but 1.20.5, and NeoForge 1.20.2 and later. NeoForge 1.20.1 uses the Forge 1.20.1 jar. These builds require matching Neroland Core 1.28.0 or newer (below 2.0).
 
 
 Player- and contributor-facing documentation for **NeroColonies**, the settlement layer of the
@@ -105,6 +105,8 @@ Minecraft 1.20.5 on NeoForge requires loader 20.5.21-beta.
   the purity rule and the offline check.
 - [Wonders](Wonders.md#the-wonder-file) — shipping a wonder: its phases, its effect and the rules.
 - [Link module](Link-Module.md) — what a Neroland companion app can see and do.
+- [Maps](Maps.md) — your colonies' borders, buildings, outposts and laid paths on a map, the beacon card
+  and enemy alerts.
 - [NeroQuests integration](NeroQuests-Integration.md) — the Colony Chronicle quest chapter, the
   record gates and threshold channels behind it, and the two rewards a quest can send to a colony.
 - [Create compatibility](Create-Compatibility.md) — the optional contraption tag that keeps

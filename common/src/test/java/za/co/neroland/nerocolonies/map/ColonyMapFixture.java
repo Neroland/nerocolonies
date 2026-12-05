@@ -49,6 +49,7 @@ final class ColonyMapFixture implements ColonyMapSource {
     final List<Outpost> outposts = new ArrayList<>();
     final Map<UUID, List<Building>> buildings = new HashMap<>();
     final Map<UUID, List<Storage>> storage = new HashMap<>();
+    final Map<UUID, List<Long>> laid = new HashMap<>();
 
     ColonyMapFixture() {
         put(Colony.found(OWN_COLONY, "Harbour", HOME, new BlockPos(0, 64, 0), 32, OWNER, 0L)
@@ -66,6 +67,9 @@ final class ColonyMapFixture implements ColonyMapSource {
         buildings.put(THIRD_COLONY, List.of(new Building(new BlockPos(104, 64, 104), "blueprint.nerocolonies.farm")));
         storage.put(OWN_COLONY, List.of(new Storage(HOME, new BlockPos(2, 64, -3), true)));
         storage.put(THIRD_COLONY, List.of(new Storage(HOME, new BlockPos(101, 64, 99), false)));
+        laid.put(OWN_COLONY, lShape(0, 10));
+        laid.put(THIRD_COLONY, lShape(100, 110));
+        laid.put(SANDBOX_COLONY, lShape(0, 300));
     }
 
     private void put(Colony colony) {
@@ -115,6 +119,23 @@ final class ColonyMapFixture implements ColonyMapSource {
     @Override
     public List<Storage> storage(UUID colonyId) {
         return storage.getOrDefault(colonyId, List.of());
+    }
+
+    @Override
+    public List<Long> laidPaths(UUID colonyId) {
+        return laid.getOrDefault(colonyId, List.of());
+    }
+
+    /** An L of laid cells: east along z = {@code z0} for ten blocks, then south for ten. */
+    static List<Long> lShape(int x0, int z0) {
+        List<Long> out = new ArrayList<>();
+        for (int i = 0; i <= 10; i++) {
+            out.add(new BlockPos(x0 + i, 64, z0).asLong());
+        }
+        for (int i = 1; i <= 10; i++) {
+            out.add(new BlockPos(x0 + 10, 64, z0 + i).asLong());
+        }
+        return out;
     }
 
     ColonyMapLayers provider() {
