@@ -67,6 +67,7 @@ tasks.named<Test>("test") {
             excludeTestsMatching("za.co.neroland.nerocolonies.colony.ColonyStorageCapacityTest")
             excludeTestsMatching("za.co.neroland.nerocolonies.colony.ConstructionFaceBeaconTest")
             excludeTestsMatching("za.co.neroland.nerocolonies.data.LenientCodecsTest")
+            excludeTestsMatching("za.co.neroland.nerocolonies.map.ColonyMapAlertsTest")
             excludeTestsMatching("za.co.neroland.nerocolonies.map.ColonyMapLayersTest")
             excludeTestsMatching("za.co.neroland.nerocolonies.map.ColonyMapParityTest")
         }
