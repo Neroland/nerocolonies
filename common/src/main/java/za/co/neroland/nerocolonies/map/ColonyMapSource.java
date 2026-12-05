@@ -14,6 +14,7 @@ import net.minecraft.world.level.Level;
 import za.co.neroland.nerocolonies.colony.Colony;
 import za.co.neroland.nerocolonies.colony.ColonyConstruction;
 import za.co.neroland.nerocolonies.colony.ColonyLife;
+import za.co.neroland.nerocolonies.colony.ColonyPaths;
 import za.co.neroland.nerocolonies.colony.ColonyRoles;
 import za.co.neroland.nerocolonies.colony.ColonyState;
 import za.co.neroland.nerocolonies.colony.ColonyStorageBlocks;
@@ -23,7 +24,7 @@ import za.co.neroland.nerocolonies.content.ColonyDefinitions;
 
 /**
  * What the map provider reads, behind one seam so tests can seed it without a server. The live implementation reads
- * only state already in memory: the colony, role, life and storage stores, the construction record and the loaded
+ * only state already in memory: the colony, role, life, path and storage stores, the construction record and the loaded
  * blueprint table. It never loads a chunk and never reads a block.
  */
 public interface ColonyMapSource extends ColonyMapAccess.Roles {
@@ -46,6 +47,12 @@ public interface ColonyMapSource extends ColonyMapAccess.Roles {
     List<Building> buildings(Colony colony);
 
     List<Storage> storage(UUID colonyId);
+
+    /**
+     * The path cells this colony has laid, as packed block positions ({@code ColonyPaths}' {@code laid} list, 1.1.0).
+     * Never the cells still waiting to be laid.
+     */
+    List<Long> laidPaths(UUID colonyId);
 
     /** The live source for {@code server}, or {@code null} without one. */
     static ColonyMapSource of(MinecraftServer server) {
@@ -114,6 +121,12 @@ public interface ColonyMapSource extends ColonyMapAccess.Roles {
                     out.add(new Storage(box.dimension(), box.pos(), box.crate()));
                 }
                 return out;
+            }
+
+            @Override
+            public List<Long> laidPaths(UUID colonyId) {
+                ColonyPaths.Network network = ColonyPaths.get(server).peek(colonyId);
+                return network == null ? List.of() : List.copyOf(network.laid());
             }
         };
     }

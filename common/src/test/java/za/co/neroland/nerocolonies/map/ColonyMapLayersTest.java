@@ -2,6 +2,7 @@ package za.co.neroland.nerocolonies.map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static za.co.neroland.nerocolonies.map.ColonyMapFixture.ALLY;
 import static za.co.neroland.nerocolonies.map.ColonyMapFixture.CHIEF;
@@ -13,6 +14,7 @@ import static za.co.neroland.nerocolonies.map.ColonyMapFixture.STRANGER;
 import static za.co.neroland.nerocolonies.map.ColonyMapFixture.THIRD;
 
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -21,9 +23,13 @@ import net.minecraft.core.BlockPos;
 import org.junit.jupiter.api.Test;
 
 import za.co.neroland.nerolandcore.map.MapBounds;
+import za.co.neroland.nerolandcore.map.MapCard;
+import za.co.neroland.nerolandcore.map.MapFlow;
 import za.co.neroland.nerolandcore.map.MapLayerConformance;
 import za.co.neroland.nerolandcore.map.MapLayerInfo;
 import za.co.neroland.nerolandcore.map.MapLayerRegistry;
+import za.co.neroland.nerolandcore.map.MapLine;
+import za.co.neroland.nerolandcore.map.MapMarker;
 import za.co.neroland.nerolandcore.map.MapQueryResult;
 import za.co.neroland.nerolandcore.map.MapScope;
 import za.co.neroland.nerolandcore.map.MapViewer;
@@ -54,6 +60,7 @@ class ColonyMapLayersTest {
                 .expectEntitledSees(ColonyMapLayers.BORDER, 1)
                 .expectEntitledSees(ColonyMapLayers.BUILDINGS, 3)
                 .expectEntitledSees(ColonyMapLayers.OUTPOSTS, 2)
+                .expectEntitledSees(ColonyMapLayers.PATHS, 1)
                 .verify();
     }
 
@@ -69,6 +76,7 @@ class ColonyMapLayersTest {
                 .expectEntitledSees(ColonyMapLayers.BORDER, 2)
                 .expectEntitledSees(ColonyMapLayers.BUILDINGS, 2)
                 .expectEntitledSees(ColonyMapLayers.OUTPOSTS, 2)
+                .expectEntitledSees(ColonyMapLayers.PATHS, 1)
                 .verify();
     }
 
@@ -89,7 +97,49 @@ class ColonyMapLayersTest {
         assertFalse(r.failed());
         List<String> out = r.markers().stream().map(m -> m.id()).collect(Collectors.toList());
         r.areas().forEach(a -> out.add(a.id()));
+        r.lines().forEach(l -> out.add(l.id()));
         return out;
+    }
+
+    private static MapQueryResult result(MapViewer viewer) {
+        MapLayerRegistry.register(new ColonyMapFixture().provider());
+        MapQueryResult r = MapLayerRegistry.query("nerocolonies", viewer, HOME, NEAR);
+        assertFalse(r.failed());
+        return r;
+    }
+
+    @Test
+    void laidPathsAreIdleLinesOfTheViewersOwnColonyOnly() {
+        MapQueryResult r = result(online(OWNER, 0, 0));
+        List<MapLine> paths = r.lines().stream().filter(l -> l.layer().equals(ColonyMapLayers.PATHS)).toList();
+        assertEquals(1, paths.size(), "the L merges into one line");
+        MapLine line = paths.get(0);
+        assertTrue(line.id().startsWith("path/" + ColonyMapFixture.OWN_COLONY + "/"));
+        assertEquals(MapFlow.IDLE, line.flow());
+        assertFalse(line.directed());
+        assertEquals(3, line.points(), "ends and the one turn");
+        assertTrue(r.lines().stream().noneMatch(l -> l.id().contains(ColonyMapFixture.THIRD_COLONY.toString())));
+        assertTrue(r.lines().stream().noneMatch(l -> l.id().contains(ColonyMapFixture.SANDBOX_COLONY.toString())));
+        assertTrue(result(online(ENEMY, 0, 0)).lines().isEmpty());
+        assertTrue(result(online(STRANGER, 0, 0)).lines().isEmpty());
+    }
+
+    @Test
+    void beaconCardShowsTheSummaryOfThatColonyOnly() {
+        for (UUID viewer : List.of(OWNER, CHIEF, ALLY)) {
+            MapMarker beacon = result(online(viewer, 0, 0)).markers().stream()
+                    .filter(m -> m.id().equals("beacon/" + ColonyMapFixture.OWN_COLONY)).findFirst().orElseThrow();
+            MapCard card = beacon.card();
+            assertNotNull(card, "a member's colony beacon has a card");
+            assertEquals("nerocolonies", card.moduleId());
+            assertEquals("summary", card.section());
+            assertEquals(Map.of("colony", ColonyMapFixture.OWN_COLONY.toString()), card.params());
+            assertTrue(card.actions().isEmpty());
+        }
+        assertTrue(result(online(ENEMY, 0, 0)).markers().isEmpty());
+        assertTrue(result(online(STRANGER, 0, 0)).markers().isEmpty());
+        assertTrue(result(online(OWNER, 0, 0)).markers().stream()
+                .noneMatch(m -> m.id().equals("beacon/" + ColonyMapFixture.SANDBOX_COLONY)));
     }
 
     @Test

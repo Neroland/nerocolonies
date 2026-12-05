@@ -17,7 +17,7 @@
   stay `*Colonist*`, so existing worlds and configs load. Never rename any of them.
 - Mod id: **`nerocolonies`** (matches the registry namespace + every loader manifest). Package root:
   `za.co.neroland.nerocolonies`. Author: **Neroland**.
-- Version: **1.0.0** (`mod_version`; the last release before it was 0.11.0). 0.3 was the living-colony rework (stages, professions, 51 blueprints,
+- Version: **1.1.0** (`mod_version`; 1.1.0 adds map path lines, a beacon card and located enemy alerts on Core 1.27.0, in `map/`; the last release before 1.0.0 was 0.11.0). 0.3 was the living-colony rework (stages, professions, 51 blueprints,
   roles and defence, the Gratitude Cache, the Colony Planner, link schema 2, the gallery); 0.4 added
   NeroEconomy payouts; 0.5 ships the Colony Chronicle quest chapter, nine record gates, three new
   threshold channels and the two quest-hook rewards; 0.7 adds planetary colony types (`ColonyType`,

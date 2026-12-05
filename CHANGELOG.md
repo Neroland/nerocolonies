@@ -7,8 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-05
+
 ### Added
 
+- **Colony paths on the map.** A new map layer, *Colony paths* (`nerocolonies:colony_paths`, world map by default),
+  draws the paths a colony has laid as lines, for the same players who see its border: the owner, Chiefs and Allies.
+  `map/PathLines` merges the laid cells into a few polylines (dead ends first, branches joined to the path they
+  leave, only the ends and turns kept), at most 32 lines and 512 points per colony. Cells still waiting to be laid
+  are never drawn. Paths are idle lines: nothing flows along them.
+- **A card on the colony beacon.** Each colony on the *Colony borders* layer now has a beacon marker. Selecting it
+  shows the link module's `summary` section for that colony alone (stage, population, food, morale, needs and the
+  viewer's own role; membership only as a count). The card offers no actions.
+- **Enemy alerts on the map.** When enemies enter a claim, the same players who get the `enemy` link alert (the
+  colony's owner and access list) also get a located alert at the colony beacon (`map/ColonyMapAlerts`). It clears
+  when the last enemy leaves, or after ten minutes. It names no player and carries no count.
 - Create compatibility (optional data, loaded only when Create is installed): the Colony Beacon, Outpost Beacon,
   Colony Depot, Storage Crate, Oxygen Generator, Research Station and the four job stations are tagged
   `create:non_movable`. Each is recorded by its position (claim centre, storage box, life support, job board), so
@@ -16,8 +29,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Dependencies: Neroland Core 1.26.4, NeroEconomy 0.9.2 (optional API), and the newest NeoForge, Forge and
-  Fabric API patch builds on each Minecraft line.
+- Dependencies: Neroland Core 1.27.0 (the map layer API's lines, cards and located alerts), NeroEconomy 0.10.0
+  and Nerospace 2.11.0 (both optional APIs), and the newest NeoForge, Forge and Fabric API patch builds on each
+  Minecraft line.
+- `ColonyLinkEvents.alertRecipients` exposes who a colony alert goes to, so the map alert reaches the same players.
+
+### Privacy
+
+- Nothing new is stored. Path lines come from cells the colony has already laid (no player's movement), the card
+  shows only what the link module already shows that player, and a map alert is handed to Core's listeners and
+  forgotten. The gallery's sandbox colony draws no line, card or alert.
 
 ## [1.0.0] - 2026-12-04
 

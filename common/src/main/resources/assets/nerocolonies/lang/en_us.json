@@ -783,5 +783,7 @@
   "map.nerocolonies.outpost": "Outpost",
   "map.nerocolonies.storage_crate": "Storage Crate",
   "map.nerocolonies.depot": "Colony Depot",
-  "map.nerocolonies.building": "Colony building"
+  "map.nerocolonies.building": "Colony building",
+  "map.layer.nerocolonies.colony_paths": "Colony paths",
+  "map.alert.nerocolonies.enemy": "Enemies inside the claim"
 }
