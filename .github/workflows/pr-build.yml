@@ -17,7 +17,7 @@ jobs:
   build:
     name: ${{ matrix.loader }} ${{ matrix.mc }}
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
@@ -62,7 +62,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -o pipefail
-          ./gradlew ":$LOADER:$MC:$TASK" --stacktrace --max-workers=2 \
+          ./gradlew ":$LOADER:$MC:$TASK" --configure-on-demand --stacktrace --max-workers=2 \
             -Dorg.gradle.internal.http.connectionTimeout=60000 \
             -Dorg.gradle.internal.http.socketTimeout=60000 \
             -Dorg.gradle.internal.repository.max.retries=5 \
