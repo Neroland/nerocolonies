@@ -13,6 +13,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   two rows of its chest-shaped screen were usable. A depot now holds 27 slots (three rows of nine), the same as
   a Storage Crate, and adds 27 slots to the colony's storage. Existing depots gain the extra row on load;
   nothing is moved or dropped.
+- Breaking a Storage Crate or Colony Depot no longer drops the colony's whole stock. On Minecraft 1.21.5 and
+  later the game's default removal step dropped everything the box could see, which is every item the colony
+  holds. Now the goods move into the colony's other crates and depots, and only what does not fit drops where
+  the box stood (everything, if it was the colony's last box).
 
 ### Added
 
