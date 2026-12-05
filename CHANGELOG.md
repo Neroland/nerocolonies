@@ -10,7 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Nerans with a trade now do that trade where you can see it. A Neran that had reached its building kept the walk-to-work goal, which held the movement lock, so the work goal never started. Loaded Miners, Farmers and Foresters also had their goods rolled straight into storage, so a colony looked productive while everyone stood still. Breaking a block, when it happened, deleted it in one tick with no cracks. An existing colony often had no saved quarry or field, and the search for an empty plot fails once the claim is built up, so those Nerans never had a block to walk to.
+- The work goal is registered at priority 1 and the walk-to-station goal at priority 2. On Minecraft 26.3 a running goal keeps its movement flag unless the other goal's priority number is strictly lower, so two goals both at 2 meant the walk never handed over and the Neran stood at the station. Paths to a log, an ore block or a crate now go to a standable cell beside that block. Pathing at the block itself finds no path.
 - The work goal is seated again when a Neran is loaded and when a trade is handed out, including a save from before this change. A building that is already there gets a mine just past its east side and a field just past its south side, from its saved corner, footprint and level. No rebuild and no re-hire.
+- `/nerocolonies debug workers` (permission level 2) toggles a trace: one log line when a Neran's reason changes, the same text after its name, and a chat listing of every loaded Neran. `workerDebug` turns the trace on in the config.
 - Miners, Farmers and Foresters no longer also receive those goods from the colony cycle. The items in storage are the blocks they break, the crops they harvest and the logs they fell. They carry them to a Storage Crate or Colony Depot.
 
 ### Added

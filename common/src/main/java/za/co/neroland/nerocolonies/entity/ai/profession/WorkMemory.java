@@ -137,6 +137,10 @@ public final class WorkMemory {
     BlockPos breakPos;
     int breakStage;
 
+    /** Last worker-debug line logged for this Neran, so a steady state is not printed every tick. */
+    @Nullable
+    public String debugLogged;
+
     /** What this Neran is doing, the last thing it finished, and how much it has gathered this session. */
     WorkLedger.Task task = WorkLedger.Task.NONE;
     WorkLedger.Result result = WorkLedger.Result.NONE;

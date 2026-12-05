@@ -165,6 +165,11 @@ public final class NeroColoniesCommands {
     /** Builds {@code /nerocolonies …}. Called once per loader from its command-registration hook. */
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("nerocolonies")
+                .then(Commands.literal("debug")
+                        .requires(VersionCompat.gamemasters())
+                        .then(Commands.literal("workers")
+                                .executes(ctx -> runSafely(ctx.getSource(), "debug workers",
+                                        () -> debugWorkers(ctx.getSource())))))
                 .then(Commands.literal("colony")
                         // --- player level ---
                         .then(Commands.literal("list")
@@ -460,6 +465,34 @@ public final class NeroColoniesCommands {
      * One colony in detail. With no id, the colony the caller is standing in is used, which is what
      * somebody typing this while looking at their own beacon means every time.
      */
+    /**
+     * Toggles the worker trace and prints one line per loaded Neran in the colony the sender is
+     * standing in: why the work goal can or cannot run, the target, and the path.
+     */
+    private static int debugWorkers(CommandSourceStack source) {
+        boolean on = za.co.neroland.nerocolonies.colony.WorkerDebug.toggle();
+        source.sendSuccess(() -> Component.translatable(
+                on ? "command.nerocolonies.debug.workers.on" : "command.nerocolonies.debug.workers.off"), false);
+        Colony colony = colonyHere(source);
+        if (colony == null || source.getLevel() == null) {
+            return on ? 1 : 0;
+        }
+        java.util.List<za.co.neroland.nerocolonies.entity.ColonistEntity> nerans =
+                za.co.neroland.nerocolonies.colony.Population.colonistsOf(source.getLevel(), colony);
+        for (za.co.neroland.nerocolonies.entity.ColonistEntity neran : nerans) {
+            String why = za.co.neroland.nerocolonies.entity.ai.WorkGoal.whyNot(neran, true);
+            BlockPos target = neran.workMemory().activeTarget(source.getLevel().getGameTime());
+            String path = !neran.getNavigation().isInProgress() ? "path none"
+                    : neran.getNavigation().isDone() ? "path done" : "path moving";
+            String targetText = target == null ? "target none"
+                    : target.getX() + " " + target.getY() + " " + target.getZ();
+            String line = neran.getName().getString() + " — " + (why == null ? "canUse" : why)
+                    + ", " + path + ", target " + targetText;
+            source.sendSuccess(() -> Component.literal(line), false);
+        }
+        return nerans.size();
+    }
+
     /**
      * What each Neran of the colony the sender stands in is doing: trade (its own, or what it works
      * as), job, workplace distance, phase, whether its AI is awake, whether it is at work, status.

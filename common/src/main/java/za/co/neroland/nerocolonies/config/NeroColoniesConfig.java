@@ -594,6 +594,12 @@ public final class NeroColoniesConfig {
             "cacheStockIntervalCycles", 36, 1, 10000, true,
             "Colony cycles between Gratitude Cache rolls by the Quartermaster.");
 
+    public static final ConfigValue<Boolean> WORKER_DEBUG = SCHEMA.bool(
+            "workerDebug", false, true,
+            "Whether each Neran reports why it is or is not working: a line in the server log when the "
+                    + "reason changes, and the same line after its name. /nerocolonies debug workers "
+                    + "toggles this for the current session without editing the file. Off by default.");
+
     public static final ConfigValue<Boolean> NERAN_NAMES_ENABLED = SCHEMA.bool(
             "neranNamesEnabled", true, true,
             "Whether new Nerans get a generated display name from the language file's name pool.");

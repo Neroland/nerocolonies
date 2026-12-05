@@ -104,6 +104,9 @@ public class ColonistEntity extends PathfinderMob {
     /** Blocks, crops or catches gathered this session. Not saved. */
     private static final EntityDataAccessor<Integer> DATA_GATHERED =
             SynchedEntityData.defineId(ColonistEntity.class, EntityDataSerializers.INT);
+    /** Why this Neran is or is not working. Empty unless worker debug is on. */
+    private static final EntityDataAccessor<String> DATA_DEBUG =
+            SynchedEntityData.defineId(ColonistEntity.class, EntityDataSerializers.STRING);
 
     /** Carry slots. */
     public static final int INVENTORY_SLOTS = 9;
@@ -194,6 +197,7 @@ public class ColonistEntity extends PathfinderMob {
         builder.define(DATA_TASK, (byte) 0);
         builder.define(DATA_RESULT, (byte) 0);
         builder.define(DATA_GATHERED, 0);
+        builder.define(DATA_DEBUG, "");
     }
 
     //? if <1.20.5 {
@@ -209,8 +213,11 @@ public class ColonistEntity extends PathfinderMob {
         this.goalSelector.addGoal(0, new FloatGoal(this));
         this.goalSelector.addGoal(1, new OpenDoorGoal(this, true));
         this.goalSelector.addGoal(1, new GuardMeleeGoal(this));
-        this.goalSelector.addGoal(2, new WorkGoal(this));
-        this.goalSelector.addGoal(2, new MoveToWorkstationGoal(this, 1.0D));
+        // Work is 1, travel is 2. On 26.3 a goal takes a flag only from a strictly higher number,
+        // so work must be able to take move away from the walk-to-station goal.
+        this.goalSelector.addGoal(za.co.neroland.nerocolonies.entity.ai.WorkArbitration.WORK, new WorkGoal(this));
+        this.goalSelector.addGoal(za.co.neroland.nerocolonies.entity.ai.WorkArbitration.TRAVEL,
+                new MoveToWorkstationGoal(this, 1.0D));
         this.goalSelector.addGoal(2, new EatGoal(this, 0.9D));
         this.goalSelector.addGoal(2, new SocialiseGoal(this, 0.8D));
         this.goalSelector.addGoal(3, new MoveToHomeGoal(this, 0.9D));
@@ -387,6 +394,22 @@ public class ColonistEntity extends PathfinderMob {
     /** How much this Neran has gathered since it was loaded. */
     public int gathered() {
         return this.entityData.get(DATA_GATHERED);
+    }
+
+    /** The debug line drawn after the name while worker debug is on, or empty. */
+    public String debugLine() {
+        return this.entityData.get(DATA_DEBUG);
+    }
+
+    /** Publishes the debug line. Empty clears it. */
+    public void setDebugLine(String line) {
+        String next = line == null ? "" : line;
+        if (next.length() > 80) {
+            next = next.substring(0, 80);
+        }
+        if (!next.equals(this.entityData.get(DATA_DEBUG))) {
+            this.entityData.set(DATA_DEBUG, next);
+        }
     }
 
     /** Publishes the work ledger. Called from the server when a stroke changes it. */

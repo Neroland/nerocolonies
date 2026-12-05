@@ -249,6 +249,8 @@
   "command.nerocolonies.colony.none_here": "You are not standing in a colony claim.",
   "command.nerocolonies.colony.no_access": "You do not have access to the colony you are standing in.",
   "command.nerocolonies.workers.work": "%s. Last: %s. Gathered: %s",
+  "command.nerocolonies.debug.workers.on": "Worker debug is on. Each Neran prints why it is or is not working, and the same line shows after its name.",
+  "command.nerocolonies.debug.workers.off": "Worker debug is off.",
   "command.nerocolonies.repairs.summary": "Repairs: %s block(s) queued, %s waiting for materials.",
   "command.nerocolonies.repairs.off": "Self-repair is turned off on this server.",
   "command.nerocolonies.clearfluids.summary": "Queued %s water or lava block(s) around %s building(s). Builders and Masons will clear them.",

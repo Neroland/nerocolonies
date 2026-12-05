@@ -146,6 +146,10 @@ public class ColonistRenderer extends MobRenderer<Mob, ArmedEntityRenderState, C
             shown = Component.empty().append(shown).append(Component.literal(" · "))
                     .append(Component.translatable(task.key()));
         }
+        String debug = neran.debugLine();
+        if (debug != null && !debug.isEmpty() && shown != null) {
+            shown = Component.empty().append(shown).append(Component.literal(" · ")).append(Component.literal(debug));
+        }
         return shown;
     }
 }

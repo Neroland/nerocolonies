@@ -10,6 +10,7 @@ import net.minecraft.resources.Identifier;
 
 import za.co.neroland.nerocolonies.NeroColoniesCommon;
 import za.co.neroland.nerocolonies.colony.Colony;
+import za.co.neroland.nerocolonies.colony.WorkerDebug;
 import za.co.neroland.nerocolonies.colony.Construction;
 import za.co.neroland.nerocolonies.content.ColonyDefinitions;
 import za.co.neroland.nerocolonies.config.NeroColoniesConfig;
@@ -17,6 +18,7 @@ import za.co.neroland.nerocolonies.content.ProfessionDefinition;
 import za.co.neroland.nerocolonies.entity.ColonistEntity;
 import za.co.neroland.nerocolonies.entity.NeranStatus;
 import za.co.neroland.nerocolonies.entity.ai.profession.GoodsWork;
+import za.co.neroland.nerocolonies.entity.ai.profession.WorkSupport;
 import za.co.neroland.nerocolonies.entity.ai.profession.WorkBreak;
 import za.co.neroland.nerocolonies.entity.ai.profession.JobSchedule;
 import za.co.neroland.nerocolonies.entity.ai.profession.PenWork;
@@ -70,12 +72,81 @@ public class WorkGoal extends Goal {
 
     @Override
     public boolean canUse() {
-        return this.colonist.aiActive() && atWork();
+        String why = whyNot(true);
+        trace(why == null ? "canUse" : why);
+        return why == null;
     }
 
     @Override
     public boolean canContinueToUse() {
-        return atWork();
+        String why = whyNot(false);
+        trace(why == null ? "running" : why);
+        return why == null;
+    }
+
+    /**
+     * Why this Neran is not working, or null when it may. {@code gateAi} includes the quiet-mode
+     * check, which only blocks starting.
+     */
+    @org.jetbrains.annotations.Nullable
+    public static String whyNot(ColonistEntity neran, boolean gateAi) {
+        if (gateAi && !neran.aiActive()) {
+            return "ai quiet";
+        }
+        if (neran.isChildNeran()) {
+            return "child";
+        }
+        if (neran.phase() != DayCycle.Phase.WORK) {
+            return "phase " + neran.phase().name().toLowerCase(java.util.Locale.ROOT);
+        }
+        Colony colony = neran.colony();
+        if (colony == null) {
+            return "no colony";
+        }
+        ProfessionDefinition profession = tradeOf(neran);
+        if (profession == null) {
+            return "no trade";
+        }
+        BlockPos anchor = neran.jobStationPos() != null ? neran.jobStationPos() : colony.beaconPos();
+        if (anchor == null) {
+            return "no workplace";
+        }
+        if (colony.morale() < NeroColoniesConfig.MORALE_WORK_STOP_THRESHOLD.get()) {
+            return "morale " + (int) colony.morale();
+        }
+        if (neran.professionId() == null && neran.jobStationPos() == null) {
+            return colony.contains(neran.blockPosition()) ? null : "outside claim";
+        }
+        int reach = profession.workRadius() + LEASH;
+        if (neran.blockPosition().distSqr(anchor) <= (double) reach * reach) {
+            return null;
+        }
+        BlockPos target = neran.workMemory().activeTarget(neran.level().getGameTime());
+        if (target == null || !colony.contains(target) || !colony.contains(neran.blockPosition())) {
+            return "too far";
+        }
+        double leash = Math.min(MAX_TARGET_LEASH, Math.sqrt(target.distSqr(anchor)) + LEASH);
+        double distance = neran.blockPosition().distSqr(anchor);
+        return distance <= leash * leash ? null : "too far";
+    }
+
+    private String whyNot(boolean gateAi) {
+        return whyNot(this.colonist, gateAi);
+    }
+
+    private void trace(String why) {
+        if (!WorkerDebug.enabled()) {
+            if (!this.colonist.debugLine().isEmpty()) {
+                this.colonist.setDebugLine("");
+            }
+            return;
+        }
+        BlockPos target = this.colonist.workMemory().activeTarget(this.colonist.level().getGameTime());
+        String path = !this.colonist.getNavigation().isInProgress() ? "path none"
+                : this.colonist.getNavigation().isDone() ? "path done" : "path moving";
+        String targetText = target == null ? "target none"
+                : "target " + target.getX() + " " + target.getY() + " " + target.getZ();
+        this.colonist.setDebugLine(why + ", " + path + ", " + targetText);
     }
 
     /** The trade this Neran works as: its own, or a labourer's (builder at a site, else forester). */
@@ -124,34 +195,7 @@ public class WorkGoal extends Goal {
     }
 
     private boolean atWork() {
-        if (this.colonist.isChildNeran() || this.colonist.phase() != DayCycle.Phase.WORK) {
-            return false;
-        }
-        Colony colony = this.colonist.colony();
-        ProfessionDefinition profession = trade();
-        BlockPos anchor = anchor(colony);
-        if (profession == null || anchor == null || colony == null) {
-            return false;
-        }
-        if (colony.morale() < NeroColoniesConfig.MORALE_WORK_STOP_THRESHOLD.get()) {
-            return false;
-        }
-        if (this.colonist.professionId() == null && this.colonist.jobStationPos() == null) {
-            // A labourer gathering wood works anywhere in the claim.
-            return colony.contains(this.colonist.blockPosition());
-        }
-        int reach = profession.workRadius() + LEASH;
-        double distance = this.colonist.blockPosition().distSqr(anchor);
-        if (distance <= (double) reach * reach) {
-            return true;
-        }
-        BlockPos target = this.colonist.workMemory().activeTarget(this.colonist.level().getGameTime());
-        if (target == null || !colony.contains(target)
-                || !colony.contains(this.colonist.blockPosition())) {
-            return false;
-        }
-        double leash = Math.min(MAX_TARGET_LEASH, Math.sqrt(target.distSqr(anchor)) + LEASH);
-        return distance <= leash * leash;
+        return whyNot(false) == null;
     }
 
     @Override
@@ -192,6 +236,13 @@ public class WorkGoal extends Goal {
         int interval = JobSchedule.pace(ToolSupply.carries(this.colonist, profession), WORK_INTERVAL,
                 NeroColoniesConfig.UNTOOLED_WORK_PACE.get());
         if (!JobSchedule.due(this.colonist.getId(), level.getGameTime(), interval)) {
+            // A path into a solid block dies immediately. Retry the standable cell beside the
+            // target every tick, or the Neran stays at the station between strokes.
+            BlockPos target = this.colonist.workMemory().activeTarget(level.getGameTime());
+            if (target != null && this.colonist.getNavigation().isDone()) {
+                WorkSupport.reach(this.colonist, target);
+            }
+            report(level, "between strokes");
             return;
         }
         this.colonist.workMemory().resetFor(profession.id());
@@ -222,6 +273,28 @@ public class WorkGoal extends Goal {
                 && this.colonist.status() != NeranStatus.HERDING
                 && this.colonist.status() != NeranStatus.FISHING) {
             this.colonist.setStatus(NeranStatus.NO_TOOL);
+        }
+        report(level, "stroke");
+    }
+
+    /** Nametag line, and a log line when the reason changes, while worker debug is on. */
+    private void report(ServerLevel level, String where) {
+        if (!WorkerDebug.enabled()) {
+            trace("");
+            return;
+        }
+        BlockPos target = this.colonist.workMemory().activeTarget(level.getGameTime());
+        String path = !this.colonist.getNavigation().isInProgress() ? "path none"
+                : this.colonist.getNavigation().isDone() ? "path done" : "path moving";
+        String targetText = target == null ? "target none"
+                : "target " + target.getX() + " " + target.getY() + " " + target.getZ();
+        String line = where + ", " + path + ", " + targetText;
+        trace(line);
+        String previous = this.colonist.workMemory().debugLogged;
+        if (!line.equals(previous)) {
+            this.colonist.workMemory().debugLogged = line;
+            za.co.neroland.nerocolonies.NeroColoniesCommon.LOGGER.info(
+                    "[NeroColonies] worker {} : {}", this.colonist.getName().getString(), line);
         }
     }
 }

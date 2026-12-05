@@ -28,12 +28,13 @@ import za.co.neroland.nerocolonies.colony.Construction;
 import za.co.neroland.nerocolonies.content.ItemAmount;
 import za.co.neroland.nerocolonies.content.ItemTarget;
 import za.co.neroland.nerocolonies.entity.ColonistEntity;
+import za.co.neroland.nerocolonies.entity.ai.nav.TargetResolver;
 
 /**
  * Shared plumbing for the working trades: walking to work, the land rules, and moving goods in and
  * out of colony storage without ever voiding or duplicating anything.
  */
-final class WorkSupport {
+public final class WorkSupport {
 
     /** Within this distance (squared) a Neran acts on a block instead of walking to it. */
     static final double REACH_SQR = 6.25D;
@@ -44,22 +45,45 @@ final class WorkSupport {
     // --- walking --------------------------------------------------------------
 
     /** Walks towards {@code pos} if out of reach; returns true when in reach. */
-    static boolean reach(ColonistEntity neran, BlockPos pos) {
+    public static boolean reach(ColonistEntity neran, BlockPos pos) {
         return reach(neran, pos, REACH_SQR);
     }
 
-    /** As {@link #reach(ColonistEntity, BlockPos)} with a custom reach (squared). */
-    static boolean reach(ColonistEntity neran, BlockPos pos, double reachSqr) {
+    /**
+     * As {@link #reach(ColonistEntity, BlockPos)} with a custom reach (squared).
+     *
+     * <p>The path goes to a standable cell beside {@code pos}, never into the block itself. Homes and
+     * logs and stone are solid; pathing at their coordinates finds no path and the Neran stays where
+     * it is. The work cell stays the leash target.
+     */
+    public static boolean reach(ColonistEntity neran, BlockPos pos, double reachSqr) {
         if (neran.blockPosition().distSqr(pos) <= reachSqr) {
             neran.getLookControl().setLookAt(pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D);
             return true;
         }
         neran.workMemory().setTarget(pos, neran.level().getGameTime());
+        BlockPos stand = footing(neran, pos);
         BlockPos heading = neran.getNavigation().getTargetPos();
-        if (!neran.getNavigation().isInProgress() || heading == null || !heading.equals(pos)) {
-            neran.getNavigation().moveTo(pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D, 0.9D);
+        if (!neran.getNavigation().isInProgress() || heading == null || !heading.equals(stand)) {
+            neran.getNavigation().moveTo(stand.getX() + 0.5D, stand.getY(), stand.getZ() + 0.5D, 0.9D);
         }
         return false;
+    }
+
+    /** A cell the Neran can stand on beside {@code pos}, or {@code pos} when nothing nearby is open. */
+    public static BlockPos footing(ColonistEntity neran, BlockPos pos) {
+        if (!(neran.level() instanceof ServerLevel level)) {
+            return pos;
+        }
+        if (standable(level, pos)) {
+            return pos;
+        }
+        for (BlockPos candidate : TargetResolver.candidates(pos)) {
+            if (standable(level, candidate)) {
+                return candidate;
+            }
+        }
+        return pos;
     }
 
     /** Whether the Neran is close enough to its workplace to count as at its post. */
