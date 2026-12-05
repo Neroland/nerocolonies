@@ -44,6 +44,8 @@ public final class NeoForgeClientSetup {
         *///?}
         modEventBus.addListener(NeoForgeClientSetup::onRegisterEntityRenderers);
         // The "Show colony needs" overlay (since 1.0.0): a HUD layer that draws only while it is on.
+        // Since 1.0.2 it also keeps its place in Core's notification stack.
+        ClientNeedsHud.init();
         //? if >=1.20.5 {
         modEventBus.addListener((RegisterGuiLayersEvent event) -> event.registerAboveAll(
                 Identifier.fromNamespaceAndPath(NeroColoniesCommon.MOD_ID, "colony_needs"),

@@ -51,6 +51,8 @@ public final class NeroColoniesFabricClient implements ClientModInitializer {
         });
 
         // The "Show colony needs" overlay (since 1.0.0): a HUD element that draws only while it is on.
+        // Since 1.0.2 it also keeps its place in Core's notification stack.
+        ClientNeedsHud.init();
         //? if >=1.21.6 {
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(NeroColoniesCommon.MOD_ID, "colony_needs"),
                 (graphics, delta) -> ClientNeedsHud.render(graphics));

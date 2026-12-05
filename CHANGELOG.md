@@ -34,6 +34,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   are removed.
 - The colony day cycle keeps turning in dimensions whose clock cannot be read on Minecraft 26.x.
 
+## [1.0.2] - 2026-12-05
+
+### Changed
+
+- The colony needs panel keeps its place in Neroland Core's shared notification stack, so other Nero mods'
+  on-screen notifications stack below it instead of covering it.
+- Requires Neroland Core 1.28.0.
+- Build pins updated.
+
 ## [1.0.1] - 2026-12-05
 
 ### Fixed
