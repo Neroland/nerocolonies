@@ -23,6 +23,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The colony needs panel comes back after you leave and rejoin a world or server. Your game remembers which
+  colonies you had it on for (their ids only, on your own computer) and switches it back on when you join.
+  Hiding the panel or losing membership forgets that colony.
 - Nerans at farms, quarries and pens now work their building's own field, quarry or pen. A trade's workplace
   is the spot just outside its building, which was not recognised as the building's, so those trades fell
   back to a field or pit of their own that a built-up colony rarely has room for, and stood at their posts.

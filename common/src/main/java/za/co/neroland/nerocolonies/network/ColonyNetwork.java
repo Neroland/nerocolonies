@@ -109,6 +109,8 @@ public final class ColonyNetwork {
         // Since 1.0.0: the "Show colony needs" overlay.
         clientbound(NeedsHudPayload.TYPE, NeedsHudPayload.STREAM_CODEC, ClientNeedsHud::accept);
         serverbound(NeedsWatchPayload.TYPE, NeedsWatchPayload.STREAM_CODEC, NeedsHud::handle);
+        // Since 1.0.3: the overlay comes back after rejoining.
+        serverbound(NeedsResumePayload.TYPE, NeedsResumePayload.STREAM_CODEC, NeedsHud::resume);
     }
 
     /**

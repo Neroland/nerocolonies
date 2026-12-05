@@ -10,6 +10,7 @@ import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.server.ServerStartedEvent;
 import net.minecraftforge.event.server.ServerStoppedEvent;
+import net.minecraft.server.level.ServerPlayer;
 
 import za.co.neroland.nerocolonies.colony.ColonyDefence;
 import za.co.neroland.nerocolonies.command.NeroColoniesCommands;
@@ -47,6 +48,12 @@ public final class ForgeColonyEvents {
         // The planner's in-memory selection does not outlive the session.
         PlayerEvent.PlayerLoggedOutEvent.BUS.addListener(event ->
                 ServerStateReset.playerLeft(event.getEntity().getUUID()));
+        // The needs overlay comes back after rejoining (the client offers what it remembers).
+        PlayerEvent.PlayerLoggedInEvent.BUS.addListener(event -> {
+            if (event.getEntity() instanceof ServerPlayer player) {
+                ServerStateReset.playerJoined(player);
+            }
+        });
     }
     //?} else {
     /*public static void register() {
@@ -60,6 +67,11 @@ public final class ForgeColonyEvents {
         MinecraftForge.EVENT_BUS.addListener(death);
         MinecraftForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedOutEvent event) ->
                 ServerStateReset.playerLeft(event.getEntity().getUUID()));
+        MinecraftForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedInEvent event) -> {
+            if (event.getEntity() instanceof ServerPlayer player) {
+                ServerStateReset.playerJoined(player);
+            }
+        });
     }
     *///?}
 }

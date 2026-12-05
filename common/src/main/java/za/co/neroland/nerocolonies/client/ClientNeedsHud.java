@@ -14,6 +14,7 @@ import za.co.neroland.nerolandcore.client.notify.NeroNotifications;
 import za.co.neroland.nerocolonies.NeroColoniesCommon;
 import za.co.neroland.nerocolonies.network.ColonySnapshotPayload;
 import za.co.neroland.nerocolonies.network.NeedsHudPayload;
+import za.co.neroland.nerocolonies.network.NeedsResumePayload;
 import za.co.neroland.nerocolonies.network.NeedsWatchPayload;
 import za.co.neroland.nerocolonies.platform.Services;
 
@@ -23,8 +24,10 @@ import za.co.neroland.nerocolonies.platform.Services;
  *
  * <p>The player switches it on or off from the colony beacon's Needs tab ({@link #toggle}). The
  * server answers with a {@link NeedsHudPayload} and keeps sending fresh ones; a payload with
- * {@code present == false} switches the overlay off here too. It lasts for the connection: leaving
- * the world or server switches it off.
+ * {@code present == false} switches the overlay off here too. Since 1.0.3 it comes back after
+ * leaving and rejoining: {@link NeedsWatchMemory} keeps the watched colony ids on this computer, and
+ * the first payload of a connection (the server sends one as the player joins) prompts the client to
+ * offer them once with a {@link NeedsResumePayload}.
  *
  * <p>Each loader registers {@link #render} as a HUD layer and calls {@link #init} once from its client
  * setup, which keeps the panel's place in Neroland Core's shared notification stack (since 1.0.2), so
@@ -54,6 +57,12 @@ public final class ClientNeedsHud {
     /** The bottom edge of the panel as last drawn, in GUI pixels from the top; 0 while it is not drawn. */
     private static volatile int bottom;
 
+    /** Whether this connection has already offered the remembered colonies. */
+    private static volatile boolean resumeOffered;
+
+    /** The remembered colony ids, most recent first; loaded on first use. */
+    private static List<String> remembered;
+
     private ClientNeedsHud() {
     }
 
@@ -74,20 +83,66 @@ public final class ClientNeedsHud {
     /** Handles {@link NeedsHudPayload}. Called on the client thread. */
     public static void accept(NeedsHudPayload payload) {
         if (!payload.present()) {
+            if (!watching.isEmpty()) {
+                // The server switched it off (no longer a member, colony gone): forget it here too.
+                setRemembered(NeedsWatchMemory.forget(remembered(), watching));
+            }
             current = NeedsHudPayload.STOP;
             watching = "";
             bottom = 0;
+            offerResume();
             return;
         }
         current = payload;
         watching = payload.colonyId();
+        resumeOffered = true;
+        List<String> ids = remembered();
+        if (ids.isEmpty() || !ids.get(0).equals(payload.colonyId())) {
+            setRemembered(NeedsWatchMemory.remember(ids, payload.colonyId()));
+        }
     }
 
-    /** Leaving a world or server switches the overlay off. */
+    /** Leaving a world or server hides the overlay; it is offered back on the next connection. */
     public static void disconnected() {
         current = NeedsHudPayload.STOP;
         watching = "";
         bottom = 0;
+        resumeOffered = false;
+    }
+
+    /** Once per connection: asks the server to switch the overlay back on for a remembered colony. */
+    private static void offerResume() {
+        if (resumeOffered) {
+            return;
+        }
+        resumeOffered = true;
+        List<String> ids = remembered();
+        if (!ids.isEmpty()) {
+            Services.NETWORK.sendToServer(new NeedsResumePayload(ids));
+        }
+    }
+
+    private static synchronized List<String> remembered() {
+        if (remembered == null) {
+            remembered = NeedsWatchMemory.load(memoryFile());
+        }
+        return remembered;
+    }
+
+    private static synchronized void setRemembered(List<String> ids) {
+        if (ids.equals(remembered)) {
+            return;
+        }
+        remembered = ids;
+        NeedsWatchMemory.save(memoryFile(), ids);
+    }
+
+    private static java.nio.file.Path memoryFile() {
+        try {
+            return Services.PLATFORM.getConfigDir().resolve(NeedsWatchMemory.FILE_NAME);
+        } catch (RuntimeException e) {
+            return null;
+        }
     }
 
     /** Whether the overlay is on for this colony (or has been asked for). */
@@ -105,6 +160,7 @@ public final class ClientNeedsHud {
         if (!on) {
             current = NeedsHudPayload.STOP;
             bottom = 0;
+            setRemembered(NeedsWatchMemory.forget(remembered(), colonyId));
         }
         Services.NETWORK.sendToServer(new NeedsWatchPayload(colonyId, on));
     }

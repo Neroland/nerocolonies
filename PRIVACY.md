@@ -150,7 +150,11 @@ A few things need a player's id or name for a moment and keep nothing:
   memory under the player's id (one entry) so the overlay stays up to date. Only members may watch a
   colony's needs, re-checked on every update. It is dropped when the player leaves and when the
   server stops, and is never saved, logged or exported. The overlay is sent the colony's name and
-  needs, nothing about any player.
+  needs, nothing about any player. To bring the overlay back after a player rejoins, the player's own game
+  keeps the ids of the colonies they had it on for (at most 16 random colony ids, no player data) in
+  `config/nerocolonies-needs-overlay.txt` on their computer, and offers them to the server once per
+  connection; the server only looks them up and keeps nothing. Hiding the overlay, or losing
+  membership, removes that colony's id; deleting the file removes them all.
 - **A name typed to change a role.** In the beacon's role editor a typed name is matched against
   the players who are online and then dropped: it is not stored, logged or echoed back, and the
   answer says what happened without naming anybody. A command accepts an online player's name or a

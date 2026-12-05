@@ -29,6 +29,11 @@ import za.co.neroland.nerocolonies.platform.VersionCompat;
  * drives it, so a colony whose beacon is not loaded sends nothing new, which is right: it is not
  * changing either.
  *
+ * <p>Since 1.0.3 the overlay survives leaving and rejoining. The client remembers the colony ids on
+ * its own computer; when a player joins, the server sends them an "overlay off" payload ({@link
+ * #joined}), which also tells the client this server runs NeroColonies, and the client answers once
+ * with its list ({@link #resume}). The server keeps nothing between sessions.
+ *
  * <h2>Privacy (POPIA/GDPR)</h2>
  *
  * <p>Who is watching which colony is held in memory only: never saved, exported or logged. A player
@@ -71,6 +76,39 @@ public final class NeedsHud {
             return;
         }
         watch(server, player, parse(payload.colonyId()));
+    }
+
+    /** Called when a player joins: tells their client the overlay is off, so it may offer to resume. */
+    public static void joined(ServerPlayer player) {
+        Services.NETWORK.sendToPlayer(player, NeedsHudPayload.STOP);
+    }
+
+    /**
+     * Handles {@link NeedsResumePayload}: switches the overlay on for the first listed colony the
+     * player may watch. Does nothing if they already watch one or none qualifies; never answers with
+     * "off", because the other ids may belong to other worlds.
+     */
+    public static void resume(NeedsResumePayload payload, ServerPlayer player) {
+        ServerLevel level = VersionCompat.level(player);
+        MinecraftServer server = level.getServer();
+        if (server == null || WATCHING.containsKey(player.getUUID())) {
+            return;
+        }
+        long now = level.getGameTime();
+        Long last = LAST_REQUEST.put(player.getUUID(), now);
+        if (last != null && now - last >= 0 && now - last < MIN_REQUEST_GAP_TICKS) {
+            return;
+        }
+        ColonyState state = ColonyState.get(server);
+        for (String id : payload.colonyIds()) {
+            UUID colonyId = parse(id);
+            Colony colony = colonyId == null ? null : state.colony(colonyId);
+            if (colony != null && mayWatch(server, player, colony)) {
+                WATCHING.put(player.getUUID(), colony.colonyId());
+                send(server, player, colony);
+                return;
+            }
+        }
     }
 
     /** Starts the overlay for {@code player} on {@code colonyId}, if they are a member of it. */
