@@ -169,6 +169,14 @@ See [Work sites](Work-Sites.md).
 | --- | --- | --- | --- | --- | --- |
 | `workSitesEnabled` | boolean | `true` | — | yes | Whether Miners and Farmers who work at a building share one quarry or field that belongs to it, sized by the building's level and kept clear of other construction and paths. `false` sends them back to the old one-worker sites; recorded sites stay recorded. |
 | `workSiteDressing` | boolean | `true` | — | yes | Whether a site's own workers fence it and light its corners with fences, lanterns and torches from colony storage, when they have nothing else to do there. |
+| `miningPattern` | string | `shaft` | `shaft` or `pit` | yes | How a Miner digs the quarry footprint. `shaft` sinks a one-block shaft at the centre and cuts a short branch toward each side every 4 layers, never outside the square. `pit` digs the open pit with a spiral stair, 16 layers deep. Any other word is read as `shaft`. |
+| `miningDepth` | integer | `24` | 4–48 | yes | How many layers a shaft goes down. The open pit stays 16 layers and ignores this. |
+| `mineLighting` | boolean | `true` | — | yes | Whether a Miner places a torch from colony storage on a dark branch floor. Torches already placed stay. The open pit is lit by its corner posts instead. |
+| `jobWorkRadius` | integer | `0` | 0–32 | yes | How far a Farmer looks for loose crops and a Forester looks for trees. `0` keeps each trade's own reach (a Farmer uses its profession radius, a Forester looks 20 blocks). One search never scans a cube wider than 12 blocks. |
+| `disabledJobs` | string | empty | profession paths | yes | Trades that stand at their post instead of working, comma-separated: `miner`, `forester`, `farmer`, `builder`, `hauler`, `fisher`, `rancher`, `guard`, `porter`, `lamplighter`, `engineer`, `mason`, `miller`, `cook`, `toolsmith`, `researcher`, `quartermaster`, `medic`, `beastkeeper`. Empty means every trade works. |
+| `toolWear` | boolean | `true` | — | yes | Whether working wears a Neran's tool. A broken tool is replaced from colony storage when another is stored. |
+| `untooledWorkPace` | integer | `3` | 1–8 | yes | How many times slower a Neran works when its trade needs a tool and it has none. `1` is full speed. |
+| `foresterFellsLeaves` | boolean | `false` | — | yes | Whether a Forester breaks up to 48 natural leaves after a tree's logs. Player-placed leaves are never broken. |
 | `animalPensEnabled` | boolean | `true` | — | yes | Whether Beastkeepers keep an animal pen at their building: they fence it with a closed gate, herd the claim's cows, sheep, pigs and chickens into it, breed them up to the pen's cap and gather what lies in it. `false` sends them back to breeding where they stand; recorded pens stay recorded. Needs `workSitesEnabled`. |
 | `penCulling` | boolean | `true` | — | yes | Whether a Beastkeeper culls one grown animal of a kind that is over its pen's cap (never a young or named one, never below two grown animals). |
 

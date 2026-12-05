@@ -13,7 +13,7 @@ its own workers.
 | Field | Farmers | 9 x 9 | 11 x 11 | 13 x 13 | 15 x 15 |
 | Animal pen | Beastkeepers | 7 x 7 | 9 x 9 | 11 x 11 | 13 x 13 |
 
-A quarry is always 16 blocks deep, whatever its size. A pen holds at most **6**, **10** or **14** animals of
+A shaft quarry goes down `miningDepth` layers (default 24). An open pit (`miningPattern=pit`) is always 16 blocks deep, whatever its size. A pen holds at most **6**, **10** or **14** animals of
 each kind at level 1, 2 or 3, young ones included.
 
 - The **level** in use is the owning building's level (see [Buildings](Buildings.md#upgrades)). A
@@ -59,11 +59,14 @@ A site is not counted as a built-up area: walking and land rules treat its groun
 
 ## Working a site
 
-- **Quarries.** Every Miner at the building digs the same pit from the same place in the dig order, so
-  two Miners never dig the same block twice. The pit is dug a layer at a time from the top, with a
-  spiral stair down from its north-west corner. When the building grows, the pit widens and the Miners
-  start again from the top of the wider order; blocks already dug are passed over. A pit dug out at
-  the biggest size its reserve allows is marked **exhausted** and is left alone.
+- **Quarries.** Every Miner at the building digs the same quarry from the same place in the dig order, so
+  two Miners never dig the same block twice. With `miningPattern=shaft` (the default) that order is a
+  one-block shaft at the centre, then a branch toward each side every 4 layers, each branch stopping at
+  the edge of the square. The Miner stands in the shaft to start a branch, and places a torch from colony
+  storage on a dark branch floor when `mineLighting` is on. With `miningPattern=pit` the order is the open
+  pit, a layer at a time, with a spiral stair down from its north-west corner. When the building grows, the
+  quarry widens and the Miners start again from the top of the wider order; blocks already dug are passed
+  over. A quarry dug out at the biggest size its reserve allows is marked **exhausted** and is left alone.
 - **Fields.** Every Farmer at the building tends the same field: harvesting, sowing and tilling it, with
   one water source in the middle. On a level 2 or level 3 field the outer rows may lie beyond that
   water's reach; they still grow, only more slowly. Since 1.0.0 a field's outer ring can grow

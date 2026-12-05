@@ -15,6 +15,7 @@ import org.jetbrains.annotations.Nullable;
 import za.co.neroland.nerocolonies.NeroColoniesCommon;
 import za.co.neroland.nerocolonies.entity.ColonistEntity;
 import za.co.neroland.nerocolonies.entity.NeranStatus;
+import za.co.neroland.nerocolonies.entity.ai.profession.WorkLedger;
 
 /**
  * The Neran's renderer.
@@ -96,10 +97,7 @@ public class ColonistRenderer extends MobRenderer<Mob, ArmedEntityRenderState, C
             net.minecraft.client.renderer.MultiBufferSource buffers, int light, float partialTick) {
         Component shown = name;
         if (entity instanceof ColonistEntity neran) {
-            String symbol = neran.status().symbol();
-            if (!symbol.isEmpty()) {
-                shown = Component.literal(symbol + " ").append(name);
-            }
+            shown = nameTag(neran, name);
         }
         super.renderNameTag(entity, shown, poseStack, buffers, light, partialTick);
     }
@@ -125,11 +123,7 @@ public class ColonistRenderer extends MobRenderer<Mob, ArmedEntityRenderState, C
     protected Component getNameTag(Mob entity) {
         Component name = super.getNameTag(entity);
         if (entity instanceof ColonistEntity neran) {
-            String symbol = neran.status().symbol();
-            if (!symbol.isEmpty()) {
-                return name == null ? Component.literal(symbol)
-                        : Component.literal(symbol + " ").append(name);
-            }
+            return nameTag(neran, name);
         }
         return name;
     }
@@ -139,4 +133,23 @@ public class ColonistRenderer extends MobRenderer<Mob, ArmedEntityRenderState, C
         return TEXTURE;
     }
     //?}
+
+    /** The status symbol, the name, and the current task when there is one. */
+    private static Component nameTag(ColonistEntity neran, @Nullable Component name) {
+        String symbol = neran.status().symbol();
+        Component shown = name;
+        if (!symbol.isEmpty()) {
+            shown = name == null ? Component.literal(symbol) : Component.literal(symbol + " ").append(name);
+        }
+        WorkLedger.Task task = neran.task();
+        if (task != WorkLedger.Task.NONE && task != WorkLedger.Task.IDLE && shown != null) {
+            shown = Component.empty().append(shown).append(Component.literal(" · "))
+                    .append(Component.translatable(task.key()));
+        }
+        String debug = neran.debugLine();
+        if (debug != null && !debug.isEmpty() && shown != null) {
+            shown = Component.empty().append(shown).append(Component.literal(" · ")).append(Component.literal(debug));
+        }
+        return shown;
+    }
 }

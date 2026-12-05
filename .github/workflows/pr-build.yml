@@ -1,0 +1,69 @@
+name: Pull request build
+
+# Compiles the three 26.3 cells on a pull request. Publish covers the full matrix when a version
+# is released; this is the check that a change builds on the line the game is played on.
+# GitHub Packages (Neroland Core, the convention plugins) uses the workflow token.
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  build:
+    name: ${{ matrix.loader }} ${{ matrix.mc }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - loader: neoforge
+            mc: "26.3"
+            task: test
+          - loader: fabric
+            mc: "26.3"
+            task: build
+          - loader: forge
+            mc: "26.3"
+            task: build
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+
+      - name: Set up JDKs 17, 21 and 25
+        uses: actions/setup-java@v6
+        with:
+          java-version: |
+            17
+            21
+            25
+          distribution: temurin
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Make Gradle wrapper executable
+        run: chmod +x ./gradlew
+
+      - name: Build this cell
+        shell: bash
+        env:
+          LOADER: ${{ matrix.loader }}
+          MC: ${{ matrix.mc }}
+          TASK: ${{ matrix.task }}
+          GITHUB_ACTOR: ${{ github.actor }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -o pipefail
+          ./gradlew ":$LOADER:$MC:$TASK" --configure-on-demand --stacktrace --max-workers=2 \
+            -Dorg.gradle.internal.http.connectionTimeout=60000 \
+            -Dorg.gradle.internal.http.socketTimeout=60000 \
+            -Dorg.gradle.internal.repository.max.retries=5 \
+            -Dorg.gradle.internal.repository.initial.backoff=1000

@@ -57,7 +57,7 @@ you are within 12 blocks.
 | Symbol | Status | Meaning |
 | --- | --- | --- |
 | `⚒` | Working | At its workplace, working, with its trade's tool |
-| `❓` | No tool | At its workplace but without its trade's tool. It gathers at half the rate until the colony can give it one |
+| `❓` | No tool | At its workplace but without its trade's tool. It still works, `untooledWorkPace` times more slowly (default three), and takes a tool from colony storage as soon as one is there |
 | `⇄` | Hauling | Carrying goods: food to the beacon, a tool to a Neran who lacks one, or what it gathered to a Storage Crate or Colony Depot |
 | `⇉` | Herding | A Beastkeeper driving an animal into its pen |
 | `≈` | Fishing | A Fisher at the water, waiting for a bite |
@@ -69,6 +69,10 @@ you are within 12 blocks.
 | `✕` | No path | It gave up trying to reach where it was going and will try again in half a minute |
 
 No symbol means nothing in particular: walking somewhere, or idle.
+
+The name also says the current task (Mining, Felling, Harvesting, and so on) when you are within 12 blocks. Right-click a Neran, empty-handed, to be told the task, the last thing it finished, and how much it has gathered since it was loaded. `/nerocolonies colony workers` prints the same for every Neran loaded in the colony you are standing in. A member is the only one told; the count is for this session and is not saved.
+
+`/nerocolonies debug workers` (permission level 2) turns on a trace. Chat lists every loaded Neran with why its work goal can or cannot run, whether it has a path, and the block it is walking to. The reason is the check that failed: `no ai`, `no colony`, `phase sleep`, `no trade`, `too far`, `no member in 64, nearest 90`, and so on. The same line is written to the server log when it changes, and it is drawn after the Neran's name until you run the command again.
 
 ## Names
 
@@ -194,21 +198,41 @@ pickaxe three, a shovel one, each with its sticks; a book three paper and a leat
 shears two iron ingots. A trade tool
 added by a datapack that is not one of these costs one iron ingot.
 
-A Neran with its tool holds it in its hand. One without shows `❓` at work and gathers at half the
-rate. Missing tools appear on the colony's needs list, so you can hand them over at a Needs Board.
+A Neran with its tool holds it in its hand. One without shows `❓` at work and still works, only
+`untooledWorkPace` times more slowly. Missing tools appear on the colony's needs list, so you can
+hand them over at a Needs Board.
 
 Tools are never lost: when a Neran changes trade or dies, what it carried goes back to colony
 storage, and is dropped on the ground only if storage is full.
 
+A Miner, Farmer or Forester is paid by the blocks they break. The colony cycle does not also drop
+those goods into storage, so watching them work and opening a crate shows the same items. Other
+trades still have their cycle rolls. A block takes several swings: the cracks show, you hear the
+hit, and then it drops. What they gather is carried to the nearest Storage Crate or Colony Depot.
+
+A building that is already standing has a work place derived from its saved corner, footprint and
+level: the mine just past its east side, the field just past its south side. Nothing has to be
+rebuilt, and the Nerans do not have to be hired again. Loading a world seats the work goal again
+after the saved trade is read.
+
+A Neran that is working takes its tool from colony storage when it is not already holding one. With
+`toolWear` on (the default) each block it breaks, each crop it harvests, each tree it fells and each
+block a Builder or Mason places wears that tool by one. A tool that breaks is replaced from storage
+when another is there. With `toolWear` off, tools are not damaged. Without a tool the Neran keeps
+working, only less often (`untooledWorkPace`). Members near the beacon are told, at most once every
+five minutes, when storage has no tool left or no room for a deposit. The same two facts sit on the
+colony needs panel until they are dealt with.
+
 ### What a trade gathers
 
 Nerans gather for real (see [What they do](#what-they-do)): what a Farmer harvests, a Forester fells
-or a Miner digs goes into colony storage. The "gathers" column is the fallback that keeps a colony
+or a Miner digs goes into colony storage. A Miner, Farmer or Forester does not also roll those goods
+on the colony cycle. The "gathers" column for every other trade is the fallback that keeps a colony
 producing when its Nerans are not working for real: unloaded, quiet, waiting for a path, or with
-nothing to do. On every colony cycle that falls in the daytime, while work has not stopped, each
-tradesperson that has **not** put goods in storage itself in the last two colony cycles rolls once. On
-a success, one of each item listed goes into colony storage. A Neran that is working for real is
-skipped, so its goods are never counted twice.
+nothing to do. On every colony cycle that falls in the daytime, while work has not stopped, each of
+those other tradespeople that has **not** put goods in storage itself in the last two colony cycles
+rolls once. On a success, one of each item listed goes into colony storage. A Neran that is working
+for real is skipped, so its goods are never counted twice.
 
 ```text
 chance = the trade's chance
@@ -256,8 +280,8 @@ full), and every block it changes follows the colony's land rules:
 | Trade | What it does |
 | --- | --- |
 | Farmer | Harvests ripe crops and replants them, around its workplace (the farm buildings' farmland) and in its building's field. Lays out the field (9 × 9, growing to 11 × 11 and 13 × 13 as the building is upgraded) on flat grass or dirt near the building, puts a water source in the middle if there is no water in it, tills it to farmland and sows it with wheat seeds, carrots, potatoes and beetroot seeds: first the ones it carries (from its harvest or cut grass, before it walks them to a box), then the colony's stored ones. With none carried and none in storage it cuts wild grass for some and sows what it gets. Since 1.0.0 it also sows, harvests and replants [colony crops](Colony-Crops.md) in the field's outer ring when the colony has a building that teaches them. Every few strokes it breeds livestock: in the colony's animal pen when there is one within 48 blocks, otherwise near its workplace, like a Beastkeeper |
-| Forester | Walks to the nearest tree in the claim (up to 20 blocks from its workplace), fells the whole tree one log at a time, replants a sapling of the same kind from storage where the trunk stood, and gathers the saplings, sticks and apples the leaves drop |
-| Miner | Digs its building's quarry beside the building, a layer at a time, up to 16 blocks deep: 5 × 5, growing to 7 × 7 and 9 × 9 as the building is upgraded. The rim is left as a spiral stair so it can walk down and back out |
+| Forester | Walks to the nearest tree in the claim (20 blocks from its workplace, or `jobWorkRadius` when that is set), fells the whole tree one log at a time, replants a sapling of the same kind from storage where the trunk stood, and gathers the saplings, sticks and apples the leaves drop. With `foresterFellsLeaves` it also breaks up to 48 natural leaves of that tree. Player-placed leaves are left alone |
+| Miner | Digs its building's quarry beside the building. The quarry is 5 × 5, growing to 7 × 7 and 9 × 9 as the building is upgraded. By default the Miner sinks a one-block shaft at the centre and, every 4 layers, a short branch toward each side, stopping at the edge of that square, down to `miningDepth` (default 24). A dark branch floor gets a torch from storage when `mineLighting` is on. `miningPattern=pit` digs the open pit instead, 16 layers deep, with a spiral stair down the rim |
 | Builder | Stands at the building site and works the block being laid next. Builders near the site speed the build (see below). With nothing under construction it first [repairs](Repairs.md) damaged blocks of the colony's buildings, then lays the colony's [paths](Paths.md), one block per stroke |
 | Hauler | Carries food from colony storage to the beacon's food supply slots when the colony's rations are short, and takes stored tools to Nerans who lack them |
 | Cook | Cooks raw meat, fish, potatoes and kelp from colony storage, and bakes bread from three wheat. With nothing to cook it carries food to the beacon like a Hauler |
@@ -289,9 +313,11 @@ Details that matter:
 - **Quarries.** A quarry is sited near its building, where at least 60% of its top layer is quarryable.
   A Miner breaks only blocks in the `nerocolonies:quarryable` tag (stone, deepslate, netherrack and the
   like, ores, dirt, sand, gravel, clay; a datapack can change it) and never a block with water or lava
-  in or beside it. A quarry dug out at its biggest size is left as it is and marked exhausted: its
-  Miners stand their post and the colony's fallback production carries on. A quarry is an open pit:
-  mind the edge (its Miners fence it when they have the fences).
+  in or beside it, and never a block of the colony's own buildings. A quarry dug out at its biggest size
+  is left as it is and marked exhausted: its Miners stand their post and the colony's fallback production
+  carries on. With `miningPattern=shaft` (the default) the dig is a shaft and branches inside the
+  footprint, and the Miners light dark branch floors from stored torches. With `miningPattern=pit` it is
+  an open pit: mind the edge (its Miners fence it when they have the fences).
 - **Work sites.** A building's quarry or field is saved and shared by everyone who works there, and
   its workers fence and light it when they have nothing else to do. See [Work sites](Work-Sites.md).
   With `workSitesEnabled` off, or at a workplace that is not inside a building, each Miner and Farmer
