@@ -234,6 +234,22 @@ public class ColonyDepotBlockEntity extends AbstractMachineBlockEntity
         }
     }
 
+    // --- removal ------------------------------------------------------------
+
+    //? if >=1.21.5 {
+    /**
+     * Drops nothing. Since 1.21.5 vanilla's default drops a container block entity's contents when the
+     * block goes, and this box's "contents" are the whole colony stock seen through it, so that default
+     * emptied every crate and depot onto the floor. The goods are already handled: a player break packs
+     * them into the boxes that remain and drops only the overflow ({@code ColonyDepotBlock
+     * #playerWillDestroy}); any other removal is settled the same way by {@link ColonyStorageBlocks#prune}.
+     * Deliberately no {@code super} call: the default does nothing else.
+     */
+    @Override
+    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+    }
+    //?}
+
     // --- menu ---------------------------------------------------------------
 
     @Override

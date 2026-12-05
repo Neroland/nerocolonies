@@ -120,11 +120,10 @@ site being staffed nominally is the honest simplification.
 
 There is exactly **one working stock per colony**, reached through several blocks: the colony beacon
 exposes it as a standard item capability, and every **colony depot** (`nerocolonies:colony_depot`)
-placed inside the claim is another window onto the same goods. Adding a depot therefore adds
-*access*, not capacity.
+placed inside the claim is another window onto the same goods.
 
-Capacity comes from `CAPACITY` upgrade modules in the beacon: 18 slots base, plus 9 per module, up
-to 54. Slots past the current gate refuse insertion but still read and extract, so removing a module
+Capacity comes from the colony's boxes: 27 slots for each Storage Crate or Colony Depot, plus 9 per
+`CAPACITY` module in the beacon (only while a box stands), up to 270. Slots past the current gate refuse insertion but still read and extract, so removing a module
 strands nothing — it just stops anything new going in until the overflow has been drawn down.
 
 Job outputs go to the working stock unless the job is flagged `export` **or** the station's own

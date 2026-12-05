@@ -201,11 +201,11 @@ you use; what each adds is room:
 | Block | Storage it adds |
 |---|---|
 | Storage Crate | 27 slots |
-| Colony Depot | 18 slots |
+| Colony Depot | 27 slots |
 | `CAPACITY` module in the beacon | 9 slots (only while the colony has a crate or depot) |
 
-Storage tops out at 270 slots. A crate or depot opens like a chest, on its own slots: three rows
-for a crate, two for a depot, titled `Storage Crate 2 (this one)`. The arrows in the title bar look
+Storage tops out at 270 slots. A crate or depot opens like a chest, on its own slots: three rows of
+nine, titled `Storage Crate 2 (this one)`. The arrows in the title bar look
 into the colony's other crates and depots, then the room its capacity modules add (`Beacon
 modules`), then anything left in slots that are no longer unlocked (`Over capacity`, which you can
 take from but not put into). Click the `2 / 6` between the arrows to go back to the box you opened.

@@ -5,7 +5,18 @@ All notable changes to **NeroColonies** are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.0.1] - 2026-12-05
+
+### Fixed
+
+- A Colony Depot's screen now takes items in all three rows. 1.0.0 gave a depot 18 slots, so only the first
+  two rows of its chest-shaped screen were usable. A depot now holds 27 slots (three rows of nine), the same as
+  a Storage Crate, and adds 27 slots to the colony's storage. Existing depots gain the extra row on load;
+  nothing is moved or dropped.
+- Breaking a Storage Crate or Colony Depot no longer drops the colony's whole stock. On Minecraft 1.21.5 and
+  later the game's default removal step dropped everything the box could see, which is every item the colony
+  holds. Now the goods move into the colony's other crates and depots, and only what does not fit drops where
+  the box stood (everything, if it was the colony's last box).
 
 ### Added
 
@@ -16,8 +27,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Dependencies: Neroland Core 1.26.4, NeroEconomy 0.9.2 (optional API), and the newest NeoForge, Forge and
-  Fabric API patch builds on each Minecraft line.
+- Dependencies: Neroland Core 1.26.4, NeroEconomy 0.10.0 (optional API), Nerospace 2.11.0 (optional bridge),
+  and the newest NeoForge, Forge and Fabric API patch builds on each Minecraft line.
 
 ## [1.0.0] - 2026-12-04
 
