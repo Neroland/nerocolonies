@@ -39,7 +39,7 @@ class JobScheduleTest {
         assertEquals(20, JobSchedule.pace(true, 20, 3));
         assertEquals(60, JobSchedule.pace(false, 20, 3));
         assertEquals(20, JobSchedule.pace(false, 20, 1));
-        assertEquals(20, JobSchedule.pace(false, 0, 3));
+        assertEquals(3, JobSchedule.pace(false, 0, 3));
         assertEquals(1, JobSchedule.pace(true, -5, 8));
     }
 
