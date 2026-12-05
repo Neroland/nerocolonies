@@ -63,8 +63,11 @@ public final class ColonyStorageBlocks extends SavedData {
     public static final SavedDataType<ColonyStorageBlocks> TYPE =
             SavedDataCompat.type(ID, ColonyStorageBlocks::new, codec());
 
-    /** Slots one Colony Depot holds. */
-    public static final int DEPOT_SLOTS = 18;
+    /**
+     * Slots one Colony Depot holds: a full chest, three rows of nine. Was 18 (two rows) in 1.0.0,
+     * which left the depot screen a row short of the chest it looks like.
+     */
+    public static final int DEPOT_SLOTS = 27;
 
     /** Slots one Storage Crate holds. */
     public static final int CRATE_SLOTS = 27;

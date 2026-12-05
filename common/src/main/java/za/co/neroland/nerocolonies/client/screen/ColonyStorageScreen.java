@@ -12,7 +12,7 @@ import za.co.neroland.nerocolonies.menu.StorageSections;
 
 /**
  * The screen of a Colony Depot or Storage Crate. It looks and opens like a chest: the slots of the box
- * you opened, three rows for a crate and two for a depot, with arrows in the title band to look into
+ * you opened, three rows of nine for a crate or a depot, with arrows in the title band to look into
  * the colony's other boxes, the room its capacity modules add, and anything left over in locked slots.
  * Clicking the "2 / 6" label goes back to the box you opened. The row under the slots shows how full
  * the colony's storage is as a whole.
@@ -55,7 +55,7 @@ public class ColonyStorageScreen extends NeroColoniesScreen<ColonyStorageMenu> {
 
     @Override
     protected void paintTrays(GuiGraphicsExtractor g) {
-        // Only the rows this box has: a depot is two rows, a crate three.
+        // Only the rows this section has: a crate or depot is three, a module or overflow page may be fewer.
         int size = this.menu.sectionSize();
         int rows = Math.max(1, Math.min(ColonyStorageMenu.ROWS,
                 (size + ColonyStorageMenu.COLUMNS - 1) / ColonyStorageMenu.COLUMNS));

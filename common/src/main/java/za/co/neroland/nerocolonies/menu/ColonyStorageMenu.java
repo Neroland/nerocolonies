@@ -20,7 +20,7 @@ import za.co.neroland.nerocolonies.registry.NeroColoniesMenus;
 
 /**
  * The menu of a Colony Depot or Storage Crate. It opens like a chest: on the slots <em>this</em> box
- * adds to the colony's storage, three rows for a crate and two for a depot, with arrows to look into
+ * adds to the colony's storage, three rows of nine for a crate or a depot, with arrows to look into
  * the colony's other boxes, the room its capacity modules add and anything left over in locked
  * slots ({@link StorageSections}).
  *
