@@ -25,7 +25,8 @@ import za.co.neroland.nerocolonies.content.ItemTarget;
  * <h2>The usable gate</h2>
  *
  * <p>{@link #usableSlots(int, int)} is the boxes' slots plus {@value #SLOTS_PER_MODULE} per
- * capacity module (only while a box stands), capped at the backing size. Slots past the gate refuse
+ * capacity module (only while a box stands). There is no fixed total since 1.2.0: every box adds
+ * its slots, up to {@link ColonyStores#MAX_STORAGE_SLOTS}. Slots past the gate refuse
  * insertion but still read and extract, so removing a <em>module</em> strands nothing. Removing a
  * <em>box</em> is different: {@link #settle} packs the goods into what is left and drops the
  * overflow where the box stood.
@@ -52,8 +53,8 @@ public final class ColonyStorage {
         if (boxSlots <= 0) {
             return 0;
         }
-        int slots = boxSlots + Math.max(0, capacityModules) * SLOTS_PER_MODULE;
-        return Math.clamp(slots, 0, ColonyStores.STORAGE_SLOTS);
+        long slots = (long) boxSlots + (long) Math.max(0, capacityModules) * SLOTS_PER_MODULE;
+        return (int) Math.clamp(slots, 0, ColonyStores.MAX_STORAGE_SLOTS);
     }
 
     /**
@@ -65,7 +66,10 @@ public final class ColonyStorage {
         if (boxes <= 0 && ColonyLife.isSandbox(server, colonyId)) {
             boxes = ColonyStorageBlocks.DEPOT_SLOTS;
         }
-        return usableSlots(boxes, capacityModules);
+        int usable = usableSlots(boxes, capacityModules);
+        // The backing list grows with the boxes, so every caller that indexes up to the gate finds it.
+        ColonyStores.get(server).store(colonyId).ensureStorage(usable);
+        return usable;
     }
 
     /**
@@ -332,7 +336,9 @@ public final class ColonyStorage {
             return 0;
         }
         ColonyStores stores = ColonyStores.get(server);
-        NonNullList<ItemStack> items = stores.store(colonyId).storage();
+        ColonyStores.Store store = stores.store(colonyId);
+        store.ensureStorage(usableSlots);
+        NonNullList<ItemStack> items = store.storage();
         int limit = Math.clamp(usableSlots, 0, items.size());
         int remaining = stack.getCount();
         boolean changed = false;
@@ -368,6 +374,20 @@ public final class ColonyStorage {
         return remaining;
     }
 
+    /**
+     * Puts a stack that has already been produced somewhere in the working stock, past the gate if it
+     * must: the backing list grows by the slots it needs, which then read as take-only overflow until
+     * more boxes unlock them. Used only where the alternative would be voiding goods.
+     */
+    public static void insertAnywhere(MinecraftServer server, UUID colonyId, ItemStack stack) {
+        if (stack.isEmpty()) {
+            return;
+        }
+        int backing = ColonyStores.get(server).store(colonyId).storage().size();
+        int extra = (stack.getCount() + stack.getMaxStackSize() - 1) / stack.getMaxStackSize();
+        insert(server, colonyId, stack, backing + extra);
+    }
+
     /** Whether a whole {@link ItemAmount} would fit right now (a dry run of {@link #insert}). */
     public static boolean fits(MinecraftServer server, UUID colonyId, ItemAmount amount,
             int usableSlots) {
@@ -375,7 +395,9 @@ public final class ColonyStorage {
         if (stack.isEmpty()) {
             return false;
         }
-        NonNullList<ItemStack> items = ColonyStores.get(server).store(colonyId).storage();
+        ColonyStores.Store store = ColonyStores.get(server).store(colonyId);
+        store.ensureStorage(usableSlots);
+        NonNullList<ItemStack> items = store.storage();
         int limit = Math.clamp(usableSlots, 0, items.size());
         int room = 0;
         for (int slot = 0; slot < limit && room < stack.getCount(); slot++) {

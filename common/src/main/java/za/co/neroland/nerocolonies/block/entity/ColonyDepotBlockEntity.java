@@ -37,6 +37,7 @@ import za.co.neroland.nerocolonies.colony.ColonyStorage;
 import za.co.neroland.nerocolonies.colony.ColonyStorageBlocks;
 import za.co.neroland.nerocolonies.colony.ColonyStores;
 import za.co.neroland.nerocolonies.colony.Outpost;
+import za.co.neroland.nerocolonies.colony.SlotRanges;
 import za.co.neroland.nerocolonies.item.ColonyUpgradeItem;
 import za.co.neroland.nerocolonies.menu.ColonyStorageMenu;
 import za.co.neroland.nerocolonies.menu.StorageSections;
@@ -71,14 +72,22 @@ public class ColonyDepotBlockEntity extends AbstractMachineBlockEntity
     /** A depot has no modules of its own and burns no power; both are colony-wide concerns. */
     public static final int UPGRADE_SLOTS = 0;
 
-    public static final int SLOTS = ColonyStores.STORAGE_SLOTS;
+    /**
+     * The side config's stand-in for the whole storage window. Colony storage has no fixed size
+     * (since 1.2.0), so the item groups name only this slot and the face methods below widen a face
+     * that exposes it to every current slot.
+     */
+    private static final int WINDOW_SLOT = 0;
 
     /** How often the depot re-resolves which claim it stands in, in ticks. */
     private static final int COLONY_LOOKUP_INTERVAL_TICKS = 200;
 
     public static final int DATA_USABLE_SLOTS = 0;
     public static final int DATA_BOUND = 1;
-    /** Unlocked slots that hold something (since 1.0.0; at most {@value #SLOTS}, so it fits a 16-bit slot). */
+    /**
+     * Unlocked slots that hold something (since 1.0.0; at most {@link ColonyStores#MAX_STORAGE_SLOTS},
+     * so it fits a 16-bit slot).
+     */
     public static final int DATA_USED_SLOTS = 2;
     public static final int DATA_SIZE = 3;
 
@@ -126,12 +135,9 @@ public class ColonyDepotBlockEntity extends AbstractMachineBlockEntity
 
     /** Items in and out on every face: a depot is a logistics port, and gating it would be a trap. */
     private static SideConfig buildSideConfig() {
-        int[] all = new int[SLOTS];
-        for (int slot = 0; slot < SLOTS; slot++) {
-            all[slot] = slot;
-        }
         SideConfig config = SideConfig.builder()
-                .channel(Channel.ITEM, SlotGroup.of(SlotGroup.INPUT, all), SlotGroup.of(SlotGroup.OUTPUT, all))
+                .channel(Channel.ITEM, SlotGroup.of(SlotGroup.INPUT, WINDOW_SLOT),
+                        SlotGroup.of(SlotGroup.OUTPUT, WINDOW_SLOT))
                 // An energy channel with every face disabled. A depot burns nothing, but the machine
                 // base pre-wires an energy view into the side config, and a channel that is declared
                 // and switched off is a clearer answer to "may I connect a cable here?" than one that
@@ -169,10 +175,12 @@ public class ColonyDepotBlockEntity extends AbstractMachineBlockEntity
         if (view == null) {
             return 0;
         }
-        int usable = Math.min(view.usableSlots(), view.getContainerSize());
+        int usable = view.usableSlots();
+        // Read the list once: the menu asks for this every tick and storage can be thousands of slots.
+        List<ItemStack> items = ColonyStores.get(this.level.getServer()).store(this.colonyId).storage();
         int used = 0;
-        for (int slot = 0; slot < usable; slot++) {
-            if (!view.getItem(slot).isEmpty()) {
+        for (int slot = 0; slot < usable && slot < items.size(); slot++) {
+            if (!items.get(slot).isEmpty()) {
                 used++;
             }
         }
@@ -269,7 +277,7 @@ public class ColonyDepotBlockEntity extends AbstractMachineBlockEntity
     private StorageSections.Layout sections() {
         ColonyContainer view = view();
         if (view == null || this.level == null || this.level.getServer() == null) {
-            return StorageSections.plan(List.of(), -1, 0, 0, SLOTS);
+            return StorageSections.plan(List.of(), -1, 0, 0, 0);
         }
         List<ColonyStorageBlocks.Box> boxes = ColonyStorageBlocks.get(this.level.getServer()).boxes(this.colonyId);
         List<Boolean> crates = new ArrayList<>(boxes.size());
@@ -293,9 +301,11 @@ public class ColonyDepotBlockEntity extends AbstractMachineBlockEntity
 
     // --- container (a window onto colony storage) ---------------------------
 
+    /** The colony's whole storage window (0 while unbound); it grows as the colony places boxes. */
     @Override
     public int getContainerSize() {
-        return SLOTS;
+        ColonyContainer view = view();
+        return view == null ? 0 : view.getContainerSize();
     }
 
     @Override
@@ -349,18 +359,22 @@ public class ColonyDepotBlockEntity extends AbstractMachineBlockEntity
 
     @Override
     public int[] getSlotsForFace(Direction side) {
-        return this.sideConfig == null ? new int[0] : this.sideConfig.itemSlotsForFace(side);
+        if (this.sideConfig == null || this.sideConfig.itemSlotsForFace(side).length == 0) {
+            return new int[0];
+        }
+        return SlotRanges.of(0, getContainerSize());
     }
 
     @Override
     public boolean canPlaceItemThroughFace(int slot, ItemStack stack, @Nullable Direction side) {
         return side != null && this.sideConfig != null
-                && this.sideConfig.canInsertItem(slot, side) && canPlaceItem(slot, stack);
+                && this.sideConfig.canInsertItem(WINDOW_SLOT, side) && canPlaceItem(slot, stack);
     }
 
     @Override
     public boolean canTakeItemThroughFace(int slot, ItemStack stack, Direction side) {
-        return this.sideConfig != null && this.sideConfig.canExtractItem(slot, side);
+        return this.sideConfig != null && slot >= 0 && slot < getContainerSize()
+                && this.sideConfig.canExtractItem(WINDOW_SLOT, side);
     }
 
     // --- persistence --------------------------------------------------------

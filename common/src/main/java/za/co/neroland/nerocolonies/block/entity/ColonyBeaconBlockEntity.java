@@ -47,6 +47,7 @@ import za.co.neroland.nerocolonies.colony.FoodSupply;
 import za.co.neroland.nerocolonies.colony.LifeSupport;
 import za.co.neroland.nerocolonies.colony.Morale;
 import za.co.neroland.nerocolonies.colony.Population;
+import za.co.neroland.nerocolonies.colony.SlotRanges;
 import za.co.neroland.nerocolonies.menu.ColonyBeaconMenu;
 import za.co.neroland.nerocolonies.registry.NeroColoniesBlockEntities;
 
@@ -100,17 +101,21 @@ public class ColonyBeaconBlockEntity extends AbstractMachineBlockEntity
      */
     public static final int LOCAL_SLOTS = UPGRADE_SLOTS + SUPPLY_SLOTS;
 
-    /** Where the colony-storage window starts in the container's index space. */
-    public static final int STORAGE_OFFSET = LOCAL_SLOTS;
-
     /** Where the export-buffer window starts in the container's index space. */
-    public static final int EXPORT_OFFSET = STORAGE_OFFSET + ColonyStores.STORAGE_SLOTS;
+    public static final int EXPORT_OFFSET = LOCAL_SLOTS;
 
     /**
-     * The container's full size: local slots, then a window onto colony storage, then a window onto
-     * the export buffer.
+     * Where the colony-storage window starts in the container's index space. It runs to the end of
+     * the container: storage has no fixed size since 1.2.0, so it comes last (it came before the
+     * export window until then).
+     */
+    public static final int STORAGE_OFFSET = EXPORT_OFFSET + ColonyStores.EXPORT_SLOTS;
+
+    /**
+     * The container's layout: local slots, then a window onto the export buffer, then a window onto
+     * colony storage as large as the colony's storage currently is ({@link #getContainerSize()}).
      *
-     * <h2>Why the beacon is a 117-slot container</h2>
+     * <h2>Why the beacon exposes the colony's goods</h2>
      *
      * <p>The plan calls for colony storage and the export buffer to be reachable as a <b>standard
      * item capability</b>, so that pipes, hoppers, AE2 and Create work with no NeroColonies-specific
@@ -123,7 +128,7 @@ public class ColonyBeaconBlockEntity extends AbstractMachineBlockEntity
      * the colony's goods are not the beacon block's to drop, and they are handled by the dissolve
      * path instead.
      */
-    public static final int CONTAINER_SIZE = EXPORT_OFFSET + ColonyStores.EXPORT_SLOTS;
+    private static final int FIXED_SLOTS = STORAGE_OFFSET;
 
     public static final int ENERGY_CAPACITY = 50_000;
     public static final int MAX_TRANSFER = 1_000;
@@ -261,14 +266,11 @@ public class ColonyBeaconBlockEntity extends AbstractMachineBlockEntity
      * but never emptied is not a trade route.
      */
     private static SideConfig buildSideConfig() {
-        int[] insertable = new int[UPGRADE_SLOTS + SUPPLY_SLOTS + ColonyStores.STORAGE_SLOTS];
-        for (int slot = 0; slot < insertable.length; slot++) {
-            insertable[slot] = slot;
-        }
-        int[] extractable = new int[ColonyStores.STORAGE_SLOTS + ColonyStores.EXPORT_SLOTS];
-        for (int i = 0; i < extractable.length; i++) {
-            extractable[i] = STORAGE_OFFSET + i;
-        }
+        // STORAGE_OFFSET stands in for the whole storage window, whose size changes; the face methods
+        // widen it to every current storage slot.
+        int[] insertable = SlotRanges.concat(SlotRanges.of(0, LOCAL_SLOTS), STORAGE_OFFSET, 1);
+        int[] extractable = SlotRanges.concat(SlotRanges.of(EXPORT_OFFSET, ColonyStores.EXPORT_SLOTS),
+                STORAGE_OFFSET, 1);
         SideConfig config = SideConfig.builder()
                 .channel(Channel.ITEM, SlotGroup.of(SlotGroup.INPUT, insertable),
                         SlotGroup.of(SlotGroup.OUTPUT, extractable))
@@ -419,11 +421,11 @@ public class ColonyBeaconBlockEntity extends AbstractMachineBlockEntity
     }
 
     private boolean isStorageSlot(int slot) {
-        return slot >= STORAGE_OFFSET && slot < EXPORT_OFFSET;
+        return slot >= STORAGE_OFFSET && slot < getContainerSize();
     }
 
     private boolean isExportSlot(int slot) {
-        return slot >= EXPORT_OFFSET && slot < CONTAINER_SIZE;
+        return slot >= EXPORT_OFFSET && slot < STORAGE_OFFSET;
     }
 
     /** How many {@code CAPACITY} modules are installed — what sizes the colony's storage. */
@@ -465,12 +467,18 @@ public class ColonyBeaconBlockEntity extends AbstractMachineBlockEntity
     }
 
     private static int windowIndex(int slot) {
-        return slot >= EXPORT_OFFSET ? slot - EXPORT_OFFSET : slot - STORAGE_OFFSET;
+        return slot >= STORAGE_OFFSET ? slot - STORAGE_OFFSET : slot - EXPORT_OFFSET;
     }
 
     @Override
     public int getContainerSize() {
-        return CONTAINER_SIZE;
+        ColonyContainer storage = storageView();
+        return FIXED_SLOTS + (storage == null ? 0 : storage.getContainerSize());
+    }
+
+    /** The side config's slot for {@code slot}: a storage slot asks about the window's stand-in. */
+    private static int configSlot(int slot) {
+        return slot >= STORAGE_OFFSET ? STORAGE_OFFSET : slot;
     }
 
     @Override
@@ -590,18 +598,42 @@ public class ColonyBeaconBlockEntity extends AbstractMachineBlockEntity
 
     @Override
     public int[] getSlotsForFace(Direction side) {
-        return this.sideConfig == null ? new int[0] : this.sideConfig.itemSlotsForFace(side);
+        if (this.sideConfig == null) {
+            return new int[0];
+        }
+        int[] configured = this.sideConfig.itemSlotsForFace(side);
+        int fixed = 0;
+        boolean storage = false;
+        for (int slot : configured) {
+            if (slot >= STORAGE_OFFSET) {
+                storage = true;
+            } else {
+                fixed++;
+            }
+        }
+        if (!storage) {
+            return configured;
+        }
+        int[] head = new int[fixed];
+        int i = 0;
+        for (int slot : configured) {
+            if (slot < STORAGE_OFFSET) {
+                head[i++] = slot;
+            }
+        }
+        return SlotRanges.concat(head, STORAGE_OFFSET, getContainerSize() - STORAGE_OFFSET);
     }
 
     @Override
     public boolean canPlaceItemThroughFace(int slot, ItemStack stack, @Nullable Direction side) {
         return side != null && this.sideConfig != null
-                && this.sideConfig.canInsertItem(slot, side) && canPlaceItem(slot, stack);
+                && this.sideConfig.canInsertItem(configSlot(slot), side) && canPlaceItem(slot, stack);
     }
 
     @Override
     public boolean canTakeItemThroughFace(int slot, ItemStack stack, Direction side) {
-        return this.sideConfig != null && this.sideConfig.canExtractItem(slot, side);
+        return this.sideConfig != null && slot >= 0 && slot < getContainerSize()
+                && this.sideConfig.canExtractItem(configSlot(slot), side);
     }
 
     /**

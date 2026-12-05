@@ -63,4 +63,16 @@ class StorageSectionsTest {
         assertEquals(StorageSections.KIND_DEPOT, depot.kind());
         assertEquals(3 * 9, depot.size());
     }
+
+    @Test
+    void manyCratesEachGetASection() {
+        // no fixed total since 1.2.0: fifty crates are fifty sections, the opened one marked
+        List<Boolean> crates = java.util.Collections.nCopies(50, true);
+        int slots = 50 * 27;
+        StorageSections.Layout layout = StorageSections.plan(crates, 42, slots, 0, slots);
+        assertEquals(50, layout.sections().size());
+        assertEquals(42, layout.home());
+        assertEquals(42 * 27, layout.get(42).offset());
+        assertEquals(43, layout.get(42).number());
+    }
 }

@@ -501,8 +501,7 @@ public final class JobBoard {
                 // The room check passed and the insert did not fit: something else wrote to the
                 // store between the two. Put the remainder in the working stock rather than voiding
                 // it — nothing this mod produces is ever destroyed by a race.
-                ColonyStorage.insert(server, colonyId, stack.copyWithCount(leftover),
-                        ColonyStores.STORAGE_SLOTS);
+                ColonyStorage.insertAnywhere(server, colonyId, stack.copyWithCount(leftover));
             }
         }
         return true;

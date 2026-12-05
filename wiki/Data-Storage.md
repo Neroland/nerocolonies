@@ -43,8 +43,8 @@ erasure request — erasing a player never touches a colony's goods. That is exa
 `transfer_to_server` ownership policy is for.
 
 It is a separate store from the index on purpose: the colony record is a small value that is copied
-on every morale tick, and two item lists of up to 270 and 54 slots have no business being copied
-that often.
+on every morale tick, and two item lists, storage growing with the colony's boxes and the 54-slot export buffer, have no business being copied
+that often. Empty slots at the end of a colony's storage are not saved.
 
 **Where the goods are kept — `nerocolonies:storage_blocks`.** A small side index lists each colony's
 Storage Crates and Colony Depots: dimension, block position and whether it is a crate. It sets how

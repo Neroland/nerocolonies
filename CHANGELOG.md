@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-05
+
+### Changed
+
+- **No more 270-slot storage limit.** Colony storage no longer tops out at ten boxes' worth. Every Storage Crate and
+  Colony Depot you place adds its 27 slots, and Capacity modules still add 9 each, so storage keeps growing as the
+  colony builds more crates. Each crate keeps its own size and still opens like a chest; the arrows page through
+  every box. The only ceiling left is 32,400 slots (1,200 crates), the most the storage screen can count.
+- The colony's storage now grows as boxes are placed instead of being reserved at full size, and empty slots at the
+  end are not saved, so small colonies save less.
+- Pipes and hoppers on the beacon and on every crate and depot see the whole storage, however large it grows. On the
+  beacon the storage slots now come after the export buffer (they came before it).
+- The storage tooltip says how many slots are unlocked, without a maximum.
+- Dependencies: neroland-gradle 0.2.1, NeroEconomy 0.11.0 and Nerospace 2.12.0.
+
 ## [1.1.0] - 2026-12-05
 
 ### Added
