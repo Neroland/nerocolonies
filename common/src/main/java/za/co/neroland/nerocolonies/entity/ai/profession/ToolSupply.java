@@ -23,13 +23,13 @@ import za.co.neroland.nerocolonies.entity.ai.WorkGoal;
  * show, so it is refreshed after every point of wear. A tool that breaks is replaced from storage
  * when storage has another; otherwise the Neran works on, more slowly.
  */
-final class ToolSupply {
+public final class ToolSupply {
 
     private ToolSupply() {
     }
 
     /** Whether the Neran holds the tool this trade uses, or the trade needs none. */
-    static boolean carries(ColonistEntity neran, ProfessionDefinition trade) {
+    public static boolean carries(ColonistEntity neran, ProfessionDefinition trade) {
         if (trade == null || trade.toolItem() == null) {
             return true;
         }
@@ -42,7 +42,7 @@ final class ToolSupply {
      *
      * @return whether the Neran holds one afterwards
      */
-    static boolean withdraw(ServerLevel level, Colony colony, ColonistEntity neran, ProfessionDefinition trade) {
+    public static boolean withdraw(ServerLevel level, Colony colony, ColonistEntity neran, ProfessionDefinition trade) {
         if (carries(neran, trade)) {
             return true;
         }

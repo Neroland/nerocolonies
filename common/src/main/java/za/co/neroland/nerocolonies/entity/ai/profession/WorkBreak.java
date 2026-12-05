@@ -16,7 +16,7 @@ import za.co.neroland.nerocolonies.entity.ColonistEntity;
  * A visible break: several swings on the same block, with cracks, hit sounds and block particles,
  * and only then does the block come out. One swing and a silent delete read as nothing happening.
  */
-final class WorkBreak {
+public final class WorkBreak {
 
     /** Swings before a block actually breaks. Cracks run from empty to nearly broken. */
     static final int STROKES = 5;
@@ -48,7 +48,7 @@ final class WorkBreak {
     }
 
     /** Drops the crack overlay. Called when the block breaks and when work stops. */
-    static void clear(ServerLevel level, ColonistEntity neran) {
+    public static void clear(ServerLevel level, ColonistEntity neran) {
         WorkMemory memory = neran.workMemory();
         if (memory.breakPos != null && level != null) {
             level.destroyBlockProgress(neran.getId(), memory.breakPos, -1);
