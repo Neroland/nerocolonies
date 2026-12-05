@@ -96,6 +96,10 @@ public class JobStationScreen extends NeroColoniesScreen<JobStationMenu> {
                 this.menu.assigned(), this.menu.required()), CONTENT_X, WORKERS_Y,
                 ROUTE_BUTTON_X - CONTENT_X - 6,
                 this.menu.required() > 0 && this.menu.assigned() < this.menu.required() ? BAD : SUBTLE);
+        gaugeTip(CONTENT_X, WORKERS_Y, ROUTE_BUTTON_X - CONTENT_X - 6, LINE, lines -> {
+            lines.add(Component.translatable("gui.nerocolonies.station.workers_tip", this.menu.assigned(),
+                    this.menu.required()));
+        });
 
         // The output-routing switch: a colony's own decision, not a datapack's.
         button(g, ROUTE_BUTTON_X, ROUTE_BUTTON_Y, ROUTE_BUTTON_WIDTH, ROUTE_BUTTON_HEIGHT,

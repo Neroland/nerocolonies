@@ -167,7 +167,10 @@ final class WorkSupport {
         }
         int left = ColonyStorage.insert(level.getServer(), colony.colonyId(), stack.copy(), slots(level, colony));
         if (left > 0) {
+            za.co.neroland.nerocolonies.colony.WorkNotices.markStorageFull(level, colony);
             Block.popResource(level, at, stack.copyWithCount(left));
+        } else {
+            za.co.neroland.nerocolonies.colony.WorkNotices.clearStorageFull(colony.colonyId());
         }
     }
 

@@ -217,6 +217,11 @@ public final class Professions {
                 continue;
             }
             neran.addProfessionXp(1);
+            if (physicalGatherer(trade.behaviour())) {
+                // Miner, Farmer and Forester put goods in storage by breaking blocks. A roll as well
+                // is a second copy of the same output, and it is what filled storage while they stood.
+                continue;
+            }
             if (WorkAccounting.recent(neran.workMemory().lastProductive(), now, window)) {
                 continue; // it gathered for real this window; the roll would count its goods twice
             }
@@ -255,6 +260,15 @@ public final class Professions {
         GratitudeCache.tick(level, updated, counts.getOrDefault(QUARTERMASTER, 0));
         ColonyDefence.tick(level, updated, counts.getOrDefault(BEASTKEEPER, 0) > 0);
         return updated;
+    }
+
+    /** Miner, Farmer and Forester: their goods come from the blocks they break, not from this roll. */
+    private static boolean physicalGatherer(net.minecraft.resources.Identifier behaviour) {
+        if (behaviour == null) {
+            return false;
+        }
+        String path = behaviour.getPath();
+        return "miner".equals(path) || "farmer".equals(path) || "forester".equals(path);
     }
 
     /** What making a tool costs, as storage targets (see {@code TradeRecipes.toolCost}). */

@@ -54,6 +54,8 @@ final class RepairWork {
         WorkSupport.strike(neran, cell);
         ColonyRepairs.Result result = ColonyRepairs.repair(level, colony, cell);
         if (result == ColonyRepairs.Result.REPAIRED) {
+            ToolSupply.wear(level, colony, neran);
+            WorkLedger.note(neran, WorkLedger.Task.REPAIRING, WorkLedger.Result.PLACED, true);
             memory.markProductive(level.getGameTime());
         } else if (result == ColonyRepairs.Result.WAIT) {
             ColonyRepairs.defer(colony, cell);

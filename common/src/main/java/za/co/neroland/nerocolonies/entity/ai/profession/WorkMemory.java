@@ -132,6 +132,20 @@ public final class WorkMemory {
     /** Calls spent walking to the current cell without reaching it (forester, miner). */
     int stall;
 
+    /** The block whose cracks are showing, and how many strokes it has taken. Session only. */
+    @Nullable
+    BlockPos breakPos;
+    int breakStage;
+
+    /** What this Neran is doing, the last thing it finished, and how much it has gathered this session. */
+    WorkLedger.Task task = WorkLedger.Task.NONE;
+    WorkLedger.Result result = WorkLedger.Result.NONE;
+    int gathered;
+
+    /** Forester: natural leaves of the tree just felled, queued once per tree. */
+    final List<BlockPos> leaves = new ArrayList<>();
+    boolean leavesReady;
+
     /** Researcher: the station it studies at, and when to look again. */
     @Nullable
     BlockPos station;
@@ -202,6 +216,13 @@ public final class WorkMemory {
         this.order = null;
         this.target = null;
         this.lastProductive = WorkAccounting.NEVER;
+        this.task = WorkLedger.Task.NONE;
+        this.result = WorkLedger.Result.NONE;
+        this.gathered = 0;
+        this.leaves.clear();
+        this.leavesReady = false;
+        this.breakPos = null;
+        this.breakStage = 0;
     }
 
     /** Records productive work (goods into storage) at {@code gameTime}. */

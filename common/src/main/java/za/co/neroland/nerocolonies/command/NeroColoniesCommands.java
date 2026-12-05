@@ -494,7 +494,10 @@ public final class NeroColoniesCommands {
             String line = "§7" + neran.getName().getString() + "§r " + works + " (" + own + ", job " + job
                     + ") " + place + ", " + neran.phase().name().toLowerCase(Locale.ROOT)
                     + (neran.aiActive() ? "" : ", §cAI asleep§r") + ", " + neran.status().name().toLowerCase(Locale.ROOT);
-            source.sendSuccess(() -> Component.literal(line), false);
+            Component report = Component.translatable("command.nerocolonies.workers.work",
+                    Component.translatable(neran.task().key()), Component.translatable(neran.result().key()),
+                    neran.gathered());
+            source.sendSuccess(() -> Component.literal(line + " ").append(report), false);
         }
         return nerans.size();
     }

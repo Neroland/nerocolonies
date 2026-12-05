@@ -85,6 +85,7 @@ public final class ServerStateReset {
         ColonyDefinitions.forgetServer();
         ColonyLinkEvents.reset();
         za.co.neroland.nerocolonies.network.NeedsHud.clear();
+        za.co.neroland.nerocolonies.colony.WorkNotices.clear();
         currentServer = null;
     }
 

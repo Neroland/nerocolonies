@@ -17,12 +17,19 @@ import za.co.neroland.nerocolonies.content.ProfessionDefinition;
 import za.co.neroland.nerocolonies.entity.ColonistEntity;
 import za.co.neroland.nerocolonies.entity.NeranStatus;
 import za.co.neroland.nerocolonies.entity.ai.profession.GoodsWork;
+import za.co.neroland.nerocolonies.entity.ai.profession.WorkBreak;
+import za.co.neroland.nerocolonies.entity.ai.profession.JobSchedule;
 import za.co.neroland.nerocolonies.entity.ai.profession.PenWork;
 import za.co.neroland.nerocolonies.entity.ai.profession.ProfessionBehaviours;
+import za.co.neroland.nerocolonies.entity.ai.profession.ToolSupply;
+import za.co.neroland.nerocolonies.entity.ai.profession.WorkLedger;
 
 /**
  * Doing the job: once a Neran is at its workplace during working hours, its trade's behaviour runs
- * every {@value #WORK_INTERVAL} goal ticks — harvest a crop, fell a log, dig a block, carry a load.
+ * once per {@value #WORK_INTERVAL} ticks — harvest a crop, fell a log, dig a block, carry a load.
+ * Nerans of one colony do not all take that stroke on the same tick. A trade named in
+ * {@code disabledJobs} stands at its post. A trade that needs a tool and has none works
+ * {@code untooledWorkPace} times more slowly, after trying colony storage for a tool.
  * Each action that does something earns one point of trade experience.
  *
  * <p>The work is real: drops go to colony storage, and a Neran whose trade put goods in storage
@@ -55,7 +62,6 @@ public class WorkGoal extends Goal {
     private static final int MAX_TARGET_LEASH = 96;
 
     private final ColonistEntity colonist;
-    private int countdown;
 
     public WorkGoal(ColonistEntity colonist) {
         this.colonist = colonist;
@@ -150,7 +156,6 @@ public class WorkGoal extends Goal {
 
     @Override
     public void start() {
-        this.countdown = 0;
         this.colonist.setStatus(this.colonist.hasTool() ? NeranStatus.WORKING : NeranStatus.NO_TOOL);
     }
 
@@ -158,6 +163,7 @@ public class WorkGoal extends Goal {
     public void stop() {
         this.colonist.getNavigation().stop();
         if (this.colonist.level() instanceof ServerLevel level) {
+            WorkBreak.clear(level, this.colonist); // drop the crack overlay
             GoodsWork.settle(level, this.colonist, this.colonist.colony()); // no load waits in a pocket
             PenWork.release(level, this.colonist, this.colonist.colony()); // no pen gate is left open
         }
@@ -176,10 +182,6 @@ public class WorkGoal extends Goal {
 
     @Override
     public void tick() {
-        if (--this.countdown > 0) {
-            return;
-        }
-        this.countdown = WORK_INTERVAL;
         Colony colony = this.colonist.colony();
         ProfessionDefinition profession = trade();
         BlockPos anchor = anchor(colony);
@@ -187,11 +189,39 @@ public class WorkGoal extends Goal {
                 || !(this.colonist.level() instanceof ServerLevel level)) {
             return;
         }
+        int interval = JobSchedule.pace(ToolSupply.carries(this.colonist, profession), WORK_INTERVAL,
+                NeroColoniesConfig.UNTOOLED_WORK_PACE.get());
+        if (!JobSchedule.due(this.colonist.getId(), level.getGameTime(), interval)) {
+            return;
+        }
         this.colonist.workMemory().resetFor(profession.id());
         this.colonist.workMemory().markAtWork(level.getGameTime());
+        if (!JobSchedule.allows(profession.behaviour().getPath(), NeroColoniesConfig.DISABLED_JOBS.get())) {
+            WorkLedger.note(this.colonist, WorkLedger.Task.IDLE, WorkLedger.Result.RESTING, false);
+            if (this.colonist.blockPosition().distSqr(anchor) > 9.0D) {
+                this.colonist.getNavigation().moveTo(anchor.getX() + 0.5D, anchor.getY(), anchor.getZ() + 0.5D, 0.8D);
+            }
+            return;
+        }
+        if (!ToolSupply.carries(this.colonist, profession)
+                && !ToolSupply.withdraw(level, colony, this.colonist, profession)) {
+            this.colonist.setStatus(NeranStatus.NO_TOOL);
+            WorkLedger.note(this.colonist, WorkLedger.taskFor(profession.behaviour().getPath()),
+                    WorkLedger.Result.NO_TOOL, false);
+            za.co.neroland.nerocolonies.colony.WorkNotices.missingTool(level, colony);
+        } else {
+            WorkLedger.note(this.colonist, WorkLedger.taskFor(profession.behaviour().getPath()),
+                    WorkLedger.Result.NONE, false);
+        }
         if (ProfessionBehaviours.get(profession.behaviour()).work(level, this.colonist, colony, profession, anchor)
                 && this.colonist.professionId() != null) {
             this.colonist.addProfessionXp(1);
+        }
+        if (!ToolSupply.carries(this.colonist, profession)
+                && this.colonist.status() != NeranStatus.HAULING
+                && this.colonist.status() != NeranStatus.HERDING
+                && this.colonist.status() != NeranStatus.FISHING) {
+            this.colonist.setStatus(NeranStatus.NO_TOOL);
         }
     }
 }

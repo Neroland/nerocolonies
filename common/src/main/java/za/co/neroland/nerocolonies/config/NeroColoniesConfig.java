@@ -448,6 +448,58 @@ public final class NeroColoniesConfig {
             "Whether a work site's workers fence it (leaving a way in) and put lights on its corner posts, "
                     + "using fences, lanterns or torches from colony storage, when they have nothing else to do.");
 
+    // --- Neran work (server-authoritative) ---------------------------------------
+
+    public static final ConfigValue<String> MINING_PATTERN = SCHEMA.string(
+            "miningPattern", "shaft", true,
+            "How a Miner digs the quarry footprint. shaft (the default) sinks a one-block shaft at the "
+                    + "centre and cuts a short branch toward each side every 4 layers, never outside that "
+                    + "square. pit digs the open pit with a spiral stair, 16 layers deep. Any other word is "
+                    + "read as shaft.");
+
+    public static final ConfigValue<Integer> MINING_DEPTH = SCHEMA.intRange(
+            "miningDepth", 24, 4, 48, true,
+            "How many layers a shaft mine goes down inside the quarry footprint. The open pit stays 16 "
+                    + "layers deep and ignores this.");
+
+    public static final ConfigValue<Boolean> MINE_LIGHTING = SCHEMA.bool(
+            "mineLighting", true, true,
+            "Whether a Miner places a torch from colony storage on a dark branch floor. false leaves the "
+                    + "shaft unlit. Torches already placed stay. The open pit is lit by its corner posts "
+                    + "instead (workSiteDressing).");
+
+    public static final ConfigValue<Integer> JOB_WORK_RADIUS = SCHEMA.intRange(
+            "jobWorkRadius", 0, 0, 32, true,
+            "How far, in blocks, a Farmer looks for loose crops and a Forester looks for trees. 0 keeps "
+                    + "each trade's own reach: a Farmer uses its profession radius, a Forester looks 20 "
+                    + "blocks. Any other value is the reach both use. A single search never scans further "
+                    + "than 12 blocks in one cube.");
+
+    public static final ConfigValue<String> DISABLED_JOBS = SCHEMA.string(
+            "disabledJobs", "", true,
+            "Trades that stand at their post instead of working, as a comma-separated list of profession "
+                    + "paths: miner, forester, farmer, builder, hauler, fisher, rancher, guard, porter, "
+                    + "lamplighter, engineer, mason, miller, cook, toolsmith, researcher, quartermaster, "
+                    + "medic, beastkeeper. Empty means every trade works. A namespace in front of a path "
+                    + "is ignored.");
+
+    public static final ConfigValue<Boolean> TOOL_WEAR = SCHEMA.bool(
+            "toolWear", true, true,
+            "Whether a Neran wears the tool it works with. A worn-out tool is taken from its hands and, "
+                    + "when colony storage has another, replaced. false leaves tools undamaged.");
+
+    public static final ConfigValue<Integer> UNTOOLED_WORK_PACE = SCHEMA.intRange(
+            "untooledWorkPace", 3, 1, 8, true,
+            "How many times slower a Neran works when its trade needs a tool and it has none. 1 works at "
+                    + "full speed. The Neran still works, only less often, and still draws a tool from "
+                    + "colony storage when one is stored.");
+
+    public static final ConfigValue<Boolean> FORESTER_FELLS_LEAVES = SCHEMA.bool(
+            "foresterFellsLeaves", false, true,
+            "Whether a Forester breaks the natural leaves of a tree after its logs, up to 48 leaves. "
+                    + "false leaves them to decay and drop on their own. Player-placed leaves are never "
+                    + "broken.");
+
     public static final ConfigValue<Boolean> ANIMAL_PENS_ENABLED = SCHEMA.bool(
             "animalPensEnabled", true, true,
             "Whether a Beastkeeper's building gets an animal pen as a work site (with work sites on): a "
@@ -584,6 +636,17 @@ public final class NeroColoniesConfig {
     /** True when the erasure policy is to dissolve owned colonies rather than transfer them. */
     public static boolean erasureDissolves() {
         return "dissolve".equalsIgnoreCase(ERASURE_OWNED_COLONY_POLICY.get());
+    }
+
+    /** Whether Miners dig a shaft and branches. Any pattern other than {@code pit} is a shaft. */
+    public static boolean shaftMining() {
+        String pattern = MINING_PATTERN.get();
+        return pattern == null || !"pit".equalsIgnoreCase(pattern.trim());
+    }
+
+    /** Shaft depth, clamped to the range the mine plan accepts. */
+    public static int miningDepth() {
+        return za.co.neroland.nerocolonies.entity.ai.profession.MinePlan.clampDepth(MINING_DEPTH.get());
     }
 
     /** Registers the schema with Core's ConfigManager. Called once from common init. */

@@ -101,6 +101,9 @@ public final class ColonyNeeds {
     /** The storage need's name key; the beacon screen keeps it out of "Give needed items". */
     public static final String STORAGE_NAME_KEY = "need.nerocolonies.storage";
 
+    /** Shown while a deposit did not fit. Same reason as a missing crate, so it is not a hand-over. */
+    public static final String STORAGE_FULL_NAME_KEY = "need.nerocolonies.storage_full";
+
     /** Cycles of food the colony likes to keep in hand. */
     private static final int FOOD_BUFFER_CYCLES = 10;
 
@@ -127,6 +130,10 @@ public final class ColonyNeeds {
                 && !ColonyLife.isSandbox(server, colony.colonyId())) {
             ItemTarget crate = new ItemTarget(Optional.of(STORAGE_CRATE), Optional.empty(), 1);
             needs.add(new Need(crate, STORAGE_CRATE.toString(), STORAGE_NAME_KEY, 1, 0, Reason.STORAGE, -1,
+                    false));
+        } else if (WorkNotices.storageFull(colony.colonyId())) {
+            ItemTarget crate = new ItemTarget(Optional.of(STORAGE_CRATE), Optional.empty(), 1);
+            needs.add(new Need(crate, STORAGE_CRATE.toString(), STORAGE_FULL_NAME_KEY, 1, 0, Reason.STORAGE, -1,
                     false));
         }
 

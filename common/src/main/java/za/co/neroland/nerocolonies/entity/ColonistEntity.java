@@ -58,6 +58,8 @@ import za.co.neroland.nerocolonies.entity.ai.SocialiseGoal;
 import za.co.neroland.nerocolonies.entity.ai.WorkGoal;
 import za.co.neroland.nerocolonies.entity.ai.nav.NeranNavigation;
 import za.co.neroland.nerocolonies.entity.ai.profession.PenWork;
+import za.co.neroland.nerocolonies.entity.ai.profession.WorkLedger;
+import za.co.neroland.nerocolonies.entity.ai.profession.WorkLoad;
 
 /**
  * A Neran: one of the people of a Neroland colony.
@@ -93,6 +95,15 @@ public class ColonistEntity extends PathfinderMob {
             SynchedEntityData.defineId(ColonistEntity.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<String> DATA_PROFESSION =
             SynchedEntityData.defineId(ColonistEntity.class, EntityDataSerializers.STRING);
+    /** What the Neran is doing, synced so the name tag can say it. Ordinal of {@link WorkLedger.Task}. */
+    private static final EntityDataAccessor<Byte> DATA_TASK =
+            SynchedEntityData.defineId(ColonistEntity.class, EntityDataSerializers.BYTE);
+    /** The last finished stroke. Ordinal of {@link WorkLedger.Result}. */
+    private static final EntityDataAccessor<Byte> DATA_RESULT =
+            SynchedEntityData.defineId(ColonistEntity.class, EntityDataSerializers.BYTE);
+    /** Blocks, crops or catches gathered this session. Not saved. */
+    private static final EntityDataAccessor<Integer> DATA_GATHERED =
+            SynchedEntityData.defineId(ColonistEntity.class, EntityDataSerializers.INT);
 
     /** Carry slots. */
     public static final int INVENTORY_SLOTS = 9;
@@ -180,6 +191,9 @@ public class ColonistEntity extends PathfinderMob {
         builder.define(DATA_CHILD, false);
         builder.define(DATA_STATUS, (byte) 0);
         builder.define(DATA_PROFESSION, "");
+        builder.define(DATA_TASK, (byte) 0);
+        builder.define(DATA_RESULT, (byte) 0);
+        builder.define(DATA_GATHERED, 0);
     }
 
     //? if <1.20.5 {
@@ -282,6 +296,24 @@ public class ColonistEntity extends PathfinderMob {
         this.professionXp = 0;
         this.entityData.set(DATA_PROFESSION, profession == null ? "" : profession.toString());
         updateHeldTool();
+        attachWorkGoals();
+    }
+
+    /**
+     * Seats the goal selector again. The constructor adds the goals before NBT is read, so a Neran
+     * loaded from an older save has its profession only after {@code readAdditionalSaveData}. Calling
+     * this then, and whenever a trade is handed out, puts the work goal on a Neran that already
+     * exists. The selector is cleared first so the goals are not added twice.
+     */
+    public void attachWorkGoals() {
+        //? if >=1.21.2 {
+        this.goalSelector.removeAllGoals(goal -> true);
+        this.targetSelector.removeAllGoals(goal -> true);
+        this.registerGoals();
+        //?} else {
+        /*// Before 1.21.2 the selector cannot drop every goal. The constructor already added them,
+        // and each goal reads the saved profession on the tick it runs.
+        *///?}
     }
 
     /** The synced profession id string (client side), possibly empty. */
@@ -340,6 +372,36 @@ public class ColonistEntity extends PathfinderMob {
 
     public void setStatus(NeranStatus status) {
         this.entityData.set(DATA_STATUS, (byte) status.ordinal());
+    }
+
+    /** The work this Neran is in, synced to clients. */
+    public WorkLedger.Task task() {
+        return WorkLedger.Task.byOrdinal(this.entityData.get(DATA_TASK) & 0xFF);
+    }
+
+    /** The last stroke this Neran finished, synced to clients. */
+    public WorkLedger.Result result() {
+        return WorkLedger.Result.byOrdinal(this.entityData.get(DATA_RESULT) & 0xFF);
+    }
+
+    /** How much this Neran has gathered since it was loaded. */
+    public int gathered() {
+        return this.entityData.get(DATA_GATHERED);
+    }
+
+    /** Publishes the work ledger. Called from the server when a stroke changes it. */
+    public void syncWork(WorkLedger.Task task, WorkLedger.Result result, int gathered) {
+        byte taskByte = (byte) (task == null ? 0 : task.ordinal());
+        byte resultByte = (byte) (result == null ? 0 : result.ordinal());
+        if (this.entityData.get(DATA_TASK) != taskByte) {
+            this.entityData.set(DATA_TASK, taskByte);
+        }
+        if (this.entityData.get(DATA_RESULT) != resultByte) {
+            this.entityData.set(DATA_RESULT, resultByte);
+        }
+        if (this.entityData.get(DATA_GATHERED) != gathered) {
+            this.entityData.set(DATA_GATHERED, gathered);
+        }
     }
 
     public DayCycle.Phase phase() {
@@ -604,10 +666,18 @@ public class ColonistEntity extends PathfinderMob {
     @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
         ItemStack held = player.getItemInHand(hand);
-        if (held.is(Items.NAME_TAG) && !this.level().isClientSide()) {
-            // Renaming a Neran is a member's privilege; strangers are told so and nothing happens.
-            if (!ColonyPermissions.check(player, colony(), ColonyPermissions.Action.NERAN)) {
-                return InteractionResult.FAIL;
+        if (!this.level().isClientSide() && player instanceof ServerPlayer serverPlayer) {
+            boolean member = ColonyPermissions.check(player, colony(), ColonyPermissions.Action.NERAN);
+            if (held.is(Items.NAME_TAG)) {
+                // Renaming a Neran is a member's privilege; strangers are told so and nothing happens.
+                if (!member) {
+                    return InteractionResult.FAIL;
+                }
+            } else if (member) {
+                serverPlayer.sendSystemMessage(Component.translatable("message.nerocolonies.neran.status",
+                        this.getName(), Component.translatable(task().key()),
+                        Component.translatable(result().key()), gathered()));
+                return InteractionResult.SUCCESS;
             }
         }
         return super.mobInteract(player, hand);
@@ -706,6 +776,13 @@ public class ColonistEntity extends PathfinderMob {
         *///?} else {
         /*this.inventory.fromTag(input.tag().getList("Inventory", net.minecraft.nbt.Tag.TAG_COMPOUND), this.registryAccess());
         *///?}
+        // Profession and workplace are on the entity now. Seat the work goal for this save, including
+        // one written before work tasks existed (those keys are simply absent and read as defaults).
+        if (WorkLoad.needsWorkGoal(new WorkLoad.Legacy(
+                this.professionId == null ? "" : this.professionId.toString(), isChildNeran(),
+                this.jobStationPos != null, 0, 0, 0))) {
+            attachWorkGoals();
+        }
     }
 
     @Nullable

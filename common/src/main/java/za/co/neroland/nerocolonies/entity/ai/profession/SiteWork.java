@@ -62,8 +62,10 @@ final class SiteWork {
             return false;
         }
         WorkSupport.strike(neran, cell);
-        if (neran.blockPosition().distSqr(cell) <= HAND_REACH_SQR) {
-            Construction.placeByHand(level, colony, anchor);
+        if (neran.blockPosition().distSqr(cell) <= HAND_REACH_SQR
+                && Construction.placeByHand(level, colony, anchor)) {
+            ToolSupply.wear(level, colony, neran);
+            WorkLedger.note(neran, WorkLedger.Task.BUILDING, WorkLedger.Result.PLACED, true);
         }
         return true;
     }
@@ -79,6 +81,8 @@ final class SiteWork {
         }
         WorkSupport.strike(neran, cell);
         if (PathWork.layByHand(level, colony, cell)) {
+            ToolSupply.wear(level, colony, neran);
+            WorkLedger.note(neran, WorkLedger.Task.BUILDING, WorkLedger.Result.PLACED, true);
             neran.workMemory().markProductive(level.getGameTime());
         }
         return true;
