@@ -17,7 +17,7 @@
   stay `*Colonist*`, so existing worlds and configs load. Never rename any of them.
 - Mod id: **`nerocolonies`** (matches the registry namespace + every loader manifest). Package root:
   `za.co.neroland.nerocolonies`. Author: **Neroland**.
-- Version: **1.2.0** (`mod_version`; 1.2.0 drops the 270-slot storage total: every Storage Crate and Colony Depot adds its
+- Version: **1.2.1** (`mod_version`; 1.2.1 keeps the crash-reporting log listener from crashing on looping exception chains; 1.2.0 drops the 270-slot storage total: every Storage Crate and Colony Depot adds its
   slots, up to `ColonyStores.MAX_STORAGE_SLOTS` (32,400, the 16-bit screen sync bound); storage is the last window in the
   beacon's slots and grows. 1.1.0 adds map path lines, a beacon card and located enemy alerts on Core 1.27.0, in `map/`; the last release before 1.0.0 was 0.11.0). 0.3 was the living-colony rework (stages, professions, 51 blueprints,
   roles and defence, the Gratitude Cache, the Colony Planner, link schema 2, the gallery); 0.4 added
@@ -110,7 +110,7 @@
   Fabric** → **54 cells**, the same matrix as Neroland Core (old-version code lives in `//?` blocks and the rename list in
   `stonecutter.gradle.kts`; the source stays in the 26.x state).
   **Java 25.** Mappings = official Mojang names (26.x ships de-obfuscated; no Parchment).
-- **Neroland Core is the only hard dependency** (floor 1.28.0, the `nerolandcore_version` pin). Nerospace, NeroAgriculture,
+- **Neroland Core is the only hard dependency** (floor 1.29.0, the `nerolandcore_version` pin). Nerospace, NeroAgriculture,
   NeroLogistics, NeroEconomy and Energized Power are optional, detected once at init, and interop
   runs through tags and capabilities. No third-party mod is a dependency in any build script.
 - **NeroQuests is never a dependency, in any form** — no import, no manifest entry, no `compileOnly`.
