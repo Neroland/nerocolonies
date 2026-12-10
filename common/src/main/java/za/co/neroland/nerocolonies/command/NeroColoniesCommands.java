@@ -246,7 +246,7 @@ public final class NeroColoniesCommands {
                                         .then(colonyArgument()
                                                 .then(Commands.argument("style",
                                                                 CommandArguments.greedyString())
-                                                        .suggests((ctx, builder) -> {
+                                                        .suggests(CommandArguments.suggest((ctx, builder) -> {
                                                             MinecraftServer server = ctx.getSource().getServer();
                                                             String prefix = builder.getRemaining()
                                                                     .toLowerCase(Locale.ROOT);
@@ -264,7 +264,7 @@ public final class NeroColoniesCommands {
                                                                 }
                                                             }
                                                             return builder.buildFuture();
-                                                        })
+                                                        }))
                                                         .executes(ctx -> runSafely(ctx.getSource(),
                                                                 "colony style set", () -> styleSet(ctx)))))))
                         // --- operator level ---
@@ -376,7 +376,7 @@ public final class NeroColoniesCommands {
      */
     private static RequiredArgumentBuilder<CommandSourceStack, String> colonyArgument() {
         return Commands.argument("colony", CommandArguments.string())
-                .suggests((ctx, builder) -> {
+                .suggests(CommandArguments.suggest((ctx, builder) -> {
                     MinecraftServer server = ctx.getSource().getServer();
                     if (server != null) {
                         String prefix = builder.getRemaining().toLowerCase(Locale.ROOT);
@@ -388,13 +388,13 @@ public final class NeroColoniesCommands {
                         }
                     }
                     return builder.buildFuture();
-                });
+                }));
     }
 
     /** {@code <player>} — an online player's name or a raw UUID (see the class notes). */
     private static RequiredArgumentBuilder<CommandSourceStack, String> playerArgument() {
         return Commands.argument("player", CommandArguments.string())
-                .suggests((ctx, builder) -> {
+                .suggests(CommandArguments.suggest((ctx, builder) -> {
                     MinecraftServer server = ctx.getSource().getServer();
                     if (server != null) {
                         String prefix = builder.getRemaining().toLowerCase(Locale.ROOT);
@@ -406,7 +406,7 @@ public final class NeroColoniesCommands {
                         }
                     }
                     return builder.buildFuture();
-                });
+                }));
     }
 
     /**
@@ -415,7 +415,7 @@ public final class NeroColoniesCommands {
      */
     private static RequiredArgumentBuilder<CommandSourceStack, String> nodeArgument() {
         return Commands.argument("node", CommandArguments.greedyString())
-                .suggests((ctx, builder) -> {
+                .suggests(CommandArguments.suggest((ctx, builder) -> {
                     MinecraftServer server = ctx.getSource().getServer();
                     if (server != null) {
                         String prefix = builder.getRemaining().toLowerCase(Locale.ROOT);
@@ -427,7 +427,7 @@ public final class NeroColoniesCommands {
                         }
                     }
                     return builder.buildFuture();
-                });
+                }));
     }
 
     private static String colonyId(CommandContext<CommandSourceStack> ctx) {
