@@ -104,8 +104,8 @@ effect on next launch). Player-linked colony data, retention, export and erasure
 
 - **Minecraft:** 1.20 through 26.4 (1.20-1.20.6, 1.21.1, 1.21.3, 1.21.4, 1.21.5, 1.21.8, 1.21.10, 1.21.11, 26.1, 26.1.1,
   26.1.2, 26.2, 26.3 and 26.4)
-- **Loaders:** Fabric (every version), MinecraftForge/Forge (every version but 1.20.5 and 26.4; Forge has not released
-  26.4 yet), NeoForge (1.20.2 and later): 56 cells
+- **Loaders:** Fabric (every version), MinecraftForge/Forge (every version but 1.20.5; Forge has not released
+  it), NeoForge (1.20.2 and later): 57 cells
 - **Java:** 25
 - Mod id: `nerocolonies` · package `za.co.neroland.nerocolonies`
 
