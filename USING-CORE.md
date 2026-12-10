@@ -2,7 +2,7 @@
 
 Every Neroland Core API NeroColonies consumes, what it is used for, and where.
 
-**Core floor: `1.28.0`** (`nerolandcore_version` in `gradle.properties`). The manifest dependency
+**Core floor: `1.30.1`** (`nerolandcore_version` in `gradle.properties`). The manifest dependency
 range floors at the compiled Core version on purpose, so the loader refuses a Core too old to have
 the APIs this mod compiles against rather than failing later with a `NoSuchMethodError`.
 
