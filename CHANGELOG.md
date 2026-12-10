@@ -11,11 +11,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-### Changed
-
-
-### Fixed
-
 - Crash reporting could crash the game: when another mod logged an error whose exception chain loops back on
   itself, the log listener followed the loop until the stack overflowed and the log call threw. It now walks each
   chain once, stops after 64 exceptions, and never lets its own failure reach the code that was logging.
