@@ -4,7 +4,7 @@
   "key": {
     "I": "minecraft:iron_ingot",
     "C": "minecraft:copper_ingot",
-    "F": "minecraft:furnace",
+    "F": "minecraft:blast_furnace",
     "R": "minecraft:redstone"
   },
   "pattern": [
