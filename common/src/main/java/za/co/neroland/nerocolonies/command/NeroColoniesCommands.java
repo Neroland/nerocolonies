@@ -65,6 +65,7 @@ import za.co.neroland.nerocolonies.content.ValidationIssue;
 import za.co.neroland.nerocolonies.network.ColonySync;
 import za.co.neroland.nerocolonies.platform.VersionCompat;
 import za.co.neroland.nerocolonies.telemetry.NeroColoniesTelemetry;
+import za.co.neroland.nerolandcore.command.CommandArguments;
 
 /**
  * The {@code /nerocolonies} command tree — the parts of a colony that are easier to reach with a
@@ -196,7 +197,7 @@ public final class NeroColoniesCommands {
                                                 () -> info(ctx.getSource(), colonyId(ctx))))))
                         .then(Commands.literal("rename")
                                 .then(colonyArgument()
-                                        .then(Commands.argument("name", StringArgumentType.greedyString())
+                                        .then(Commands.argument("name", CommandArguments.greedyString())
                                                 .executes(ctx -> runSafely(ctx.getSource(), "colony rename",
                                                         () -> rename(ctx))))))
                         // "access" is the older spelling of "role ally": same handlers, same rules.
@@ -215,14 +216,14 @@ public final class NeroColoniesCommands {
                                 .then(Commands.literal("cancel")
                                         .then(colonyArgument()
                                                 .then(Commands.argument("place",
-                                                                IntegerArgumentType.integer(1))
+                                                                CommandArguments.integer(1))
                                                         .executes(ctx -> runSafely(ctx.getSource(),
                                                                 "colony plan cancel",
                                                                 () -> planCancel(ctx)))))))
                         .then(Commands.literal("cache")
                                 .then(Commands.literal("share")
                                         .then(colonyArgument()
-                                                .then(Commands.argument("shared", BoolArgumentType.bool())
+                                                .then(Commands.argument("shared", CommandArguments.bool())
                                                         .executes(ctx -> runSafely(ctx.getSource(),
                                                                 "colony cache share",
                                                                 () -> cacheShare(ctx)))))))
@@ -233,7 +234,7 @@ public final class NeroColoniesCommands {
                                                         "colony need prioritise",
                                                         () -> needPrioritise(ctx, false)))
                                                 .then(Commands.argument("item",
-                                                                StringArgumentType.greedyString())
+                                                                CommandArguments.greedyString())
                                                         .executes(ctx -> runSafely(ctx.getSource(),
                                                                 "colony need prioritise",
                                                                 () -> needPrioritise(ctx, true)))))))
@@ -244,7 +245,7 @@ public final class NeroColoniesCommands {
                                 .then(Commands.literal("set")
                                         .then(colonyArgument()
                                                 .then(Commands.argument("style",
-                                                                StringArgumentType.greedyString())
+                                                                CommandArguments.greedyString())
                                                         .suggests((ctx, builder) -> {
                                                             MinecraftServer server = ctx.getSource().getServer();
                                                             String prefix = builder.getRemaining()
@@ -287,7 +288,7 @@ public final class NeroColoniesCommands {
                                 .requires(VersionCompat.gamemasters())
                                 .then(colonyArgument()
                                         .then(Commands.argument("value",
-                                                        DoubleArgumentType.doubleArg(0.0D, 100.0D))
+                                                        CommandArguments.doubleArg(0.0D, 100.0D))
                                                 .executes(ctx -> runSafely(ctx.getSource(),
                                                         "colony set-morale", () -> setMorale(ctx))))))
                         .then(Commands.literal("grant-research")
@@ -374,7 +375,7 @@ public final class NeroColoniesCommands {
      * Brigadier's unquoted-string alphabet, so no quoting is needed.
      */
     private static RequiredArgumentBuilder<CommandSourceStack, String> colonyArgument() {
-        return Commands.argument("colony", StringArgumentType.string())
+        return Commands.argument("colony", CommandArguments.string())
                 .suggests((ctx, builder) -> {
                     MinecraftServer server = ctx.getSource().getServer();
                     if (server != null) {
@@ -392,7 +393,7 @@ public final class NeroColoniesCommands {
 
     /** {@code <player>} — an online player's name or a raw UUID (see the class notes). */
     private static RequiredArgumentBuilder<CommandSourceStack, String> playerArgument() {
-        return Commands.argument("player", StringArgumentType.string())
+        return Commands.argument("player", CommandArguments.string())
                 .suggests((ctx, builder) -> {
                     MinecraftServer server = ctx.getSource().getServer();
                     if (server != null) {
@@ -413,7 +414,7 @@ public final class NeroColoniesCommands {
      * neither of which Brigadier reads as part of a bare word, and because it is always last.
      */
     private static RequiredArgumentBuilder<CommandSourceStack, String> nodeArgument() {
-        return Commands.argument("node", StringArgumentType.greedyString())
+        return Commands.argument("node", CommandArguments.greedyString())
                 .suggests((ctx, builder) -> {
                     MinecraftServer server = ctx.getSource().getServer();
                     if (server != null) {
