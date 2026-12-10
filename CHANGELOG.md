@@ -11,7 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Dependencies: Neroland Core 1.29.0, Nerospace 2.13.0, JEI 19.76.1.484 (1.21.1), 27.55.0.122 (1.21.11),
+- Dependencies: Neroland Core 1.30.1, Nerospace 2.13.0, JEI 19.76.1.484 (1.21.1), 27.55.0.122 (1.21.11),
   29.54.0.123 (26.1.2) and 31.25.0.136 (26.3).
 
 ### Fixed
