@@ -1,6 +1,6 @@
-[![NeroLink App — Beta](https://img.shields.io/badge/NeroLink_App-Now_in_Beta-60d4e8?style=for-the-badge)](https://nerolandmc.net/nerolink/#beta) [![Explore the Neroland ecosystem](https://img.shields.io/badge/Explore-The_Neroland_Ecosystem-1a5a6c?style=for-the-badge)](https://nerolandmc.net/ecosystem/)
+[![NeroLink App](https://img.shields.io/badge/NeroLink_App-Available_Now-60d4e8?style=for-the-badge)](https://nerolandmc.net/nerolink/) [![Explore the Neroland ecosystem](https://img.shields.io/badge/Explore-The_Neroland_Ecosystem-1a5a6c?style=for-the-badge)](https://nerolandmc.net/ecosystem/)
 
-> 📱 **NeroLink App Beta — your Neroland world on your phone.** Check energy, alerts and machines live, claim quest rewards and search your storage without logging in. **[Join the beta at nerolandmc.net →](https://nerolandmc.net/nerolink/#beta)**
+> 📱 **The NeroLink App — your Neroland world on your phone.** Check energy, alerts and machines live, claim quest rewards and search your storage without logging in. **[Get the app at nerolandmc.net →](https://nerolandmc.net/nerolink/)**
 >
 > 🌌 **Explore the Neroland ecosystem.** See how NeroColonies fits together with the rest of the Nero mods — every mod, wiki and changelog in one place. **[View the ecosystem at nerolandmc.net →](https://nerolandmc.net/ecosystem/)** · [NeroColonies on the website](https://nerolandmc.net/mods/nerocolonies/)
 
@@ -12,7 +12,7 @@
 
 NeroColonies is the **sci-fi colony & settlement** mod of the Neroland ecosystem — a lightweight colony layer on top of the Neroland space arc, deliberately *not* a deep village-management sim. Claim a site on a discovered planet, anchor it with a colony beacon, ship in supplies, and watch your Nerans grow a settlement that produces rare off-world exports. Colonies are an automation and progression sink, not a micromanagement game — establish and upgrade them, then leave them ticking on the server.
 
-Built on **Neroland Core**, so its power/upgrade-module framework, currency and reputation APIs, claim/permission layer, progression gates, `c:` compat tags, and shared data-erasure hook are shared with the rest of the lineup. *(Now in beta: 0.5.1-beta.1.)*
+Built on **Neroland Core**, so its power/upgrade-module framework, currency and reputation APIs, claim/permission layer, progression gates, `c:` compat tags, and shared data-erasure hook are shared with the rest of the lineup.
 
 ---
 
