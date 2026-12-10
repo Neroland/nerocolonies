@@ -7,7 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [1.3.1] - 2026-12-10
+## [1.3.2] - 2026-12-10
+
+### Fixed
 
 ### Changed
 
@@ -22,6 +24,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Dependencies: Neroland Core 1.31.1.
+
+## [1.3.1] - 2026-12-10
+
+### Fixed
+
+- The Refinery Station recipe now takes a Blast Furnace in the middle instead of a Furnace, so it no longer clashes with the NeroAgriculture Field Generator.
+
+### Changed
+
+- Optional NeroEconomy pin raised to 0.12.0.
 
 ## [1.3.0] - 2026-12-08
 
