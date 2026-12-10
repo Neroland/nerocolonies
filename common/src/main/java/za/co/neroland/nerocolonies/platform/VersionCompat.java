@@ -109,7 +109,13 @@ public final class VersionCompat {
     /** The command requirement for permission level 2 ({@code Commands.hasPermission} exists from 1.21.6). */
     public static java.util.function.Predicate<CommandSourceStack> gamemasters() {
         //? if >=1.21.6 {
+        //? if >=26.4 {
+        /*return net.minecraft.commands.Commands.hasPermission(
+                new net.minecraft.server.permissions.PermissionCheck.Require(
+                net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER));
+        *///?} else {
         return net.minecraft.commands.Commands.hasPermission(net.minecraft.commands.Commands.LEVEL_GAMEMASTERS);
+        //?}
         //?} else {
         /*return source -> source.hasPermission(net.minecraft.commands.Commands.LEVEL_GAMEMASTERS);
         *///?}

@@ -89,14 +89,29 @@ public abstract class NeroColoniesScreen<T extends AbstractContainerMenu> extend
 
     //? if >=26.1 {
     @Override
+    //? if >=26.4 {
+    /*public void extractContents(GuiGraphicsExtractor extractor) {
+        int mouseX = extractor.mouseX();
+        int mouseY = extractor.mouseY();
+    *///?} else {
     public void extractContents(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick) {
+    //?}
         this.hoverX = mouseX - this.leftPos;
         this.hoverY = mouseY - this.topPos;
         this.gaugeHover.clear();
         drawPanel(extractor);
+        //? if >=26.4 {
+        /*super.extractContents(extractor);
+        *///?} else {
         super.extractContents(extractor, mouseX, mouseY, partialTick);
+        //?}
         extractForeground(extractor);
+        //? if >=26.4 {
+        /*Slot hovered = getHoveredSlot() == null ? null : getHoveredSlot().slot();
+        this.gaugeHover.emit(extractor, this.font, mouseX, mouseY, hovered, this.width);
+        *///?} else {
         this.gaugeHover.emit(extractor, this.font, mouseX, mouseY, this.hoveredSlot, this.width);
+        //?}
     }
     //?} else {
     /*// Before 26.1 the container screen paints its background in renderBg and draws the hovered-slot
@@ -254,7 +269,11 @@ public abstract class NeroColoniesScreen<T extends AbstractContainerMenu> extend
     }
 
     @Override
+    //? if >=26.4 {
+    /*protected void extractLabels(GuiGraphicsExtractor extractor) {
+    *///?} else {
     protected void extractLabels(GuiGraphicsExtractor extractor, int mouseX, int mouseY) {
+    //?}
         extractor.text(this.font,
                 Component.literal(clamp(titleText().getString(), titleWidth())),
                 this.titleLabelX, this.titleLabelY, TITLE, false);

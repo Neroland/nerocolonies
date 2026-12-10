@@ -76,7 +76,7 @@ Minecraft 1.20.5 on NeoForge requires loader 20.5.21-beta.
   structure blueprints, the Gratitude Cache loot tables and the land-clearing block tags are all
   data.
 
-Neroland Core (1.24.0 or later) is the only hard dependency. Nerospace, NeroAgriculture,
+Neroland Core (1.30.0 or later) is the only hard dependency. Nerospace, NeroAgriculture,
 NeroLogistics, NeroEconomy, NeroQuests and Energized Power are optional; remove them all and the mod
 still runs.
 
@@ -102,10 +102,10 @@ effect on next launch). Player-linked colony data, retention, export and erasure
 
 ## Build targets
 
-- **Minecraft:** 1.20 through 26.3 (1.20-1.20.6, 1.21.1, 1.21.3, 1.21.4, 1.21.5, 1.21.8, 1.21.10, 1.21.11, 26.1, 26.1.1,
-  26.1.2, 26.2 and 26.3)
-- **Loaders:** Fabric (every version), MinecraftForge/Forge (every version but 1.20.5), NeoForge (1.20.2 and later):
-  54 cells
+- **Minecraft:** 1.20 through 26.4 (1.20-1.20.6, 1.21.1, 1.21.3, 1.21.4, 1.21.5, 1.21.8, 1.21.10, 1.21.11, 26.1, 26.1.1,
+  26.1.2, 26.2, 26.3 and 26.4)
+- **Loaders:** Fabric (every version), MinecraftForge/Forge (every version but 1.20.5; Forge has not released
+  it), NeoForge (1.20.2 and later): 57 cells
 - **Java:** 25
 - Mod id: `nerocolonies` · package `za.co.neroland.nerocolonies`
 
