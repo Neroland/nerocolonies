@@ -45,10 +45,20 @@ public final class ForgeClientSetup {
                     @Override
                     public <M extends AbstractContainerMenu, U extends AbstractContainerScreen<M>> void register(
                             MenuType<M> type, ScreenBindings.ScreenFactory<M, U> factory) {
+                        //? if >=26.4 {
+                        /*MenuScreens.ScreenConstructor<M, U> constructor = factory::create;
+                        registerClient(net.minecraft.client.core.registries.BuiltInClientRegistries.MENU_SCREEN,
+                                net.minecraft.core.registries.BuiltInRegistries.MENU.getKey(type), constructor);
+                        *///?} else {
                         MenuScreens.register(type, factory::create);
+                        //?}
                     }
                 })));
-        //? if >=1.21.9 {
+        //? if >=26.4 {
+        /*// 26.4: no renderer event; entity renderers go into the client registry from client setup.
+        FMLClientSetupEvent.getBus(modBusGroup).addListener(event ->
+                event.enqueueWork(ForgeClientSetup::registerEntityRenderers));
+        *///?} else if >=1.21.9 {
         EntityRenderersEvent.RegisterRenderers.BUS.addListener(ForgeClientSetup::onRegisterEntityRenderers);
         //?} else if >=1.21.6 {
         /*EntityRenderersEvent.RegisterRenderers.getBus(modBusGroup).addListener(ForgeClientSetup::onRegisterEntityRenderers);
@@ -101,6 +111,34 @@ public final class ForgeClientSetup {
         *///?}
     }
 
+    //? if >=26.4 {
+    /*private static void registerEntityRenderers() {
+        ClientEntityRenderers.registerAll(new ClientEntityRenderers.Sink() {
+            @Override
+            public <E extends Entity> void register(EntityType<? extends E> type,
+                    EntityRendererProvider<E> provider) {
+                registerClient(net.minecraft.client.core.registries.BuiltInClientRegistries.ENTITY_RENDERER,
+                        net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(type), provider);
+            }
+        });
+    }
+
+    // 26.4 keeps screens/renderers in client registries. Forge 26.4 freezes them before mods load and fires no
+    // register event for them, so each registry is opened just long enough to add this mod's entries.
+    @SuppressWarnings("unchecked")
+    private static <T> void registerClient(net.minecraft.core.Registry<T> registry,
+            net.minecraft.resources.Identifier id, T value) {
+        net.minecraft.core.MappedRegistry<T> mapped = (net.minecraft.core.MappedRegistry<T>) registry;
+        synchronized (mapped) {
+            mapped.unfreeze();
+            try {
+                net.minecraft.core.Registry.register(mapped, id, value);
+            } finally {
+                mapped.freeze();
+            }
+        }
+    }
+    *///?} else {
     private static void onRegisterEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {
         // One canonical entity->renderer table in common; adapted onto the Forge event here.
         ClientEntityRenderers.registerAll(new ClientEntityRenderers.Sink() {
@@ -111,4 +149,5 @@ public final class ForgeClientSetup {
             }
         });
     }
+    //?}
 }
