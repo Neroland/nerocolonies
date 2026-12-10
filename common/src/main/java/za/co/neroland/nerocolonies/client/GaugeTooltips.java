@@ -132,7 +132,11 @@ public final class GaugeTooltips {
                 continue;
             }
             for (FormattedText part : font.getSplitter().splitLines(line, w, Style.EMPTY)) {
+                //? if >=26.4 {
+                /*wrapped.add(Component.literal(part.getString(Integer.MAX_VALUE)));
+                *///?} else {
                 wrapped.add(Component.literal(part.getString()));
+                //?}
             }
         }
         return wrapped;

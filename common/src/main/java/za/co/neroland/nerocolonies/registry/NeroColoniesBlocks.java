@@ -4,7 +4,11 @@ import java.util.List;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.Block;
+//? if >=26.4 {
+/*import net.minecraft.world.level.block.sounds.BlockSoundSets;
+*///?} else {
 import net.minecraft.world.level.block.SoundType;
+//?}
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 
@@ -53,7 +57,11 @@ public final class NeroColoniesBlocks {
                     .strength(4.0F, 12.0F)
                     .requiresCorrectToolForDrops()
                     .lightLevel(state -> 7)
+                    //? if >=26.4 {
+                    /*.sound(BlockSoundSets.METAL)
+                    *///?} else {
                     .sound(SoundType.METAL)
+                    //?}
                     .noOcclusion()));
 
     /** Turns grid power into breathable gas and feeds the colony's life support. */
@@ -63,7 +71,11 @@ public final class NeroColoniesBlocks {
                     .mapColor(MapColor.METAL)
                     .strength(3.5F, 6.0F)
                     .requiresCorrectToolForDrops()
+                    //? if >=26.4 {
+                    /*.sound(BlockSoundSets.METAL)
+                    *///?} else {
                     .sound(SoundType.METAL)
+                    //?}
                     .noOcclusion()));
 
     /** A small remote claim tied to a parent colony; its stations feed the parent's storage. */
@@ -74,7 +86,11 @@ public final class NeroColoniesBlocks {
                     .strength(3.5F, 8.0F)
                     .requiresCorrectToolForDrops()
                     .lightLevel(state -> 5)
+                    //? if >=26.4 {
+                    /*.sound(BlockSoundSets.METAL)
+                    *///?} else {
                     .sound(SoundType.METAL)
+                    //?}
                     .noOcclusion()));
 
     /** A door onto the colony's shared storage — access, not capacity. */
@@ -84,7 +100,11 @@ public final class NeroColoniesBlocks {
                     .mapColor(MapColor.COLOR_BROWN)
                     .strength(3.0F, 6.0F)
                     .requiresCorrectToolForDrops()
+                    //? if >=26.4 {
+                    /*.sound(BlockSoundSets.METAL)));
+                    *///?} else {
                     .sound(SoundType.METAL)));
+                    //?}
 
     /** Where a colony keeps its goods: a depot with more room. Each crate adds storage capacity. */
     public static final RegistryEntry<Block> STORAGE_CRATE = BLOCKS.register("storage_crate",
@@ -92,7 +112,11 @@ public final class NeroColoniesBlocks {
                     .setId(key)
                     .mapColor(MapColor.COLOR_BROWN)
                     .strength(2.5F, 6.0F)
+                    //? if >=26.4 {
+                    /*.sound(BlockSoundSets.WOOD)));
+                    *///?} else {
                     .sound(SoundType.WOOD)));
+                    //?}
 
     /** Spends colony goods and power to unlock research nodes on the colony record. */
     public static final RegistryEntry<Block> RESEARCH_STATION = BLOCKS.register("research_station",
@@ -102,7 +126,11 @@ public final class NeroColoniesBlocks {
                     .strength(3.5F, 6.0F)
                     .requiresCorrectToolForDrops()
                     .lightLevel(state -> 4)
+                    //? if >=26.4 {
+                    /*.sound(BlockSoundSets.METAL)
+                    *///?} else {
                     .sound(SoundType.METAL)
+                    //?}
                     .noOcclusion()));
 
     // --- housing ------------------------------------------------------------
@@ -141,7 +169,11 @@ public final class NeroColoniesBlocks {
                     .setId(key)
                     .mapColor(MapColor.WOOD)
                     .strength(2.5F, 6.0F)
+                    //? if >=26.4 {
+                    /*.sound(BlockSoundSets.WOOD)));
+                    *///?} else {
                     .sound(SoundType.WOOD)));
+                    //?}
 
     /** Opens the colony's Gratitude Cache: one shared stock per colony, held on the colony record. */
     public static final RegistryEntry<Block> GRATITUDE_CACHE = BLOCKS.register("gratitude_cache",
@@ -150,7 +182,11 @@ public final class NeroColoniesBlocks {
                     .mapColor(MapColor.GOLD)
                     .strength(3.0F, 12.0F)
                     .requiresCorrectToolForDrops()
+                    //? if >=26.4 {
+                    /*.sound(BlockSoundSets.METAL)));
+                    *///?} else {
                     .sound(SoundType.METAL)));
+                    //?}
 
     /** Where the owner and Chiefs read what can be planned and what is queued. */
     public static final RegistryEntry<Block> PLANNING_TABLE = BLOCKS.register("planning_table",
@@ -158,7 +194,11 @@ public final class NeroColoniesBlocks {
                     .setId(key)
                     .mapColor(MapColor.WOOD)
                     .strength(2.5F, 6.0F)
+                    //? if >=26.4 {
+                    /*.sound(BlockSoundSets.WOOD)));
+                    *///?} else {
                     .sound(SoundType.WOOD)));
+                    //?}
 
     /** Every block that gets a plain {@code BlockItem} and a creative-tab entry. */
     public static final List<RegistryEntry<? extends Block>> ALL = List.of(
@@ -185,7 +225,11 @@ public final class NeroColoniesBlocks {
                 .mapColor(colour)
                 .strength(strength, 6.0F)
                 .requiresCorrectToolForDrops()
+                //? if >=26.4 {
+                /*.sound(BlockSoundSets.METAL));
+                *///?} else {
                 .sound(SoundType.METAL));
+                //?}
     }
 
     private static Block station(net.minecraft.resources.ResourceKey<Block> key, MapColor colour) {
@@ -194,7 +238,11 @@ public final class NeroColoniesBlocks {
                 .mapColor(colour)
                 .strength(3.0F, 6.0F)
                 .requiresCorrectToolForDrops()
+                //? if >=26.4 {
+                /*.sound(BlockSoundSets.METAL)
+                *///?} else {
                 .sound(SoundType.METAL)
+                //?}
                 .noOcclusion());
     }
 

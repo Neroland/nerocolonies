@@ -58,7 +58,11 @@ public final class GoodsWork {
             Construction.breakToStorage(level, colony, pos, state);
             return;
         }
+        //? if >=26.4 {
+        /*List<ItemStack> drops = Block.getDrops(state, level, pos, null, null, ItemStack.EMPTY);
+        *///?} else {
         List<ItemStack> drops = Block.getDrops(state, level, pos, null);
+        //?}
         level.removeBlock(pos, false);
         pocket(level, colony, neran, drops, pos);
     }

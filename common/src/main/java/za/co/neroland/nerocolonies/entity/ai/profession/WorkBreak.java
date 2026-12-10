@@ -58,9 +58,14 @@ public final class WorkBreak {
     }
 
     private static void hit(ServerLevel level, BlockPos pos, BlockState state) {
+        //? if >=26.4 {
+        /*state.getSounds(level).hitSound().ifPresent(sound ->
+                level.playSound(null, pos, sound.value(), SoundSource.BLOCKS, 0.7F, 0.9F));
+        *///?} else {
         SoundEvent sound = state.is(BlockTags.LOGS) || state.is(BlockTags.LEAVES)
                 ? SoundEvents.WOOD_HIT : SoundEvents.STONE_HIT;
         level.playSound(null, pos, sound, SoundSource.BLOCKS, 0.7F, 0.9F);
+        //?}
         level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, state),
                 pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D,
                 8, 0.25D, 0.25D, 0.25D, 0.05D);

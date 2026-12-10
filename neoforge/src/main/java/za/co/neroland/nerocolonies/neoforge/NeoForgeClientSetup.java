@@ -12,7 +12,7 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 //? if >=1.20.5 {
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 //?}
-//? if >=1.20.4 {
+//? if >=1.20.4 <26.4 {
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 //?}
 import net.neoforged.neoforge.common.NeoForge;
@@ -36,20 +36,29 @@ public final class NeoForgeClientSetup {
     }
 
     public static void init(IEventBus modEventBus) {
-        //? if >=1.20.4 {
+        //? if >=26.4 {
+        /*// 26.4 keeps menu screens and entity renderers in client registries.
+        modEventBus.addListener(NeoForgeClientSetup::onRegisterClient);
+        *///?} else if >=1.20.4 {
         modEventBus.addListener(NeoForgeClientSetup::onRegisterScreens);
         //?} else {
         /*modEventBus.addListener((net.neoforged.fml.event.lifecycle.FMLClientSetupEvent event) ->
                 event.enqueueWork(NeoForgeClientSetup::registerLegacyScreens));
         *///?}
+        //? if <26.4 {
         modEventBus.addListener(NeoForgeClientSetup::onRegisterEntityRenderers);
+        //?}
         // The "Show colony needs" overlay (since 1.0.0): a HUD layer that draws only while it is on.
         // Since 1.0.2 it also keeps its place in Core's notification stack.
         ClientNeedsHud.init();
         //? if >=1.20.5 {
         modEventBus.addListener((RegisterGuiLayersEvent event) -> event.registerAboveAll(
                 Identifier.fromNamespaceAndPath(NeroColoniesCommon.MOD_ID, "colony_needs"),
+                //? if >=26.4 {
+                /*g -> ClientNeedsHud.render(g)));
+                *///?} else {
                 (g, delta) -> ClientNeedsHud.render(g)));
+                //?}
         //?} else {
         /*modEventBus.addListener((net.neoforged.neoforge.client.event.RegisterGuiOverlaysEvent event) ->
                 event.registerAboveAll(Identifier.fromNamespaceAndPath(NeroColoniesCommon.MOD_ID, "colony_needs"),
@@ -75,7 +84,30 @@ public final class NeoForgeClientSetup {
     }
     *///?}
 
-    //? if >=1.20.4 {
+    //? if >=26.4 {
+    /*private static void onRegisterClient(net.neoforged.neoforge.registries.RegisterEvent event) {
+        event.register(net.minecraft.client.core.registries.ClientRegistries.MENU_SCREEN, helper ->
+                ScreenBindings.registerAll(new ScreenBindings.Registrar() {
+                    @Override
+                    public <M extends AbstractContainerMenu, U extends AbstractContainerScreen<M>> void register(
+                            MenuType<M> type, ScreenBindings.ScreenFactory<M, U> factory) {
+                        net.minecraft.client.gui.screens.MenuScreens.ScreenConstructor<M, U> constructor =
+                                factory::create;
+                        helper.register(net.minecraft.core.registries.BuiltInRegistries.MENU.getKey(type),
+                                constructor);
+                    }
+                }));
+        event.register(net.minecraft.client.core.registries.ClientRegistries.ENTITY_RENDERER, helper ->
+                ClientEntityRenderers.registerAll(new ClientEntityRenderers.Sink() {
+                    @Override
+                    public <E extends Entity> void register(EntityType<? extends E> type,
+                            EntityRendererProvider<E> provider) {
+                        helper.register(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(type),
+                                provider);
+                    }
+                }));
+    }
+    *///?} else if >=1.20.4 {
     private static void onRegisterScreens(RegisterMenuScreensEvent event) {
         // One canonical menu->screen table in common; adapted onto the NeoForge event here.
         ScreenBindings.registerAll(new ScreenBindings.Registrar() {
@@ -88,6 +120,7 @@ public final class NeoForgeClientSetup {
     }
     //?}
 
+    //? if <26.4 {
     private static void onRegisterEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {
         // One canonical entity->renderer table in common; adapted onto the NeoForge event here.
         ClientEntityRenderers.registerAll(new ClientEntityRenderers.Sink() {
@@ -98,4 +131,5 @@ public final class NeoForgeClientSetup {
             }
         });
     }
+    //?}
 }
