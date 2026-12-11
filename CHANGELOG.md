@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.3.4] - 2026-12-11
+
+### Fixed
+
+- NeoForge 26.4: the game no longer crashes at startup on current NeoForge 26.4 builds. NeoForge renamed its HUD
+  layer classes (gui layers became hud layers) during the 26.4 beta, and the "Show colony needs" overlay was registered
+  through the old name.
+
+### Changed
+
+- Dependencies: NeoForge 26.4.0.16-beta, Forge 26.4-67.0.2, NeroEconomy 0.12.1, NeroSpace 2.15.1.
+
 ## [1.3.3] - 2026-12-10
 
 ### Fixed
