@@ -14,7 +14,7 @@
   "block.nerocolonies.research_station": "Research Station",
   "block.nerocolonies.research_station.tooltip": "Spends colony goods and power to unlock research for the whole colony",
 
-  "block.nerocolonies.oxygen_generator": "Oxygen Generator",
+  "block.nerocolonies.oxygen_generator": "Colony Oxygen Generator",
   "block.nerocolonies.habitat_pod": "Habitat Pod",
   "block.nerocolonies.habitat_module": "Habitat Module",
   "block.nerocolonies.habitat_block": "Habitat Block",
@@ -67,18 +67,9 @@
 
   "itemGroup.nerocolonies": "NeroColonies",
 
-  "item.nerocolonies.speed_module": "Speed Module",
-  "item.nerocolonies.efficiency_module": "Efficiency Module",
-  "item.nerocolonies.range_module": "Range Module",
-  "item.nerocolonies.capacity_module": "Capacity Module",
-  "item.nerocolonies.upgrade.speed.tooltip": "Job stations work faster; in the colony beacon, construction is faster",
-  "item.nerocolonies.upgrade.efficiency.tooltip": "Life support burns less oxygen",
-  "item.nerocolonies.upgrade.range.tooltip": "Widens the colony's claim radius",
-  "item.nerocolonies.upgrade.capacity.tooltip": "Enlarges colony storage (needs a Colony Depot or Storage Crate)",
-
   "container.nerocolonies.colony_beacon": "Colony Beacon",
   "container.nerocolonies.outpost_beacon": "Outpost Beacon",
-  "container.nerocolonies.oxygen_generator": "Oxygen Generator",
+  "container.nerocolonies.oxygen_generator": "Colony Oxygen Generator",
   "container.nerocolonies.colony_depot": "Colony Storage",
   "container.nerocolonies.storage_crate": "Storage Crate",
   "container.nerocolonies.research_station": "Colony Research",
@@ -690,7 +681,7 @@
   "gui.nerocolonies.give.button": "Give needed items",
   "gui.nerocolonies.give.tip": "Hands the colony everything you are carrying that its Needs tab lists, and no more of each than it is short of. Food goes in the Food supply slots.",
   "gui.nerocolonies.give.tip_none": "You are carrying nothing the colony needs. The Needs tab lists what it wants.",
-  "gui.nerocolonies.slots.modules_hint": "Upgrade modules go here. Hover a module to see what it does.",
+  "gui.nerocolonies.slots.modules_hint": "Neroland Core upgrade modules go here. Range widens the claim, Capacity adds storage, Speed builds and works faster, Efficiency saves oxygen and power.",
 
   "role.nerocolonies.owner": "Owner",
   "role.nerocolonies.chief": "Chief",

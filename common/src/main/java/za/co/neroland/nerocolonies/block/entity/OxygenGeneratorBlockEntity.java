@@ -32,13 +32,13 @@ import za.co.neroland.nerolandcore.sideconfig.SideConfig;
 import za.co.neroland.nerolandcore.sideconfig.SideMode;
 import za.co.neroland.nerolandcore.sideconfig.SidePreset;
 import za.co.neroland.nerolandcore.sideconfig.SlotGroup;
+import za.co.neroland.nerolandcore.upgrade.UpgradeModules;
 
 import za.co.neroland.nerocolonies.colony.Colony;
 import za.co.neroland.nerocolonies.colony.ColonyState;
 import za.co.neroland.nerocolonies.colony.LifeSupport;
 import za.co.neroland.nerocolonies.compat.CompatRegistry;
 import za.co.neroland.nerocolonies.config.NeroColoniesConfig;
-import za.co.neroland.nerocolonies.item.ColonyUpgradeItem;
 import za.co.neroland.nerocolonies.menu.OxygenGeneratorMenu;
 import za.co.neroland.nerocolonies.registry.NeroColoniesBlockEntities;
 
@@ -145,7 +145,7 @@ public class OxygenGeneratorBlockEntity extends AbstractMachineBlockEntity
 
     public OxygenGeneratorBlockEntity(BlockPos pos, BlockState state) {
         super(NeroColoniesBlockEntities.OXYGEN_GENERATOR.get(), pos, state,
-                ENERGY_CAPACITY, MAX_TRANSFER, UPGRADE_SLOTS, ColonyUpgradeItem.CLASSIFIER);
+                ENERGY_CAPACITY, MAX_TRANSFER, UPGRADE_SLOTS, UpgradeModules.CLASSIFIER);
         installSideConfig(buildSideConfig())
                 .withItems(() -> this)
                 .withGas(this::getGas);

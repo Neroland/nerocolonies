@@ -16,7 +16,7 @@ body:
     attributes:
       label: What happened?
       description: A clear description of the bug, and what you expected to happen instead.
-      placeholder: When I right-click the Oxygen Generator, ...
+      placeholder: When I right-click the Colony Oxygen Generator, ...
     validations:
       required: true
   - type: textarea

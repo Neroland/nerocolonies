@@ -12,20 +12,19 @@ import net.minecraft.world.level.block.Block;
 
 import za.co.neroland.nerolandcore.registry.RegistrationProvider;
 import za.co.neroland.nerolandcore.registry.RegistrationProvider.RegistryEntry;
-import za.co.neroland.nerolandcore.upgrade.UpgradeType;
 
 import za.co.neroland.nerocolonies.NeroColoniesCommon;
 import za.co.neroland.nerocolonies.item.ColonyBeaconItem;
 import za.co.neroland.nerocolonies.item.ColonyBlockItem;
 import za.co.neroland.nerocolonies.item.ColonyPlannerItem;
-import za.co.neroland.nerocolonies.item.ColonyUpgradeItem;
 
 /**
  * Item registrations, through Neroland Core's {@link RegistrationProvider}.
  *
  * <p>Every item registered here is listed in NeroColonies' <b>own creative tab</b>
  * ({@link NeroColoniesCreativeTab}), in registration order. Nothing is contributed to Neroland
- * Core's shared {@code Neroland} tab.
+ * Core's shared {@code Neroland} tab. The upgrade modules the colony blocks accept are Core's own
+ * ({@code nerolandcore:speed_module} and the rest, read through {@code UpgradeModules.CLASSIFIER}).
  */
 public final class NeroColoniesItems {
 
@@ -84,13 +83,6 @@ public final class NeroColoniesItems {
     public static final RegistryEntry<Item> THANK_YOU_NOTE = register("thank_you_note",
             key -> new Item(new Item.Properties().setId(key).stacksTo(16)));
 
-    public static final RegistryEntry<Item> SPEED_MODULE = upgrade("speed_module", UpgradeType.SPEED);
-    public static final RegistryEntry<Item> EFFICIENCY_MODULE =
-            upgrade("efficiency_module", UpgradeType.EFFICIENCY);
-    public static final RegistryEntry<Item> RANGE_MODULE = upgrade("range_module", UpgradeType.RANGE);
-    public static final RegistryEntry<Item> CAPACITY_MODULE =
-            upgrade("capacity_module", UpgradeType.CAPACITY);
-
     private NeroColoniesItems() {
     }
 
@@ -117,11 +109,6 @@ public final class NeroColoniesItems {
         return register(name, key -> new ColonyBlockItem(block.get(),
                 new Item.Properties().setId(key).useBlockDescriptionPrefix(),
                 "block." + NeroColoniesCommon.MOD_ID + "." + name + ".tooltip"));
-    }
-
-    private static RegistryEntry<Item> upgrade(String name, UpgradeType type) {
-        return register(name, key ->
-                new ColonyUpgradeItem(new Item.Properties().setId(key).stacksTo(16), type));
     }
 
     /** Empty by design — exists so Fabric class-loads this holder from common init. */

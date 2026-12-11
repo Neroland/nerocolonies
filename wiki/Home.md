@@ -1,6 +1,6 @@
 # NeroColonies Wiki
 
-NeroColonies supports Minecraft 1.20 through 1.20.6, 1.21.1, 1.21.3, 1.21.4, 1.21.5, 1.21.8, 1.21.10, 1.21.11, 26.1, 26.1.1, 26.1.2, 26.2, 26.3 and 26.4. Fabric has every version, Forge every version but 1.20.5 (Forge has not released it), and NeoForge 1.20.2 and later. NeoForge 1.20.1 uses the Forge 1.20.1 jar. These builds require matching Neroland Core 1.30.0 or newer (below 2.0).
+NeroColonies supports Minecraft 1.20 through 1.20.6, 1.21.1, 1.21.3, 1.21.4, 1.21.5, 1.21.8, 1.21.10, 1.21.11, 26.1, 26.1.1, 26.1.2, 26.2, 26.3 and 26.4. Fabric has every version, Forge every version but 1.20.5 (Forge has not released it), and NeoForge 1.20.2 and later. NeoForge 1.20.1 uses the Forge 1.20.1 jar. These builds require matching Neroland Core 1.33.0 or newer (below 2.0).
 
 
 Player- and contributor-facing documentation for **NeroColonies**, the settlement layer of the
@@ -58,7 +58,7 @@ Minecraft 1.20.5 on NeoForge requires loader 20.5.21-beta.
 - [Roles and defence](Roles-and-Defence.md) — Owner, Chief, Ally and Enemy, who may do what, guards
   and guardian animals, and the retribution rule.
 - [Gratitude cache](Gratitude-Cache.md) — the colony's gifts to its owner.
-- [Life support](Life-Support.md) — the oxygen generator, Core's gas system, the
+- [Life support](Life-Support.md) — the Colony Oxygen Generator, Core's gas system, the
   OK → DEGRADED → FAILED state machine, and exactly what a dimension being airless means with and
   without a planet mod installed.
 - [Jobs & research](Jobs-and-Research.md) — job stations, the throughput formula, job slots, the

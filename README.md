@@ -46,7 +46,7 @@ Minecraft 1.20.5 on NeoForge requires loader 20.5.21-beta.
   listed Enemies inside the claim, and nobody else.
 - **Gratitude Cache** — a Quartermaster stocks a per-colony chest with gifts for the owner from
   loot tables that improve with the colony's stage.
-- **Life support** — an oxygen generator burning Core gas and grid power, with an
+- **Life support** — a Colony Oxygen Generator burning Core gas and grid power, with an
   OK → DEGRADED → FAILED state machine. Failure decays morale; it never kills a Neran. Airless
   dimensions come from a planet mod through one adapter, and every dimension is breathable without
   one.
@@ -76,7 +76,7 @@ Minecraft 1.20.5 on NeoForge requires loader 20.5.21-beta.
   structure blueprints, the Gratitude Cache loot tables and the land-clearing block tags are all
   data.
 
-Neroland Core (1.30.0 or later) is the only hard dependency. Nerospace, NeroAgriculture,
+Neroland Core (1.33.0 or later) is the only hard dependency. Nerospace, NeroAgriculture,
 NeroLogistics, NeroEconomy, NeroQuests and Energized Power are optional; remove them all and the mod
 still runs.
 

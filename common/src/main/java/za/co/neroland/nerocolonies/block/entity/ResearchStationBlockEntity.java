@@ -26,12 +26,12 @@ import za.co.neroland.nerolandcore.sideconfig.RelativeFace;
 import za.co.neroland.nerolandcore.sideconfig.SideConfig;
 import za.co.neroland.nerolandcore.sideconfig.SideMode;
 import za.co.neroland.nerolandcore.sideconfig.SidePreset;
+import za.co.neroland.nerolandcore.upgrade.UpgradeModules;
 
 import za.co.neroland.nerocolonies.colony.Colony;
 import za.co.neroland.nerocolonies.colony.ColonyState;
 import za.co.neroland.nerocolonies.colony.Outpost;
 import za.co.neroland.nerocolonies.colony.ResearchEffects;
-import za.co.neroland.nerocolonies.item.ColonyUpgradeItem;
 import za.co.neroland.nerocolonies.menu.ResearchMenu;
 import za.co.neroland.nerocolonies.registry.NeroColoniesBlockEntities;
 
@@ -116,7 +116,7 @@ public class ResearchStationBlockEntity extends AbstractMachineBlockEntity
     @SuppressWarnings("this-escape") // idiomatic Minecraft block-entity wiring
     public ResearchStationBlockEntity(BlockPos pos, BlockState state) {
         super(NeroColoniesBlockEntities.RESEARCH_STATION.get(), pos, state,
-                ENERGY_CAPACITY, MAX_TRANSFER, UPGRADE_SLOTS, ColonyUpgradeItem.CLASSIFIER);
+                ENERGY_CAPACITY, MAX_TRANSFER, UPGRADE_SLOTS, UpgradeModules.CLASSIFIER);
         installSideConfig(buildSideConfig());
     }
 

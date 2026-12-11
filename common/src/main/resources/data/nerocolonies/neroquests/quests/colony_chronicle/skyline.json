@@ -24,7 +24,7 @@
     },
     {
       "type": "neroquests:item",
-      "item": "nerocolonies:capacity_module",
+      "item": "nerolandcore:capacity_module",
       "count": 1
     }
   ],
