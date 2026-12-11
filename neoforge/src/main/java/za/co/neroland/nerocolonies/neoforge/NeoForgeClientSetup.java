@@ -9,7 +9,7 @@ import net.minecraft.world.inventory.MenuType;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
-//? if >=1.20.5 {
+//? if >=1.20.5 <26.4 {
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 //?}
 //? if >=1.20.4 <26.4 {
@@ -51,14 +51,14 @@ public final class NeoForgeClientSetup {
         // The "Show colony needs" overlay (since 1.0.0): a HUD layer that draws only while it is on.
         // Since 1.0.2 it also keeps its place in Core's notification stack.
         ClientNeedsHud.init();
-        //? if >=1.20.5 {
+        //? if >=26.4 {
+        /*modEventBus.addListener((net.neoforged.neoforge.client.event.RegisterHudLayersEvent event) -> event.registerAboveAll(
+                Identifier.fromNamespaceAndPath(NeroColoniesCommon.MOD_ID, "colony_needs"),
+                g -> ClientNeedsHud.render(g)));
+        *///?} else if >=1.20.5 {
         modEventBus.addListener((RegisterGuiLayersEvent event) -> event.registerAboveAll(
                 Identifier.fromNamespaceAndPath(NeroColoniesCommon.MOD_ID, "colony_needs"),
-                //? if >=26.4 {
-                /*g -> ClientNeedsHud.render(g)));
-                *///?} else {
                 (g, delta) -> ClientNeedsHud.render(g)));
-                //?}
         //?} else {
         /*modEventBus.addListener((net.neoforged.neoforge.client.event.RegisterGuiOverlaysEvent event) ->
                 event.registerAboveAll(Identifier.fromNamespaceAndPath(NeroColoniesCommon.MOD_ID, "colony_needs"),
