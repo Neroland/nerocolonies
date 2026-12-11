@@ -2037,10 +2037,10 @@ public final class Construction {
     /** Breaks a block and puts its drops in colony storage; what does not fit is dropped, never voided. */
     public static void breakToStorage(ServerLevel level, Colony colony, BlockPos pos, BlockState state) {
         //? if >=26.4 {
-        /*List<ItemStack> drops = Block.getDrops(state, level, pos, null, null, ItemStack.EMPTY);
-        *///?} else {
-        List<ItemStack> drops = Block.getDrops(state, level, pos, null);
-        //?}
+        List<ItemStack> drops = Block.getDrops(state, level, pos, null, null, ItemStack.EMPTY);
+        //?} else {
+        /*List<ItemStack> drops = Block.getDrops(state, level, pos, null);
+        *///?}
         level.removeBlock(pos, false);
         MinecraftServer server = level.getServer();
         int slots = ColonyStorage.usableSlots(level, colony);

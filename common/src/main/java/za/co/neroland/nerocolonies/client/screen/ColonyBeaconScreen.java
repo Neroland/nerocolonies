@@ -379,10 +379,10 @@ public class ColonyBeaconScreen extends NeroColoniesScreen<ColonyBeaconMenu> {
             this.renaming = false;
         }
         //? if >=26.4 {
-        /*this.nameField.setVisible(this.renaming);
-        *///?} else {
-        this.nameField.visible = this.renaming;
-        //?}
+        this.nameField.setVisible(this.renaming);
+        //?} else {
+        /*this.nameField.visible = this.renaming;
+        *///?}
         this.nameField.active = this.renaming;
         this.nameField.setWidth(nameFieldWidth());
         if (!this.renaming && this.nameField.isFocused()) {
@@ -511,10 +511,10 @@ public class ColonyBeaconScreen extends NeroColoniesScreen<ColonyBeaconMenu> {
         }
         boolean show = this.tab == TAB_ROLES && this.menu.hasColony() && mayManageMembers();
         //? if >=26.4 {
-        /*this.roleField.setVisible(show);
-        *///?} else {
-        this.roleField.visible = show;
-        //?}
+        this.roleField.setVisible(show);
+        //?} else {
+        /*this.roleField.visible = show;
+        *///?}
         this.roleField.active = show;
         if (!show && this.roleField.isFocused()) {
             this.roleField.setFocused(false);
@@ -724,12 +724,12 @@ public class ColonyBeaconScreen extends NeroColoniesScreen<ColonyBeaconMenu> {
                 Component.translatable("gui.nerocolonies.give.button"), carrying > 0 && mayContribute());
 
         //? if >=26.4 {
-        /*boolean idle = this.menu.getCarried().isEmpty()
-                && (getHoveredSlot() == null || !getHoveredSlot().slot().hasItem());
-        *///?} else {
         boolean idle = this.menu.getCarried().isEmpty()
+                && (getHoveredSlot() == null || !getHoveredSlot().slot().hasItem());
+        //?} else {
+        /*boolean idle = this.menu.getCarried().isEmpty()
                 && (this.hoveredSlot == null || !this.hoveredSlot.hasItem());
-        //?}
+        *///?}
         if (!idle) {
             return;
         }

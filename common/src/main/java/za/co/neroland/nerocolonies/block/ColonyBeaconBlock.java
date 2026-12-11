@@ -196,10 +196,10 @@ public class ColonyBeaconBlock extends BaseEntityBlock {
             refund.setCount(1);
             if (!player.getInventory().add(refund)) {
                 //? if >=26.3 {
-                /*player.drop(refund, false, net.minecraft.util.Prediction.SERVER_ONLY);
-                *///?} else {
-                player.drop(refund, false);
-                //?}
+                player.drop(refund, false, net.minecraft.util.Prediction.SERVER_ONLY);
+                //?} else {
+                /*player.drop(refund, false);
+                *///?}
             }
         }
         player.sendSystemMessage(reason);

@@ -104,10 +104,10 @@ public final class WorkSupport {
     static void strike(ColonistEntity neran, BlockPos pos) {
         neran.getLookControl().setLookAt(pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D);
         //? if >=26.3 {
-        /*neran.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT);
-        *///?} else {
-        neran.swing(InteractionHand.MAIN_HAND);
-        //?}
+        neran.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT);
+        //?} else {
+        /*neran.swing(InteractionHand.MAIN_HAND);
+        *///?}
     }
 
     // --- land rules -----------------------------------------------------------

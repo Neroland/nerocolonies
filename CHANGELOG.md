@@ -22,6 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The oxygen generator is now called the **Colony Oxygen Generator** (its id, `nerocolonies:oxygen_generator`, is
   unchanged).
 - Dependencies: Neroland Core 1.33.0 (now the minimum), NeroSpace 2.15.2.
+- Build: the main development target is now Minecraft 26.4 (settings plugin 0.4.0); older lines are backports.
 
 ## [1.3.4] - 2026-12-11
 

@@ -46,21 +46,21 @@ public final class ForgeClientSetup {
                     public <M extends AbstractContainerMenu, U extends AbstractContainerScreen<M>> void register(
                             MenuType<M> type, ScreenBindings.ScreenFactory<M, U> factory) {
                         //? if >=26.4 {
-                        /*MenuScreens.ScreenConstructor<M, U> constructor = factory::create;
+                        MenuScreens.ScreenConstructor<M, U> constructor = factory::create;
                         registerClient(net.minecraft.client.core.registries.BuiltInClientRegistries.MENU_SCREEN,
                                 net.minecraft.core.registries.BuiltInRegistries.MENU.getKey(type), constructor);
-                        *///?} else {
-                        MenuScreens.register(type, factory::create);
-                        //?}
+                        //?} else {
+                        /*MenuScreens.register(type, factory::create);
+                        *///?}
                     }
                 })));
         //? if >=26.4 {
-        /*// 26.4: no renderer event; entity renderers go into the client registry from client setup.
+        // 26.4: no renderer event; entity renderers go into the client registry from client setup.
         FMLClientSetupEvent.getBus(modBusGroup).addListener(event ->
                 event.enqueueWork(ForgeClientSetup::registerEntityRenderers));
-        *///?} else if >=1.21.9 {
-        EntityRenderersEvent.RegisterRenderers.BUS.addListener(ForgeClientSetup::onRegisterEntityRenderers);
-        //?} else if >=1.21.6 {
+        //?} else if >=1.21.9 {
+        /*EntityRenderersEvent.RegisterRenderers.BUS.addListener(ForgeClientSetup::onRegisterEntityRenderers);
+        *///?} else if >=1.21.6 {
         /*EntityRenderersEvent.RegisterRenderers.getBus(modBusGroup).addListener(ForgeClientSetup::onRegisterEntityRenderers);
         *///?} else {
         /*modBusGroup.addListener(ForgeClientSetup::onRegisterEntityRenderers);
@@ -112,7 +112,7 @@ public final class ForgeClientSetup {
     }
 
     //? if >=26.4 {
-    /*private static void registerEntityRenderers() {
+    private static void registerEntityRenderers() {
         ClientEntityRenderers.registerAll(new ClientEntityRenderers.Sink() {
             @Override
             public <E extends Entity> void register(EntityType<? extends E> type,
@@ -138,8 +138,8 @@ public final class ForgeClientSetup {
             }
         }
     }
-    *///?} else {
-    private static void onRegisterEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {
+    //?} else {
+    /*private static void onRegisterEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {
         // One canonical entity->renderer table in common; adapted onto the Forge event here.
         ClientEntityRenderers.registerAll(new ClientEntityRenderers.Sink() {
             @Override
@@ -149,5 +149,5 @@ public final class ForgeClientSetup {
             }
         });
     }
-    //?}
+    *///?}
 }

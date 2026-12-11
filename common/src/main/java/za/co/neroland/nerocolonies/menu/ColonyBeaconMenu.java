@@ -78,10 +78,10 @@ public class ColonyBeaconMenu extends AbstractContainerMenu {
         // container both index off it): four modules, then six supply, then the player inventory.
         for (int slot = 0; slot < UPGRADE_SLOTS; slot++) {
             //? if >=26.4 {
-            /*this.addSlot(new Slot(container, slot, UPGRADE_X + slot * 18, UPGRADE_Y, Slot.Section.CONTAINER) {
-            *///?} else {
-            this.addSlot(new Slot(container, slot, UPGRADE_X + slot * 18, UPGRADE_Y) {
-            //?}
+            this.addSlot(new Slot(container, slot, UPGRADE_X + slot * 18, UPGRADE_Y, Slot.Section.CONTAINER) {
+            //?} else {
+            /*this.addSlot(new Slot(container, slot, UPGRADE_X + slot * 18, UPGRADE_Y) {
+            *///?}
                 @Override
                 public boolean mayPlace(ItemStack stack) {
                     return container.canPlaceItem(this.getContainerSlot(), stack);
@@ -90,13 +90,13 @@ public class ColonyBeaconMenu extends AbstractContainerMenu {
         }
         for (int slot = 0; slot < SUPPLY_SLOTS; slot++) {
             //? if >=26.4 {
-            /*this.addSlot(new Slot(container, UPGRADE_SLOTS + slot,
+            this.addSlot(new Slot(container, UPGRADE_SLOTS + slot,
                     SUPPLY_X + (slot % SUPPLY_COLUMNS) * 18, SUPPLY_Y + (slot / SUPPLY_COLUMNS) * 18,
                             Slot.Section.CONTAINER) {
-            *///?} else {
-            this.addSlot(new Slot(container, UPGRADE_SLOTS + slot,
+            //?} else {
+            /*this.addSlot(new Slot(container, UPGRADE_SLOTS + slot,
                     SUPPLY_X + (slot % SUPPLY_COLUMNS) * 18, SUPPLY_Y + (slot / SUPPLY_COLUMNS) * 18) {
-            //?}
+            *///?}
                 @Override
                 public boolean mayPlace(ItemStack stack) {
                     return container.canPlaceItem(this.getContainerSlot(), stack);
@@ -106,20 +106,20 @@ public class ColonyBeaconMenu extends AbstractContainerMenu {
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
                 //? if >=26.4 {
-                /*this.addSlot(new Slot(playerInventory, col + row * 9 + 9,
-                        INVENTORY_X + col * 18, INVENTORY_Y + row * 18, Slot.Section.INVENTORY));
-                *///?} else {
                 this.addSlot(new Slot(playerInventory, col + row * 9 + 9,
+                        INVENTORY_X + col * 18, INVENTORY_Y + row * 18, Slot.Section.INVENTORY));
+                //?} else {
+                /*this.addSlot(new Slot(playerInventory, col + row * 9 + 9,
                         INVENTORY_X + col * 18, INVENTORY_Y + row * 18));
-                //?}
+                *///?}
             }
         }
         for (int col = 0; col < 9; col++) {
             //? if >=26.4 {
-            /*this.addSlot(new Slot(playerInventory, col, INVENTORY_X + col * 18, HOTBAR_Y, Slot.Section.HOTBAR));
-            *///?} else {
-            this.addSlot(new Slot(playerInventory, col, INVENTORY_X + col * 18, HOTBAR_Y));
-            //?}
+            this.addSlot(new Slot(playerInventory, col, INVENTORY_X + col * 18, HOTBAR_Y, Slot.Section.HOTBAR));
+            //?} else {
+            /*this.addSlot(new Slot(playerInventory, col, INVENTORY_X + col * 18, HOTBAR_Y));
+            *///?}
         }
         // Without this the client's gauges are all zero. See the class Javadoc.
         this.addDataSlots(data);
