@@ -64,8 +64,8 @@ public final class StructureNbt {
                 //? if >=1.20.2 {
                 return convert(NbtIo.read(data, NbtAccounter.create(64L * 1024L * 1024L)));
                 //?} else {
-                return convert(NbtIo.read(data, new NbtAccounter(64L * 1024L * 1024L)));
-                //?}
+                /^return convert(NbtIo.read(data, new NbtAccounter(64L * 1024L * 1024L)));
+                ^///?}
             }
             *///?}
         } catch (Exception e) {

@@ -15,7 +15,7 @@ block tag and contraptions leave them in place:
 | Colony Beacon | It is the centre of the colony's claim. |
 | Outpost Beacon | It is the centre of the outpost's claim. |
 | Colony Depot, Storage Crate | The colony's storage is the boxes it has recorded by position; a moved box would leave its record behind. |
-| Oxygen Generator | Generators are filed with the colony's life support by position. |
+| Colony Oxygen Generator | Generators are filed with the colony's life support by position. |
 | Research Station | It researches for the colony whose claim it stands in, and Researchers walk to where it stands. |
 | Farm, Hydroponics, Refinery and Fabricator Stations | Job stations are filed on the colony's job board by position, and each Neran remembers the position of the station it works at. |
 

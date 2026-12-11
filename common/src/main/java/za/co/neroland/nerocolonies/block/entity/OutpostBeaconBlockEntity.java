@@ -31,6 +31,7 @@ import za.co.neroland.nerolandcore.sideconfig.SideMode;
 import za.co.neroland.nerolandcore.sideconfig.SidePreset;
 import za.co.neroland.nerolandcore.sideconfig.SlotGroup;
 import za.co.neroland.nerolandcore.upgrade.UpgradeType;
+import za.co.neroland.nerolandcore.upgrade.UpgradeModules;
 
 import za.co.neroland.nerocolonies.colony.Colony;
 import za.co.neroland.nerocolonies.colony.ColonyClaims;
@@ -38,7 +39,6 @@ import za.co.neroland.nerocolonies.colony.ColonyState;
 import za.co.neroland.nerocolonies.colony.JobBoard;
 import za.co.neroland.nerocolonies.colony.Outpost;
 import za.co.neroland.nerocolonies.config.NeroColoniesConfig;
-import za.co.neroland.nerocolonies.item.ColonyUpgradeItem;
 import za.co.neroland.nerocolonies.menu.OutpostMenu;
 import za.co.neroland.nerocolonies.registry.NeroColoniesBlockEntities;
 
@@ -129,7 +129,7 @@ public class OutpostBeaconBlockEntity extends AbstractMachineBlockEntity
     @SuppressWarnings("this-escape") // idiomatic Minecraft block-entity wiring
     public OutpostBeaconBlockEntity(BlockPos pos, BlockState state) {
         super(NeroColoniesBlockEntities.OUTPOST_BEACON.get(), pos, state,
-                ENERGY_CAPACITY, MAX_TRANSFER, UPGRADE_SLOTS, ColonyUpgradeItem.CLASSIFIER);
+                ENERGY_CAPACITY, MAX_TRANSFER, UPGRADE_SLOTS, UpgradeModules.CLASSIFIER);
         installSideConfig(buildSideConfig()).withItems(() -> this);
     }
 

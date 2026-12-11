@@ -2,15 +2,15 @@
 
 Keeping a colony breathing on a world that has no air of its own.
 
-> **The short version:** an oxygen generator turns power into oxygen gas, the colony burns it every
+> **The short version:** a Colony Oxygen Generator turns power into oxygen gas, the colony burns it every
 > cycle, and running out decays morale and nothing else. It never kills a Neran. On a breathable
 > dimension the whole system is inert — the machinery still builds and still runs, it simply has
 > nothing to hold back.
 
-## The oxygen generator
+## The Colony Oxygen Generator
 
-`nerocolonies:oxygen_generator` is an electrolyser: it spends grid power and fills a 16,000 mB tank
-with oxygen at 4 mB per tick, before upgrade modules.
+The Colony Oxygen Generator (`nerocolonies:oxygen_generator`) is an electrolyser: it spends grid power and fills a 16,000 mB tank
+with oxygen at 4 mB per tick, before upgrade modules (Neroland Core's Speed and Efficiency Modules).
 
 | Property | Value |
 | --- | --- |

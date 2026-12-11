@@ -60,20 +60,20 @@ public class ResearchMenu extends AbstractContainerMenu {
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
                 //? if >=26.4 {
-                /*this.addSlot(new Slot(playerInventory, col + row * 9 + 9,
-                        INVENTORY_X + col * 18, INVENTORY_Y + row * 18, Slot.Section.INVENTORY));
-                *///?} else {
                 this.addSlot(new Slot(playerInventory, col + row * 9 + 9,
+                        INVENTORY_X + col * 18, INVENTORY_Y + row * 18, Slot.Section.INVENTORY));
+                //?} else {
+                /*this.addSlot(new Slot(playerInventory, col + row * 9 + 9,
                         INVENTORY_X + col * 18, INVENTORY_Y + row * 18));
-                //?}
+                *///?}
             }
         }
         for (int col = 0; col < 9; col++) {
             //? if >=26.4 {
-            /*this.addSlot(new Slot(playerInventory, col, INVENTORY_X + col * 18, HOTBAR_Y, Slot.Section.HOTBAR));
-            *///?} else {
-            this.addSlot(new Slot(playerInventory, col, INVENTORY_X + col * 18, HOTBAR_Y));
-            //?}
+            this.addSlot(new Slot(playerInventory, col, INVENTORY_X + col * 18, HOTBAR_Y, Slot.Section.HOTBAR));
+            //?} else {
+            /*this.addSlot(new Slot(playerInventory, col, INVENTORY_X + col * 18, HOTBAR_Y));
+            *///?}
         }
         this.addDataSlots(data);
     }

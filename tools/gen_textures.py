@@ -571,27 +571,7 @@ def gen_habitat_block() -> Canvas:
 
 
 # --- item painters --------------------------------------------------------
-# Upgrade modules share one casing so they read as a family, and differ only in glyph and hue —
-# both chosen to survive a 16x16 slot on the 0x232F3F slot fill the screens paint.
-
-
-def _module_casing(name: str, accent: Colour) -> Canvas:
-    c = Canvas(SIZE)
-    c.rect(3, 2, 12, 13, HULL[1])
-    c.noise_fill(HULL, rng_for(name), (4, 3, 11, 12))
-    c.outline(3, 2, 12, 13, INK)
-    for x in range(4, 12):                            # top highlight / bottom shadow
-        c.set(x, 3, _mix(H_LIGHT, HULL[1], 0.4))
-        c.set(x, 12, H_DARK)
-    for y in range(3, 13):
-        c.set(4, y, _mix(H_MID, HULL[1], 0.5))
-        c.set(11, y, H_DARK)
-    for (px, py) in ((4, 3), (11, 3), (4, 12), (11, 12)):
-        c.set(px, py, H_LIGHT)
-    c.rect(5, 1, 10, 1, deep(accent))                 # keyed edge connector
-    c.rect(6, 1, 9, 1, accent)
-    c.rect(5, 14, 10, 14, H_DARK)
-    return c
+# The upgrade modules are Neroland Core's (nerolandcore:*_module) and are painted there.
 
 
 def gen_colony_planner() -> Canvas:
@@ -621,62 +601,6 @@ def gen_thank_you_note() -> Canvas:
         c.set(hx, hy, AMBER)
     c.set(7, 7, glow(AMBER))
     c.set(8, 7, glow(AMBER))
-    return c
-
-
-def gen_speed_module() -> Canvas:
-    """Speed: two stacked chevrons driving upward, in colony cyan."""
-    c = _module_casing("speed_module", CYAN)
-    c.recess(5, 3, 10, 12, INK, deep(CYAN))
-    for apex in (5, 9):
-        for i in range(3):                            # legs spread down and out: chevron up
-            c.set(7 - i, apex + i, CYAN)
-            c.set(8 + i, apex + i, CYAN)
-        c.set(7, apex, glow(CYAN))
-        c.set(8, apex, glow(CYAN))
-        c.set(5, apex + 2, deep(CYAN))
-        c.set(10, apex + 2, deep(CYAN))
-    return c
-
-
-def gen_efficiency_module() -> Canvas:
-    """Efficiency: a bolt through the casing, in work green."""
-    c = _module_casing("efficiency_module", GREEN)
-    c.recess(5, 3, 10, 12, INK, deep(GREEN))
-    bolt = ((8, 4), (8, 5), (7, 5), (7, 6), (6, 7), (7, 7), (8, 7), (9, 7),
-            (8, 8), (8, 9), (7, 9), (7, 10), (7, 11))
-    for (x, y) in bolt:
-        c.set(x, y, GREEN)
-    for (x, y) in ((8, 4), (8, 7), (7, 10)):
-        c.set(x, y, glow(GREEN))
-    for (x, y) in ((6, 6), (9, 8)):
-        c.set(x, y, deep(GREEN))
-    return c
-
-
-def gen_range_module() -> Canvas:
-    """Range: a claim marker throwing three rings, in research violet."""
-    c = _module_casing("range_module", VIOLET)
-    c.recess(5, 3, 10, 12, INK, deep(VIOLET))
-    c.diamond(7.5, 8.5, 4.2, VIOLET)
-    c.diamond(7.5, 8.5, 3.2, INK)
-    c.diamond(7.5, 8.5, 2.4, VIOLET)
-    c.diamond(7.5, 8.5, 1.4, INK)
-    c.rect(7, 8, 8, 9, glow(VIOLET))
-    c.rect(5, 3, 10, 3, deep(VIOLET))                 # mast base the rings leave from
-    c.rect(7, 3, 8, 4, _lighten(VIOLET, 20))
-    return c
-
-
-def gen_capacity_module() -> Canvas:
-    """Capacity: a stack of filling bars, in depot amber."""
-    c = _module_casing("capacity_module", AMBER)
-    c.recess(5, 3, 10, 12, INK, deep(AMBER))
-    for i, y in enumerate((5, 7, 9, 11)):
-        c.rect(6, y, 9, y, deep(AMBER))
-        c.rect(6, y, 6 + min(3, i + 1), y, AMBER)
-        c.set(6, y, glow(AMBER))
-    c.rect(6, 4, 9, 4, _mix(AMBER, INK, 0.5))         # crate lid
     return c
 
 
@@ -809,10 +733,6 @@ BLOCK_MOTIFS = {
 }
 
 ITEM_MOTIFS = {
-    "speed_module": gen_speed_module,
-    "efficiency_module": gen_efficiency_module,
-    "range_module": gen_range_module,
-    "capacity_module": gen_capacity_module,
     "colony_planner": gen_colony_planner,
     "thank_you_note": gen_thank_you_note,
 }

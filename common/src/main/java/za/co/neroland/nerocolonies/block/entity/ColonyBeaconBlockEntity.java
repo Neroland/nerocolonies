@@ -251,7 +251,7 @@ public class ColonyBeaconBlockEntity extends AbstractMachineBlockEntity
     public ColonyBeaconBlockEntity(BlockPos pos, BlockState state) {
         super(NeroColoniesBlockEntities.COLONY_BEACON.get(), pos, state,
                 ENERGY_CAPACITY, MAX_TRANSFER, UPGRADE_SLOTS,
-                za.co.neroland.nerocolonies.item.ColonyUpgradeItem.CLASSIFIER);
+                za.co.neroland.nerolandcore.upgrade.UpgradeModules.CLASSIFIER);
         installSideConfig(buildSideConfig()).withItems(() -> this);
     }
 

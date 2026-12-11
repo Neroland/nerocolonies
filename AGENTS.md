@@ -17,7 +17,9 @@
   stay `*Colonist*`, so existing worlds and configs load. Never rename any of them.
 - Mod id: **`nerocolonies`** (matches the registry namespace + every loader manifest). Package root:
   `za.co.neroland.nerocolonies`. Author: **Neroland**.
-- Version: **1.3.4** (`mod_version`; 1.3.0 adds Minecraft 26.4 on NeoForge, Fabric and Forge; 1.2.0 drops the 270-slot storage total: every Storage Crate and Colony Depot adds its
+- Version: **1.4.0** (`mod_version`; 1.4.0 drops the mod's own four upgrade modules for Neroland Core 1.33.0's
+  (`nerolandcore:*_module`; every module slot classifies through `UpgradeModules.CLASSIFIER`, and Core's `LegacyIds`
+  loads the old `nerocolonies:*_module` ids as Core's) and names the oxygen generator "Colony Oxygen Generator"; 1.3.0 adds Minecraft 26.4 on NeoForge, Fabric and Forge; 1.2.0 drops the 270-slot storage total: every Storage Crate and Colony Depot adds its
   slots, up to `ColonyStores.MAX_STORAGE_SLOTS` (32,400, the 16-bit screen sync bound); storage is the last window in the
   beacon's slots and grows. 1.1.0 adds map path lines, a beacon card and located enemy alerts on Core 1.27.0, in `map/`; the last release before 1.0.0 was 0.11.0). 0.3 was the living-colony rework (stages, professions, 51 blueprints,
   roles and defence, the Gratitude Cache, the Colony Planner, link schema 2, the gallery); 0.4 added
@@ -110,7 +112,7 @@
   Forge has not released), and Fabric** → **57 cells**, the same matrix as Neroland Core (old-version code lives in `//?` blocks and the rename list in
   `stonecutter.gradle.kts`; the source stays in the 26.x state).
   **Java 25.** Mappings = official Mojang names (26.x ships de-obfuscated; no Parchment).
-- **Neroland Core is the only hard dependency** (floor 1.30.0, the `nerolandcore_version` pin). Nerospace, NeroAgriculture,
+- **Neroland Core is the only hard dependency** (floor 1.33.0, the `nerolandcore_version` pin). Nerospace, NeroAgriculture,
   NeroLogistics, NeroEconomy and Energized Power are optional, detected once at init, and interop
   runs through tags and capabilities. No third-party mod is a dependency in any build script.
 - **NeroQuests is never a dependency, in any form** — no import, no manifest entry, no `compileOnly`.
@@ -241,10 +243,10 @@
 
 ## Build & verify
 
-- Build the cells with the Gradle wrapper, e.g. `./gradlew :fabric:26.2:build` or all nine:
+- Build the cells with the Gradle wrapper, e.g. `./gradlew :fabric:26.4:build` or all nine:
   `:neoforge:26.1.2:build :neoforge:26.2:build :neoforge:26.3:build :forge:26.1.2:build :forge:26.2:build :forge:26.3:build
   :fabric:26.1.2:build :fabric:26.2:build :fabric:26.3:build`. **Never plain `build`.**
-- Static analysis: `./gradlew :fabric:26.2:ecjCheck` (the VS Code Problems panel, via `tools/ecj.prefs`).
+- Static analysis: `./gradlew :fabric:26.4:ecjCheck` (the VS Code Problems panel, via `tools/ecj.prefs`).
   The task only FAILS on errors.
 - Tests: `./gradlew :neoforge:26.2:test` runs the pure-JVM JUnit suite in `common/src/test/java`
   (498 tests in 78 classes; also part of every `:neoforge:<mc>:build`). `common` is source-only, so

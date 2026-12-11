@@ -52,6 +52,23 @@ Claims are permissive by design. NeroColonies claims exist so that a colony can 
 the world can be fenced off: **unclaimed ground is always buildable by anyone**, and a claim only
 ever refuses somebody inside it.
 
+## Upgrade modules
+
+The beacon, the job stations, the research station, the Colony Oxygen Generator, the Colony Depot and
+outpost beacons take **Neroland Core's upgrade modules**: the Speed, Efficiency, Range and Capacity
+Modules (`nerolandcore:speed_module` and the rest), crafted from Core's recipes. Any item a mod or data
+pack adds to one of Core's `neroland:upgrades/*` item tags works the same way. In a colony:
+
+| Module | Effect |
+| --- | --- |
+| Range | widens the claim (in the beacon) |
+| Capacity | adds 9 storage slots each (in the beacon, while the colony has a Storage Crate or Colony Depot) |
+| Speed | job stations work faster; in the beacon, construction is faster |
+| Efficiency | machines use less power; life support burns less oxygen |
+
+NeroColonies used to register its own four modules. Worlds that still hold them load them as Core's
+modules automatically, wherever they sit: in a beacon slot, a chest or a player's inventory.
+
 ## Who may do what
 
 A colony has four roles:

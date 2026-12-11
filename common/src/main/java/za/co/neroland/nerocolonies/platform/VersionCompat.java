@@ -110,12 +110,12 @@ public final class VersionCompat {
     public static java.util.function.Predicate<CommandSourceStack> gamemasters() {
         //? if >=1.21.6 {
         //? if >=26.4 {
-        /*return net.minecraft.commands.Commands.hasPermission(
+        return net.minecraft.commands.Commands.hasPermission(
                 new net.minecraft.server.permissions.PermissionCheck.Require(
                 net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER));
-        *///?} else {
-        return net.minecraft.commands.Commands.hasPermission(net.minecraft.commands.Commands.LEVEL_GAMEMASTERS);
-        //?}
+        //?} else {
+        /*return net.minecraft.commands.Commands.hasPermission(net.minecraft.commands.Commands.LEVEL_GAMEMASTERS);
+        *///?}
         //?} else {
         /*return source -> source.hasPermission(net.minecraft.commands.Commands.LEVEL_GAMEMASTERS);
         *///?}

@@ -306,7 +306,7 @@ Reading the tables:
 | Granary | Storage | 9 × 7 × 9 | 2 | midday meal spot | — |
 | Hauler's Depot | Storage | 11 × 7 × 9 | 1 | trades: Hauler, Porter; contains a Colony Depot | — |
 | Canteen | Civic | 13 × 7 × 10 | 1 | trade: Cook; midday meal spot | — |
-| Oxygen Hut | Life Support | 5 × 5 × 6 | 1 | contains an Oxygen Generator | — |
+| Oxygen Hut | Life Support | 5 × 5 × 6 | 1 | contains a Colony Oxygen Generator | — |
 | Needs Board Pavilion | Civic | 5 × 5 × 6 | 1 | contains a Needs Board | — |
 | Gratitude Cache Pavilion | Civic | 5 × 5 × 6 | 1 | trade: Quartermaster; enables the Gratitude Cache; contains a Gratitude Cache | — |
 | Planning Hall | Civic | 11 × 7 × 9 | 1 | trade: Lamplighter; contains a Chief's Planning Table | — |

@@ -125,16 +125,16 @@ public class ColonistModel extends EntityModel<ArmedEntityRenderState> implement
 
         // 26.3 replaced attackTime/attackArm with a swing description and its animation progress.
         //? if >=26.3 {
-        /*if (state.swingAnimation > 0.0F && state.currentSwing != null) {
+        if (state.swingAnimation > 0.0F && state.currentSwing != null) {
             float chop = Mth.sin(state.swingAnimation * Mth.PI) * TOOL_SWING;
             arm(state.currentSwing.hand().asArm(state.mainArm)).xRot -= chop;
         }
-        *///?} else if >=26.1 {
-        if (state.attackTime > 0.0F) {
+        //?} else if >=26.1 {
+        /*if (state.attackTime > 0.0F) {
             float chop = Mth.sin(state.attackTime * Mth.PI) * TOOL_SWING;
             arm(state.attackArm).xRot -= chop;
         }
-        //?} else if >=1.21.11 {
+        *///?} else if >=1.21.11 {
         /*if (state.attackTime > 0.0F) {
             float chop = Mth.sin(state.attackTime * Mth.PI) * TOOL_SWING;
             arm(state.mainArm).xRot -= chop;

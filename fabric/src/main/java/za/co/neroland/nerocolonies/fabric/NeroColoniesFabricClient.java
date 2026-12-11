@@ -3,8 +3,8 @@ package za.co.neroland.nerocolonies.fabric;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 //? if <26.4 {
-import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
-//?}
+/*import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
+*///?}
 //? if >=1.21.6 {
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.resources.Identifier;
@@ -40,7 +40,7 @@ public final class NeroColoniesFabricClient implements ClientModInitializer {
             public <M extends AbstractContainerMenu, U extends AbstractContainerScreen<M>> void register(
                     MenuType<M> type, ScreenBindings.ScreenFactory<M, U> factory) {
                 //? if >=26.4 {
-                /*// 26.4 keeps menu screens in a client registry, keyed by the menu type id.
+                // 26.4 keeps menu screens in a client registry, keyed by the menu type id.
                 MenuScreens.ScreenConstructor<M, U> constructor = factory::create;
                 net.minecraft.core.Registry.register(
                         net.minecraft.client.core.registries.BuiltInClientRegistries.MENU_SCREEN,
@@ -48,9 +48,9 @@ public final class NeroColoniesFabricClient implements ClientModInitializer {
                                 net.minecraft.client.core.registries.ClientRegistries.MENU_SCREEN,
                                 net.minecraft.core.registries.BuiltInRegistries.MENU.getKey(type)),
                         constructor);
-                *///?} else {
-                MenuScreens.register(type, factory::create);
-                //?}
+                //?} else {
+                /*MenuScreens.register(type, factory::create);
+                *///?}
             }
         });
 
@@ -60,16 +60,16 @@ public final class NeroColoniesFabricClient implements ClientModInitializer {
             public <E extends Entity> void register(EntityType<? extends E> type,
                     EntityRendererProvider<E> provider) {
                 //? if >=26.4 {
-                /*// 26.4 keeps entity renderers in a client registry, keyed by the entity type id.
+                // 26.4 keeps entity renderers in a client registry, keyed by the entity type id.
                 net.minecraft.core.Registry.register(
                         net.minecraft.client.core.registries.BuiltInClientRegistries.ENTITY_RENDERER,
                         net.minecraft.resources.ResourceKey.create(
                                 net.minecraft.client.core.registries.ClientRegistries.ENTITY_RENDERER,
                                 net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(type)),
                         provider);
-                *///?} else {
-                EntityRendererRegistry.register(type, provider);
-                //?}
+                //?} else {
+                /*EntityRendererRegistry.register(type, provider);
+                *///?}
             }
         });
 
@@ -79,10 +79,10 @@ public final class NeroColoniesFabricClient implements ClientModInitializer {
         //? if >=1.21.6 {
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(NeroColoniesCommon.MOD_ID, "colony_needs"),
                 //? if >=26.4 {
-                /*graphics -> ClientNeedsHud.render(graphics));
-                *///?} else {
-                (graphics, delta) -> ClientNeedsHud.render(graphics));
-                //?}
+                graphics -> ClientNeedsHud.render(graphics));
+                //?} else {
+                /*(graphics, delta) -> ClientNeedsHud.render(graphics));
+                *///?}
         //?} else {
         /*HudRenderCallback.EVENT.register((graphics, delta) -> ClientNeedsHud.render(graphics));
         *///?}

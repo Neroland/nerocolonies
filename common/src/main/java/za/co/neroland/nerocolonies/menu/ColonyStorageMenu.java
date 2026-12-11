@@ -97,12 +97,12 @@ public class ColonyStorageMenu extends AbstractContainerMenu {
         for (int row = 0; row < ROWS; row++) {
             for (int col = 0; col < COLUMNS; col++) {
                 //? if >=26.4 {
-                /*this.addSlot(new Slot(grid, row * COLUMNS + col,
-                        GRID_X + col * 18, GRID_Y + row * 18, Slot.Section.CONTAINER) {
-                *///?} else {
                 this.addSlot(new Slot(grid, row * COLUMNS + col,
+                        GRID_X + col * 18, GRID_Y + row * 18, Slot.Section.CONTAINER) {
+                //?} else {
+                /*this.addSlot(new Slot(grid, row * COLUMNS + col,
                         GRID_X + col * 18, GRID_Y + row * 18) {
-                //?}
+                *///?}
                     @Override
                     public boolean mayPlace(ItemStack stack) {
                         // The section and the unlocked count are data slots, so this answers the same
@@ -122,20 +122,20 @@ public class ColonyStorageMenu extends AbstractContainerMenu {
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
                 //? if >=26.4 {
-                /*this.addSlot(new Slot(playerInventory, col + row * 9 + 9,
-                        INVENTORY_X + col * 18, INVENTORY_Y + row * 18, Slot.Section.INVENTORY));
-                *///?} else {
                 this.addSlot(new Slot(playerInventory, col + row * 9 + 9,
+                        INVENTORY_X + col * 18, INVENTORY_Y + row * 18, Slot.Section.INVENTORY));
+                //?} else {
+                /*this.addSlot(new Slot(playerInventory, col + row * 9 + 9,
                         INVENTORY_X + col * 18, INVENTORY_Y + row * 18));
-                //?}
+                *///?}
             }
         }
         for (int col = 0; col < 9; col++) {
             //? if >=26.4 {
-            /*this.addSlot(new Slot(playerInventory, col, INVENTORY_X + col * 18, HOTBAR_Y, Slot.Section.HOTBAR));
-            *///?} else {
-            this.addSlot(new Slot(playerInventory, col, INVENTORY_X + col * 18, HOTBAR_Y));
-            //?}
+            this.addSlot(new Slot(playerInventory, col, INVENTORY_X + col * 18, HOTBAR_Y, Slot.Section.HOTBAR));
+            //?} else {
+            /*this.addSlot(new Slot(playerInventory, col, INVENTORY_X + col * 18, HOTBAR_Y));
+            *///?}
         }
         this.addDataSlots(data);
         this.addDataSlot(this.section);

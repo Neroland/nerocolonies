@@ -29,6 +29,7 @@ import za.co.neroland.nerolandcore.sideconfig.SideConfig;
 import za.co.neroland.nerolandcore.sideconfig.SideMode;
 import za.co.neroland.nerolandcore.sideconfig.SidePreset;
 import za.co.neroland.nerolandcore.sideconfig.SlotGroup;
+import za.co.neroland.nerolandcore.upgrade.UpgradeModules;
 
 import za.co.neroland.nerocolonies.colony.Colony;
 import za.co.neroland.nerocolonies.colony.ColonyContainer;
@@ -38,7 +39,6 @@ import za.co.neroland.nerocolonies.colony.ColonyStorageBlocks;
 import za.co.neroland.nerocolonies.colony.ColonyStores;
 import za.co.neroland.nerocolonies.colony.Outpost;
 import za.co.neroland.nerocolonies.colony.SlotRanges;
-import za.co.neroland.nerocolonies.item.ColonyUpgradeItem;
 import za.co.neroland.nerocolonies.menu.ColonyStorageMenu;
 import za.co.neroland.nerocolonies.menu.StorageSections;
 import za.co.neroland.nerocolonies.registry.NeroColoniesBlockEntities;
@@ -124,7 +124,7 @@ public class ColonyDepotBlockEntity extends AbstractMachineBlockEntity
 
     @SuppressWarnings("this-escape") // idiomatic Minecraft block-entity wiring
     protected ColonyDepotBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
-        super(type, pos, state, 0, 0, UPGRADE_SLOTS, ColonyUpgradeItem.CLASSIFIER);
+        super(type, pos, state, 0, 0, UPGRADE_SLOTS, UpgradeModules.CLASSIFIER);
         installSideConfig(buildSideConfig()).withItems(() -> this);
     }
 
