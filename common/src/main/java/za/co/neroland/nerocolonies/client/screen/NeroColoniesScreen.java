@@ -12,6 +12,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
 
 import za.co.neroland.nerocolonies.client.GaugeTooltips;
+import za.co.neroland.nerolandcore.client.UpgradeSlotTooltip;
 
 /**
  * Base class for NeroColonies container screens. It paints a procedural sci-fi hull panel (no PNG
@@ -108,10 +109,10 @@ public abstract class NeroColoniesScreen<T extends AbstractContainerMenu> extend
         extractForeground(extractor);
         //? if >=26.4 {
         Slot hovered = getHoveredSlot() == null ? null : getHoveredSlot().slot();
-        this.gaugeHover.emit(extractor, this.font, mouseX, mouseY, hovered, this.width);
         //?} else {
-        /*this.gaugeHover.emit(extractor, this.font, mouseX, mouseY, this.hoveredSlot, this.width);
+        /*Slot hovered = this.hoveredSlot;
         *///?}
+        emitHoverTips(extractor, mouseX, mouseY, hovered);
     }
     //?} else {
     /*// Before 26.1 the container screen paints its background in renderBg and draws the hovered-slot
@@ -123,7 +124,7 @@ public abstract class NeroColoniesScreen<T extends AbstractContainerMenu> extend
         this.gaugeHover.clear();
         super.render(extractor, mouseX, mouseY, partialTick);
         extractForeground(extractor);
-        this.gaugeHover.emit(extractor, this.font, mouseX, mouseY, this.hoveredSlot, this.width);
+        emitHoverTips(extractor, mouseX, mouseY, this.hoveredSlot);
         this.renderTooltip(extractor, mouseX, mouseY);
     }
 
@@ -132,6 +133,19 @@ public abstract class NeroColoniesScreen<T extends AbstractContainerMenu> extend
         drawPanel(extractor);
     }
     *///?}
+
+    /**
+     * The hover tooltips this base class owns: a gauge's, or else an empty upgrade-module slot's hint (which
+     * modules the block accepts). Never both, and neither while an item is carried or the slot holds an item.
+     */
+    private void emitHoverTips(GuiGraphicsExtractor extractor, int mouseX, int mouseY, Slot hovered) {
+        if (this.gaugeHover.emit(extractor, this.font, mouseX, mouseY, hovered, this.width)) {
+            return;
+        }
+        if (this.menu.getCarried().isEmpty()) {
+            UpgradeSlotTooltip.show(extractor, this.font, hovered, mouseX, mouseY);
+        }
+    }
 
     //? if <1.21.9 {
     /*// Before 1.21.9 input arrives as loose values. These stand-ins carry them under the 1.21.9+ names, and

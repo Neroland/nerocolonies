@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-12
+
+### Added
+
+- Hovering an empty upgrade-module slot now shows which Neroland Core modules the block accepts: the colony beacon
+  (Speed, Efficiency, Range and Capacity Modules), job stations and the Colony Oxygen Generator (Speed and Efficiency
+  Modules) and outpost beacons (Range Module).
+
+### Changed
+
+- Requires Neroland Core 1.35.0 (now the minimum).
+- Dependencies: NeoForge 26.4.0.24-beta and Forge 26.4-67.0.4 on Minecraft 26.4, NeroEconomy 0.13.1, NeroSpace
+  2.17.1.
+
 ## [1.4.0] - 2026-12-11
 
 ### Changed
