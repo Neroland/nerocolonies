@@ -77,16 +77,7 @@ public class ColonyBeaconMenu extends AbstractContainerMenu {
         // Slot order is part of this menu's contract (quickMoveStack and the client's stand-in
         // container both index off it): four modules, then six supply, then the player inventory.
         for (int slot = 0; slot < UPGRADE_SLOTS; slot++) {
-            //? if >=26.4 {
-            this.addSlot(new Slot(container, slot, UPGRADE_X + slot * 18, UPGRADE_Y, Slot.Section.CONTAINER) {
-            //?} else {
-            /*this.addSlot(new Slot(container, slot, UPGRADE_X + slot * 18, UPGRADE_Y) {
-            *///?}
-                @Override
-                public boolean mayPlace(ItemStack stack) {
-                    return container.canPlaceItem(this.getContainerSlot(), stack);
-                }
-            });
+            this.addSlot(new ModuleSlot(container, slot, UPGRADE_X + slot * 18, UPGRADE_Y, ModuleSlot.BEACON_HINT));
         }
         for (int slot = 0; slot < SUPPLY_SLOTS; slot++) {
             //? if >=26.4 {

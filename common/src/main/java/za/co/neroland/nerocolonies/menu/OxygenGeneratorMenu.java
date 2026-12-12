@@ -51,16 +51,7 @@ public class OxygenGeneratorMenu extends AbstractContainerMenu {
         this.data = data;
 
         for (int slot = 0; slot < UPGRADE_SLOTS; slot++) {
-            //? if >=26.4 {
-            this.addSlot(new Slot(container, slot, MODULE_X, MODULE_Y + slot * 18, Slot.Section.CONTAINER) {
-            //?} else {
-            /*this.addSlot(new Slot(container, slot, MODULE_X, MODULE_Y + slot * 18) {
-            *///?}
-                @Override
-                public boolean mayPlace(ItemStack stack) {
-                    return container.canPlaceItem(this.getContainerSlot(), stack);
-                }
-            });
+            this.addSlot(new ModuleSlot(container, slot, MODULE_X, MODULE_Y + slot * 18, ModuleSlot.OXYGEN_GENERATOR_HINT));
         }
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {

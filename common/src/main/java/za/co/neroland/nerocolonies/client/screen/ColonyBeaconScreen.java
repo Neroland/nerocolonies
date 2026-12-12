@@ -13,6 +13,7 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 import org.jetbrains.annotations.Nullable;
@@ -31,6 +32,7 @@ import za.co.neroland.nerocolonies.menu.ColonyBeaconMenu;
 import za.co.neroland.nerocolonies.network.ColonyIntentPayload;
 import za.co.neroland.nerocolonies.network.ColonySnapshotPayload;
 import za.co.neroland.nerocolonies.platform.Services;
+import za.co.neroland.nerolandcore.upgrade.UpgradeHints;
 
 /**
  * The colony beacon's screen: a rail of seven tabs down the left, one content card beside it, and
@@ -724,12 +726,11 @@ public class ColonyBeaconScreen extends NeroColoniesScreen<ColonyBeaconMenu> {
                 Component.translatable("gui.nerocolonies.give.button"), carrying > 0 && mayContribute());
 
         //? if >=26.4 {
-        boolean idle = this.menu.getCarried().isEmpty()
-                && (getHoveredSlot() == null || !getHoveredSlot().slot().hasItem());
+        Slot hovered = getHoveredSlot() == null ? null : getHoveredSlot().slot();
         //?} else {
-        /*boolean idle = this.menu.getCarried().isEmpty()
-                && (this.hoveredSlot == null || !this.hoveredSlot.hasItem());
+        /*Slot hovered = this.hoveredSlot;
         *///?}
+        boolean idle = this.menu.getCarried().isEmpty() && (hovered == null || !hovered.hasItem());
         if (!idle) {
             return;
         }
@@ -743,7 +744,9 @@ public class ColonyBeaconScreen extends NeroColoniesScreen<ColonyBeaconMenu> {
                 supplyHeight)) {
             this.tip = Component.translatable("gui.nerocolonies.beacon.supply_hint");
         } else if (within(this.hoverX, this.hoverY, labelX, moduleLabelY,
-                BAND_WIDTH + 2 * BAND_LABEL_INSET, SLOT + BAND_LABEL_DROP + 1)) {
+                BAND_WIDTH + 2 * BAND_LABEL_INSET, SLOT + BAND_LABEL_DROP + 1)
+                && UpgradeHints.linesFor(hovered).isEmpty()) {
+            // Over an empty module slot the slot's own hint (which modules) shows instead.
             this.tip = Component.translatable("gui.nerocolonies.slots.modules_hint");
         }
     }

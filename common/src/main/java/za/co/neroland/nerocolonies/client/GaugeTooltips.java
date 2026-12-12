@@ -181,11 +181,14 @@ public final class GaugeTooltips {
             this.areas.add(new Area(x0, y0, x1, y1, builder));
         }
 
-        /** Emit the tooltip of the gauge under the mouse, unless an item tooltip owns that spot. */
-        public void emit(GuiGraphicsExtractor extractor, Font font, int mouseX, int mouseY, @Nullable Slot hovered,
+        /**
+         * Emit the tooltip of the gauge under the mouse, unless an item tooltip owns that spot; returns whether a
+         * gauge tooltip was shown.
+         */
+        public boolean emit(GuiGraphicsExtractor extractor, Font font, int mouseX, int mouseY, @Nullable Slot hovered,
                 int screenWidth) {
             if (hovered != null && hovered.hasItem()) {
-                return;
+                return false;
             }
             for (int i = this.areas.size() - 1; i >= 0; i--) {
                 Area area = this.areas.get(i);
@@ -193,9 +196,10 @@ public final class GaugeTooltips {
                     List<Component> lines = new ArrayList<>();
                     area.builder().accept(lines);
                     show(extractor, font, wrap(font, lines, wrapWidth(screenWidth)), mouseX, mouseY);
-                    return;
+                    return true;
                 }
             }
+            return false;
         }
     }
 }

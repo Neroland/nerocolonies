@@ -66,6 +66,9 @@ pack adds to one of Core's `neroland:upgrades/*` item tags works the same way. I
 | Speed | job stations work faster; in the beacon, construction is faster |
 | Efficiency | machines use less power; life support burns less oxygen |
 
+Hover over an empty module slot to see which modules that block puts to use: all four in the beacon, Speed and
+Efficiency in job stations and the Colony Oxygen Generator, and Range in an outpost beacon.
+
 NeroColonies used to register its own four modules. Worlds that still hold them load them as Core's
 modules automatically, wherever they sit: in a beacon slot, a chest or a player's inventory.
 
