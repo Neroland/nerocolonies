@@ -175,7 +175,7 @@ jobs:
       # purpose, so the cache stays small and nothing built is reused.
       - name: Restore downloaded dependencies
         id: deps
-        uses: actions/cache/restore@v4 # v4
+        uses: actions/cache/restore@v6
         with:
           path: |
             ~/.gradle/caches/modules-2/files-2.1
@@ -250,7 +250,7 @@ jobs:
 
       - name: Save downloaded dependencies
         if: steps.deps.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4 # v4
+        uses: actions/cache/save@v6
         with:
           path: |
             ~/.gradle/caches/modules-2/files-2.1
