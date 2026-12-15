@@ -4,6 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+import com.mojang.blaze3d.platform.InputConstants;
+
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 //? if >=1.21.9 {
@@ -190,10 +192,6 @@ public class ColonyBeaconScreen extends NeroColoniesScreen<ColonyBeaconMenu> {
     private static final int RENAME_HEIGHT = 10;
     private static final int NAME_FIELD_Y = 2;
     private static final int NAME_FIELD_HEIGHT = 12;
-
-    /** GLFW Enter and keypad Enter. */
-    private static final int KEY_ENTER = 257;
-    private static final int KEY_KP_ENTER = 335;
 
     /** The hotbar and the three rows above it: what "carrying" means, here and on the server. */
     private static final int CARRIED_SLOTS = 36;
@@ -1536,7 +1534,7 @@ public class ColonyBeaconScreen extends NeroColoniesScreen<ColonyBeaconMenu> {
                 finishRenaming(false);
                 return true;
             }
-            if (event.key() == KEY_ENTER || event.key() == KEY_KP_ENTER) {
+            if (event.key() == InputConstants.KEY_RETURN || event.key() == InputConstants.KEY_NUMPADENTER) {
                 finishRenaming(true);
                 return true;
             }
