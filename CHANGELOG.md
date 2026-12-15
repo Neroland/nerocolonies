@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.5.2] - 2026-12-15
+
+### Fixed
+
+- On Minecraft 26.3 and 26.4, pressing Enter while renaming a colony at the Colony Beacon saves the name again.
+
+### Changed
+
+- Dependencies: NeoForge 26.4.0.34-beta, Forge 26.1.2-64.1.7, 26.2-65.1.9, 26.3-66.1.12 and 26.4-67.0.5,
+  Neroland Core 1.35.2, NeroEconomy 0.13.2, Nerospace 2.19.2.
+
 ## [1.5.1] - 2026-12-14
 
 ### Changed
