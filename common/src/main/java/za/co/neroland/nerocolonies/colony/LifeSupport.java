@@ -11,6 +11,10 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 
+import za.co.neroland.nerolandcore.gas.NeroGases;
+import za.co.neroland.nerolandcore.oxygen.BreathableAir;
+
+import za.co.neroland.nerocolonies.NeroColoniesCommon;
 import za.co.neroland.nerocolonies.block.entity.OxygenGeneratorBlockEntity;
 import za.co.neroland.nerocolonies.compat.CompatRegistry;
 import za.co.neroland.nerocolonies.config.NeroColoniesConfig;
@@ -47,11 +51,19 @@ import za.co.neroland.nerocolonies.config.NeroColoniesConfig;
  * position here on a slow cadence and the entry expires if it stops (a broken, unloaded or
  * unpowered generator simply stops refreshing). The registry is session state — nothing here is
  * persisted, and nothing here is player-shaped.
+ *
+ * <h2>Air the colony did not make (since 1.6.0)</h2>
+ *
+ * <p>When Neroland Core's {@link BreathableAir} contract has a provider (Nerospace) and the air just above the
+ * colony beacon is breathable from a source that is not NeroColonies' own (a Nerospace oxygen distributor, a
+ * sealed and pressurised room), the colony breathes it: demand is met for that cycle and no generator is
+ * drained. The colony's own generators are left out of that question, so their air never stands in for the
+ * oxygen they feed life support. The beacon's chunk must already be loaded; nothing is loaded to ask.
  */
 public final class LifeSupport {
 
-    /** The gas life support burns. Nerospace's oxygen id, used as a shared value, not a class. */
-    public static final Identifier OXYGEN = Identifier.fromNamespaceAndPath("nerospace", "oxygen");
+    /** The gas life support burns: Core's shared oxygen id ({@link NeroGases#OXYGEN}, since 1.6.0). */
+    public static final Identifier OXYGEN = NeroGases.OXYGEN;
 
     /** How long a registration stays valid without a refresh, in ticks. */
     private static final long SOURCE_TTL_TICKS = 200L;
@@ -189,6 +201,9 @@ public final class LifeSupport {
         }
 
         long required = requiredOxygenMb(level.getServer(), colony);
+        if (required > 0 && breathesOutsideAir(level, colony)) {
+            required = 0L; // the colony breathes air it did not make: nothing is drained this cycle
+        }
         long supplied = required <= 0 ? 0L : drain(level, colony, required);
 
         if (required <= 0 || supplied >= required) {
@@ -205,6 +220,22 @@ public final class LifeSupport {
         }
         GRACE.put(colony.colonyId(), 0);
         return colony.lifeSupportOk() ? colony.withLifeSupport(false) : colony;
+    }
+
+    /**
+     * Whether the air just above this colony's beacon is breathable from a source other than NeroColonies' own
+     * (since 1.6.0). False without a breathable-air provider (with none, Core answers "breathable" everywhere,
+     * which says nothing about this world), in another dimension, or while the beacon's chunk is not loaded.
+     */
+    static boolean breathesOutsideAir(ServerLevel level, Colony colony) {
+        if (!BreathableAir.active() || !level.dimension().equals(colony.dimension())) {
+            return false;
+        }
+        BlockPos probe = colony.beaconPos().above();
+        if (!level.isLoaded(probe)) {
+            return false;
+        }
+        return BreathableAir.breathable(level, probe, NeroColoniesCommon.MOD_ID);
     }
 
     /** The colony's current life-support state, for display and for the link module. */

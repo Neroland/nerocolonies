@@ -7,6 +7,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 
+import za.co.neroland.nerolandcore.oxygen.BreathableAir;
 import za.co.neroland.nerolandcore.worldgen.SpaceTags;
 
 import za.co.neroland.nerocolonies.NeroColoniesCommon;
@@ -102,11 +103,13 @@ public final class CompatRegistry {
     /**
      * Whether a colony in this dimension needs life support at all.
      *
-     * <p>Two signals, in strict priority order:
+     * <p>Three signals, in strict priority order:
      * <ol>
      *   <li>Nerospace's {@code airless()} for the dimension, which is authoritative when Nerospace
      *       is installed;</li>
-     *   <li>with Nerospace absent, Core's {@code SpaceTags.isSpace(level)} as an <b>advisory
+     *   <li>with Nerospace absent, Core's {@code BreathableAir.airless(level)} (since 1.6.0): any other
+     *       mod that registers a breathable-air provider with Core and says the dimension is airless;</li>
+     *   <li>then Core's {@code SpaceTags.isSpace(level)} as an <b>advisory
      *       hint</b> — another mod's planet dimension may carry the shared
      *       {@code neroland:space/dimensions} tag, and honouring it costs nothing and makes
      *       NeroColonies work with a planet mod it has never heard of.</li>
@@ -124,7 +127,7 @@ public final class CompatRegistry {
             return nerospace.airless(level.dimension());
         }
         try {
-            return SpaceTags.isSpace(level);
+            return BreathableAir.airless(level) || SpaceTags.isSpace(level);
         } catch (RuntimeException | LinkageError e) {
             return false;
         }

@@ -5,6 +5,27 @@ All notable changes to **NeroColonies** are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.6.0] - 2026-12-17
+
+### Added
+
+- Colony Oxygen Generators supply breathable air to players around them in a world that needs life support,
+  through Neroland Core's breathable-air contract (Nerospace answers it): within `oxygenGeneratorAirRadius` blocks
+  (default 16, up to 64, 0 turns it off), burning `oxygenGeneratorAirMbPerRefresh` mB of oxygen every 40 ticks
+  (default 40). A generator in a colony's claim keeps 1,000 mB back for the colony's life support, which keeps
+  priority. The air lapses within ten seconds when a generator stops, and is withdrawn when one is broken. The
+  supply is named by the machine's position only.
+- Life support counts air the colony did not make: when the air just above the colony beacon is breathable from
+  another source (a Nerospace oxygen distributor or a sealed, pressurised room), the colony's demand is met for
+  that cycle and no generator is drained. The colony's own generators never count for this.
+- Without Nerospace, a dimension another mod reports as airless through Core's breathable-air contract needs life
+  support too.
+
+### Changed
+
+- The oxygen id is Core's shared `NeroGases.OXYGEN` (still `nerospace:oxygen`).
+- Requires Neroland Core 1.36.0.
+
 ## [1.5.3] - 2026-12-17
 
 ### Added

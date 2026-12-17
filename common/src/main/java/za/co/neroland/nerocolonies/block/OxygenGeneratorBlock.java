@@ -97,6 +97,18 @@ public class OxygenGeneratorBlock extends BaseEntityBlock {
         return super.playerWillDestroy(level, pos, state, player);
     }
 
+    //? if <1.21.5 {
+    // Real removal only: withdraws the generator's breathable air (1.21.5 and newer: the block entity's
+    // preRemoveSideEffects).
+    /*@Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moved) {
+        if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof OxygenGeneratorBlockEntity generator) {
+            generator.withdrawAir();
+        }
+        super.onRemove(state, level, pos, newState, moved);
+    }
+    *///?}
+
     @Override
     protected boolean hasAnalogOutputSignal(BlockState state) {
         return true;
