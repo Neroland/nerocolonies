@@ -5,7 +5,22 @@ All notable changes to **NeroColonies** are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.5.3] - 2026-12-17
+
+### Added
+
+- Gallery images in `art/gallery/`, taken by the new `captureGallery` Gradle task (a Fabric 26.4 client game test that
+  builds the gallery scene and saves 1920x1080 screenshots; see `art/gallery/README.md`).
+
+### Changed
+
+- Builds against Nerospace 2.19.3.
+
+### Fixed
+
+- On Minecraft 1.20.5 and later, using a Needs Board empty-handed prints the needs list in chat again (it answered
+  "does not need Air" instead). Using one with an item outside any colony claim now says so instead of doing
+  nothing.
 
 ## [1.5.2] - 2026-12-15
 

@@ -96,11 +96,19 @@ public class NeedsBoardBlock extends Block {
     //? if >=1.21.2 {
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
             Player player, InteractionHand hand, BlockHitResult hit) {
+        // Vanilla asks useItemOn first even with an empty hand; let it fall through to the read.
+        if (stack.isEmpty()) {
+            return InteractionResult.TRY_WITH_EMPTY_HAND;
+        }
         return contribute(stack, level, pos, player);
     }
     //?} else {
     /*protected net.minecraft.world.ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level,
             BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        // Vanilla asks useItemOn first even with an empty hand; let it fall through to the read.
+        if (stack.isEmpty()) {
+            return net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        }
         contribute(stack, level, pos, player);
         return net.minecraft.world.ItemInteractionResult.sidedSuccess(level.isClientSide());
     }
@@ -113,7 +121,11 @@ public class NeedsBoardBlock extends Block {
             return InteractionResult.SUCCESS;
         }
         Colony colony = ColonyState.get(serverLevel.getServer()).colonyAt(serverLevel.dimension(), pos);
-        if (colony == null || !ColonyPermissions.check(serverPlayer, colony, ColonyPermissions.Action.CONTRIBUTE)) {
+        if (colony == null) {
+            VersionCompat.overlayMessage(serverPlayer, Component.translatable("message.nerocolonies.needs.no_colony"));
+            return InteractionResult.SUCCESS;
+        }
+        if (!ColonyPermissions.check(serverPlayer, colony, ColonyPermissions.Action.CONTRIBUTE)) {
             return InteractionResult.SUCCESS;
         }
         Component name = stack.getHoverName();

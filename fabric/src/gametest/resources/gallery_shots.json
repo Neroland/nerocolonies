@@ -1,0 +1,137 @@
+{
+  "prefix": "nerocolonies",
+  "renderDistance": 16,
+  "origin": {
+    "pos": [
+      0.5,
+      200.0,
+      0.5
+    ],
+    "yaw": 0.0,
+    "pitch": 0.0
+  },
+  "setup": [
+    "forceload add -160 -176 -1 159",
+    "forceload add 0 -176 175 159",
+    "wait 300",
+    "/nerocolonies gallery",
+    "wait 100",
+    "/nerocolonies gallery",
+    "wait 100",
+    "time set noon",
+    "weather clear",
+    "effect give @a minecraft:night_vision infinite 0 true",
+    "kill @e[type=minecraft:text_display]",
+    "wait 20"
+  ],
+  "shots": [
+    {
+      "slug": "colony_overview",
+      "camera": [
+        -40.5,
+        224.0,
+        20.5
+      ],
+      "yaw": -52.6,
+      "pitch": 14.6,
+      "settleTicks": 100
+    },
+    {
+      "slug": "gallery_plan",
+      "camera": [
+        0.5,
+        262.0,
+        105.5
+      ],
+      "yaw": 180.0,
+      "pitch": 29.6,
+      "settleTicks": 100
+    },
+    {
+      "slug": "north_avenue",
+      "camera": [
+        -40.5,
+        212.0,
+        -52.5
+      ],
+      "yaw": -125.0,
+      "pitch": 8.0
+    },
+    {
+      "slug": "guard_demo",
+      "camera": [
+        -1.5,
+        205.0,
+        9.5
+      ],
+      "yaw": -80.0,
+      "pitch": 18.0
+    },
+    {
+      "slug": "door_house_and_maze",
+      "camera": [
+        -22.5,
+        209.0,
+        22.5
+      ],
+      "yaw": 172.0,
+      "pitch": 40.0
+    },
+    {
+      "slug": "work_sites",
+      "camera": [
+        0.5,
+        213.0,
+        21.5
+      ],
+      "yaw": 26.6,
+      "pitch": 34.1
+    },
+    {
+      "slug": "grand_buildings",
+      "camera": [
+        19.5,
+        217.0,
+        -57.5
+      ],
+      "yaw": 180.0,
+      "pitch": -1.0
+    },
+    {
+      "slug": "south_ring",
+      "camera": [
+        20.5,
+        210.0,
+        45.5
+      ],
+      "yaw": -19.0,
+      "pitch": -2.0,
+      "settleTicks": 60
+    },
+    {
+      "slug": "colony_blocks",
+      "camera": [
+        5.5,
+        201.0,
+        -0.5
+      ],
+      "yaw": 180.0,
+      "pitch": 14.0
+    },
+    {
+      "slug": "gratitude_cache_screen",
+      "camera": [
+        3.5,
+        201.0,
+        -2.5
+      ],
+      "yaw": 180.0,
+      "pitch": 29.2,
+      "open": [
+        3,
+        201,
+        -5
+      ]
+    }
+  ]
+}
