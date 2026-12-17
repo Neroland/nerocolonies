@@ -1,0 +1,26 @@
+{
+  "prefix": "nerocolonies",
+  "renderDistance": 16,
+  "origin": { "pos": [0.5, 200.0, 0.5], "yaw": 0.0, "pitch": 0.0 },
+  "setup": [
+    "forceload add -160 -176 -1 159",
+    "forceload add 0 -176 175 159",
+    "wait 300",
+    "/nerocolonies gallery",
+    "wait 100",
+    "/nerocolonies gallery",
+    "wait 100"
+  ],
+  "shots": [
+    { "slug": "colony_overview", "camera": [30.5, 231.0, 37.5], "yaw": 157.6, "pitch": 19.0, "settleTicks": 100 },
+    { "slug": "gallery_plan", "camera": [0.5, 406.0, 1.5], "yaw": 180.0, "pitch": 90.0, "settleTicks": 100 },
+    { "slug": "trade_stalls", "camera": [2.5, 210.0, 5.5], "yaw": 146.3, "pitch": 20.9 },
+    { "slug": "trade_stalls_from_north", "camera": [0.5, 208.0, -54.5], "yaw": 30.5, "pitch": 22.4 },
+    { "slug": "guard_demo", "camera": [-9.5, 210.0, 11.5], "yaw": -79.2, "pitch": 24.2 },
+    { "slug": "door_house_and_maze", "camera": [-17.5, 217.0, 23.5], "yaw": 161.6, "pitch": 54.3 },
+    { "slug": "work_sites", "camera": [0.5, 213.0, 21.5], "yaw": 26.6, "pitch": 34.1 },
+    { "slug": "grand_buildings", "camera": [19.5, 217.0, -57.5], "yaw": 180.0, "pitch": -1.0 },
+    { "slug": "landmark_skyline", "camera": [-7.5, 231.0, 172.5], "yaw": 178.1, "pitch": 10.8, "settleTicks": 100 },
+    { "slug": "gratitude_cache_screen", "camera": [3.5, 201.0, -2.5], "yaw": 180.0, "pitch": 29.2, "open": [3, 201, -5] }
+  ]
+}
