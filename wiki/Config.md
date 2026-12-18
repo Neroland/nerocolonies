@@ -54,6 +54,8 @@ have not changed, so existing config files carry over.
 | `foodPerColonistPerCycle` | integer | `1` | 0–64 | yes | Rations eaten per Neran per colony cycle. `0` makes colonies never hungry. |
 | `oxygenMbPerColonistPerCycle` | integer | `20` | 0–10,000 | yes | Millibuckets of oxygen gas burnt per Neran per colony cycle to hold life support. |
 | `oxygenGeneratorEnergyPerTick` | long | `40` | 0–1,000,000 | yes | Energy per tick the colony oxygen generator draws while running. |
+| `oxygenGeneratorAirRadius` | integer | `16` | 0–64 | yes | Radius in blocks of the breathable air a Colony Oxygen Generator supplies to players in a world that needs life support. `0` turns the air off. |
+| `oxygenGeneratorAirMbPerRefresh` | integer | `40` | 0–16,000 | yes | Millibuckets of oxygen a Colony Oxygen Generator burns every 40 ticks to keep its air up. A generator in a colony's claim keeps 1,000 mB back for life support. |
 | `lifeSupportGraceTicks` | integer | `1200` | 0–72,000 | yes | How long life support stays DEGRADED before it is considered FAILED. Failure drives morale decay; it never kills a Neran. |
 
 ## Morale

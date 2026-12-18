@@ -39,10 +39,32 @@ Life support's own draw is deliberately **separate from the side configuration**
 not be blocked by somebody having set every face's gas mode to disabled: the side config governs
 what leaves through the walls, not what the colony consumes internally.
 
+## Air for players
+
+Since 1.6.0, in a world that needs life support, a Colony Oxygen Generator also keeps the air around
+it breathable for players. It does this through Neroland Core's breathable-air contract, which the
+planet mod answers; with no planet mod there is no airless world and nothing to supply.
+
+| Property | Value |
+| --- | --- |
+| Radius | `oxygenGeneratorAirRadius` (default 16 blocks, up to 64; `0` turns the air off) |
+| Oxygen burnt | `oxygenGeneratorAirMbPerRefresh` (default 40 mB) every 40 ticks |
+| Reserve kept for the colony | 1,000 mB, when the generator stands in a colony's claim |
+
+**The colony comes first.** A generator in a colony's claim makes air only from oxygen above the
+1,000 mB reserve, so the colony's life support is never starved to keep players breathing. A
+generator outside any claim spends its tank down to the last refresh. With an empty tank (or the
+reserve reached) the air stops.
+
+The air is refreshed every 40 ticks and lasts 200 ticks without a refresh, so a generator that stops
+— out of oxygen, its chunk unloaded — leaves no air behind for more than ten seconds. Breaking a
+generator withdraws its air at once. The supply is named by the machine's position only; nothing
+about any player is stored.
+
 ## Core's gas system
 
 The tank is Neroland Core's gas buffer — identifier-keyed, measured in **millibuckets** — and the
-gas it produces is `nerospace:oxygen`.
+gas it produces is `nerospace:oxygen`, Core's shared oxygen id.
 
 That id is a shared **value**, not a shared type. Using a planet mod's own gas class would put that
 mod's types on this mod's compile classpath and turn a soft dependency into a hard one. Because the
@@ -82,6 +104,15 @@ compounds into the multiplier, which is floored at 0.1 — no amount of research
 free. Efficiency modules on a generator apply at the generator, to its energy cost, not here.
 
 A colony with no population, or a server that has set the figure to `0`, needs nothing.
+
+### Air the colony did not make
+
+Since 1.6.0, when the air just above the colony beacon is breathable from a source the colony did
+not make — the planet mod's own oxygen distributor, or a sealed, pressurised room — the colony
+breathes it: demand is met for that cycle and **no generator is drained**. NeroColonies' own
+generators never count for this, so their player air cannot stand in for the oxygen they feed life
+support. The check needs the beacon's chunk to be loaded already; nothing is loaded to answer it,
+and with no planet mod it is never made.
 
 A standing terraform [wonder](Wonders.md#the-terraform-effect) (with Nerospace installed) lowers the
 demand by its completed phase's oxygen relief. A relief of 1, usually the wonder's final phase, means
@@ -127,7 +158,7 @@ alert systems — can react. Switch it off with `thresholdEventsEnabled`.
 
 ## Which dimensions need life support
 
-Two signals, in strict priority order.
+Three signals, in strict priority order.
 
 1. **A planet mod's own answer.** When the Neroland planet mod is installed, its `airless` flag for
    the dimension is authoritative. NeroColonies reads it through a single adapter against that mod's
@@ -137,6 +168,8 @@ Two signals, in strict priority order.
    the shared Neroland space tag is treated as airless. Another mod's planet dimension may well
    carry that tag, and honouring it costs nothing and makes NeroColonies work with a planet mod it
    has never heard of.
+3. **Core's breathable-air contract.** Since 1.6.0, with the Neroland planet mod absent, a dimension
+   any other mod reports as airless through Core's breathable-air contract needs life support too.
 
 The hint never overrides the adapter: with the planet mod installed, a dimension it says is
 breathable is breathable, tag or no tag. There is a single authority for the answer whenever there is one.
@@ -150,12 +183,12 @@ still plumb one in for the day a planet mod arrives.
 That fallback is deliberately not "assume airless". A mod that made vanilla Minecraft unbreathable
 because a *different* mod was not installed would be indefensible.
 
-### What is deliberately not consulted
+### Per-block air
 
-Per-block breathability — a planet mod's oxygen-field system — is **not** used anywhere in
-NeroColonies. Neran life support is our own colony-level system precisely because a planet mod's
-oxygen path is written for players and has no NPC route at all. There was never an implementation to
-reuse, so this is not duplication.
+Neran life support stays our own colony-level system, because a planet mod's oxygen path is written
+for players and has no NPC route at all. Since 1.6.0 the two meet through Neroland Core's
+breathable-air contract in exactly two places: generators [supply air to players](#air-for-players),
+and the colony breathes [air it did not make](#air-the-colony-did-not-make) at its beacon.
 
 ## Research that helps
 
@@ -173,4 +206,5 @@ Multipliers compound, floored at 0.1 of the base burn. See
 - [Jobs & research](Jobs-and-Research.md) — unlocking the efficiency nodes
 - [Colony power](Colony-Power.md) — power houses that top up the generators
 - [Config](Config.md) — `oxygenMbPerColonistPerCycle`, `oxygenGeneratorEnergyPerTick`,
-  `lifeSupportGraceTicks`, `moraleWeightLifeSupport`
+  `oxygenGeneratorAirRadius`, `oxygenGeneratorAirMbPerRefresh`, `lifeSupportGraceTicks`,
+  `moraleWeightLifeSupport`

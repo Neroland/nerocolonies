@@ -62,7 +62,7 @@
   "info.nerocolonies.housing": "Housing. The colony counts every housing block inside its claim; each one raises how many Nerans can live there. Higher tiers are unlocked by research and are more comfortable.",
   "info.nerocolonies.job_station": "A job station. Inside a claim it gives the colony a job to work, using colony storage for inputs and outputs. Production stops if morale collapses.",
   "info.nerocolonies.research_station": "Spends colony goods and power to unlock research for the whole colony: better housing, more job slots, cheaper life support.",
-  "info.nerocolonies.oxygen_generator": "Keeps a colony breathing on an airless world. Without it, life support fails, morale falls and work stops. Nerans are never harmed.",
+  "info.nerocolonies.oxygen_generator": "Keeps a colony breathing on an airless world. Without it, life support fails, morale falls and work stops. Nerans are never harmed. It also keeps the air around it breathable for players, from oxygen the colony does not need.",
   "info.nerocolonies.outpost_beacon": "Place it near one of your colonies to found an outpost: a small remote claim whose job stations feed the parent colony.",
 
   "itemGroup.nerocolonies": "NeroColonies",

@@ -135,6 +135,17 @@ public final class NeroColoniesConfig {
             "oxygenGeneratorEnergyPerTick", 40L, 0L, 1_000_000L, true,
             "Energy per tick the colony oxygen generator draws while running.");
 
+    public static final ConfigValue<Integer> OXYGEN_GENERATOR_AIR_RADIUS = SCHEMA.intRange(
+            "oxygenGeneratorAirRadius", 16, 0, 64, true,
+            "Radius in blocks of the breathable air a Colony Oxygen Generator supplies to players in a world "
+                    + "that needs life support (Neroland Core's breathable-air contract; Nerospace answers it). "
+                    + "0 turns the air off.");
+
+    public static final ConfigValue<Integer> OXYGEN_GENERATOR_AIR_MB_PER_REFRESH = SCHEMA.intRange(
+            "oxygenGeneratorAirMbPerRefresh", 40, 0, 16000, true,
+            "Millibuckets of oxygen a Colony Oxygen Generator burns every 40 ticks to keep its breathable air "
+                    + "up. A generator in a colony's claim keeps 1000 mB back for colony life support.");
+
     public static final ConfigValue<Integer> LIFE_SUPPORT_GRACE_TICKS = SCHEMA.intRange(
             "lifeSupportGraceTicks", 1200, 0, 72000, true,
             "How long life support stays DEGRADED before it is considered FAILED. Failure drives "

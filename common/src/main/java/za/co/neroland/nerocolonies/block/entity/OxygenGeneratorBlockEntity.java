@@ -26,6 +26,7 @@ import za.co.neroland.nerolandcore.gas.GasBuffer;
 import za.co.neroland.nerolandcore.gas.NeroGasStorage;
 import za.co.neroland.nerolandcore.gas.NeroGases;
 import za.co.neroland.nerolandcore.machine.AbstractMachineBlockEntity;
+import za.co.neroland.nerolandcore.oxygen.BreathableAir;
 import za.co.neroland.nerolandcore.sideconfig.Channel;
 import za.co.neroland.nerolandcore.sideconfig.RelativeFace;
 import za.co.neroland.nerolandcore.sideconfig.SideConfig;
@@ -35,6 +36,7 @@ import za.co.neroland.nerolandcore.sideconfig.SlotGroup;
 import za.co.neroland.nerolandcore.upgrade.UpgradeModules;
 
 import za.co.neroland.nerocolonies.colony.Colony;
+import za.co.neroland.nerocolonies.colony.ColonyAirRules;
 import za.co.neroland.nerocolonies.colony.ColonyState;
 import za.co.neroland.nerocolonies.colony.LifeSupport;
 import za.co.neroland.nerocolonies.compat.CompatRegistry;
@@ -69,6 +71,16 @@ import za.co.neroland.nerocolonies.registry.NeroColoniesBlockEntities;
  * colony just never needs the contents. That is the honest behaviour for a machine whose purpose is
  * contingent on where you put it, and it means an Earth-only game can still plumb one in for the
  * day a planet mod arrives.
+ *
+ * <h2>Air for players (since 1.6.0)</h2>
+ *
+ * <p>In a world that needs life support the generator also supplies breathable air around itself through
+ * Neroland Core's {@link BreathableAir} contract (Nerospace answers it), on the registration cadence, burning
+ * {@code oxygenGeneratorAirMbPerRefresh} each time. A generator in a colony's claim keeps
+ * {@link ColonyAirRules#COLONY_RESERVE_MB} back for the colony, so life support keeps priority. The supply is
+ * named by the machine's position only ({@link ColonyAirRules#sourceId}), expires on its own if it is not
+ * refreshed, and is withdrawn when the generator stops supplying or the block is removed. Unloading the chunk
+ * writes nothing: the supply simply lapses.
  */
 public class OxygenGeneratorBlockEntity extends AbstractMachineBlockEntity
         implements WorldlyContainer, MenuProvider {
@@ -112,6 +124,9 @@ public class OxygenGeneratorBlockEntity extends AbstractMachineBlockEntity
     private int lookupCountdown;
     private boolean running;
     private boolean lifeSupportNeeded;
+
+    /** Whether this generator's air supply is currently held by Core's provider. Session state. */
+    private boolean supplyingAir;
 
     private final ContainerData data = new ContainerData() {
         @Override
@@ -227,6 +242,33 @@ public class OxygenGeneratorBlockEntity extends AbstractMachineBlockEntity
             }
             // Running or not (1.0.0): colony power sharing tops up a generator that stopped for want of energy.
             LifeSupport.sight(this.colonyId, serverLevel, pos);
+            refreshAir(serverLevel, pos);
+        }
+    }
+
+    /**
+     * Supplies, refreshes or withdraws this generator's breathable air (since 1.6.0), on the registration
+     * cadence. A generator in a colony's claim never spends below the colony's reserve, so life support keeps
+     * priority; an empty tank (or a tank of another gas) stops the air.
+     */
+    private void refreshAir(ServerLevel level, BlockPos pos) {
+        int radius = ColonyAirRules.radius(NeroColoniesConfig.OXYGEN_GENERATOR_AIR_RADIUS.get());
+        long cost = Math.max(0, NeroColoniesConfig.OXYGEN_GENERATOR_AIR_MB_PER_REFRESH.get());
+        long oxygen = NeroGases.OXYGEN.equals(this.gas.getGas()) ? this.gas.getAmount() : 0L;
+        boolean supply = ColonyAirRules.supplies(this.lifeSupportNeeded, radius, oxygen, cost,
+                this.colonyId != null);
+        Identifier source = ColonyAirRules.sourceId(pos.asLong());
+        if (supply && BreathableAir.supply(level, source, pos, radius, ColonyAirRules.STRENGTH,
+                ColonyAirRules.DURATION_TICKS)) {
+            if (cost > 0) {
+                this.gas.drain(cost, false);
+            }
+            this.supplyingAir = true;
+            return;
+        }
+        if (this.supplyingAir) {
+            BreathableAir.withdraw(level, source);
+            this.supplyingAir = false;
         }
     }
 
@@ -252,7 +294,7 @@ public class OxygenGeneratorBlockEntity extends AbstractMachineBlockEntity
         if (cost > 0) {
             this.energy.consume((int) Math.min(Integer.MAX_VALUE, cost));
         }
-        this.gas.fill(LifeSupport.OXYGEN, produce, false);
+        this.gas.fill(NeroGases.OXYGEN, produce, false);
         this.running = true;
     }
 
@@ -267,6 +309,30 @@ public class OxygenGeneratorBlockEntity extends AbstractMachineBlockEntity
         this.colonyId = resolved;
     }
 
+    //? if >=1.21.5 {
+    /**
+     * Real removal only (never a chunk unload): withdraws this generator's air (since 1.6.0), then lets the
+     * default drop the upgrade modules.
+     */
+    @Override
+    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+        withdrawAir();
+        super.preRemoveSideEffects(pos, state);
+    }
+    //?}
+
+    /**
+     * Withdraws this generator's air supply, if any (since 1.6.0). Called on real removal only: from
+     * {@code preRemoveSideEffects} on 1.21.5 and newer, from the block's {@code onRemove} below.
+     */
+    public void withdrawAir() {
+        if (this.level instanceof ServerLevel serverLevel) {
+            BreathableAir.withdraw(serverLevel, ColonyAirRules.sourceId(this.worldPosition.asLong()));
+        }
+        this.supplyingAir = false;
+    }
+
+    /** Memory bookkeeping only: this also runs when the chunk unloads, so it writes nothing to the world. */
     @Override
     public void setRemoved() {
         if (this.colonyId != null) {
@@ -400,5 +466,6 @@ public class OxygenGeneratorBlockEntity extends AbstractMachineBlockEntity
         this.colonyId = null;
         this.registerCountdown = 0;
         this.lookupCountdown = 0;
+        this.supplyingAir = false;
     }
 }
