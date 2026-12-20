@@ -113,8 +113,8 @@
   reports it. NeroDecor's Promenade is the first morale building.
   All of 1.0.0 is verified by the cell builds (the 26.3 cells and NeoForge 1.21.1), `ecjCheck` and the JUnit
   suite; not run in a game client. **Nothing has been run in a game client**, so never write that it was.
-- Targets **MC 1.20 through 26.4** (`mc_versions`) on **NeoForge (1.20.2+), MinecraftForge/Forge (all but 1.20.5, which
-  Forge has not released), and Fabric** → **57 cells**, the same matrix as Neroland Core (old-version code lives in `//?` blocks and the rename list in
+- Targets **MC 1.20 through 26.4.1** (`mc_versions`) on **NeoForge (1.20.2+), MinecraftForge/Forge (all but 1.20.5, which
+  Forge has not released), and Fabric** → **60 cells**, the same matrix as Neroland Core (old-version code lives in `//?` blocks and the rename list in
   `stonecutter.gradle.kts`; the source stays in the 26.x state).
   **Java 25.** Mappings = official Mojang names (26.x ships de-obfuscated; no Parchment).
 - **Neroland Core is the only hard dependency** (floor 1.36.0, the `nerolandcore_version` pin). Nerospace, NeroAgriculture,
