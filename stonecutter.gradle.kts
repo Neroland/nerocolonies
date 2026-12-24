@@ -23,7 +23,6 @@ neroland {
     legacyDependencyBelow = "1.20.5"
     forgeJarJarMetadataSplit = false
     fabricLegacyAccessWidener = { "legacy.accesswidener" }
-    legacyItemModels = false
     legacyLootMatchTool = false
     // The recipe-unlock advancements are rewritten in processResources below (compact JSON), not here.
     legacyRecipes { unlocks = false }

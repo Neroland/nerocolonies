@@ -11,6 +11,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Rewritten store page description: shorter, current, with a first-hour guide.
 
+## [1.7.1] - 2026-12-24
+
+### Fixed
+
+- Minecraft 1.20 to 1.21.3: 15 blocks (the Storage Crate, Colony Depot, stations, habitat blocks and others) are no
+  longer shown as the purple and black missing texture in the inventory, in hand and in recipe screens.
+
+### Changed
+
+- Crash reports name two tags differently (`mc_side` and `build`), because Sentry reserves the old names. They carry
+  the same values as before.
+- Requires Neroland Core 1.37.1.
+- Dependencies: NeoForge 26.4.1.5-beta, Forge 1.20.6-50.2.17, 1.21.1-52.1.22, 1.21.11-61.2.6, 26.1.2-64.1.8,
+  26.2-65.1.10, 26.3-66.1.13 and 26.4.1-68.0.2, Fabric API 0.170.0 for 26.3 and 0.170.1 for 26.4.1, NeroEconomy
+  0.14.0, Nerospace 2.21.0 and the Neroland build plugins 0.6.1.
+
 ## [1.7.0] - 2026-12-20
 
 ### Added

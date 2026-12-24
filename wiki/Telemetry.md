@@ -78,7 +78,7 @@ Set it before launching. When telemetry is off, Sentry is never initialised at a
   build. No command exposes it yet; it is called from code. Repeat calls in one session collapse
   into one event thanks to the per-session de-duplication, so restart to test again.
 - Development and IDE runs **do** report, so error reporting can be tested end to end, but they are
-  tagged `environment=development` and `runtime=development` so they never mix with real releases.
+  tagged `environment=development` and `build=development` so they never mix with real releases.
   Release channels map to `alpha`, `beta` and `production` from the mod version string.
 
 ## Why it is opt-out rather than opt-in
