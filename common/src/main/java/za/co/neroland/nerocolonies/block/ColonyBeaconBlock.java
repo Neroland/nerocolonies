@@ -124,7 +124,8 @@ public class ColonyBeaconBlock extends BaseEntityBlock {
         if (colony != null && !ColonyPermissions.check(serverPlayer, colony, ColonyPermissions.Action.INTERACT)) {
             return InteractionResult.SUCCESS;
         }
-        if (colony != null && level instanceof ServerLevel serverLevel) {
+        if (colony != null && level instanceof ServerLevel serverLevel
+                && !za.co.neroland.nerocolonies.colony.ColonyLife.isSandbox(serverLevel.getServer(), colony.colonyId())) {
             ColonyState.get(serverLevel.getServer())
                     .log(colony.colonyId(), serverPlayer.getUUID(), AccessLog.Action.OPEN);
         }

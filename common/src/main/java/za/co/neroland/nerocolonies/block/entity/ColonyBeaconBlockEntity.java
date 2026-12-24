@@ -333,6 +333,11 @@ public class ColonyBeaconBlockEntity extends AbstractMachineBlockEntity
 
     @Override
     protected void serverTick(Level level, BlockPos pos, BlockState state) {
+        if (this.colonyId != null && level instanceof ServerLevel sandboxLevel
+                && za.co.neroland.nerocolonies.colony.ColonyLife.isSandbox(sandboxLevel.getServer(), this.colonyId)) {
+            sandboxTick(sandboxLevel);
+            return;
+        }
         // The claim field costs a trickle. No power simply means no trickle — the colony keeps
         // running, because a colony that evaporates when a cable is cut is a colony nobody builds.
         if (this.energy.has(IDLE_ENERGY_PER_TICK)) {
@@ -397,6 +402,25 @@ public class ColonyBeaconBlockEntity extends AbstractMachineBlockEntity
             this.growthStatus = Population.growthStatus(serverLevel, colony).ordinal();
         }
         this.cached = colony;
+    }
+
+    /** A bound beacon of a sandbox colony (the demo exhibit): readouts only, never a colony cycle and no power use. */
+    private void sandboxTick(ServerLevel level) {
+        MinecraftServer server = level.getServer();
+        this.cached = ColonyState.get(server).colony(this.colonyId);
+        if (this.cached == null) {
+            this.colonyId = null;
+            this.setChanged();
+            return;
+        }
+        if (--this.refreshCountdown <= 0) {
+            this.refreshCountdown = REFRESH_INTERVAL_TICKS;
+            Construction.Readout build = Construction.readout(server, this.colonyId);
+            this.buildPercent = build.percent();
+            this.structuresBuilt = build.built();
+            this.buildSupplied = build.supplied();
+            this.growthStatus = Population.growthStatus(level, this.cached).ordinal();
+        }
     }
 
     // --- menu ---------------------------------------------------------------

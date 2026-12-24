@@ -104,6 +104,11 @@ public final class NeroColoniesCommon {
 
         ColonyMapLayers.register(); // 10c. Map layers through Core's map registry; no map mod is named.
 
+        // 10d. The exhibit in Core's demo world (Minecraft 26.3 and newer).
+        //? if >=26.3 {
+        za.co.neroland.nerocolonies.demo.NeroColoniesDemoModule.register();
+        //?}
+
         // 11. The NeroLink module goes LAST, so a companion client is never told about something
         //     before the mod itself has finished reacting to it, and its own init swallows any
         //     failure — a broken link module must never take the colony layer down with it.

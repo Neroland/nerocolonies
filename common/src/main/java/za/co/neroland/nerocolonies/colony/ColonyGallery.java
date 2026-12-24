@@ -152,7 +152,7 @@ public final class ColonyGallery {
     @Nullable
     public static Colony find(MinecraftServer server) {
         for (Colony colony : ColonyState.get(server).colonies()) {
-            if (ColonyLife.isSandbox(server, colony.colonyId())) {
+            if (ColonyLife.isSandbox(server, colony.colonyId()) && !GalleryExhibit.is(colony.colonyId())) {
                 return colony;
             }
         }
@@ -356,16 +356,7 @@ public final class ColonyGallery {
      */
     static void erect(Site site, Tally tally, Blueprint blueprint, BlockPos origin, Rotation rotation) {
         ServerLevel level = site.level();
-        for (BlockPos cell : blueprint.buildOrder()) {
-            BlockState state = blueprint.stateAt(cell.getX(), cell.getY(), cell.getZ(), rotation);
-            if (state != null
-                    && level.setBlock(origin.offset(blueprint.rotate(cell, rotation)), state, Block.UPDATE_ALL)) {
-                tally.blocks++;
-            }
-        }
-        ColonyConstruction.get(level.getServer()).plan(site.colonyId()).recordStructure(
-                new ColonyConstruction.Structure(blueprint.id(), origin, rotation, blueprint.level()));
-        tally.buildings++;
+        raise(site, tally, blueprint, origin, rotation);
 
         // The label floats just outside the middle of the front face.
         int width = blueprint.width(rotation);
@@ -380,6 +371,21 @@ public final class ColonyGallery {
         }
         GalleryKit.label(site, tally, x, origin.getY() + 3.2D, z, describe(level.getServer(), blueprint),
                 BUILDING_LABEL_SCALE);
+    }
+
+    /** {@link #erect} without the label: the blocks and the finished-structure record. */
+    static void raise(Site site, Tally tally, Blueprint blueprint, BlockPos origin, Rotation rotation) {
+        ServerLevel level = site.level();
+        for (BlockPos cell : blueprint.buildOrder()) {
+            BlockState state = blueprint.stateAt(cell.getX(), cell.getY(), cell.getZ(), rotation);
+            if (state != null
+                    && level.setBlock(origin.offset(blueprint.rotate(cell, rotation)), state, Block.UPDATE_ALL)) {
+                tally.blocks++;
+            }
+        }
+        ColonyConstruction.get(level.getServer()).plan(site.colonyId()).recordStructure(
+                new ColonyConstruction.Structure(blueprint.id(), origin, rotation, blueprint.level()));
+        tally.buildings++;
     }
 
     /** A building's label: its name, its stage, category and level, and the trades it opens. */

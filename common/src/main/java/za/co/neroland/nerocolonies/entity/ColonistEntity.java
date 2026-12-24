@@ -619,6 +619,9 @@ public class ColonistEntity extends PathfinderMob {
         if (--this.dayCycleCountdown <= 0) {
             this.dayCycleCountdown = DAY_CYCLE_INTERVAL;
             DayCycle.Phase next = DayCycle.phase(level, this.phase);
+            if (next == DayCycle.Phase.EAT && za.co.neroland.nerocolonies.colony.GalleryExhibit.is(colonyId())) {
+                next = DayCycle.Phase.WORK; // the demo world's clock stands at noon: the exhibit works through lunch
+            }
             if (next != this.phase) {
                 this.phase = next;
                 if (next == DayCycle.Phase.SLEEP) {

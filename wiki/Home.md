@@ -1,6 +1,6 @@
 # NeroColonies Wiki
 
-NeroColonies supports Minecraft 1.20 through 1.20.6, 1.21.1, 1.21.3, 1.21.4, 1.21.5, 1.21.8, 1.21.10, 1.21.11, 26.1, 26.1.1, 26.1.2, 26.2, 26.3 and 26.4. Fabric has every version, Forge every version but 1.20.5 (Forge has not released it), and NeoForge 1.20.2 and later. NeoForge 1.20.1 uses the Forge 1.20.1 jar. These builds require matching Neroland Core 1.35.0 or newer (below 2.0).
+NeroColonies supports Minecraft 1.20 through 1.20.6, 1.21.1, 1.21.3, 1.21.4, 1.21.5, 1.21.8, 1.21.10, 1.21.11, 26.1, 26.1.1, 26.1.2, 26.2, 26.3, 26.4 and 26.4.1. Fabric has every version, Forge every version but 1.20.5 (Forge has not released it), and NeoForge 1.20.2 and later. NeoForge 1.20.1 uses the Forge 1.20.1 jar. These builds require matching Neroland Core 1.37.3 or newer (below 2.0).
 
 
 Player- and contributor-facing documentation for **NeroColonies**, the settlement layer of the
@@ -90,6 +90,7 @@ Minecraft 1.20.5 on NeoForge requires loader 20.5.21-beta.
   retention sweep.
 - [Config](Config.md) — every configuration key, its default, its range and what it does.
 - [Gallery](Gallery.md) — a creative-mode showcase of every building and trade.
+- [Demo World](Demo-World.md) — a ready-built colony in Neroland Core's Nero Mods Demo world.
 - [Data storage](Data-Storage.md) — what NeroColonies persists, erasure, retention and export, in
   practical terms.
 - [Telemetry](Telemetry.md) — opt-out crash reporting: what it sends, what it never sends, and how
