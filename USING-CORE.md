@@ -2,7 +2,7 @@
 
 Every Neroland Core API NeroColonies consumes, what it is used for, and where.
 
-**Core floor: `1.36.0`** (`nerolandcore_version` in `gradle.properties`). The manifest dependency
+**Core floor: `1.37.2`** (`nerolandcore_version` in `gradle.properties`). The manifest dependency
 range floors at the compiled Core version on purpose, so the loader refuses a Core too old to have
 the APIs this mod compiles against rather than failing later with a `NoSuchMethodError`.
 
@@ -23,6 +23,7 @@ NeroColonies degrades gracefully without them; no third-party mod is depended on
 | `upgrade.HintedSlot`, `upgrade.UpgradeHints`, `client.UpgradeSlotTooltip` | The hover hint on an empty module slot listing the modules the block accepts (since 1.5.0): the menus' `ModuleSlot` builds fixed lines with `UpgradeHints`, and the shared screen base shows them through `UpgradeSlotTooltip` | `common/.../menu/ModuleSlot.java`, the four menus with module slots, `common/.../client/screen/NeroColoniesScreen.java`, `ColonyBeaconScreen.java` |
 | `gas.GasBuffer`, `gas.NeroGasStorage`, `gas.NeroGases` | The oxygen generator's 16,000 mB tank, its capability surface, the empty-gas sentinel used on load, and the shared oxygen id `NeroGases.OXYGEN` (1.36.0) | `common/.../block/entity/OxygenGeneratorBlockEntity.java`; `gas.NeroGasStorage` also in `forge/.../forge/ForgeColonyCapabilities.java` |
 | `oxygen.BreathableAir` (1.36.0) | The oxygen generator's player air (`supply` / `withdraw`, keyed by machine position), life support breathing air it did not make at the beacon (`breathable(level, pos, "nerocolonies")`, guarded by `active()`), and `airless` as a third life-support signal without Nerospace | `common/.../block/entity/OxygenGeneratorBlockEntity.java`, `common/.../block/OxygenGeneratorBlock.java`, `common/.../colony/LifeSupport.java`, `common/.../colony/ColonyAirRules.java`, `common/.../compat/CompatRegistry.java` |
+| `demo.DemoModule`, `demo.DemoRegistry` (1.20.0) | The exhibit in the Nero Mods Demo world, on Minecraft 26.3 and newer (`demo/NeroColoniesDemoModule`). |
 | `energy.NeroEnergyStorage` | The energy capability surface exposed on Forge; the endpoints colony power sharing draws from and inserts into (since 1.0.0) | `forge/.../forge/ForgeColonyCapabilities.java`; `common/.../content/PowerRules.java`, `common/.../colony/ColonyPower.java` |
 | `platform.EnergyLookup` | `EnergyLookup.INSTANCE.find(level, pos, face)` finds the energy of a colony building's block for power sharing (since 1.0.0), through a face so the block's side config holds; it also adapts Forge Energy on NeoForge and Forge | `common/.../colony/ColonyPower.java` |
 | `platform.FabricEnergyLookup`, `platform.FabricGasLookup` | Registering the energy and gas capabilities on Fabric | `fabric/.../fabric/FabricColonyCapabilities.java` |

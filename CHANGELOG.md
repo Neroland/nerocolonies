@@ -5,6 +5,24 @@ All notable changes to **NeroColonies** are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.8.0] - 2026-12-24
+
+### Added
+
+- A NeroColonies exhibit in Neroland Core's demo world (Singleplayer, Nero Mods Demo) on Minecraft 26.3 and newer: a
+  small finished colony with a farm and windmill, a beacon court, a canteen, a cottage at each of its three levels, a
+  forge and a fishing pond, with eight Nerans living in it.
+
+### Changed
+
+- Requires Neroland Core 1.37.2.
+- Updated NeoForge, Forge and Fabric API to their latest builds.
+- Crash reports name two tags differently (`mc_side` and `build`), because Sentry reserves the old names.
+
+### Fixed
+
+- The creative inventory no longer crashes when a Forge client joins a server without NeroColonies.
+
 ## [1.7.0] - 2026-12-20
 
 ### Added

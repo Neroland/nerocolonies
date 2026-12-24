@@ -818,5 +818,21 @@
   "map.nerocolonies.depot": "Colony Depot",
   "map.nerocolonies.building": "Colony building",
   "map.layer.nerocolonies.colony_paths": "Colony paths",
-  "map.alert.nerocolonies.enemy": "Enemies inside the claim"
+  "map.alert.nerocolonies.enemy": "Enemies inside the claim",
+  "demo.nerocolonies.name": "NeroColonies",
+  "demo.nerocolonies.guide.1": "A finished colony with eight residents",
+  "demo.nerocolonies.guide.2": "The people are called Nerans",
+  "demo.nerocolonies.guide.3": "Each one has a home, most have a trade",
+  "demo.nerocolonies.farm.title": "The farm",
+  "demo.nerocolonies.farm.try": "Watch the Farmers cut and sow the wheat",
+  "demo.nerocolonies.beacon.title": "The colony beacon",
+  "demo.nerocolonies.beacon.try": "Right-click the beacon to see the colony",
+  "demo.nerocolonies.canteen.title": "The canteen",
+  "demo.nerocolonies.canteen.try": "Go inside: the Cook turns wheat into bread",
+  "demo.nerocolonies.homes.title": "Three levels of cottage",
+  "demo.nerocolonies.homes.try": "Go along the path to see a home upgrade",
+  "demo.nerocolonies.pond.title": "The fishing pond",
+  "demo.nerocolonies.pond.try": "Watch the Fisher bring in the catch",
+  "demo.nerocolonies.forge.title": "The toolsmith's forge",
+  "demo.nerocolonies.forge.try": "See the Toolsmith at the anvil"
 }

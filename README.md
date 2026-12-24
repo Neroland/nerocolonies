@@ -2,8 +2,7 @@
 
 > Part of the Neroland sci-fi Minecraft mod ecosystem, built on **Neroland Core**.
 
-**Status:** version `0.3.0-beta.1`, the first beta. All nine cells build, `ecjCheck` passes and the
-JUnit suite (146 tests) passes. It has not yet been run in a game client, so treat it as a beta.
+**Version `1.8.0`.** What each release added is in the [changelog](CHANGELOG.md).
 
 NeroColonies turns a place into a colony. You plant a **colony beacon**, it claims the ground around
 it, and two founders arrive. You supply the first four buildings; after that the colony grows on its
@@ -76,7 +75,7 @@ Minecraft 1.20.5 on NeoForge requires loader 20.5.21-beta.
   structure blueprints, the Gratitude Cache loot tables and the land-clearing block tags are all
   data.
 
-Neroland Core (1.36.0 or later) is the only hard dependency. Nerospace, NeroAgriculture,
+Neroland Core (1.37.2 or later) is the only hard dependency. Nerospace, NeroAgriculture,
 NeroLogistics, NeroEconomy, NeroQuests and Energized Power are optional; remove them all and the mod
 still runs.
 
@@ -85,7 +84,8 @@ still runs.
 - [Wiki](wiki/Home.md) — player and operator documentation, including
   [Progression](wiki/Progression.md), [Nerans and Professions](wiki/Nerans-and-Professions.md),
   [Buildings](wiki/Buildings.md), [Roles and Defence](wiki/Roles-and-Defence.md),
-  [Gratitude Cache](wiki/Gratitude-Cache.md), [Gallery](wiki/Gallery.md) and
+  [Gratitude Cache](wiki/Gratitude-Cache.md), [Gallery](wiki/Gallery.md),
+  [Demo World](wiki/Demo-World.md) and
   [NeroQuests integration](wiki/NeroQuests-Integration.md)
 - [`PRIVACY.md`](PRIVACY.md) — what is stored, retention, export and erasure, telemetry opt-out
 - [`USING-CORE.md`](USING-CORE.md) — every Neroland Core API this mod consumes
@@ -103,7 +103,7 @@ effect on next launch). Player-linked colony data, retention, export and erasure
 ## Build targets
 
 - **Minecraft:** 1.20 through 26.4.1 (1.20-1.20.6, 1.21.1, 1.21.3, 1.21.4, 1.21.5, 1.21.8, 1.21.10, 1.21.11, 26.1, 26.1.1,
-  26.1.2, 26.2, 26.3 and 26.4)
+  26.1.2, 26.2, 26.3, 26.4 and 26.4.1)
 - **Loaders:** Fabric (every version), MinecraftForge/Forge (every version but 1.20.5; Forge has not released
   it), NeoForge (1.20.2 and later): 60 cells
 - **Java:** 25
