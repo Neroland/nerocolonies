@@ -17,7 +17,7 @@
   stay `*Colonist*`, so existing worlds and configs load. Never rename any of them.
 - Mod id: **`nerocolonies`** (matches the registry namespace + every loader manifest). Package root:
   `za.co.neroland.nerocolonies`. Author: **Neroland**.
-- Version: **1.6.0** (`mod_version`; 1.6.0 meets Neroland Core 1.36.0's breathable-air contract: a Colony Oxygen
+- Version: **1.7.1** (`mod_version`; 1.7.0 adds Minecraft 26.4.1; 1.6.0 meets Neroland Core 1.36.0's breathable-air contract: a Colony Oxygen
   Generator supplies air to players through `BreathableAir.supply` (source `nerocolonies:oxygen_generator/<hex pos>`,
   pure rules in `colony/ColonyAirRules`, keeps `COLONY_RESERVE_MB` for life support, withdrawn in
   `preRemoveSideEffects` / `onRemove` below 1.21.5, never on unload), and `LifeSupport.tick` meets demand from air
