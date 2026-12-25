@@ -590,6 +590,14 @@ public final class NeroColoniesConfig {
             "The most energy one colony shares in one colony tick, over all its power sources. 0 stops "
                     + "sharing.");
 
+    // --- Linked crates (server-authoritative, since 1.9.0) -----------------------
+
+    public static final ConfigValue<Boolean> LINKED_CRATES = SCHEMA.bool(
+            "linkedCrates", true, true,
+            "Whether a colony counts and takes from other mods' crates (block tag nerocolonies:linked_crates) "
+                    + "that touch one of its Storage Crates or Colony Depots, once its own storage runs out. "
+                    + "false makes it use its own storage only.");
+
     // --- Living colony: defence and gratitude (server-authoritative) -------------
 
     public static final ConfigValue<Boolean> GUARDS_ATTACK_ENEMY_PLAYERS = SCHEMA.bool(

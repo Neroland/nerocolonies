@@ -5,6 +5,22 @@ All notable changes to **NeroColonies** are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.9.0] - 2026-12-25
+
+### Added
+
+- Linked crates. Stand a NeroStorage Freight Crate (any tier) against one of the colony's Storage Crates or Colony
+  Depots and the colony counts what is in it: for buildings, research, food, crops, repairs and every trade. It uses
+  its own storage first and never puts anything in the linked crate. Crates that do not touch a box stay private.
+- The block tag `nerocolonies:linked_crates`, so packs can add other container blocks, and the server setting
+  `linkedCrates` to turn it off.
+- `/nerocolonies colony info` shows how many crates are linked.
+
+### Changed
+
+- Requires Neroland Core 1.37.4.
+- Builds against NeroEconomy 0.15.0 and Nerospace 2.21.1.
+
 ## [1.8.0] - 2026-12-24
 
 ### Added

@@ -339,7 +339,8 @@ Rations get into the stock in three ways:
 - **The beacon's six supply slots** — by hand, by hopper or by pipe. The colony cycle converts each
   food item there into one ration. Staples are drawn down before anything else, so a colony fed from
   a mixed supply line does not eat the rare item first.
-- **Colony storage.** Food kept in the colony's Storage Crates and depots counts. Each cycle the
+- **Colony storage.** Food kept in the colony's Storage Crates and depots, and in crates
+  [linked to them](Construction.md#linked-crates), counts. Each cycle the
   colony tops its stock up from storage to eight cycles of eating, staples first, one ration per
   item; the rest stays in the crates where you can see it and take it. It keeps 16 of each crop its
   Farmers plant (carrots, potatoes) back as seed, and never eats from the export buffer. An offline

@@ -131,7 +131,7 @@ public final class FoodSupply {
         }
         net.minecraft.core.NonNullList<ItemStack> items = store.storage();
         java.util.Map<Item, Integer> spare = new java.util.HashMap<>();
-        for (ItemStack stack : items) {
+        for (ItemStack stack : ColonyStorage.stacks(server, colony.colonyId())) {
             if (isFood(stack)) {
                 spare.merge(stack.getItem(), stack.getCount(), Integer::sum);
             }
@@ -156,6 +156,18 @@ public final class FoodSupply {
                 }
                 gained += take * RATIONS_PER_ITEM;
             }
+            // Then the crates linked to the colony's boxes, on the same rules.
+            for (LinkedCrates.Slot slot : LinkedCrates.slots(server, colony.colonyId())) {
+                ItemStack stack = slot.stack();
+                if (gained >= room || !isFood(stack) || staplesOnly != isStaple(stack)) {
+                    continue;
+                }
+                Item food = stack.getItem();
+                int take = slot.take(Math.min(Math.min(stack.getCount(), spare.getOrDefault(food, 0)),
+                        (room - gained) / RATIONS_PER_ITEM));
+                spare.merge(food, -take, Integer::sum);
+                gained += take * RATIONS_PER_ITEM;
+            }
         }
         if (gained <= 0) {
             return colony;
@@ -166,12 +178,8 @@ public final class FoodSupply {
 
     /** How many food items colony storage holds (the needs list counts them as food in hand). */
     public static int storedFood(net.minecraft.server.MinecraftServer server, java.util.UUID colonyId) {
-        ColonyStores.Store store = ColonyStores.get(server).peek(colonyId);
-        if (store == null) {
-            return 0;
-        }
         int total = 0;
-        for (ItemStack stack : store.storage()) {
+        for (ItemStack stack : ColonyStorage.stacks(server, colonyId)) {
             if (isFood(stack)) {
                 total += stack.getCount();
             }

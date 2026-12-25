@@ -21,7 +21,6 @@ import org.jetbrains.annotations.Nullable;
 import za.co.neroland.nerocolonies.colony.Colony;
 import za.co.neroland.nerocolonies.colony.ColonyDefence;
 import za.co.neroland.nerocolonies.colony.ColonyStorage;
-import za.co.neroland.nerocolonies.colony.ColonyStores;
 import za.co.neroland.nerocolonies.colony.PenRules;
 import za.co.neroland.nerocolonies.content.ItemTarget;
 import za.co.neroland.nerocolonies.entity.ColonistEntity;
@@ -106,12 +105,8 @@ final class BreedWork {
     /** An item in colony storage this animal breeds on, with at least two in stock. */
     @Nullable
     private static Identifier storedFood(ServerLevel level, Colony colony, Animal animal) {
-        ColonyStores.Store store = ColonyStores.get(level.getServer()).peek(colony.colonyId());
-        if (store == null) {
-            return null;
-        }
         Map<Identifier, Integer> counts = new HashMap<>();
-        for (ItemStack stack : store.storage()) {
+        for (ItemStack stack : ColonyStorage.stacks(level.getServer(), colony.colonyId())) {
             if (!stack.isEmpty() && animal.isFood(stack)) {
                 Identifier id = BuiltInRegistries.ITEM.getKey(stack.getItem());
                 if (counts.merge(id, stack.getCount(), Integer::sum) >= 2) {

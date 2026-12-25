@@ -2,7 +2,7 @@
 
 > Part of the Neroland sci-fi Minecraft mod ecosystem, built on **Neroland Core**.
 
-**Version `1.8.0`.** What each release added is in the [changelog](CHANGELOG.md).
+**Version `1.9.0`.** What each release added is in the [changelog](CHANGELOG.md).
 
 NeroColonies turns a place into a colony. You plant a **colony beacon**, it claims the ground around
 it, and two founders arrive. You supply the first four buildings; after that the colony grows on its
@@ -75,7 +75,7 @@ Minecraft 1.20.5 on NeoForge requires loader 20.5.21-beta.
   structure blueprints, the Gratitude Cache loot tables and the land-clearing block tags are all
   data.
 
-Neroland Core (1.37.3 or later) is the only hard dependency. Nerospace, NeroAgriculture,
+Neroland Core (1.37.4 or later) is the only hard dependency. Nerospace, NeroAgriculture,
 NeroLogistics, NeroEconomy, NeroQuests and Energized Power are optional; remove them all and the mod
 still runs.
 

@@ -31,6 +31,12 @@ import za.co.neroland.nerocolonies.content.ItemTarget;
  * <em>box</em> is different: {@link #settle} packs the goods into what is left and drops the
  * overflow where the box stood.
  *
+ * <h2>Linked crates</h2>
+ *
+ * <p>Since 1.9.0 the reads and the draws also cover other mods' crates that touch one of the boxes
+ * ({@link LinkedCrates}), after the colony's own stock. Nothing is ever inserted into one, and it adds
+ * no slots.
+ *
  * <h2>Everything here is server-side</h2>
  *
  * <p>Every method takes a {@link MinecraftServer}: colony goods are server state and the client is
@@ -165,6 +171,26 @@ public final class ColonyStorage {
 
     // --- reads --------------------------------------------------------------
 
+    /**
+     * Every filled stack the colony can use: its own stock, then its linked crates' ({@link LinkedCrates}).
+     * The stacks are live, so only read them; take goods through the methods below.
+     */
+    public static List<ItemStack> stacks(MinecraftServer server, UUID colonyId) {
+        List<ItemStack> out = new java.util.ArrayList<>();
+        ColonyStores.Store store = ColonyStores.get(server).peek(colonyId);
+        if (store != null) {
+            for (ItemStack stack : store.storage()) {
+                if (!stack.isEmpty()) {
+                    out.add(stack);
+                }
+            }
+        }
+        for (LinkedCrates.Slot slot : LinkedCrates.slots(server, colonyId)) {
+            out.add(slot.stack());
+        }
+        return out;
+    }
+
     /** How many items matching {@code target} the colony holds. */
     public static int count(MinecraftServer server, UUID colonyId, ItemTarget target) {
         NonNullList<ItemStack> items = ColonyStores.get(server).store(colonyId).storage();
@@ -174,7 +200,7 @@ public final class ColonyStorage {
                 total += stack.getCount();
             }
         }
-        return total;
+        return total + LinkedCrates.count(server, colonyId, target::matches);
     }
 
     /** Whether every one of {@code inputs} is available in full. */
@@ -200,7 +226,7 @@ public final class ColonyStorage {
                 total += stack.getCount();
             }
         }
-        return total;
+        return total + LinkedCrates.count(server, colonyId, stack -> stack.getItem() == wanted.getItem());
     }
 
     /** Whether the colony holds every line of a research node's cost in full. */
@@ -245,6 +271,7 @@ public final class ColonyStorage {
                 }
                 remaining -= take;
             }
+            LinkedCrates.take(server, colonyId, stack -> stack.getItem() == wanted.getItem(), remaining);
         }
         stores.touch();
         return true;
@@ -282,6 +309,7 @@ public final class ColonyStorage {
                 }
                 remaining -= take;
             }
+            LinkedCrates.take(server, colonyId, input::matches, remaining);
         }
         stores.touch();
         return true;
@@ -322,6 +350,25 @@ public final class ColonyStorage {
         }
         if (!out.isEmpty()) {
             stores.touch();
+        }
+        if (out.getCount() < cap) {
+            for (LinkedCrates.Slot slot : LinkedCrates.slots(server, colonyId)) {
+                ItemStack stack = slot.stack();
+                if (!target.matches(stack) || (!out.isEmpty() && !ItemStack.isSameItemSameComponents(out, stack))) {
+                    continue;
+                }
+                cap = Math.min(max, stack.getMaxStackSize());
+                ItemStack kind = stack.copyWithCount(1);
+                int taken = slot.take(Math.min(cap - out.getCount(), stack.getCount()));
+                if (taken > 0 && out.isEmpty()) {
+                    out = kind.copyWithCount(taken);
+                } else {
+                    out.grow(taken);
+                }
+                if (out.getCount() >= cap) {
+                    break;
+                }
+            }
         }
         return out;
     }
