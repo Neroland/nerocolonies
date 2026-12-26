@@ -16,9 +16,11 @@ import org.jetbrains.annotations.Nullable;
 
 import za.co.neroland.nerocolonies.block.entity.ColonyBeaconBlockEntity;
 import za.co.neroland.nerocolonies.colony.Colony;
+import za.co.neroland.nerocolonies.colony.ColonyStorage;
 import za.co.neroland.nerocolonies.colony.ColonyStorageBlocks;
 import za.co.neroland.nerocolonies.colony.ColonyStores;
 import za.co.neroland.nerocolonies.colony.FoodSupply;
+import za.co.neroland.nerocolonies.colony.LinkedCrates;
 import za.co.neroland.nerocolonies.colony.Population;
 import za.co.neroland.nerocolonies.content.ProfessionDefinition;
 import za.co.neroland.nerocolonies.entity.ColonistEntity;
@@ -331,12 +333,8 @@ final class CarryWork {
 
     /** A copy of the first stored stack matching {@code test}, or empty. Reads only. */
     static ItemStack peekStore(MinecraftServer server, Colony colony, Predicate<ItemStack> test) {
-        ColonyStores.Store store = ColonyStores.get(server).peek(colony.colonyId());
-        if (store == null) {
-            return ItemStack.EMPTY;
-        }
-        for (ItemStack stack : store.storage()) {
-            if (!stack.isEmpty() && test.test(stack)) {
+        for (ItemStack stack : ColonyStorage.stacks(server, colony.colonyId())) {
+            if (test.test(stack)) {
                 return stack.copyWithCount(1);
             }
         }
@@ -374,6 +372,8 @@ final class CarryWork {
         if (taken > 0) {
             stores.touch();
         }
+        taken += LinkedCrates.take(server, colony.colonyId(),
+                stack -> ItemStack.isSameItemSameComponents(stack, sample), limit - taken);
         return taken <= 0 ? ItemStack.EMPTY : sample.copyWithCount(taken);
     }
 }

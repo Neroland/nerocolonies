@@ -49,7 +49,8 @@ that often. Empty slots at the end of a colony's storage are not saved.
 **Where the goods are kept — `nerocolonies:storage_blocks`.** A small side index lists each colony's
 Storage Crates and Colony Depots: dimension, block position and whether it is a crate. It sets how
 much storage the colony has. Like the goods, it holds positions only, nothing player-shaped, and it
-is forgotten with the colony.
+is forgotten with the colony. Crates from other mods that [touch those boxes](Construction.md#linked-crates) are
+looked up while the colony runs and never saved.
 
 The consequence worth knowing: dissolving a colony drops **and forgets** its store in one operation.
 Doing either without the other would duplicate the goods or silently delete them.

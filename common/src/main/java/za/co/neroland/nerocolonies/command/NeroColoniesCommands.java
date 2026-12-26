@@ -654,6 +654,11 @@ public final class NeroColoniesCommands {
         source.sendSuccess(() -> Component.literal(
                 "  §7life support§r " + LifeSupport.stateOf(colony)
                         + " §7generators§r " + LifeSupport.generatorCount(id)), false);
+        // Linked crates (1.9.0): how many other-mod crates touch the colony's boxes; never where.
+        int linked = za.co.neroland.nerocolonies.colony.LinkedCrates.count(server, id);
+        if (linked > 0) {
+            source.sendSuccess(() -> Component.translatable("command.nerocolonies.info.linked_crates", linked), false);
+        }
         // Colony power (1.0.0): one line per power source, by block name; never a position.
         for (za.co.neroland.nerocolonies.colony.ColonyPower.Report power
                 : za.co.neroland.nerocolonies.colony.ColonyPower.lastCycle(id)) {

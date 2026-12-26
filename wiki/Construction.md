@@ -250,6 +250,25 @@ out.
 
 The Storage Crate is crafted from a chest, two barrels and two iron ingots.
 
+### Linked crates
+
+![A colony's own storage and work blocks, where a linked crate would stand](https://raw.githubusercontent.com/Neroland/nerocolonies/main/art/gallery/nerocolonies_gallery_09_colony_blocks.png)
+
+With [NeroStorage](https://github.com/Neroland/nerostorage) installed, a Freight Crate of any tier that **touches** a
+Storage Crate or Colony Depot (on any side, inside the claim or an outpost's) is linked to the colony. The colony
+counts what is in it for everything it pays for or eats, exactly like its own storage.
+
+- It empties its own storage first and turns to linked crates only for what is missing.
+- It never puts anything into a linked crate, and a linked crate does not add slots to colony storage. The colony
+  still needs a Storage Crate or Colony Depot of its own.
+- A crate that touches no box stays yours: the colony neither sees nor uses it.
+- To keep a touching crate out, close the side that faces the box to output with Neroland Core's Configurator.
+- Only crates in loaded chunks count, up to 64 for each colony. A crate you place or move is noticed within a few
+  seconds. `/nerocolonies colony info` shows how many are linked.
+
+Pack makers can add other container blocks to the block tag `nerocolonies:linked_crates`, and a server can switch
+linking off with [`linkedCrates`](Config.md#linked-crates).
+
 ### Contributing
 
 Every need is paid from **colony storage**, and there are three ways to put something there. Any

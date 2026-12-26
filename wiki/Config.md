@@ -152,6 +152,14 @@ See [Colony power](Colony-Power.md).
 | `colonyPowerSharing` | boolean | `true` | — | yes | Whether colonies share energy from their power sources with their other buildings and oxygen generators. |
 | `colonyPowerPerCycle` | integer | `200000` | 0–100000000 | yes | The most energy one colony shares in one colony cycle, over all its power sources. `0` stops sharing. |
 
+## Linked crates
+
+See [Linked crates](Construction.md#linked-crates).
+
+| Key | Type | Default | Range | Server-authoritative | Purpose |
+| --- | --- | --- | --- | --- | --- |
+| `linkedCrates` | boolean | `true` | — | yes | Whether a colony counts and takes from other mods' crates that touch one of its Storage Crates or Colony Depots. `false` makes it use its own storage only. |
+
 ## Paths
 
 See [Paths](Paths.md).

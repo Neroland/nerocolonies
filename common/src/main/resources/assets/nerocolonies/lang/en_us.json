@@ -253,6 +253,7 @@
   "command.nerocolonies.info.header": "Colony %s (%s)",
   "command.nerocolonies.info.members": "  members with access: %s, owned: %s",
   "command.nerocolonies.info.wonder": "  wonder %s: phase %s of %s, terraform reach %s blocks",
+  "command.nerocolonies.info.linked_crates": "  linked crates: %s (counted with colony storage)",
   "command.nerocolonies.info.power": "  power source %s: shared %s energy last cycle, reaching %s consumers",
   "command.nerocolonies.info.power_empty": "  power source %s: empty (shared %s energy last cycle, reaching %s consumers)",
   "command.nerocolonies.info.crops": "  colony crop %s: %s seeds in storage, sown in fields of level %s and up",

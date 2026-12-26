@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "nerostorage:freight_crate",
+      "required": false
+    },
+    {
+      "id": "nerostorage:reinforced_freight_crate",
+      "required": false
+    },
+    {
+      "id": "nerostorage:heavy_freight_crate",
+      "required": false
+    }
+  ]
+}

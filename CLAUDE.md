@@ -17,7 +17,11 @@
   stay `*Colonist*`, so existing worlds and configs load. Never rename any of them.
 - Mod id: **`nerocolonies`** (matches the registry namespace + every loader manifest). Package root:
   `za.co.neroland.nerocolonies`. Author: **Neroland**.
-- Version: **1.8.0** (`mod_version`; 1.8.0 adds the exhibit in Core's Nero Mods Demo world: `demo/NeroColoniesDemoModule`
+- Version: **1.9.0** (`mod_version`; 1.9.0 adds linked crates: `colony/LinkedCrates` finds containers in the block tag
+  `nerocolonies:linked_crates` that touch one of the colony's boxes (touching is the opt-in; loaded chunks, own claim or
+  outpost, at most 64, session cache, setting `linkedCrates`), and `ColonyStorage`'s reads and draws cover them after the
+  colony's own stock through the touching face. Never insert into one, never count it as capacity, and read stock through
+  `ColonyStorage.stacks`, not `store.storage()`; 1.8.0 adds the exhibit in Core's Nero Mods Demo world: `demo/NeroColoniesDemoModule`
   (26.3 and newer) lays out one small colony through `colony/GalleryExhibit`, a second sandbox colony with a fixed made-up
   id that the gallery commands neither find nor clear; its beacon is bound but `sandboxTick` only refreshes readouts, never
   a colony cycle, and its Nerans work through the midday meal because that world's clock stands at noon; 1.7.0 adds
@@ -121,7 +125,7 @@
   Forge has not released), and Fabric** → **60 cells**, the same matrix as Neroland Core (old-version code lives in `//?` blocks and the rename list in
   `stonecutter.gradle.kts`; the source stays in the 26.x state).
   **Java 25.** Mappings = official Mojang names (26.x ships de-obfuscated; no Parchment).
-- **Neroland Core is the only hard dependency** (floor 1.37.3, the `nerolandcore_version` pin). Nerospace, NeroAgriculture,
+- **Neroland Core is the only hard dependency** (floor 1.37.4, the `nerolandcore_version` pin). Nerospace, NeroAgriculture,
   NeroLogistics, NeroEconomy and Energized Power are optional, detected once at init, and interop
   runs through tags and capabilities. No third-party mod is a dependency in any build script.
 - **NeroQuests is never a dependency, in any form** — no import, no manifest entry, no `compileOnly`.
