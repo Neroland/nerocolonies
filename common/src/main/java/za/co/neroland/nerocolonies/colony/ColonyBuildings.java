@@ -21,7 +21,7 @@ import za.co.neroland.nerocolonies.content.Blueprint;
  *
  * <p>Buildings announce what they are for with {@code roles} in their blueprint ({@code eat},
  * {@code social}, {@code guard_post}, {@code kennel}, {@code golem_forge}, {@code gratitude_cache},
- * {@code planning}) and which trades they open with {@code unlocks}. Anchor lookups are cached per
+ * {@code planning}, {@code trade_dock}) and which trades they open with {@code unlocks}. Anchor lookups are cached per
  * colony for {@value #CACHE_TICKS} ticks or until the building count changes, because every Neran
  * asks several times a minute.
  */
@@ -36,6 +36,8 @@ public final class ColonyBuildings {
     public static final String ROLE_CACHE = "gratitude_cache";
     public static final String ROLE_PLANNING = "planning";
     public static final String ROLE_NEEDS = "needs_board";
+    /** Where caravans load and unload: the building with the colony's Trade Dock. */
+    public static final String ROLE_TRADE_DOCK = "trade_dock";
 
     private static final long CACHE_TICKS = 600L;
 

@@ -51,6 +51,8 @@ final class ColonyMapFixture implements ColonyMapSource {
     final Map<UUID, List<Storage>> storage = new HashMap<>();
     final Map<UUID, List<Long>> laid = new HashMap<>();
 
+    final List<TradeRun> runs = new ArrayList<>();
+
     ColonyMapFixture() {
         put(Colony.found(OWN_COLONY, "Harbour", HOME, new BlockPos(0, 64, 0), 32, OWNER, 0L)
                 .withAccessList(Set.of(ALLY, CHIEF, ENEMY)));
@@ -67,6 +69,11 @@ final class ColonyMapFixture implements ColonyMapSource {
         buildings.put(THIRD_COLONY, List.of(new Building(new BlockPos(104, 64, 104), "blueprint.nerocolonies.farm")));
         storage.put(OWN_COLONY, List.of(new Storage(HOME, new BlockPos(2, 64, -3), true)));
         storage.put(THIRD_COLONY, List.of(new Storage(HOME, new BlockPos(101, 64, 99), false)));
+        runs.add(new TradeRun(1L, OWN_COLONY, ERASED_COLONY, 64, false));
+        runs.add(new TradeRun(2L, ERASED_COLONY, OWN_COLONY, 0, false));
+        runs.add(new TradeRun(3L, OWN_COLONY, THIRD_COLONY, 32, false));
+        runs.add(new TradeRun(4L, THIRD_COLONY, OWN_COLONY, 0, true));
+        runs.add(new TradeRun(5L, SANDBOX_COLONY, OWN_COLONY, 8, false));
         laid.put(OWN_COLONY, lShape(0, 10));
         laid.put(THIRD_COLONY, lShape(100, 110));
         laid.put(SANDBOX_COLONY, lShape(0, 300));
@@ -124,6 +131,11 @@ final class ColonyMapFixture implements ColonyMapSource {
     @Override
     public List<Long> laidPaths(UUID colonyId) {
         return laid.getOrDefault(colonyId, List.of());
+    }
+
+    @Override
+    public List<TradeRun> tradeRuns(UUID colonyId) {
+        return runs.stream().filter(run -> run.from().equals(colonyId)).toList();
     }
 
     /** An L of laid cells: east along z = {@code z0} for ten blocks, then south for ten. */

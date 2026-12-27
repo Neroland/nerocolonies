@@ -26,9 +26,10 @@ import za.co.neroland.nerocolonies.config.NeroColoniesConfig;
 import za.co.neroland.nerocolonies.network.ColonySync;
 
 /**
- * The write half of the link module, and a deliberately small one: four actions,
- * {@code toggle_export}, {@code acknowledge_alert}, {@code prioritise_need} and
- * {@code toggle_cache_sharing}.
+ * The write half of the link module, and a deliberately small one:
+ * {@code toggle_export}, {@code acknowledge_alert}, {@code prioritise_need},
+ * {@code toggle_cache_sharing} and, since schema 4, {@code lane_pause}, {@code order_set} and
+ * {@code expedition_send} ({@link ColonyLinkTrade}).
  *
  * <h2>Why these and no others</h2>
  *
@@ -44,6 +45,11 @@ import za.co.neroland.nerocolonies.network.ColonySync;
  * colony's own gatherers which shortfall to work on first — it moves nothing and spends nothing, and
  * the same tap clears it. {@code toggle_cache_sharing} is the owner's own switch for whether allies
  * may open the Gratitude Cache; it adds nobody to the colony and removes nobody from it.
+ *
+ * <p>The three schema 4 actions run a Trade Dock. Pausing a lane and changing a standing order are
+ * settings; the goods still move only by the colony's own Porters and carriers. Sending an expedition
+ * does spend food and lend a tool, which is why all three, like {@code toggle_export}, want the player
+ * online, and why they go through {@code TradeDesk}, the same rules the dock's own screen obeys.
  *
  * <p><b>{@code set_job_priority} is deliberately absent.</b> The 0.1.0 job board has no priority
  * model at all — slots are allocated first-fit in a stable position order — so an action by that name
@@ -90,7 +96,10 @@ public final class ColonyLinkActions implements LinkActionHandler {
             ColonyLinkModule.ACTION_TOGGLE_EXPORT,
             ColonyLinkModule.ACTION_ACKNOWLEDGE_ALERT,
             ColonyLinkModule.ACTION_PRIORITISE_NEED,
-            ColonyLinkModule.ACTION_TOGGLE_CACHE_SHARING);
+            ColonyLinkModule.ACTION_TOGGLE_CACHE_SHARING,
+            ColonyLinkModule.ACTION_LANE_PAUSE,
+            ColonyLinkModule.ACTION_ORDER_SET,
+            ColonyLinkModule.ACTION_EXPEDITION_SEND);
 
     @Override
     public String moduleId() {
@@ -142,6 +151,15 @@ public final class ColonyLinkActions implements LinkActionHandler {
             }
             if (ColonyLinkModule.ACTION_TOGGLE_CACHE_SHARING.equals(actionId)) {
                 return toggleCacheSharing(server, playerId, params);
+            }
+            if (ColonyLinkModule.ACTION_LANE_PAUSE.equals(actionId)) {
+                return ColonyLinkTrade.pause(server, playerId, params);
+            }
+            if (ColonyLinkModule.ACTION_ORDER_SET.equals(actionId)) {
+                return ColonyLinkTrade.order(server, playerId, params);
+            }
+            if (ColonyLinkModule.ACTION_EXPEDITION_SEND.equals(actionId)) {
+                return ColonyLinkTrade.send(server, playerId, params);
             }
             return LinkActionResult.error(LinkActionResult.Error.VALIDATION,
                     "NeroColonies does not know the action '" + actionId + "'.");

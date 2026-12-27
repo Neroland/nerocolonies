@@ -32,6 +32,18 @@ public final class NeoForgeColonyEvents {
                 ServerStateReset.serverStarted(event.getServer()));
         NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> ServerStateReset.serverStopped());
 
+        // Caravans on the road (since 1.10.0).
+        //? if >=1.20.5 {
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.tick.ServerTickEvent.Post event) ->
+                za.co.neroland.nerocolonies.colony.trade.TradeTraffic.tick(event.getServer()));
+        //?} else {
+        /*NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.TickEvent.ServerTickEvent event) -> {
+            if (event.phase == net.neoforged.neoforge.event.TickEvent.Phase.END) {
+                za.co.neroland.nerocolonies.colony.trade.TradeTraffic.tick(event.getServer());
+            }
+        });
+        *///?}
+
         NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent event) ->
                 NeroColoniesCommands.register(event.getDispatcher()));
 

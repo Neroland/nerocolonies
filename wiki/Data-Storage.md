@@ -4,8 +4,8 @@ Everything NeroColonies saves about a player, where it lives, how long it stays,
 of it. The formal statement is [`PRIVACY.md`](https://github.com/Neroland/nerocolonies/blob/main/PRIVACY.md); this page is the practical version.
 
 > **The short version:** two stores hold player-shaped data — a colony's owner UUID and its access
-> list in one, its Chief and Enemy lists in the other — and neither leaves the server as an id. Six
-> more stores hold items, buildings, counters, paths, work sites and wonders and no player data. An optional access log is off by
+> list in one, its Chief and Enemy lists in the other — and neither leaves the server as an id. Seven
+> more stores hold items, buildings, counters, paths, work sites, wonders and trade and no player data. An optional access log is off by
 > default. One erase request clears the lot, and every other Nero mod with it.
 
 ## The stores
@@ -170,7 +170,26 @@ Since 1.0.0, the colony's [wonders](Wonders.md), keyed by colony id. Up to 32 pe
 back) once its building or its wonder is gone, and the retention sweep drops a record whose colony has
 gone.
 
-### 9. The access log — optional, off by default
+### 9. The trade store — `nerocolonies:trade`
+
+Since 1.10.0, the colony's [trade lanes](Trade-Lanes.md) and [expeditions](Expeditions.md), keyed by colony id:
+
+| Field | What it is |
+| --- | --- |
+| sister colonies and requests | the ids of the colonies it is linked with or has asked, up to 16 each |
+| dock | the dimension, position and level of its Trade Dock: a block of the colony |
+| lanes | the other colony's id, the orders (item and amount), the reserve, both prices, whether it is paused, and the goods waiting on the dock |
+| parcels | goods that arrived and are not in storage yet, the sending colony's id, and what is still owed |
+| loads | what is on its way between two colonies: their ids, the item counts, the price and the carrier's ticket |
+| expedition | the kind of trip, when it left and returns, the tool, and each Neran's trade, experience, founder mark, arrival time and name |
+| totals | items sent, items received and expeditions finished |
+
+**No player id anywhere.** It does not record who linked two colonies, wrote an order, set a price or sent an
+expedition. A payment between two owners goes through the currency mod and is not kept here. A Neran's name comes
+from the name pool, or is what a member wrote on a name tag. The store entry is forgotten with the colony, and the
+retention sweep drops an entry whose colony has gone.
+
+### 10. The access log — optional, off by default
 
 When `accessLogEnabled` is switched on (it is `false` out of the box), a colony records rows of
 exactly three things:
@@ -219,6 +238,10 @@ Per colony, the [repair](Repairs.md) queue (positions of damaged blocks in the c
 buildings, at most 512), where the repair survey has got to and when each work-site ring was last
 checked are also memory only: nothing about a player, never saved, forgotten when the colony is
 dissolved and when the server stops.
+
+Which goods a Porter is carrying to a Trade Dock, which lanes are being loaded and which carrier a lane
+leaves alone for a while (since 1.10.0) are memory only too. The caravans and travellers you see on the road
+are a picture of a trip and are never saved.
 
 Per [tended machine](Machine-Tending.md) (since 1.0.0), when an Engineer last tended it, which colony
 cycle last served it and how many items moved this cycle are memory only in the same way. So is
@@ -294,7 +317,7 @@ A player can appear in NeroColonies' data four ways, and all four are dealt with
 | Value | Behaviour |
 | --- | --- |
 | `transfer_to_server` (**default**) | The colony is handed to the server. It keeps running, ownerless, and operators can administer or reassign it. |
-| `dissolve` | The colony record is deleted outright, and with it, at once, its goods, its build record, its Chief and Enemy lists, its life record, its path network, its work sites and its wonders (their terraform overlays rolled back). |
+| `dissolve` | The colony record is deleted outright, and with it, at once, its goods, its build record, its Chief and Enemy lists, its life record, its path network, its work sites, its wonders (their terraform overlays rolled back) and its trade lanes. Goods of other colonies on the way to it turn round. |
 
 **Why transfer is the default.** A colony is frequently shared. Deleting a settlement that three
 other players live in because one of them exercised a data-protection right would turn an erasure

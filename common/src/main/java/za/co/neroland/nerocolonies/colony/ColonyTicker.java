@@ -302,6 +302,14 @@ public final class ColonyTicker {
                     "[NeroColonies] Colony export sale failed this cycle; the colony tick continued.", e);
         }
 
+        // 4b-iii. Trade lanes and expeditions (1.10.0): take in what arrived, load and send what is ordered.
+        try {
+            za.co.neroland.nerocolonies.colony.trade.TradeCycle.tick(level, updated);
+        } catch (RuntimeException e) {
+            NeroColoniesCommon.LOGGER.warn(
+                    "[NeroColonies] Colony trade failed this cycle; the colony tick continued.", e);
+        }
+
         // 4c. The colony tick's half of every trade: gathered goods, tools, meals, the cache, guardians.
         updated = Professions.produce(level, updated);
 

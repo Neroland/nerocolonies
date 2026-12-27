@@ -67,6 +67,8 @@ neroland {
     rename("26.1", """\bChunkPos\.pack\(""", "ChunkPos.asLong(")
     rename("26.1", """\bextractLabels\(""", "renderLabels(")
     rename("26.1", """\bextractor\.text\(""", "extractor.drawString(")
+    rename("26.1", """\bg\.item\(""", "g.renderItem(")
+    rename("1.21.11", """\bIdentifierArgument\b""", "ResourceLocationArgument")
     rename("1.21.11", """net\.minecraft\.world\.entity\.animal\.golem\.""", "net.minecraft.world.entity.animal.")
     rename("1.21.11", """net\.minecraft\.world\.entity\.monster\.zombie\.""", "net.minecraft.world.entity.monster.")
     rename("1.21.5", """net\.minecraft\.world\.entity\.animal\.wolf\.""", "net.minecraft.world.entity.animal.")

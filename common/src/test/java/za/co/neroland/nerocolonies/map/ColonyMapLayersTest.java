@@ -61,6 +61,7 @@ class ColonyMapLayersTest {
                 .expectEntitledSees(ColonyMapLayers.BUILDINGS, 3)
                 .expectEntitledSees(ColonyMapLayers.OUTPOSTS, 2)
                 .expectEntitledSees(ColonyMapLayers.PATHS, 1)
+                .expectEmpty(ColonyMapLayers.TRADE)
                 .verify();
     }
 
@@ -77,6 +78,7 @@ class ColonyMapLayersTest {
                 .expectEntitledSees(ColonyMapLayers.BUILDINGS, 2)
                 .expectEntitledSees(ColonyMapLayers.OUTPOSTS, 2)
                 .expectEntitledSees(ColonyMapLayers.PATHS, 1)
+                .expectEntitledSees(ColonyMapLayers.TRADE, 2)
                 .verify();
     }
 
@@ -122,6 +124,43 @@ class ColonyMapLayersTest {
         assertTrue(r.lines().stream().noneMatch(l -> l.id().contains(ColonyMapFixture.SANDBOX_COLONY.toString())));
         assertTrue(result(online(ENEMY, 0, 0)).lines().isEmpty());
         assertTrue(result(online(STRANGER, 0, 0)).lines().isEmpty());
+    }
+
+    private static List<MapLine> lanes(MapQueryResult r) {
+        return r.lines().stream().filter(l -> l.layer().equals(ColonyMapLayers.TRADE)).toList();
+    }
+
+    @Test
+    void lanesShowOnlyBetweenTwoColoniesTheViewerMaySee() {
+        // The Ally is a member at both ends; the others know one end and must not learn where the other is.
+        List<MapLine> both = lanes(result(online(ALLY, 0, 0)));
+        assertEquals(2, both.size());
+        MapLine loaded = both.stream().filter(l -> l.id().startsWith("lane/1/")).findFirst().orElseThrow();
+        assertEquals(MapFlow.FLOWING, loaded.flow());
+        assertTrue(loaded.directed());
+        assertEquals(0, loaded.x(0));
+        assertEquals(-200, loaded.x(1));
+        MapLine empty = both.stream().filter(l -> l.id().startsWith("lane/2/")).findFirst().orElseThrow();
+        assertEquals(MapFlow.IDLE, empty.flow());
+        for (UUID viewer : List.of(OWNER, CHIEF, ENEMY, STRANGER, THIRD)) {
+            assertTrue(lanes(result(online(viewer, 0, 0))).isEmpty(), "viewer " + viewer);
+        }
+    }
+
+    @Test
+    void aLaneThatCannotRunIsStalledAndALongOneIsDrawnInPieces() {
+        ColonyMapFixture fixture = new ColonyMapFixture();
+        UUID far = UUID.nameUUIDFromBytes("far_colony".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        fixture.colonies.put(far, za.co.neroland.nerocolonies.colony.Colony.found(far, "Far Point", HOME,
+                new BlockPos(20_000, 64, 0), 16, OWNER, 0L));
+        fixture.runs.add(new ColonyMapSource.TradeRun(9L, ColonyMapFixture.OWN_COLONY, far, 0, true));
+        MapLayerRegistry.register(fixture.provider());
+        MapQueryResult r = MapLayerRegistry.query("nerocolonies", online(OWNER, 0, 0), HOME, NEAR);
+        assertFalse(r.failed());
+        List<MapLine> near = lanes(r);
+        assertEquals(1, near.size(), "only the piece inside the query");
+        assertEquals(10_000, near.get(0).x(1));
+        assertEquals(MapFlow.STALLED, near.get(0).flow());
     }
 
     @Test

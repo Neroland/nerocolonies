@@ -451,13 +451,13 @@ final class ColonyLinkSections {
      * The five fields every schema 2 row starts with. {@code role} is about the <b>requester</b>, the
      * only person a row ever says anything about.
      */
-    private static JsonObject row(MinecraftServer server, Colony colony, UUID playerId) {
+    static JsonObject row(MinecraftServer server, Colony colony, UUID playerId) {
         JsonObject row = ColonyLinkSnapshots.identity(colony, playerId);
         row.addProperty("role", ColonyLinkAccess.roleOf(server, colony, playerId).key());
         return row;
     }
 
-    private static JsonObject wrap(MinecraftServer server, UUID playerId, JsonArray rows) {
+    static JsonObject wrap(MinecraftServer server, UUID playerId, JsonArray rows) {
         JsonObject root = ColonyLinkSnapshots.envelope(server, playerId);
         root.add("colonies", rows);
         return root;

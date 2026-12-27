@@ -2026,6 +2026,160 @@ def grand_archive():
     return b
 
 
+# ---- Trade Dock chain -------------------------------------------------------------------------
+# One Trade Dock block, on the same plot cell in every level: the middle column, five cells back
+# from the front edge, with its ramp facing the front. The apron in front of it stays open from edge
+# to edge so a caravan and its cart can draw up. Every other cell above the paving is set (to air
+# where nothing stands), so a level clears what the level before it put there.
+
+DOCK_BACK = 5
+# Storage Crates by the first level that has them: (columns from the middle, height, cells back).
+DOCK_CRATES = {
+    1: [(-3, 1, 7), (-2, 1, 7), (-3, 2, 7)],
+    2: [(3, 1, 7), (4, 1, 7), (4, 2, 7)],
+    3: [(-5, 1, 7), (-5, 2, 7), (5, 1, 7)],
+}
+
+
+def dock_cargo(b, x, z, kind, height):
+    """A stack of goods waiting on the paving."""
+    for y in rng(1, height):
+        b.set(x, y, z, kind)
+
+
+def trade_dock_level(level):
+    half, depth, top = {1: (4, 9, 6), 2: (6, 13, 8), 3: (8, 17, 10)}[level]
+    m, f = half, depth - 1           # the middle column and the front row
+
+    def at(x, back):
+        return m + x, f - back
+
+    b = B("stone_bricks")
+    b.floor(0, 0, 2 * m, f, "stone_bricks")
+    b.clear(0, 1, 0, 2 * m, top, f)
+    # The apron: a smooth lane to the dock between two painted lines.
+    b.floor(m - half + 1, f - 4, m + half - 1, f, "smooth_stone")
+    b.floor(m - 1, f - 4, m + 1, f, "polished_andesite")
+    for back in rng(0, 4):
+        if back % 2 == 0:
+            for x in (-2, 2):
+                b.set(m + x, 0, f - back, "yellow_terracotta")
+    b.floor(m - 1, f - DOCK_BACK - 1, m + 1, f - DOCK_BACK, "cut_copper")
+
+    if level == 1:
+        # An open shed: four posts, a low back wall and a plank roof over the dock and its crates.
+        b.corners(m - 4, 0, m + 4, f - 5, 1, 3, log("spruce"))
+        b.fill(m - 3, 1, 0, m + 3, 1, 0, "stone_bricks")
+        b.fill(m - 3, 2, 0, m + 3, 2, 0, "spruce_planks")
+        for x in (-2, 2):
+            b.set(m + x, 2, 0, "glass_pane")
+        b.fill(m - 3, 3, 0, m + 3, 3, 0, "spruce_fence")
+        b.fill(m - 4, 4, 0, m + 4, 4, f - 5, "spruce_slab[type=top]")
+        b.fill(m - 4, 4, f - 4, m + 4, 4, f - 4, "cut_copper_slab[type=bottom]")
+        b.fill(m - 3, 5, 1, m + 3, 5, f - 6, "spruce_slab[type=bottom]")
+        for x in (-3, 3):
+            b.set(m + x, 3, f - 5, HANG)
+        dock_cargo(b, m + 3, f - 7, "hay_block[axis=y]", 1)
+        b.set(m + 3, 1, f - 6, log("oak", "z"))
+        for x in (-4, 4):
+            b.set(m + x, 1, f, "spruce_fence")
+            b.set(m + x, 2, f, LANTERN)
+    else:
+        # The warehouse behind the dock, open to the apron.
+        w = {2: 5, 3: 7}[level]
+        wall = {2: 4, 3: 5}[level]
+        z1 = f - 6
+        b.floor(m - w, 0, m + w, z1, "smooth_stone")
+        b.floor(m - 1, z1, m + 1, z1, "cut_copper")
+        b.fill(m - w, 1, 0, m + w, 1, 0, "stone_bricks")
+        b.fill(m - w, 2, 0, m + w, wall, 0, "spruce_planks")
+        for x in (-w, w):
+            b.fill(m + x, 1, 0, m + x, 1, z1, "stone_bricks")
+            b.fill(m + x, 2, 0, m + x, wall, z1, "spruce_planks")
+            for z in range(2, z1, 2):
+                b.set(m + x, 3, z, "glass_pane")
+        for x in range(-w + 2, w - 1, 2):
+            b.set(m + x, 3, 0, "glass_pane")
+        b.corners(m - w, 0, m + w, z1, 1, wall, log("spruce"))
+        b.fill(m - w, wall, z1, m + w, wall, z1, log("spruce", "x"))
+        # Roof: planks edged in copper, a glazed lantern along the ridge.
+        b.fill(m - w, wall + 1, 0, m + w, wall + 1, z1, "spruce_slab[type=bottom]")
+        b.walls(m - w, 0, m + w, z1, wall + 1, wall + 1, "cut_copper")
+        b.fill(m - w + 2, wall + 1, 2, m + w - 2, wall + 1, z1 - 2, "glass")
+        if level == 3:
+            b.walls(m - w + 1, 1, m + w - 1, z1 - 1, wall + 2, wall + 2, "cut_copper_slab[type=bottom]")
+        # Striped awnings over the side bays, clear of the dock's crane.
+        for x in rng(-w, w):
+            if abs(x) >= 2:
+                b.set(m + x, wall - 1, f - 5, "orange_wool" if x % 2 == 0 else "white_wool")
+        for x in (-w, w):
+            b.posts([at(x, 5)], 1, wall - 2, "spruce_fence")
+        # Lights: under the lintel and along the middle of the hall.
+        for x in ((-3, 3) if level == 2 else (-4, 0, 4)):
+            b.set(m + x, wall - 1, z1, HANG)
+        for z in ((3,) if level == 2 else (2, 6)):
+            b.set(m, wall, z, "spruce_planks")
+            b.set(m, wall - 1, z, HANG)
+        # Goods in the hall, a clear way down the middle.
+        dock_cargo(b, m - w + 1, 1, "hay_block[axis=y]", 2)
+        dock_cargo(b, m - w + 2, 1, "hay_block[axis=y]", 1)
+        dock_cargo(b, m + w - 1, 1, log("oak", "z"), 2)
+        dock_cargo(b, m + w - 1, 2, log("oak", "z"), 2)
+        dock_cargo(b, m + w - 2, 1, log("oak", "z"), 1)
+        b.set(m + 2, 1, 1, "cartography_table")
+        # Open bays either side of the lane, each with a kerb and something on it.
+        for side in (-1, 1):
+            for back in (1, 2, 3):
+                b.set(m + side * (half - 1), 1, f - back, "stone_brick_slab[type=bottom]")
+                b.set(m + side * (half - 2), 1, f - back, "stone_brick_slab[type=bottom]")
+            b.set(m + side * (half - 1), 1, f - 3, "hay_block[axis=y]" if side < 0 else log("oak", "x"))
+            b.set(m + side * half, 1, f, log("spruce"))
+            b.set(m + side * half, 2, f, "spruce_fence")
+            b.set(m + side * half, 3, f, LANTERN)
+        if level == 3:
+            # The travelling crane: two portal legs and a striped beam across the whole yard.
+            for x in (-8, 8):
+                b.posts([at(x, 3), at(x, 1)], 1, 7, log("spruce"))
+                b.fill(m + x, 7, f - 3, m + x, 7, f - 1, log("spruce", "z"))
+                b.set(m + x, 4, f - 2, "spruce_fence")
+            for x in rng(-8, 8):
+                b.set(m + x, 8, f - 2, "yellow_terracotta" if x % 4 in (0, 1) else "black_terracotta")
+            b.fill(m + 3, 7, f - 2, m + 5, 7, f - 2, "iron_block")
+            b.fill(m + 4, 5, f - 2, m + 4, 6, f - 2, "iron_bars")
+            b.set(m + 4, 4, f - 2, log("oak", "x"))
+            for x in (-6, 6):
+                b.set(m + x, 7, f - 2, HANG)
+            # A second row of racks down the hall.
+            for z in (4, 5):
+                dock_cargo(b, m - 4, z, "hay_block[axis=y]", 1)
+                dock_cargo(b, m + 4, z, log("oak", "z"), 2)
+
+    for first, crates in DOCK_CRATES.items():
+        if first <= level:
+            for (x, y, back) in crates:
+                b.set(m + x, y, f - back, nc("storage_crate"))
+    b.set(m, 1, f - DOCK_BACK, nc("trade_dock[facing=south,load=0]"))
+    return b
+
+
+@bp("trade_dock", category="storage", stage="settled", priority=62, max=1, level=1,
+    upgrade_to="trade_dock_2", roles=["trade_dock"], unlocks=["porter"], capacity={"storage": 81, "jobs": 1})
+def trade_dock():
+    return trade_dock_level(1)
+
+
+@bp("trade_dock_2", category="storage", stage="growing", priority=71, max=1, level=2,
+    upgrade_to="trade_dock_3", roles=["trade_dock"], unlocks=["porter"], capacity={"storage": 162, "jobs": 2})
+def trade_dock_2():
+    return trade_dock_level(2)
+
+
+@bp("trade_dock_3", category="storage", stage="thriving", priority=86, max=1, level=3,
+    roles=["trade_dock"], unlocks=["porter"], capacity={"storage": 243, "jobs": 3})
+def trade_dock_3():
+    return trade_dock_level(3)
+
+
 # --------------------------------------------------------------------------- emit
 
 PREF = {
@@ -2120,6 +2274,7 @@ NAME_OVERRIDES = {
     "mine_head_2": "Mine Head II", "mine_head_3": "Mine Head III",
     "lumber_yard_2": "Lumber Yard II", "lumber_yard_3": "Lumber Yard III",
     "masons_yard": "Mason's Yard",
+    "trade_dock_2": "Trade Dock II", "trade_dock_3": "Trade Dock III",
 }
 
 PROFESSION_NAMES = {p: p.replace("_", " ").title() for p in PROFESSIONS}

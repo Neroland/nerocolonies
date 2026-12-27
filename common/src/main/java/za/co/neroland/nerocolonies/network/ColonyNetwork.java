@@ -13,6 +13,7 @@ import net.minecraft.server.level.ServerPlayer;
 import za.co.neroland.nerocolonies.client.ClientColonyDefinitions;
 import za.co.neroland.nerocolonies.client.ClientColonySnapshot;
 import za.co.neroland.nerocolonies.client.ClientNeedsHud;
+import za.co.neroland.nerocolonies.client.ClientTradeView;
 import za.co.neroland.nerocolonies.platform.Services;
 
 /**
@@ -111,6 +112,9 @@ public final class ColonyNetwork {
         serverbound(NeedsWatchPayload.TYPE, NeedsWatchPayload.STREAM_CODEC, NeedsHud::handle);
         // Since 1.0.3: the overlay comes back after rejoining.
         serverbound(NeedsResumePayload.TYPE, NeedsResumePayload.STREAM_CODEC, NeedsHud::resume);
+        // Since 1.10.0: the Trade Dock's screen.
+        clientbound(TradeViewPayload.TYPE, TradeViewPayload.STREAM_CODEC, ClientTradeView::accept);
+        serverbound(TradeIntentPayload.TYPE, TradeIntentPayload.STREAM_CODEC, TradeIntents::handle);
     }
 
     /**
@@ -122,5 +126,6 @@ public final class ColonyNetwork {
         ClientColonyDefinitions.clear();
         ClientColonySnapshot.clear();
         ClientNeedsHud.disconnected();
+        ClientTradeView.clear();
     }
 }

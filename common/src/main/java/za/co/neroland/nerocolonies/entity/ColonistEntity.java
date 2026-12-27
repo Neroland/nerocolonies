@@ -361,6 +361,24 @@ public class ColonistEntity extends PathfinderMob {
         return isChildNeran();
     }
 
+    /** Its name as something to keep while it is away: the key of a generated name, or the text of a name tag. */
+    public String nameToKeep() {
+        Component name = this.getCustomName();
+        if (name == null) {
+            return "";
+        }
+        return name.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents generated
+                ? generated.getKey() : name.getString();
+    }
+
+    /** Takes a name kept by {@link #nameToKeep()}. */
+    public void takeName(String kept) {
+        if (!kept.isEmpty()) {
+            this.setCustomName(kept.startsWith("neran.nerocolonies.name.") ? Component.translatable(kept)
+                    : Component.literal(kept));
+        }
+    }
+
     /** Gives this Neran a generated name from the pool, if names are enabled and it has none. */
     public void assignGeneratedName() {
         if (!NeroColoniesConfig.NERAN_NAMES_ENABLED.get() || this.hasCustomName()) {

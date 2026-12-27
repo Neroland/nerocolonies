@@ -8,6 +8,7 @@ import java.util.Set;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
@@ -21,6 +22,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
 import za.co.neroland.nerocolonies.NeroColoniesCommon;
+import za.co.neroland.nerocolonies.block.TradeDockBlock;
 import za.co.neroland.nerocolonies.colony.GalleryKit.Site;
 import za.co.neroland.nerocolonies.colony.GalleryKit.Tally;
 import za.co.neroland.nerocolonies.content.Blueprint;
@@ -83,6 +85,16 @@ final class GalleryCourt {
     private static final Set<String> KINDS = Set.of("farmer", "forester", "miner", "builder", "hauler", "cook",
             "toolsmith", "guard", "beastkeeper", "researcher", "quartermaster", "medic", "fisher", "rancher",
             "miller", "mason", "lamplighter", "porter", "engineer");
+
+    // --- trade road ---------------------------------------------------------------
+
+    /** The road west of the beacon, where a caravan and an expedition party stand. */
+    private static final int ROAD_WEST = -18;
+    private static final int ROAD_EAST = -4;
+    private static final int ROAD_Z = 0;
+    private static final int CARAVAN_X = -14;
+    private static final int PARTY_X = -6;
+    private static final float EASTWARD = -90.0F;
 
     // --- AI course ----------------------------------------------------------------
 
@@ -247,6 +259,7 @@ final class GalleryCourt {
         }
 
         colonyBlocks(site, tally);
+        tradeRoad(site, tally);
         List<ProfessionDefinition> trades = trades(server);
         for (int i = 0; i < trades.size(); i++) {
             stall(site, tally, trades.get(i), i, blueprints);
@@ -282,7 +295,7 @@ final class GalleryCourt {
         return lines(heading(key), Component.translatable(key + ".text"));
     }
 
-    // --- the beacon and the three colony blocks -------------------------------------
+    // --- the beacon and the four colony blocks -------------------------------------
 
     private static void colonyBlocks(Site site, Tally tally) {
         GalleryKit.label(site, tally, 0, 3.6D, 0, lines(
@@ -292,6 +305,26 @@ final class GalleryCourt {
         block(site, tally, 3, NeroColoniesBlocks.GRATITUDE_CACHE.get(), "gallery.nerocolonies.demo.cache");
         block(site, tally, 5, NeroColoniesBlocks.NEEDS_BOARD.get(), "gallery.nerocolonies.demo.needs_board");
         block(site, tally, 7, NeroColoniesBlocks.PLANNING_TABLE.get(), "gallery.nerocolonies.demo.planning_table");
+        block(site, tally, 9, NeroColoniesBlocks.TRADE_DOCK.get(), "gallery.nerocolonies.demo.trade_dock");
+    }
+
+    /**
+     * Trade on show (1.10.0): a full Trade Dock beside a trodden road, with a caravan leaving on it and an
+     * expedition party ahead. They are pictures standing still; the sandbox colony never trades.
+     */
+    private static void tradeRoad(Site site, Tally tally) {
+        BlockState road = Blocks.DIRT_PATH.defaultBlockState();
+        for (int dx = ROAD_WEST; dx <= ROAD_EAST; dx++) {
+            for (int dz = ROAD_Z; dz <= ROAD_Z + 1; dz++) {
+                GalleryKit.put(site, tally, dx, -1, dz, road);
+            }
+        }
+        GalleryKit.place(site, tally, CARAVAN_X, 0, ROAD_Z - 3, NeroColoniesBlocks.TRADE_DOCK.get().defaultBlockState()
+                .setValue(TradeDockBlock.FACING, Direction.SOUTH).setValue(TradeDockBlock.LOAD, 3));
+        GalleryKit.travellers(site, CARAVAN_X, ROAD_Z, EASTWARD, false, 2, 3);
+        GalleryKit.travellers(site, PARTY_X, ROAD_Z, EASTWARD, true, 3, 0);
+        GalleryKit.label(site, tally, CARAVAN_X, 3.2D, ROAD_Z, titled("gallery.nerocolonies.demo.caravan"), 0.8F);
+        GalleryKit.label(site, tally, PARTY_X - 1, 3.2D, ROAD_Z, titled("gallery.nerocolonies.demo.expedition"), 0.8F);
     }
 
     private static void block(Site site, Tally tally, int dx, Block block, String textKey) {

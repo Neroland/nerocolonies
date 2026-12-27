@@ -37,6 +37,8 @@ public final class ForgeColonyEvents {
         ServerStartedEvent.BUS.addListener(event -> ServerStateReset.serverStarted(event.getServer()));
         ServerStoppedEvent.BUS.addListener(event -> ServerStateReset.serverStopped());
 
+        tickTrade();
+
         RegisterCommandsEvent.BUS.addListener(event ->
                 NeroColoniesCommands.register(event.getDispatcher()));
 
@@ -60,6 +62,7 @@ public final class ForgeColonyEvents {
         // Forge before 1.21.6 (EventBus 6): one shared bus, listeners typed by their lambda parameter.
         MinecraftForge.EVENT_BUS.addListener((ServerStartedEvent event) -> ServerStateReset.serverStarted(event.getServer()));
         MinecraftForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> ServerStateReset.serverStopped());
+        tickTrade();
         MinecraftForge.EVENT_BUS.addListener((RegisterCommandsEvent event) ->
                 NeroColoniesCommands.register(event.getDispatcher()));
         Consumer<LivingDeathEvent> death = event ->
@@ -74,4 +77,24 @@ public final class ForgeColonyEvents {
         });
     }
     *///?}
+
+    /** Caravans on the road (since 1.10.0); the tick event's shape differs by Forge line. */
+    private static void tickTrade() {
+        //? if >=1.21.9 {
+        net.minecraftforge.event.TickEvent.ServerTickEvent.Post.BUS.addListener(event ->
+                za.co.neroland.nerocolonies.colony.trade.TradeTraffic.tick(event.server()));
+        //?} else if >=1.21.6 {
+        /*net.minecraftforge.event.TickEvent.ServerTickEvent.Post.BUS.addListener(event ->
+                za.co.neroland.nerocolonies.colony.trade.TradeTraffic.tick(event.getServer()));
+        *///?} else if >=1.20.5 {
+        /*MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.TickEvent.ServerTickEvent.Post event) ->
+                za.co.neroland.nerocolonies.colony.trade.TradeTraffic.tick(event.getServer()));
+        *///?} else {
+        /*MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.TickEvent.ServerTickEvent event) -> {
+            if (event.phase == net.minecraftforge.event.TickEvent.Phase.END) {
+                za.co.neroland.nerocolonies.colony.trade.TradeTraffic.tick(event.getServer());
+            }
+        });
+        *///?}
+    }
 }

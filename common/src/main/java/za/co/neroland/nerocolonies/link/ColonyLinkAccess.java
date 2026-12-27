@@ -174,6 +174,23 @@ final class ColonyLinkAccess {
         return element.getAsBoolean();
     }
 
+    /** One whole-number parameter, or {@code null} if it is absent, not a number or has a fraction. */
+    @Nullable
+    static Long whole(@Nullable JsonObject params, String key) {
+        if (params == null || !params.has(key)) {
+            return null;
+        }
+        JsonElement element = params.get(key);
+        if (element == null || !element.isJsonPrimitive() || !element.getAsJsonPrimitive().isNumber()) {
+            return null;
+        }
+        try {
+            return element.getAsBigDecimal().longValueExact();
+        } catch (ArithmeticException | NumberFormatException e) {
+            return null;
+        }
+    }
+
     /**
      * A printable English name derived from a registry path — never from a lang file, which a
      * dedicated server does not have for a mod's assets. {@code refinery_station} &rarr;

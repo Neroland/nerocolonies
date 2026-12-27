@@ -1,0 +1,22 @@
+{
+  "title": "quest.nerocolonies.colony_chronicle.loading_bay.title",
+  "description": "quest.nerocolonies.colony_chronicle.loading_bay.desc",
+  "icon": "nerocolonies:trade_dock",
+  "prerequisites": [
+    "nerocolonies:colony_chronicle/settler"
+  ],
+  "objectives": [
+    {
+      "type": "neroquests:craft_item",
+      "item": "nerocolonies:trade_dock"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "neroquests:xp",
+      "amount": 100
+    }
+  ],
+  "scope": "player",
+  "visible_gate": "nerocolonies:established"
+}

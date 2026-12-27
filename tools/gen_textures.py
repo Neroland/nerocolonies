@@ -31,14 +31,15 @@ its subclasses, so a block and its screen read as the same machine:
 
 Sizes: blocks and items are 16x16 RGBA; the colonist entity sheet is 64x64 and is painted against
 the real UV map of `client/renderer/ColonistModel.java` (vanilla biped offsets plus a 6x8x3 suit
-pack at texOffs(0, 32)), not as an abstract field.
+pack at texOffs(0, 32)), not as an abstract field. The trade cart sheet is 128x128 and follows the
+cube list of `client/renderer/TradeCartModel.java`; change the two together.
 
 Nothing is written into `textures/gui/` — every NeroColonies screen paints procedurally and
 references no GUI sheet.
 
 Coverage is checked at the end of every run: the script scans the mod's own model and item
 definition JSONs for `nerocolonies:block/...` / `nerocolonies:item/...` references and the
-colonist renderer for its entity path, then reports referenced vs painted and flags both
+entity renderers for their sheets, then reports referenced vs painted and flags both
 directions of mismatch (a reference with no painter, a painter no model asks for, a stray PNG).
 """
 
@@ -64,9 +65,9 @@ _TEXTURES = os.path.join(_ASSETS, "textures")
 BLOCK_DIR = os.path.join(_TEXTURES, "block")
 ITEM_DIR = os.path.join(_TEXTURES, "item")
 ENTITY_DIR = os.path.join(_TEXTURES, "entity")
-RENDERER_JAVA = os.path.join(
+RENDERERS_JAVA = [os.path.join(
     REPO_ROOT, "common", "src", "main", "java", "za", "co", "neroland", "nerocolonies",
-    "client", "renderer", "ColonistRenderer.java")
+    "client", "renderer", name) for name in ("ColonistRenderer.java", "TradeCartRenderer.java")]
 
 DIRS = {"block": BLOCK_DIR, "item": ITEM_DIR, "entity": ENTITY_DIR}
 
@@ -440,6 +441,163 @@ def gen_planning_table() -> Canvas:
     return c
 
 
+# The Trade Dock: four small sheets shared by its models, one texture pixel to one model pixel.
+
+def gen_trade_dock_deck() -> Canvas:
+    """The platform from above: tread plate, a framed loading pad and cyan guide lines to the ramp (row 0)."""
+    c = Canvas(SIZE)
+    c.noise_fill(HULL, rng_for("trade_dock_deck"))
+    for y in range(3, 16, 2):                        # tread dimples
+        for x in range(1 + (y // 2) % 2 * 2, 16, 4):
+            c.set(x, y, H_MID)
+            c.set(x + 1, y, _mix(H_MID, H_DARK, 0.5))
+    c.outline(0, 2, 15, 15, H_MID)
+    c.rect(1, 15, 15, 15, H_DARK)
+    c.rect(15, 3, 15, 15, H_DARK)
+    c.outline(2, 4, 13, 14, _mix(AMBER, HULL[0], 0.45))   # the pad
+    for (x, y) in ((2, 4), (13, 4), (2, 14), (13, 14)):
+        c.set(x, y, AMBER)
+    for x in range(16):                              # hazard edge above the ramp
+        c.set(x, 2, AMBER if (x // 2) % 2 else INK)
+        c.set(x, 0, AMBER if (x // 2) % 2 else H_DARK)
+        c.set(x, 1, AMBER if ((x + 1) // 2) % 2 else H_DARK)
+    c.rect(6, 3, 6, 3, CYAN)
+    c.rect(9, 3, 9, 3, CYAN)
+    return c
+
+
+def gen_trade_dock_side() -> Canvas:
+    """The platform's flank (rows 11 to 15) and the rubber bumpers and ramp face above it."""
+    c = Canvas(SIZE)
+    c.noise_fill(HULL, rng_for("trade_dock_side"))
+    c.rect(0, 11, 15, 11, H_LIGHT)                   # deck lip
+    c.rect(0, 12, 15, 12, H_MID)
+    c.rect(0, 15, 15, 15, INK)
+    for x in range(1, 16, 5):                        # ribs with a lit slot between
+        c.rect(x, 12, x, 14, H_DARK)
+        c.set(x, 12, H_LIGHT)
+    for x in (3, 13):
+        c.set(x, 13, deep(CYAN))
+        c.set(x + 1, 13, CYAN)
+    c.set(8, 13, deep(AMBER))
+    c.set(9, 13, AMBER)
+    c.rect(0, 0, 3, 5, (24, 25, 28, 255))            # bumper: black rubber, a worn face
+    for y in (1, 3):
+        c.rect(0, y, 3, y, (46, 48, 53, 255))
+    c.rect(0, 0, 3, 0, (62, 65, 71, 255))
+    for x in range(4, 16):                           # ramp face
+        for y in range(0, 3):
+            c.set(x, y, AMBER if ((x + y) // 2) % 2 else INK)
+    c.rect(4, 3, 15, 5, H_DARK)
+    c.rect(4, 3, 15, 3, H_MID)
+    return c
+
+
+def gen_trade_dock_frame() -> Canvas:
+    """The crane and the rails: steel lattice with amber ends."""
+    c = Canvas(SIZE)
+    amber_low = _mix(AMBER, H_DARK, 0.45)
+    c.rect(0, 0, 2, 15, INK)                         # mast, 3x16: steel lattice under an amber head
+    c.rect(0, 0, 0, 15, H_LIGHT)
+    c.rect(2, 0, 2, 15, H_MID)
+    for y in range(3, 16, 4):
+        c.rect(0, y, 2, y, H_MID)
+        c.set(1, y + 2, H_DARK)
+    c.rect(0, 0, 2, 1, AMBER)
+    c.set(0, 0, glow(AMBER))
+    c.rect(3, 0, 15, 0, H_LIGHT)                     # jib, 13x2, with an amber tip
+    c.rect(3, 1, 15, 1, H_MID)
+    for x in range(5, 13, 2):
+        c.set(x, 1, INK)
+    c.rect(13, 0, 15, 1, AMBER)
+    c.rect(3, 0, 4, 1, AMBER)
+    c.rect(13, 1, 15, 1, amber_low)
+    c.rect(3, 3, 15, 3, H_LIGHT)                     # hand rail
+    for x in range(3, 16, 4):
+        c.set(x, 3, AMBER)
+    c.rect(3, 4, 15, 4, H_MID)
+    c.rect(4, 6, 4, 9, H_MID)                        # rail post
+    c.set(4, 6, H_LIGHT)
+    for y in range(6, 14):                           # cable
+        c.set(6, y, (120, 128, 138, 255) if y % 2 else (70, 76, 84, 255))
+    c.rect(8, 6, 10, 8, AMBER)                       # hook block
+    c.rect(8, 8, 10, 8, amber_low)
+    c.set(9, 7, INK)
+    c.rect(8, 10, 11, 13, H_DARK)                    # counterweight
+    c.rect(8, 10, 11, 10, H_MID)
+    c.rect(8, 12, 11, 12, AMBER)
+    c.rect(12, 6, 14, 13, H_MID)                     # the scale's post
+    c.rect(12, 6, 12, 13, H_LIGHT)
+    c.rect(14, 6, 14, 13, H_DARK)
+    c.set(13, 10, CYAN)
+    return c
+
+
+def gen_trade_dock_scale() -> Canvas:
+    """The scale's four readouts (one bar per layer of crates) and its three lamp colours."""
+    c = Canvas(SIZE)
+    for load in range(4):
+        x0, y0 = (load % 3) * 5, (load // 3) * 4
+        c.rect(x0, y0, x0 + 4, y0 + 3, TROUGH)
+        c.rect(x0, y0, x0 + 4, y0, H_LIGHT)
+        c.rect(x0, y0 + 3, x0 + 4, y0 + 3, H_MID)
+        accent = (CYAN, AMBER, AMBER, GREEN)[load]
+        for bar in range(3):
+            c.set(x0 + 1 + bar, y0 + 2, accent if bar < load else deep(CYAN))
+            c.set(x0 + 1 + bar, y0 + 1, glow(accent) if bar < load - 1 or load == 3 else TROUGH)
+        if load == 0:
+            c.rect(x0 + 1, y0 + 2, x0 + 3, y0 + 2, CYAN)
+    for i, accent in enumerate((CYAN, AMBER, GREEN)):
+        c.rect(i * 2, 8, i * 2 + 1, 9, accent)
+        c.set(i * 2, 8, glow(accent))
+        c.rect(i * 2, 10, i * 2 + 1, 11, glow(accent))
+    c.rect(6, 8, 10, 11, H_DARK)                     # the readout's casing
+    c.outline(6, 8, 10, 11, H_MID)
+    return c
+
+
+def _cargo_crate(c: Canvas, x0: int, y0: int, n: int, accent: Colour, rng: random.Random) -> None:
+    """A small crate face of n x n at (x0, y0) and its lid right of it."""
+    body = [_mix(shade, accent, 0.2) for shade in (HULL[1], HULL[3], H_MID)]
+    c.noise_fill(body, rng, (x0, y0, x0 + n - 1, y0 + n - 1))
+    c.rect(x0, y0, x0 + n - 1, y0, H_LIGHT)
+    c.rect(x0, y0 + n - 1, x0 + n - 1, y0 + n - 1, H_DARK)
+    c.rect(x0, y0 + 1, x0, y0 + n - 2, H_MID)
+    c.rect(x0 + n - 1, y0 + 1, x0 + n - 1, y0 + n - 2, H_DARK)
+    c.rect(x0 + 1, y0 + 2, x0 + n - 2, y0 + 2, deep(accent))
+    c.rect(x0 + n // 2 - 1, y0 + 2, x0 + (n - 1) // 2 + 1, y0 + 3, accent)
+    c.set(x0 + n // 2 - 1, y0 + 2, glow(accent))
+    x1 = x0 + n
+    c.noise_fill(body, rng, (x1, y0, x1 + n - 1, y0 + n - 1))
+    c.outline(x1, y0, x1 + n - 1, y0 + n - 1, H_MID)
+    c.rect(x1 + n // 2 - 1, y0, x1 + (n - 1) // 2 + 1, y0 + n - 1, _mix(accent, H_DARK, 0.35))
+    c.rect(x1 + n // 2 - 1, y0 + n // 2, x1 + (n - 1) // 2 + 1, y0 + n // 2, glow(accent))
+
+
+def gen_trade_dock_cargo() -> Canvas:
+    """What stands on the deck: two sizes of crate, an oxygen drum and a tied sack."""
+    c = Canvas(SIZE)
+    rng = rng_for("trade_dock_cargo")
+    _cargo_crate(c, 0, 0, 6, AMBER, rng)
+    _cargo_crate(c, 0, 6, 5, VIOLET, rng)
+    steel = (150, 164, 180, 255)
+    c.rect(12, 0, 15, 3, steel)                      # drum lid
+    c.outline(12, 0, 15, 3, H_LIGHT)
+    c.rect(13, 1, 14, 2, OXY)
+    c.rect(10, 6, 13, 10, steel)                     # drum wall
+    c.rect(10, 6, 10, 10, HAB_LIGHT)
+    c.rect(13, 6, 13, 10, H_LIGHT)
+    c.rect(10, 8, 13, 8, OXY)
+    c.rect(10, 10, 13, 10, H_MID)
+    cloth = [(150, 132, 98, 255), (162, 143, 107, 255), (140, 122, 90, 255)]
+    c.noise_fill(cloth, rng, (0, 11, 3, 15))         # sack: side 4x3, top 4x4
+    c.rect(0, 13, 3, 13, (108, 92, 66, 255))
+    c.noise_fill(cloth, rng, (4, 11, 7, 14))
+    c.rect(5, 12, 6, 13, (108, 92, 66, 255))
+    c.set(5, 12, AMBER)
+    return c
+
+
 def gen_research_station() -> Canvas:
     """A data screen: violet readout rows over a dark panel, with a progress rail."""
     c = hull_base("research_station")
@@ -709,6 +867,196 @@ def gen_colonist() -> Canvas:
     return c
 
 
+# ---- trade cart (128x128, client/renderer/TradeCartModel.java) ----
+CART_SIZE = 128
+CANVAS_CLOTH = [(150, 132, 98, 255), (162, 143, 107, 255), (140, 122, 90, 255)]
+CANVAS_SHADE: Colour = (104, 88, 63, 255)
+TYRE: Colour = (24, 25, 28, 255)
+TYRE_LIGHT: Colour = (58, 61, 67, 255)
+
+
+def _cube(c: Canvas, u: int, v: int, w: int, h: int, d: int, palette, rng: random.Random) -> dict:
+    """Fills a cube's six faces with a palette, lit from above, and returns its faces."""
+    faces = _faces(u, v, w, h, d)
+    for key, face in faces.items():
+        shades = palette
+        if key == "top":
+            shades = [_lighten(shade, 12) for shade in palette]
+        elif key == "bottom":
+            shades = [_mix(shade, INK, 0.45) for shade in palette]
+        _fill_face(c, face, shades, rng)
+    return faces
+
+
+def _edges(c: Canvas, face, light: Colour, dark: Colour) -> None:
+    _, _, w, h = face
+    _face_rect(c, face, 0, 0, w - 1, 0, light)
+    _face_rect(c, face, 0, h - 1, w - 1, h - 1, dark)
+
+
+def _cart_crate(c: Canvas, faces: dict, accent: Colour) -> None:
+    """The storage crate's look at the cart's scale: lid band, seam, brackets, latch."""
+    for key in ("front", "back", "left", "right"):
+        face = faces[key]
+        _, _, w, h = face
+        _face_rect(c, face, 0, 0, w - 1, 0, H_LIGHT)
+        _face_rect(c, face, 0, 1, w - 1, 1, H_MID)
+        _face_rect(c, face, 0, 2, w - 1, 2, INK)
+        _face_rect(c, face, 0, h - 1, w - 1, h - 1, H_DARK)
+        _face_rect(c, face, 0, 3, 0, h - 1, H_MID)
+        _face_rect(c, face, w - 1, 3, w - 1, h - 1, H_MID)
+        mid = w // 2
+        _face_rect(c, face, mid - 1, 1, mid, 3, accent)
+        _face_rect(c, face, mid - 1, 1, mid - 1, 1, glow(accent))
+        if h > 6:
+            _face_rect(c, face, 2, h - 3, w - 3, h - 3, _mix(accent, H_DARK, 0.6))
+    face = faces["top"]
+    _, _, w, d = face
+    c.outline(face[0], face[1], face[0] + w - 1, face[1] + d - 1, H_MID)
+    _face_rect(c, face, w // 2 - 1, 0, w // 2, d - 1, _mix(accent, H_DARK, 0.3))
+    _face_rect(c, face, w // 2 - 1, d // 2 - 1, w // 2, d // 2, glow(accent))
+
+
+def _wheel_pixel(y: int, z: int) -> Colour:
+    """One pixel of the wheel's side; both run 0 to 11."""
+    dy, dz = y - 5.5, z - 5.5
+    r = (dy * dy + dz * dz) ** 0.5
+    if r > 6.3:
+        return CLEAR
+    if r > 4.9:
+        return TYRE_LIGHT if (y + z) % 4 == 0 else TYRE
+    if r > 3.9:
+        return H_LIGHT if dy < 0 else H_MID
+    if r < 1.6:
+        return AMBER
+    if abs(abs(dy) - abs(dz)) < 0.8 or min(abs(dy), abs(dz)) < 0.6:
+        return H_MID
+    return TROUGH
+
+
+def gen_trade_cart() -> Canvas:
+    """The colony handcart, its cargo, and the backpack an expedition carries."""
+    c = Canvas(CART_SIZE)
+    rng = rng_for("trade_cart")
+    plank = [_mix(shade, AMBER, 0.28) for shade in (HULL[3], H_MID, HULL[1])]
+    steel = [HULL[3], H_MID, HULL[1]]
+
+    bed = _cube(c, 0, 0, 14, 2, 20, plank, rng)
+    for x in (3, 7, 10):                             # floor boards
+        _face_rect(c, bed["top"], x, 0, x, 19, _mix(plank[2], INK, 0.4))
+    for y in (5, 14):
+        _face_rect(c, bed["top"], 0, y, 13, y, H_LIGHT)
+    for key in ("left", "right", "front", "back"):
+        _edges(c, bed[key], H_LIGHT, H_DARK)
+    side = _cube(c, 0, 22, 1, 6, 20, plank, rng)
+    for key in ("left", "right"):
+        _edges(c, side[key], H_LIGHT, H_DARK)
+        _face_rect(c, side[key], 0, 3, 19, 3, _mix(plank[2], INK, 0.45))
+        for x in (0, 6, 13, 19):                     # stakes
+            _face_rect(c, side[key], x, 0, x, 5, H_MID)
+            _face_rect(c, side[key], x, 1, x, 1, H_LIGHT)
+        _face_rect(c, side[key], 8, 1, 11, 2, deep(CYAN))   # the colony's mark
+        _face_rect(c, side[key], 8, 1, 11, 1, CYAN)
+    board = _cube(c, 70, 0, 14, 4, 1, plank, rng)
+    for key in ("front", "back"):
+        _edges(c, board[key], H_LIGHT, H_DARK)
+        for x in (0, 13):
+            _face_rect(c, board[key], x, 0, x, 3, H_MID)
+        for x in range(2, 12):                       # hazard stripe
+            _face_rect(c, board[key], x, 2, x, 2, AMBER if (x // 2) % 2 else INK)
+    _cube(c, 70, 6, 18, 1, 1, steel, rng)
+    _cube(c, 70, 9, 1, 2, 2, steel, rng)
+    _cube(c, 80, 9, 1, 5, 1, steel, rng)
+    shaft = _cube(c, 44, 22, 1, 1, 20, [HAB[0], HAB[2]], rng)
+    for face in shaft.values():
+        if face[2] == 20:
+            _face_rect(c, face, 0, 0, 3, 0, AMBER)
+            _face_rect(c, face, 16, 0, 19, 0, AMBER)
+    _cube(c, 70, 15, 10, 1, 1, [HAB[0], HAB[1]], rng)
+
+    # Wheels: three boxes that all take their pixels from the same round face.
+    for (u, v, h, d) in ((0, 48, 6, 12), (28, 48, 12, 6), (44, 48, 10, 10)):
+        faces = _faces(u, v, 2, h, d)
+        for key in ("front", "back", "top", "bottom"):
+            fx, fy, fw, fh = faces[key]
+            for y in range(fh):
+                c.rect(fx, fy + y, fx + fw - 1, fy + y, TYRE_LIGHT if y % 3 == 0 else TYRE)
+        for key in ("left", "right"):
+            fx, fy, fw, fh = faces[key]
+            for y in range(fh):
+                for z in range(fw):
+                    c.set(fx + z, fy + y, _wheel_pixel(y + (12 - h) // 2, z + (12 - d) // 2))
+    hub = _cube(c, 68, 48, 3, 2, 2, [AMBER, _mix(AMBER, H_DARK, 0.2)], rng)
+    for key in ("left", "right"):
+        _face_rect(c, hub[key], 0, 0, 0, 0, glow(CYAN))
+        _face_rect(c, hub[key], 1, 1, 1, 1, CYAN)
+
+    _cube(c, 110, 0, 1, 8, 1, [H_MID, H_LIGHT], rng)
+    lamp = _cube(c, 114, 0, 3, 3, 3, [CYAN], rng)
+    for key in ("front", "back", "left", "right"):
+        _face_rect(c, lamp[key], 0, 0, 2, 0, H_LIGHT)
+        _face_rect(c, lamp[key], 1, 1, 1, 1, glow(CYAN))
+        _face_rect(c, lamp[key], 0, 2, 2, 2, H_MID)
+    _fill_face(c, lamp["top"], [H_LIGHT, H_MID], rng)
+    _cube(c, 110, 10, 1, 16, 1, [H_MID, H_LIGHT], rng)
+    for key in ("left", "right"):                    # the pennant: a swallowtail with a cyan bar
+        fx, fy, fw, fh = _faces(100, 28, 0, 5, 9)[key]
+        for y in range(fh):
+            for x in range(fw):
+                along = x if key == "left" else fw - 1 - x
+                if along >= 7 and y == 2 or along == 8 and y in (1, 3):
+                    continue
+                shade = AMBER if y in (0, 1) else _mix(AMBER, H_DARK, 0.18)
+                c.set(fx + x, fy + y, CYAN if y == 2 and along > 0 else shade)
+
+    # Cargo.
+    crate = [_mix(shade, AMBER, 0.14) for shade in (HULL[0], HULL[1], HULL[3])]
+    _cart_crate(c, _cube(c, 0, 70, 9, 8, 8, crate, rng), AMBER)
+    _cart_crate(c, _cube(c, 34, 70, 11, 7, 8, crate, rng), GREEN)
+    _cart_crate(c, _cube(c, 0, 90, 7, 6, 6, crate, rng), VIOLET)
+    sack = _cube(c, 96, 70, 4, 5, 5, CANVAS_CLOTH, rng)
+    for key in ("front", "back", "left", "right"):
+        w = sack[key][2]
+        _face_rect(c, sack[key], 0, 1, w - 1, 1, CANVAS_SHADE)
+        _face_rect(c, sack[key], 1, 3, 2, 3, _mix(CANVAS_CLOTH[0], GREEN, 0.4))
+    parcel = _cube(c, 26, 90, 4, 3, 6, [HAB[0], HAB[1], HAB[3]], rng)
+    for key in ("left", "right", "top"):
+        fx, fy, fw, fh = parcel[key]
+        c.rect(fx, fy + fh // 2, fx + fw - 1, fy + fh // 2, OXY)
+
+    # Backpack: a framed canvas pack, bedroll on top, a pocket with a status light.
+    pack = _cube(c, 48, 90, 9, 12, 5, CANVAS_CLOTH, rng)
+    for key in ("front", "back", "left", "right"):
+        w = pack[key][2]
+        _face_rect(c, pack[key], 0, 0, w - 1, 2, _mix(AMBER, CANVAS_SHADE, 0.45))   # flap
+        _face_rect(c, pack[key], 0, 3, w - 1, 3, CANVAS_SHADE)
+        _face_rect(c, pack[key], 0, 11, w - 1, 11, SUIT_DARK)
+    for x in (1, 7):                                 # straps with buckles
+        _face_rect(c, pack["back"], x, 0, x, 10, SUIT_DARK)
+        _face_rect(c, pack["back"], x, 3, x, 3, H_LIGHT)
+    roll = _cube(c, 76, 90, 11, 3, 3, [SUIT[0], SUIT[1], SUIT[2]], rng)
+    for key in ("front", "back", "top", "bottom"):
+        fx, fy, fw, fh = roll[key]
+        for x in (2, 8):
+            c.rect(fx + x, fy, fx + x, fy + fh - 1, AMBER)
+    for key in ("left", "right"):
+        _face_rect(c, roll[key], 1, 1, 1, 1, SUIT_LIGHT)
+    pocket = _cube(c, 76, 97, 6, 5, 2, CANVAS_CLOTH, rng)
+    _face_rect(c, pocket["back"], 0, 1, 5, 1, CANVAS_SHADE)
+    _face_rect(c, pocket["back"], 2, 3, 3, 3, CYAN)
+    bottle = _cube(c, 94, 97, 2, 6, 2, [(150, 164, 180, 255), (136, 150, 168, 255)], rng)
+    for key in ("front", "back", "left", "right"):
+        _face_rect(c, bottle[key], 0, 0, 1, 0, H_MID)
+        _face_rect(c, bottle[key], 0, 2, 1, 3, OXY)
+    lantern = _cube(c, 104, 90, 3, 5, 3, [AMBER], rng)
+    for key in ("front", "back", "left", "right"):
+        _face_rect(c, lantern[key], 0, 0, 2, 1, H_MID)
+        _face_rect(c, lantern[key], 1, 2, 1, 3, glow(AMBER))
+        _face_rect(c, lantern[key], 0, 4, 2, 4, H_MID)
+    _fill_face(c, lantern["top"], [H_LIGHT], rng)
+    return c
+
+
 # --- registry of painters -------------------------------------------------
 
 BLOCK_MOTIFS = {
@@ -730,6 +1078,11 @@ BLOCK_MOTIFS = {
     "needs_board": gen_needs_board,
     "gratitude_cache": gen_gratitude_cache,
     "planning_table": gen_planning_table,
+    "trade_dock_deck": gen_trade_dock_deck,
+    "trade_dock_side": gen_trade_dock_side,
+    "trade_dock_frame": gen_trade_dock_frame,
+    "trade_dock_scale": gen_trade_dock_scale,
+    "trade_dock_cargo": gen_trade_dock_cargo,
 }
 
 ITEM_MOTIFS = {
@@ -739,6 +1092,7 @@ ITEM_MOTIFS = {
 
 ENTITY_MOTIFS = {
     "colonist": gen_colonist,
+    "trade_cart": gen_trade_cart,
 }
 
 
@@ -825,10 +1179,12 @@ def _collect_models(node, out: set) -> None:
 
 
 def _scan_entity_refs() -> set:
-    if not os.path.exists(RENDERER_JAVA):
-        return set()
-    with open(RENDERER_JAVA, "r", encoding="utf-8") as handle:
-        return set(_ENTITY_REF.findall(handle.read()))
+    refs = set()
+    for path in RENDERERS_JAVA:
+        if os.path.exists(path):
+            with open(path, "r", encoding="utf-8") as handle:
+                refs |= set(_ENTITY_REF.findall(handle.read()))
+    return refs
 
 
 def check_coverage(args) -> int:

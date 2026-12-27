@@ -623,6 +623,34 @@ public final class NeroColoniesConfig {
             "neranNamesEnabled", true, true,
             "Whether new Nerans get a generated display name from the language file's name pool.");
 
+    // --- trade lanes and expeditions (1.10.0) ---------------------------------
+
+    public static final ConfigValue<Boolean> TRADE_LANES = SCHEMA.bool(
+            "tradeLanes", true, true,
+            "Whether sister colonies trade: Trade Docks load standing orders and carriers take them over. false stops "
+                    + "new loads; goods already on their way still arrive.");
+
+    public static final ConfigValue<Integer> TRADE_LANES_PER_COLONY = SCHEMA.intRange(
+            "tradeLanesPerColony", 4, 1, 16, true,
+            "The most trade lanes one colony may run. A Trade Dock allows 1, 2 or 4 by its level, never more than this.");
+
+    public static final ConfigValue<Integer> CARAVAN_MAX_DISTANCE = SCHEMA.intRange(
+            "caravanMaxDistance", 6000, 0, 100000, true,
+            "The longest walk of a caravan between two colonies of one world, in blocks. 0 turns caravans off.");
+
+    public static final ConfigValue<Double> CARAVAN_SPEED = SCHEMA.doubleRange(
+            "caravanSpeed", 4.0D, 0.5D, 20.0D, true,
+            "How fast a caravan walks, in blocks a second. Rain and thunder slow it down.");
+
+    public static final ConfigValue<Boolean> EXPEDITIONS = SCHEMA.bool(
+            "expeditions", true, true,
+            "Whether a Trade Dock can send Nerans on expeditions. Those already away still come home.");
+
+    public static final ConfigValue<Integer> EXPEDITION_LENGTH_PERCENT = SCHEMA.intRange(
+            "expeditionLengthPercent", 100, 5, 1000, true,
+            "How long expeditions take: 100 is half a day for foraging, three quarters for prospecting and a day for a "
+                    + "survey.");
+
     private NeroColoniesConfig() {
     }
 

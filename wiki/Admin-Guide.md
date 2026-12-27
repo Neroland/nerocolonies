@@ -45,6 +45,11 @@ around bounding that, and these are the dials.
 | `maxAutoStructures` | 12 | How much a Settled colony will build for itself. Doubled, tripled and quadrupled at the three later stages. |
 | `maxBlueprintFootprint`, `maxBlueprintHeight` | 32, 40 | The largest building a colony will put up. Lower them to keep the showpieces off a small server. |
 
+Trade lanes and expeditions cost next to nothing: a colony looks at its lanes once per colony cycle, a load on
+the road is a line in a list, and no chunk is ever loaded for it. The carts and travellers you see exist only while
+a player is within 96 blocks. `tradeLanesPerColony` caps the lanes, and `tradeLanes=false` or `expeditions=false`
+switches either off without losing goods or Nerans that are under way.
+
 If colony processing is being deferred often, the server log carries one aggregate line at debug
 level roughly every five minutes — a count of deferrals and the current budget. It is deliberately
 one line rather than one per colony: a throttle message that itself spams the log is worse than the
@@ -127,8 +132,8 @@ cannot be read, the recovery guard copies it to `<name>.dat.corrupt-<time>` besi
 starts that store empty, instead of crashing the server on every load. Repair the copy and put it
 back to restore it.
 
-There are five files: the colony index, the colony stores, the construction index, the roles store
-and the life store. See [Data storage](Data-Storage.md) for what each holds.
+Every store has its own file: the colony index, the colony stores, the storage boxes, the construction index, the
+roles, the life store, paths, work sites, wonders and trade. See [Data storage](Data-Storage.md) for what each holds.
 
 ## Common questions
 
@@ -144,6 +149,14 @@ silent.
 
 **Export production stopped.** The export buffer is full. It blocks rather than voiding, on purpose.
 Drain it with a hopper or pipe, or sell.
+
+**A trade lane does nothing.** The Trade Dock's screen names the reason: the other colony has enough, yours has
+nothing above the reserve, one of the two has no dock, no carrier reaches both, or the price is not met. Both
+colonies have to be loaded now and then: goods keep travelling, but a colony only takes them in while it runs.
+See [Trade lanes](Trade-Lanes.md#what-the-dock-tells-you).
+
+**Some Nerans have vanished.** Look at the Expeditions tab of the Trade Dock first. A party that is away is not in
+the world, and always comes back.
 
 **Selling is refused.** No economy mod is installed, so Core has no real currency provider. Core's
 built-in fallback does not persist balances, so paying into it would take the goods and give nothing

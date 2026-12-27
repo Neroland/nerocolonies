@@ -30,6 +30,14 @@ public final class ColonyCrossings {
     public static final Identifier CHANNEL_EXPORTS_SHIPPED =
             Identifier.fromNamespaceAndPath(NeroColoniesCommon.MOD_ID, "exports_shipped");
 
+    /** Core threshold channel: how many items the colony has sent and received over trade lanes (1.10.0). */
+    public static final Identifier GOODS_TRADED =
+            Identifier.fromNamespaceAndPath(NeroColoniesCommon.MOD_ID, "goods_traded");
+
+    /** Core threshold channel: how many expeditions have come home (1.10.0). */
+    public static final Identifier EXPEDITIONS_HOME =
+            Identifier.fromNamespaceAndPath(NeroColoniesCommon.MOD_ID, "expeditions_home");
+
     private ColonyCrossings() {
     }
 

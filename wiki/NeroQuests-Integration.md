@@ -11,7 +11,7 @@ read), and the two rewards a quest can send back to a colony.
 
 ## The chapter: Colony Chronicle
 
-Chapter id `nerocolonies:colony_chronicle`, 22 quests. Every quest after *Beacon Lit* is hidden until
+Chapter id `nerocolonies:colony_chronicle`, 25 quests. Every quest after *Beacon Lit* is hidden until
 your own `nerocolonies:established` gate is open — that is, until you have founded a colony.
 
 **Personal quests** (one completion per player, about *your* colony):
@@ -28,6 +28,9 @@ your own `nerocolonies:established` gate is open — that is, until you have fou
 | First Breakthrough | Your colony unlocks a research node |
 | Open for Trade | Your colony sells its export buffer |
 | Outpost Planted | You found an outpost |
+| Loading Bay | You craft a Trade Dock |
+| Sister Colonies | A load arrives over a [trade lane](Trade-Lanes.md) to or from your colony |
+| Home Again | Your colony's first [expedition](Expeditions.md) comes home |
 | On Its Own Feet | Your colony is housed, fed, breathing and working at once |
 
 **World log quests** (completed once for the whole server, by whichever colony gets there first):
@@ -55,6 +58,8 @@ read by NeroColonies itself. They have no `requires` and gate nothing.
 | `nerocolonies:first_research` | The owner | The colony unlocks a research node |
 | `nerocolonies:first_export` | The owner | The colony sells its export buffer |
 | `nerocolonies:first_outpost` | The placing player | An outpost is founded |
+| `nerocolonies:first_trade` | The owners of both colonies | The first load arrives over a trade lane (1.10.0) |
+| `nerocolonies:first_expedition` | The owner | The colony's first expedition comes home (1.10.0) |
 | `nerocolonies:population_25` / `population_50` | The owner | The colony first reaches a population of 25 / 50 |
 
 Gates are written for the player **online or offline**. `gateWritesEnabled=false` switches all of
@@ -75,6 +80,8 @@ Crossings on Core's threshold event bus, published as `nerocolonies`. The scope 
 | `nerocolonies:population` | The roster crosses 10, 25 or 50, either way | Population / the rung |
 | `nerocolonies:research` | A research node is unlocked | Nodes unlocked |
 | `nerocolonies:exports_shipped` | An export sale completes | Sales made |
+| `nerocolonies:goods_traded` | A load arrives over a trade lane, once for each of the two colonies (1.10.0) | Items that colony has sent and received so far |
+| `nerocolonies:expeditions_home` | An expedition comes home (1.10.0) | Expeditions finished |
 | `nerocolonies:wonder_phase` | A phase of a [wonder](Wonders.md) is completed (1.0.0) | Completed phases |
 
 A crossing never says who. That is why a personal milestone is always a gate and a channel only

@@ -26,6 +26,7 @@ import za.co.neroland.nerocolonies.entity.ColonistEntity;
  *
  * <ol>
  *   <li>carries on walking its load to the nearest Storage Crate or Colony Depot ({@link GoodsWork});</li>
+ *   <li>loads the Trade Dock for the colony's trade lanes, a stack at a time ({@link DockWork});</li>
  *   <li>takes over the load of a Miner, Farmer or Forester of its colony that carries
  *       {@value CarryRules#RELIEVE_LOAD} or more items on foot and is not already walking them in
  *       ({@link CarryRules#relieve}): it walks to the gatherer and the stacks move into its own pocket
@@ -63,6 +64,10 @@ final class PorterWork {
         Boolean trip = GoodsWork.carryOn(level, neran, colony, false);
         if (trip != null) {
             return trip;
+        }
+        Boolean dock = DockWork.carryOn(level, neran, colony);
+        if (dock != null) {
+            return dock;
         }
         long now = level.getGameTime();
         if (GoodsWork.onFoot(level, colony)) {

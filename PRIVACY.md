@@ -61,6 +61,14 @@ spread. It is keyed by colony id, contains **no player data**, and is forgotten 
 rolled back). The threshold event a completed phase fires carries the colony id and a count, never a
 person.
 
+`nerocolonies:trade` (since 1.10.0) holds each colony's trade: the ids of its sister colonies and of colonies it
+asked, where its Trade Dock stands, its lanes with their orders, prices and waiting goods, what is on its way
+between two colonies, goods that arrived and what is owed for them, and the expedition that is away. The Nerans on
+an expedition are kept there while they are gone: trade, experience, founder mark, arrival time and name. That name
+comes from the pool below, or is what a member wrote on a name tag. It is keyed by colony id, contains **no player
+id**, and does not record who linked two colonies, wrote an order, set a price or sent a party. It is forgotten
+with the colony.
+
 Colony **research** is stored on the colony record as a set of node ids. It is colony-local rather
 than per-player, is shared by everyone with access to the colony, and is discarded when the colony
 is dissolved. It is not personal data.
@@ -225,6 +233,10 @@ result names only — never who was paid or how much. What NeroEconomy keeps abo
 (today's total per player for its daily cap, and the ledger rows) is described in NeroEconomy's own
 privacy notice and is exported and erased with the player's other economy data there.
 
+A trade lane between colonies of two owners may have a price. The payment goes from one owner's balance to the
+other's through Neroland Core's currency API: NeroColonies passes the two owner UUIDs it already holds, the amount
+and the reason `trade_lane`, and stores and logs neither who paid nor who was paid.
+
 ## Access / export
 
 A player can export their own NeroColonies records:
@@ -281,18 +293,19 @@ memberships removed, Chief and Enemy listings removed and rows deleted.
 | Value | Behaviour |
 | --- | --- |
 | `transfer_to_server` (**default**) | The colony is handed to the server. It keeps running, ownerless, and operators can administer or reassign it. Its name is replaced with a neutral `Colony N`, because a name its owner chose can contain their name. |
-| `dissolve` | The colony record is deleted outright, and with it, at once, its goods, build record, life record, path network and role lists. |
+| `dissolve` | The colony record is deleted outright, and with it, at once, its goods, build record, life record, path network, work sites, wonders, trade lanes and role lists. Goods other colonies had sent to it turn round. |
 
 **Why transfer is the default.** A colony is frequently shared. Deleting a settlement that three
 other players live in because one of them exercised a data-protection right would turn an erasure
 request into a griefing tool — and it is not required by either POPIA or the GDPR, which ask that
 the *personal data* be erased, not that the world be rearranged. Removing the owner UUID removes the
-personal data; the colony that remains identifies nobody.
+personal data; the colony that remains identifies nobody. Its trade lanes stay as they are: they name colonies, not
+players, and with no owner to pay or be paid, what it sends is free and a load with a price waits unpaid at its dock.
 
 ## Events and broadcasts
 
-NeroColonies publishes colony food, oxygen, morale, structure-count, stage, population, research and
-export-sale threshold crossings on Neroland Core's shared event bus, so other mods can react to a
+NeroColonies publishes colony food, oxygen, morale, structure-count, stage, population, research,
+export-sale, traded-goods and expedition threshold crossings on Neroland Core's shared event bus, so other mods can react to a
 colony in trouble or one that has grown. Every one of those events is **scoped to a colony id and
 never to a player**, carries a count or a state and names this mod as its publisher. That is not
 incidental: the event bus is a broadcast surface any mod can subscribe to, and a colony id
@@ -305,8 +318,8 @@ colony and never a player.
 ## Progression gates
 
 NeroColonies writes player-scope progression gates into Neroland Core's progression store — two soft
-gates (`established`, `self_sufficient`), eleven milestone records (the stages, life support online,
-food secure, first research, first export, first outpost, population 25 and 50) and two hook gates a quest pack may name as
+gates (`established`, `self_sufficient`), thirteen milestone records (the stages, life support online,
+food secure, first research, first export, first outpost, first trade, first expedition, population 25 and 50) and two hook gates a quest pack may name as
 a reward (`hook/supply_drop`, `hook/morale_boost`). Each is a flag keyed by the player's existing game
 UUID; it is stored by Core, not by this mod, and is removed by Core's own erasure registration when a
 player's data is erased. None of them is ever read to allow or deny anything, and none is logged
@@ -327,24 +340,26 @@ list and never returns a name. That scoping rule lives in exactly one place in t
 **never widened for permission level** — an operator's powers belong to a live command source, not
 to a UUID arriving over a bridge. The module can be switched off entirely with `linkModuleEnabled`.
 
-Concretely, for **schema version 2** (this release):
+Concretely, for **schema version 4** (this release):
 
-- **Eleven read sections** — `colonies`, `colonists`, `jobs`, `research` and `exports` from version
-  1, unchanged, plus `summary`, `needs`, `buildings`, `professions`, `roles` and `cache` — all
+- **Thirteen read sections** — `colonies`, `colonists`, `jobs`, `research` and `exports` from version
+  1, unchanged, `summary`, `needs`, `buildings`, `professions`, `roles` and `cache` from version 2, and `trade` and
+  `expeditions` from version 4 — all
   filtered to the requester's own colonies. People are **counts**: the `roles` section carries the
   requester's **own** role and how many Allies, Chiefs and Enemies the colony has, and there is no
   roster field. The only coordinates in any payload are the requester's own colony beacons;
   buildings are listed by blueprint, never by position, job stations, housing and generators are
   counts and stable indexes, and the Gratitude Cache is reported as how full it is, never what is
-  in it.
-- **Four actions** — `toggle_export` (which requires the player to be online, because the
+  in it. A trade lane names the colony at its other end by id and name, which both colonies agreed to by linking,
+  and never its owner or its position. Nerans on an expedition are a count.
+- **Seven actions** — `toggle_export` (which requires the player to be online, because the
   permission check is asked of a live player), `acknowledge_alert` (which touches only the caller's
   own row in Core's alert store), `prioritise_need` (owner or Chief) and `toggle_cache_sharing`
-  (owner). The last two check the caller's role against the colony's stored lists on every call,
+  (owner), and `lane_pause`, `order_set` and `expedition_send` (owner or Chief, online only). All but the first two check the caller's role against the colony's stored lists on every call,
   with no operator elevation. None can reach another player's colony: "not yours" and "does not
   exist" are the same refusal, so an action cannot be used to probe for other people's bases.
-- **Eleven member-scoped events** (`life_support`, `morale`, `food`, `exports`, `construction`,
-  `stage`, `neran_born`, `needs`, `enemy`, `cache`, `guards`) go to the colony's owner and the
+- **Thirteen member-scoped events** (`life_support`, `morale`, `food`, `exports`, `construction`,
+  `stage`, `neran_born`, `needs`, `enemy`, `cache`, `guards`, `load_arrived`, `expedition_home`) go to the colony's owner and the
   players on its access list, who are the people whose snapshots already show that colony. They
   carry a colony id, its name, a dimension and counts; `enemy` says how many enemies are inside the
   claim and never who. The one **broadcast** (`colony_state`) reaches every session, so it carries
@@ -370,7 +385,8 @@ outposts and (since 1.1.0) the paths the colony has laid. Path lines are built f
 from anybody's movement. A beacon's card makes the map ask the link module's `summary` section as that player,
 so it shows nothing the link module does not already show them. When enemies enter a claim, the players who get
 the `enemy` link alert also get a located map alert at the colony beacon; Core hands it to its listeners and
-forgets it, and it names nobody and carries no count. Nothing is stored for the map.
+forgets it, and it names nobody and carries no count. A trade lane (since 1.10.0) is drawn only when the player may see
+both of its colonies on the map, so a member of one never learns where the other is. Nothing is stored for the map.
 
 ## Telemetry
 

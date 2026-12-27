@@ -102,6 +102,9 @@ public final class NeroColoniesCommon {
         //      record gate, this applies the effect to the player's colony. No quest mod is named.
         QuestHooks.init();
 
+        // 10b-ii. Trade (since 1.10.0): the caravan is one carrier among those Core knows.
+        za.co.neroland.nerolandcore.freight.Freight.register(
+                new za.co.neroland.nerocolonies.colony.trade.CaravanFreight());
         ColonyMapLayers.register(); // 10c. Map layers through Core's map registry; no map mod is named.
 
         // 10d. The exhibit in Core's demo world (Minecraft 26.3 and newer).

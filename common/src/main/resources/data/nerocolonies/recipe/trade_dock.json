@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "L": "minecraft:lantern",
+    "C": "nerocolonies:storage_crate",
+    "S": "minecraft:smooth_stone_slab"
+  },
+  "pattern": [
+    "IIL",
+    "ICI",
+    "SSS"
+  ],
+  "result": {
+    "id": "nerocolonies:trade_dock",
+    "count": 1
+  }
+}

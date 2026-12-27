@@ -9,6 +9,7 @@ import net.minecraft.resources.Identifier;
 
 import org.jetbrains.annotations.Nullable;
 
+import za.co.neroland.nerocolonies.colony.trade.TradeCycle;
 import za.co.neroland.nerocolonies.colony.WorkAccounting;
 import za.co.neroland.nerocolonies.colony.WorkSiteWork;
 
@@ -34,7 +35,9 @@ public final class WorkMemory {
         /** A trade tool for {@link #recipient}. */
         TOOL,
         /** What a Miner, Farmer or Forester gathered, on its way to a Storage Crate or Colony Depot. */
-        GOODS
+        GOODS,
+        /** A trade lane's goods, on their way to the Trade Dock (since 1.10.0). */
+        DOCK
     }
 
     /** How long a walk target keeps the extended leash after it was last set. */
@@ -83,6 +86,13 @@ public final class WorkMemory {
     @Nullable
     UUID recipient;
     long carryStartedAt;
+
+    /** Porter: the trade job it is on, whether it holds the goods yet, and calls spent without moving. */
+    @Nullable
+    TradeCycle.Job dockJob;
+    int dockStall;
+    @Nullable
+    BlockPos dockLast;
 
     /** Goods on foot: whether a walk to storage is under way, and calls it has gone without moving. */
     boolean goodsTrip;
@@ -192,6 +202,9 @@ public final class WorkMemory {
         this.treeRetryAt = 0L;
         this.carry = Carry.NONE;
         this.recipient = null;
+        this.dockJob = null;
+        this.dockStall = 0;
+        this.dockLast = null;
         this.goodsTrip = false;
         this.goodsStall = 0;
         this.goodsLast = null;

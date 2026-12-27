@@ -5,6 +5,41 @@ All notable changes to **NeroColonies** are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.10.0] - 2026-12-27
+
+### Added
+
+- Trade lanes. Link two colonies as sister colonies, tell one what the other should always have, and it sends the goods
+  by itself. A lane has up to eight orders and a reserve your colony always keeps.
+- The Trade Dock, a new building with three levels, and a block you can craft and place yourself. Porters load it, and
+  its level sets how many lanes you can run and how much fits in one load.
+- Caravans. Nerans pull a cart to the other colony, in any weather, and never lose anything. You can see them on the
+  road when you are near.
+- Other mods can carry the goods too: NeroLogistics trains, NeroShips ships and Nerospace cargo rockets, which also
+  reach colonies on other planets.
+- Prices between colonies of different owners, when a currency mod such as NeroEconomy is installed. Your own colonies
+  always trade for free.
+- Expeditions. Send two to five Nerans out from the Trade Dock to forage, prospect or survey. They need food and a
+  tool, they always come home, and now and then they bring something rare.
+- `/nerocolonies trade` commands for everything the Trade Dock's screen does.
+- Trade lanes on your map, for lanes between two colonies you belong to.
+- Trade and expeditions in the companion app, with a note when a load arrives or a party comes home.
+- Three quests in the Colony Chronicle chapter: Loading Bay, Sister Colonies and Home Again.
+- A Trade Dock with a caravan and an expedition party in the gallery and in the demo world.
+- Server settings: `tradeLanes`, `tradeLanesPerColony`, `caravanMaxDistance`, `caravanSpeed`, `expeditions` and
+  `expeditionLengthPercent`.
+
+### Changed
+
+- Requires Neroland Core 1.39.0.
+- Builds against Nerospace 2.23.1.
+- Porters also carry goods from storage to the Trade Dock.
+- Dependencies: NeoForge 26.4.1.7-beta and the Neroland build plugins 0.6.3.
+
+### Fixed
+
+- A crash caused by another mod's broken mixin is no longer reported as a NeroColonies error.
+
 ## [1.9.0] - 2026-12-25
 
 ### Added
