@@ -49,7 +49,7 @@ public final class TradeLane {
             Codec.BOOL.optionalFieldOf("paused", false).forGetter(TradeLane::paused),
             Codec.LONG.optionalFieldOf("ask", 0L).forGetter(TradeLane::ask),
             Codec.LONG.optionalFieldOf("bid", 0L).forGetter(TradeLane::bid),
-            LenientCodecs.list(ItemStack.CODEC, "trade cargo").optionalFieldOf("cargo", List.of())
+            LenientCodecs.list(() -> ItemStack.CODEC, "trade cargo").optionalFieldOf("cargo", List.of())
                     .forGetter(TradeLane::cargo),
             Codec.LONG.optionalFieldOf("since", 0L).forGetter(TradeLane::loadingSince)
     ).apply(in, TradeLane::new));

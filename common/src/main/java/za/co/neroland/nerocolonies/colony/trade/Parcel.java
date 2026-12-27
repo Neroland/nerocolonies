@@ -26,7 +26,7 @@ public record Parcel(Optional<UUID> from, List<ItemStack> goods, long price, lon
 
     static final Codec<Parcel> CODEC = RecordCodecBuilder.create(in -> in.group(
             Colony.UUID_CODEC.optionalFieldOf("from").forGetter(Parcel::from),
-            LenientCodecs.list(ItemStack.CODEC, "parcel item").fieldOf("goods").forGetter(Parcel::goods),
+            LenientCodecs.list(() -> ItemStack.CODEC, "parcel item").fieldOf("goods").forGetter(Parcel::goods),
             Codec.LONG.optionalFieldOf("price", 0L).forGetter(Parcel::price),
             Codec.LONG.optionalFieldOf("since", 0L).forGetter(Parcel::since)
     ).apply(in, Parcel::new));
