@@ -22,7 +22,8 @@ import za.co.neroland.nerocolonies.colony.GalleryExhibit;
 import za.co.neroland.nerocolonies.registry.NeroColoniesBlocks;
 
 // NeroColonies' exhibit in a Neroland Core Nero Mods Demo world: one small colony whose buildings face the path
-// through the middle of the plot. North: a farm under a windmill, the beacon court below a watchtower, and a canteen.
+// through the middle of the plot. North: a farm under a windmill, the beacon court below a watchtower, and a canteen,
+// with a Trade Dock behind it.
 // South: a cottage at each of its three levels, a forge, and a second guard post. Behind the cottages: a fishing pond
 // with its hut on a green. The buildings are the mod's own blueprints.
 // Fixed offsets only, and nothing about the player is read or stored.
@@ -80,6 +81,7 @@ public final class NeroColoniesDemoModule implements DemoModule {
         farm(ctx, colony);
         court(ctx, colony);
         canteen(ctx, colony);
+        trade(ctx, colony);
         south(ctx, colony);
         pond(ctx, colony);
         stock(colony);
@@ -128,6 +130,17 @@ public final class NeroColoniesDemoModule implements DemoModule {
         colony.building("canteen", ctx.at(29, 0, 11), Rotation.NONE);
         colony.crate(ctx.at(31, 1, 18));
         sign(ctx, "canteen", 35, 4, 19);
+    }
+
+    // Behind the canteen: a Trade Dock opening west onto the court, a caravan leaving it and a party setting out.
+    private static void trade(DemoBuildContext ctx, GalleryExhibit colony) {
+        floor(ctx, 26, 1, 31, 7);
+        floor(ctx, 29, 8, 40, 9);
+        colony.building("trade_dock", ctx.at(32, 0, 1), Rotation.CLOCKWISE_90);
+        colony.loadDock(ctx.at(37, 1, 5));
+        colony.travellers(ctx.at(29, 1, 5), 90.0F, false, 2, 3);
+        colony.travellers(ctx.at(26, 1, 8), 90.0F, true, 3, 0);
+        sign(ctx, "trade", 29, 4, 8);
     }
 
     private static void south(DemoBuildContext ctx, GalleryExhibit colony) {

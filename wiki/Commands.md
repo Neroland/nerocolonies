@@ -36,6 +36,17 @@ it is the same on every loader.
 | `/nerocolonies colony need prioritise <colony> [<item>]` | owner or Chief | Puts one need first; with no item, clears it |
 | `/nerocolonies colony style list` | anyone | The building styles this server offers |
 | `/nerocolonies colony style set <colony> <style>` | owner or Chief | Picks the style the colony builds new buildings in |
+| `/nerocolonies trade info` | member | The trade of the colony you stand in: links, lanes, loads on their way, expedition |
+| `/nerocolonies trade link <name>` | owner or Chief | Links the colony you stand in with another one, asks it to link, or accepts its request |
+| `/nerocolonies trade unlink <name>` | owner or Chief | Ends a link, takes back a request or turns one down |
+| `/nerocolonies trade lane open <name>` | owner or Chief | Opens a trade lane to a linked colony |
+| `/nerocolonies trade lane close <name>` | owner or Chief | Closes the lane to that colony |
+| `/nerocolonies trade order <name> <item> <amount>` | owner or Chief | Keeps that many of an item in stock at the other colony; 0 takes it off the lane |
+| `/nerocolonies trade reserve <name> <items>` | owner or Chief | How many of each item the lane leaves in your own storage |
+| `/nerocolonies trade price <name> <credits>` | owner or Chief | What the other colony pays you per item |
+| `/nerocolonies trade pay <name> <credits>` | owner or Chief | The most you pay per item on the lane that comes from that colony |
+| `/nerocolonies trade pause <name>` and `trade resume <name>` | owner or Chief | Stops a lane for a while, and starts it again |
+| `/nerocolonies trade expedition <forage, prospect or survey> <party>` | owner or Chief | Sends that many Nerans on an expedition |
 | `/nerocolonies data export` | anyone | Prints your own stored records as JSON |
 | `/nerocolonies data erase` | anyone | Erases you across every installed Nero mod |
 | `/nerocolonies colony dissolve <colony>` | operator | Deletes a colony record and drops its goods |
@@ -218,6 +229,26 @@ today, so you can line up what the next building will want. See
 how many buildings each one restyles. `style set` picks the style a colony builds its **next**
 buildings in; buildings that already stand keep their look. `nerocolonies:standard` returns to the
 standard look. See [Colony styles](Colony-Styles.md).
+
+### `trade ...`
+
+Everything the [Trade Dock](Trade-Lanes.md#the-trade-dock)'s own screen does, for the colony you are standing in.
+`<name>` is the **name of the other colony**. Tab-completion offers the colonies yours is linked with,
+those with an open request, and the others you manage. In `order`, `reserve`, `price` and `pay` a name
+with a space in it goes in quotes, as completion writes it:
+
+```text
+/nerocolonies trade link High Ridge
+/nerocolonies trade lane open High Ridge
+/nerocolonies trade order "High Ridge" minecraft:iron_ingot 256
+/nerocolonies trade expedition forage 3
+```
+
+`link` takes effect at once when you manage both colonies or when the other one has asked already;
+otherwise its Owner or a Chief has to agree. When several colonies share a name, the one with a tie to
+yours is meant, then one you manage; if that still leaves more than one, none is picked.
+
+`price` and `pay` only matter on a server with an economy mod.
 
 ### `data export`
 

@@ -41,7 +41,7 @@ import za.co.neroland.nerolandcore.map.MapViewer;
  * NeroColonies' map layers, offered to any map mod through Neroland Core's map registry. NeroColonies depends on
  * no map mod; with none installed this provider is never queried.
  *
- * <p>Four {@link MapScope#MEMBERS} layers, all scoped by {@link ColonyMapAccess} (the link module's rule): the
+ * <p>Five {@link MapScope#MEMBERS} layers, all scoped by {@link ColonyMapAccess} (the link module's rule): the
  * viewer's own colonies and the ones they are an Ally or a Chief of.
  * <ul>
  *   <li>{@code colony_border}: the square claim as an area, labelled with the colony's name, and (1.1.0) a beacon
@@ -53,6 +53,9 @@ import za.co.neroland.nerolandcore.map.MapViewer;
  *   <li>{@code outposts}: outpost beacons and their claims.</li>
  *   <li>{@code colony_paths} (1.1.0): the paths the colony has laid, merged into idle lines by {@link PathLines}.
  *       Never the cells still waiting to be laid. World map by default.</li>
+ *   <li>{@code trade_lanes} (1.10.0): a directed line from the sending colony's beacon to the receiving one's,
+ *       flowing while a load is on its way. Drawn only when the viewer may see <b>both</b> colonies on this map: a
+ *       member of one end never learns where the other is. World map by default.</li>
  * </ul>
  * No id, label or detail carries a player's name or id: ids are built from colony and outpost ids and block
  * positions, labels from the colony's own name and lang keys.
@@ -65,6 +68,8 @@ public final class ColonyMapLayers implements MapLayerProvider {
     public static final Identifier BUILDINGS = id("colony_buildings");
     public static final Identifier OUTPOSTS = id("outposts");
     public static final Identifier PATHS = id("colony_paths");
+
+    public static final Identifier TRADE = id("trade_lanes");
 
     static final Identifier ICON_BORDER = id("colony_border");
     static final Identifier ICON_BUILDING = id("colony_building");
@@ -79,6 +84,11 @@ public final class ColonyMapLayers implements MapLayerProvider {
     private static final int SKY_FILL = 0x3356B4E9;
     private static final int SKY_FILL_FAINT = 0x2256B4E9;
     private static final int PATH = 0xFFC8B273;
+    private static final int LANE = 0xFFE69F00;
+
+    /** Longest piece of one lane's line, inside {@link MapBounds#MAX_SPAN}; a longer lane is drawn in pieces. */
+    static final int LANE_PIECE = 16_000;
+    private static final int MAX_LANE_PIECES = 16;
 
     private static final String KEY_PATTERN = "[a-z0-9_.-]{1,128}";
 
@@ -88,6 +98,8 @@ public final class ColonyMapLayers implements MapLayerProvider {
                     .withDefaults(true, false),
             MapLayerInfo.of(OUTPOSTS, "map.layer.nerocolonies.outposts", ICON_OUTPOST, MapScope.MEMBERS),
             MapLayerInfo.of(PATHS, "map.layer.nerocolonies.colony_paths", ICON_BORDER, MapScope.MEMBERS)
+                    .withDefaults(true, false),
+            MapLayerInfo.of(TRADE, "map.layer.nerocolonies.trade_lanes", ICON_BORDER, MapScope.MEMBERS)
                     .withDefaults(true, false));
 
     private final Function<MinecraftServer, ColonyMapSource> sources;
@@ -152,6 +164,12 @@ public final class ColonyMapLayers implements MapLayerProvider {
                 break;
             }
             paths(colony, source, sink);
+        }
+        for (Colony colony : colonies) {
+            if (sink.isFull(TRADE)) {
+                break;
+            }
+            lanes(colony, colonies, source, sink);
         }
         for (Colony colony : colonies) {
             if (sink.isFull(BUILDINGS)) {
@@ -223,6 +241,57 @@ public final class ColonyMapLayers implements MapLayerProvider {
             sink.line(new MapLine("path/" + colony.colonyId() + "/" + index++, PATHS, colony.dimension(), points,
                     false, MapFlow.IDLE, null, PATH, List.of()));
         }
+    }
+
+    /**
+     * The lanes one colony sends along, to the colonies in {@code visible} only: that list is what this viewer may
+     * see in this dimension, so a lane to any other colony is left out whole.
+     */
+    private static void lanes(Colony colony, List<Colony> visible, ColonyMapSource source, MapLayerSink sink) {
+        for (ColonyMapSource.TradeRun run : source.tradeRuns(colony.colonyId())) {
+            Colony other = null;
+            for (Colony candidate : visible) {
+                if (candidate.colonyId().equals(run.to()) && !candidate.colonyId().equals(colony.colonyId())) {
+                    other = candidate;
+                }
+            }
+            if (other == null) {
+                continue;
+            }
+            BlockPos a = colony.beaconPos();
+            BlockPos b = other.beaconPos();
+            int pieces = pieces(a, b);
+            if (pieces > MAX_LANE_PIECES) {
+                continue;
+            }
+            for (int i = 0; i < pieces; i++) {
+                if (sink.isFull(TRADE)) {
+                    return;
+                }
+                MapLine.Builder line = MapLine.builder("lane/" + run.id() + "/" + colony.colonyId() + "/" + i, TRADE,
+                                colony.dimension())
+                        .point(along(a.getX(), b.getX(), i, pieces), along(a.getZ(), b.getZ(), i, pieces))
+                        .point(along(a.getX(), b.getX(), i + 1, pieces), along(a.getZ(), b.getZ(), i + 1, pieces))
+                        .directed(true)
+                        .flow(run.items() > 0 ? MapFlow.FLOWING : run.blocked() ? MapFlow.STALLED : MapFlow.IDLE)
+                        .label(MapLabel.translatable("map.nerocolonies.trade_lane", colony.name(), other.name()))
+                        .argb(LANE);
+                if (run.items() > 0) {
+                    line.detail(MapLabel.translatable("map.nerocolonies.trade_lane.items",
+                            Integer.toString(run.items())));
+                }
+                sink.line(line.build());
+            }
+        }
+    }
+
+    private static int pieces(BlockPos a, BlockPos b) {
+        long span = Math.max(Math.abs((long) a.getX() - b.getX()), Math.abs((long) a.getZ() - b.getZ()));
+        return (int) Math.max(1L, (span + LANE_PIECE - 1) / LANE_PIECE);
+    }
+
+    private static int along(int from, int to, int step, int steps) {
+        return (int) (from + ((long) to - from) * step / steps);
     }
 
     private static void buildings(Colony colony, Role role, ColonyMapSource source, BlockPos from,

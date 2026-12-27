@@ -13,16 +13,19 @@ import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.state.BlockState;
 
 import org.jetbrains.annotations.Nullable;
 
 import za.co.neroland.nerocolonies.NeroColoniesCommon;
+import za.co.neroland.nerocolonies.block.TradeDockBlock;
 import za.co.neroland.nerocolonies.block.entity.ColonyBeaconBlockEntity;
 import za.co.neroland.nerocolonies.config.NeroColoniesConfig;
 import za.co.neroland.nerocolonies.content.Blueprint;
 import za.co.neroland.nerocolonies.content.ColonyDefinitions;
 import za.co.neroland.nerocolonies.content.ProfessionDefinition;
 import za.co.neroland.nerocolonies.entity.ColonistEntity;
+import za.co.neroland.nerocolonies.entity.TradeCartEntity;
 import za.co.neroland.nerocolonies.registry.NeroColoniesBlocks;
 
 /**
@@ -145,6 +148,25 @@ public final class GalleryExhibit {
         if (profession != null && station != null) {
             neran.setJobStationPos(station);
             neran.setJobId(profession.id());
+        }
+    }
+
+    /** Fills the Trade Dock at {@code pos} to the top. No trade is behind it: this colony never trades. */
+    public void loadDock(BlockPos pos) {
+        ServerLevel level = this.site.level();
+        BlockState state = level.getBlockState(pos);
+        if (state.getBlock() instanceof TradeDockBlock) {
+            level.setBlock(pos, state.setValue(TradeDockBlock.LOAD, 3), Block.UPDATE_ALL);
+        }
+    }
+
+    /** Stands a caravan ({@code party} false) or an expedition party at {@code spot}, looking along {@code yaw}. */
+    public void travellers(BlockPos spot, float yaw, boolean party, int walkers, int load) {
+        BlockPos centre = this.site.centre();
+        TradeCartEntity travellers = GalleryKit.travellers(this.site, spot.getX() - centre.getX(),
+                spot.getZ() - centre.getZ(), yaw, party, walkers, load);
+        if (travellers != null) {
+            travellers.removeTag(GalleryKit.TAG); // the gallery's clear must not take it
         }
     }
 

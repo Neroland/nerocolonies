@@ -159,6 +159,11 @@ deciding what happens to the parent's claim, the shared research and the split o
 design questions with no obviously right answer, none of which need answering to make outposts
 useful.
 
+### Outpost or trade lane?
+
+An outpost feeds one colony from a small work site nearby. To move goods between two whole colonies, near or far
+apart, link them and open a [trade lane](Trade-Lanes.md) instead.
+
 ### Orphaned outposts
 
 An outpost whose parent has been dissolved goes **inert immediately** — the parent lookup returns
@@ -174,3 +179,4 @@ survive is dropped rather than adopted.
 - [Colony basics](Colony-Basics.md) — claims, dissolving, and the colony tick
 - [Config](Config.md) — `exportBufferSlots`, `exportValueMultiplier`, the outpost keys
 - [Export sales](Export-Sales.md) — buildings that sell the buffer on their own
+- [Trade lanes](Trade-Lanes.md) — goods from one colony to another

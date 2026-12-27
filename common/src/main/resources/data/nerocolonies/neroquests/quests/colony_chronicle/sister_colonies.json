@@ -1,0 +1,26 @@
+{
+  "title": "quest.nerocolonies.colony_chronicle.sister_colonies.title",
+  "description": "quest.nerocolonies.colony_chronicle.sister_colonies.desc",
+  "icon": "minecraft:chest_minecart",
+  "prerequisites": [
+    "nerocolonies:colony_chronicle/settler"
+  ],
+  "objectives": [
+    {
+      "type": "neroquests:gate_open",
+      "gate": "nerocolonies:first_trade"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "neroquests:xp",
+      "amount": 250
+    },
+    {
+      "type": "neroquests:currency",
+      "amount": 200
+    }
+  ],
+  "scope": "player",
+  "visible_gate": "nerocolonies:established"
+}

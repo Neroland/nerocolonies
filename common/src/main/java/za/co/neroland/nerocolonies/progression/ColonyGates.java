@@ -82,6 +82,10 @@ public final class ColonyGates {
     public static final Identifier FIRST_EXPORT = id("first_export");
     /** Record gate: the player founded an outpost. */
     public static final Identifier FIRST_OUTPOST = id("first_outpost");
+    /** The first load a trade lane delivered, for both owners (1.10.0). */
+    public static final Identifier FIRST_TRADE = id("first_trade");
+    /** The first expedition that came home (1.10.0). */
+    public static final Identifier FIRST_EXPEDITION = id("first_expedition");
     /** Record gate: the owner's colony reached a population of {@link #POPULATION_25_SIZE}. */
     public static final Identifier POPULATION_25 = id("population_25");
     /** Record gate: the owner's colony reached a population of {@link #POPULATION_50_SIZE}. */

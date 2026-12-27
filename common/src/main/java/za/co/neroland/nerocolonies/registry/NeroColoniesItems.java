@@ -74,6 +74,8 @@ public final class NeroColoniesItems {
             describedBlockItem("gratitude_cache", NeroColoniesBlocks.GRATITUDE_CACHE);
     public static final RegistryEntry<BlockItem> PLANNING_TABLE =
             describedBlockItem("planning_table", NeroColoniesBlocks.PLANNING_TABLE);
+    public static final RegistryEntry<BlockItem> TRADE_DOCK =
+            describedBlockItem("trade_dock", NeroColoniesBlocks.TRADE_DOCK);
 
     /** Places buildings by hand: pick, turn, preview, confirm. */
     public static final RegistryEntry<Item> COLONY_PLANNER = register("colony_planner",

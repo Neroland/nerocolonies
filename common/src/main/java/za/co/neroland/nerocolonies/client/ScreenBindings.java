@@ -12,6 +12,7 @@ import za.co.neroland.nerocolonies.client.screen.JobStationScreen;
 import za.co.neroland.nerocolonies.client.screen.OutpostScreen;
 import za.co.neroland.nerocolonies.client.screen.OxygenGeneratorScreen;
 import za.co.neroland.nerocolonies.client.screen.ResearchScreen;
+import za.co.neroland.nerocolonies.client.screen.TradeDockScreen;
 import za.co.neroland.nerocolonies.registry.NeroColoniesMenus;
 
 /**
@@ -47,5 +48,6 @@ public final class ScreenBindings {
         registrar.register(NeroColoniesMenus.COLONY_STORAGE.get(), ColonyStorageScreen::new);
         registrar.register(NeroColoniesMenus.RESEARCH_STATION.get(), ResearchScreen::new);
         registrar.register(NeroColoniesMenus.OUTPOST_BEACON.get(), OutpostScreen::new);
+        registrar.register(NeroColoniesMenus.TRADE_DOCK.get(), TradeDockScreen::new);
     }
 }

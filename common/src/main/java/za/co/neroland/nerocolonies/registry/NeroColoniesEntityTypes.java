@@ -10,6 +10,7 @@ import za.co.neroland.nerolandcore.registry.RegistrationProvider.RegistryEntry;
 
 import za.co.neroland.nerocolonies.NeroColoniesCommon;
 import za.co.neroland.nerocolonies.entity.ColonistEntity;
+import za.co.neroland.nerocolonies.entity.TradeCartEntity;
 
 /**
  * NeroColonies' entity types, and the one piece of mob setup that has no vanilla cross-loader home:
@@ -46,6 +47,20 @@ public final class NeroColoniesEntityTypes {
                     .sized(0.6F, 1.95F).eyeHeight(1.62F).clientTrackingRange(10).build(key));
                     //?} else {
                     /*.sized(0.6F, 1.95F).eyeHeight(1.62F).clientTrackingRange(10).build(key.location().toString()));
+                    *///?}
+
+    /**
+     * A caravan or an expedition party on the road: a picture that a trade moves along, so it cannot
+     * be summoned, and only one left standing on show is saved.
+     */
+    public static final RegistryEntry<EntityType<TradeCartEntity>> TRADE_CART = ENTITY_TYPES.register(
+            "trade_cart",
+            key -> EntityType.Builder.<TradeCartEntity>of(TradeCartEntity::new, MobCategory.MISC)
+                    .sized(1.0F, 1.2F).clientTrackingRange(8).updateInterval(1).noSummon().fireImmune()
+                    //? if >=1.21.2 {
+                    .build(key));
+                    //?} else {
+                    /*.build(key.location().toString()));
                     *///?}
 
     private NeroColoniesEntityTypes() {

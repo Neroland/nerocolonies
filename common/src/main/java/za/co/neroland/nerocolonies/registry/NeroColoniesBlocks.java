@@ -26,6 +26,7 @@ import za.co.neroland.nerocolonies.block.OxygenGeneratorBlock;
 import za.co.neroland.nerocolonies.block.PlanningTableBlock;
 import za.co.neroland.nerocolonies.block.ResearchStationBlock;
 import za.co.neroland.nerocolonies.colony.ColonyState;
+import za.co.neroland.nerocolonies.block.TradeDockBlock;
 
 /**
  * Block registrations, through Neroland Core's {@link RegistrationProvider}. On Fabric these apply
@@ -200,12 +201,26 @@ public final class NeroColoniesBlocks {
                     /*.sound(SoundType.WOOD)));
                     *///?}
 
+    /** Where a colony loads and unloads the goods it sends to another colony. */
+    public static final RegistryEntry<Block> TRADE_DOCK = BLOCKS.register("trade_dock",
+            key -> new TradeDockBlock(BlockBehaviour.Properties.of()
+                    .setId(key)
+                    .mapColor(MapColor.METAL)
+                    .strength(3.0F, 6.0F)
+                    .requiresCorrectToolForDrops()
+                    .noOcclusion()
+                    //? if >=26.4 {
+                    .sound(BlockSoundSets.METAL)));
+                    //?} else {
+                    /*.sound(SoundType.METAL)));
+                    *///?}
+
     /** Every block that gets a plain {@code BlockItem} and a creative-tab entry. */
     public static final List<RegistryEntry<? extends Block>> ALL = List.of(
             COLONY_BEACON, OUTPOST_BEACON, OXYGEN_GENERATOR, COLONY_DEPOT, STORAGE_CRATE, RESEARCH_STATION,
             HABITAT_POD, HABITAT_MODULE, HABITAT_BLOCK,
             FARM_STATION, HYDROPONICS_STATION, REFINERY_STATION, FABRICATOR_STATION,
-            NEEDS_BOARD, GRATITUDE_CACHE, PLANNING_TABLE);
+            NEEDS_BOARD, GRATITUDE_CACHE, PLANNING_TABLE, TRADE_DOCK);
 
     /** Every housing block, in tier order — the shipped {@code HousingTier} content names these. */
     public static final List<RegistryEntry<? extends Block>> HOUSING =

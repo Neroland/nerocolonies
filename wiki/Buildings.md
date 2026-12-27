@@ -221,7 +221,8 @@ narrower or shallower.
   another Mine Head.
 
 The shipped chains are Neran Cottage → II → III, Watchtower → II → III, Farm Plot → II → III,
-Lumber Yard → II → III and Mine Head → II → III. The last three grow as they upgrade.
+Lumber Yard → II → III, Mine Head → II → III and Trade Dock → II → III. The last four grow as they
+upgrade.
 
 A successor may also come from another mod. The twelve planetary buildings name a level II that
 Nerospace 2.8.0 ships (see [Planetary colonies](Planetary-Colonies.md#bigger-planetary-buildings)).
@@ -272,7 +273,7 @@ Habitat Pods actually standing in the claim, so breaking those does cost capacit
 
 ## Shipped buildings
 
-Sixty blueprints ship with the mod. Within each stage they are listed most urgent first.
+Sixty-three blueprints ship with the mod. Within each stage they are listed most urgent first.
 
 Reading the tables:
 
@@ -317,6 +318,7 @@ Reading the tables:
 | Watch Post | Defence | 5 × 5 × 10 | 2 | trade: Guard; guard post | — |
 | Kennel | Defence | 9 × 7 × 4 | 1 | trades: Beastkeeper, Rancher; keeps 2 guardian wolves | — |
 | Well Plaza | Civic | 9 × 9 × 5 | 1 | evening gathering place | — |
+| Trade Dock | Storage | 9 × 9 × 7 | 1 | trade: Porter; [trade lanes and expeditions](Trade-Lanes.md); contains a Trade Dock and three Storage Crates | Trade Dock II |
 
 ### Growing
 
@@ -339,6 +341,7 @@ Reading the tables:
 | Quarry Terrace | Industry | 13 × 11 × 8 | 1 | trade: Miner; contains a Refinery Station; needs research: Ore Refining | — |
 | Golem Forge | Defence | 11 × 9 × 11 | 1 | trade: Beastkeeper; keeps 1 guardian iron golem | — |
 | Windmill | Farm | 13 × 9 × 19 | 1 | trade: Farmer; contains a Farm Station | — |
+| Trade Dock II | Storage | 13 × 13 × 9 | upgrade only | trade: Porter; contains a Trade Dock and six Storage Crates | Trade Dock III |
 
 ### Thriving
 
@@ -358,6 +361,7 @@ Reading the tables:
 | Nexus Spire | Landmark | 21 × 21 × 40 | 1 | — | — |
 | Lighthouse | Landmark | 11 × 11 × 32 | 1 | — | — |
 | Sky Bridge | Landmark | 31 × 9 × 27 | 1 | — | — |
+| Trade Dock III | Storage | 17 × 17 × 11 | upgrade only | trade: Porter; contains a Trade Dock and nine Storage Crates | — |
 
 ### Metropolis
 

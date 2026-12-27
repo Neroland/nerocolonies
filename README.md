@@ -2,7 +2,7 @@
 
 > Part of the Neroland sci-fi Minecraft mod ecosystem, built on **Neroland Core**.
 
-**Version `1.9.0`.** What each release added is in the [changelog](CHANGELOG.md).
+**Version `1.10.0`.** What each release added is in the [changelog](CHANGELOG.md).
 
 NeroColonies turns a place into a colony. You plant a **colony beacon**, it claims the ground around
 it, and two founders arrive. You supply the first four buildings; after that the colony grows on its
@@ -31,7 +31,7 @@ Minecraft 1.20.5 on NeoForge requires loader 20.5.21-beta.
   arrivals gated on food and life support, and from the Growing stage **children** born when there
   is food, a free bed and good morale; from then on newcomers arrive less often, so the colony
   grows mostly from within. Two **founders** arrive with the beacon so the loop can start.
-- **Construction** — the colony builds itself from **57 blueprints**, from cottages and a granary
+- **Construction** — the colony builds itself from **63 blueprints**, from cottages and a granary
   to a citadel, an observatory and an arcology tower. It picks a structure, finds a site inside its
   own claim, clears the natural blocks in the way into colony storage, turns the building to face
   the beacon and lays it a few blocks per cycle. Bring the materials and it builds at full speed;
@@ -59,15 +59,18 @@ Minecraft 1.20.5 on NeoForge requires loader 20.5.21-beta.
   Exports sell for credits through Core's currency API when an economy mod is installed.
 - **Research** — a colony-local node graph loaded from datapacks, spent from colony storage.
 - **Planetary outposts** — small remote claims parented to a colony, feeding its storage.
+- **Trade lanes** — sister colonies keep each other supplied from standing orders. Goods leave from a
+  **Trade Dock** by caravan, or by NeroLogistics train, NeroShips ship or Nerospace cargo rocket.
+- **Expeditions** — send a few Nerans out to forage, prospect or survey. They always come home.
 - **Offline catch-up** — colonies tick only while loaded; on return, elapsed time is applied at a
   reduced rate and capped, so there is no reason to chunk-load a planet for free yield.
 - **Commands** — a player tree (including roles, plans and needs), an operator tree, a datapack
   `reload-check`, the two data-protection commands, and `/nerocolonies gallery`, a creative-mode
   showcase of every building and trade.
-- **Companion app support** — eleven read sections and four actions through Core's link API (schema
-  version 2), scoped to the colonies the requesting player owns or is a member of. People are
+- **Companion app support** — thirteen read sections and seven actions through Core's link API (schema
+  version 4), scoped to the colonies the requesting player owns or is a member of. People are
   counts, never names.
-- **A quest chapter** — *Colony Chronicle*, 22 quests that follow a colony from its beacon to a
+- **A quest chapter** — *Colony Chronicle*, 25 quests that follow a colony from its beacon to a
   Metropolis, shipped as a NeroQuests quest pack inside this jar. It appears in the quest book when
   NeroQuests is installed and is inert otherwise; NeroQuests is optional and never a dependency.
   Two of its rewards reach the colony itself: a crate of starter goods and a morale boost.
@@ -75,8 +78,8 @@ Minecraft 1.20.5 on NeoForge requires loader 20.5.21-beta.
   structure blueprints, the Gratitude Cache loot tables and the land-clearing block tags are all
   data.
 
-Neroland Core (1.37.4 or later) is the only hard dependency. Nerospace, NeroAgriculture,
-NeroLogistics, NeroEconomy, NeroQuests and Energized Power are optional; remove them all and the mod
+Neroland Core (1.39.0 or later) is the only hard dependency. Nerospace, NeroAgriculture,
+NeroLogistics, NeroShips, NeroEconomy, NeroQuests and Energized Power are optional; remove them all and the mod
 still runs.
 
 ## Documentation
@@ -84,7 +87,8 @@ still runs.
 - [Wiki](wiki/Home.md) — player and operator documentation, including
   [Progression](wiki/Progression.md), [Nerans and Professions](wiki/Nerans-and-Professions.md),
   [Buildings](wiki/Buildings.md), [Roles and Defence](wiki/Roles-and-Defence.md),
-  [Gratitude Cache](wiki/Gratitude-Cache.md), [Gallery](wiki/Gallery.md),
+  [Gratitude Cache](wiki/Gratitude-Cache.md), [Trade Lanes](wiki/Trade-Lanes.md),
+  [Expeditions](wiki/Expeditions.md), [Gallery](wiki/Gallery.md),
   [Demo World](wiki/Demo-World.md) and
   [NeroQuests integration](wiki/NeroQuests-Integration.md)
 - [`PRIVACY.md`](PRIVACY.md) — what is stored, retention, export and erasure, telemetry opt-out

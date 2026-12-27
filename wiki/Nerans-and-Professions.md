@@ -146,7 +146,7 @@ places in every trade it unlocks, up to the trade's maximum for one colony.
 | Cook | Canteen | — | — | 2 | 8 |
 | Miller | Mill | — | `minecraft:bread` (15% chance) | 2 | 4 |
 | Hauler | Hauler's Depot | — | — | 2 | 8 |
-| Porter | Hauler's Depot | — | — | 2 | 4 |
+| Porter | Hauler's Depot, Trade Dock | — | — | 2 | 4 |
 | Mason | Mason's Yard | — | 2 × `minecraft:stone_bricks` (20% chance) | 2 | 4 |
 | Toolsmith | Toolsmith's Forge | — | — | 2 | 8 |
 | Guard | Watch Post, Barracks, Watchtower, Watchtower II, Watchtower III, Colony Citadel | `minecraft:iron_sword` | — | 3 | 8 |
@@ -297,7 +297,7 @@ full), and every block it changes follows the colony's land rules:
 | Mason | At its Mason's Yard, first makes the colony style's paving block when it can be made from something the colony gathers (sandstone from sand, smooth stone, bricks or stone), then cobblestone into stone bricks, stone into smooth stone and four clay balls into bricks. It always leaves 64 cobblestone in storage for building and paving, and makes no more than 128 of a product. With nothing to make it [repairs](Repairs.md) damaged blocks of the colony's buildings |
 | Lamplighter | Walks the [paths](Paths.md#lighting) the colony has laid and sets a light beside roughly every eighth cell, from colony storage: a fence post with a lantern when storage holds both, otherwise a torch |
 | Engineer | Keeps the colony's [tended machines](Machine-Tending.md) running, one machine at a time: takes the inputs and fuel a machine is short of from colony storage (never below a line's reserve), walks them over, puts them in through the machine's faces, takes out what the machine made and walks that to a Storage Crate or Colony Depot. It only moves items and never changes a machine. Without an Engineer, or while it is not working, the colony cycle moves the same items directly |
-| Porter | Picks up loose items lying in the claim near its depot (at least five seconds old, not in an animal pen, and not within four blocks of a player), and takes over the load of a Miner, Farmer or Forester carrying 16 or more items so they can keep working. It never takes their tool. Both count as productive work |
+| Porter | Carries goods from storage to the [Trade Dock](Trade-Lanes.md) when a lane is loading (since 1.10.0). Picks up loose items lying in the claim near its depot (at least five seconds old, not in an animal pen, and not within four blocks of a player), and takes over the load of a Miner, Farmer or Forester carrying 16 or more items so they can keep working. It never takes their tool. All of it counts as productive work |
 
 Details that matter:
 
@@ -357,6 +357,11 @@ A Fisher, a Rancher and a Porter carry their goods the same way. A Porter also t
 Miner, Farmer or Forester carries 16 items or more and is not already walking them in, a Porter walks to
 it and the stacks move into the Porter's inventory exactly (what does not fit stays with the gatherer).
 With `porterEnabled` off the Porter stands its post.
+
+Since 1.10.0 a Porter also loads the colony's Trade Dock: it takes a stack a [trade lane](Trade-Lanes.md)
+needs out of storage, walks it to the dock and puts it down there. What the lane no longer wants goes back
+into storage. Nerans who are away on an [expedition](Expeditions.md) keep their trade and do no work until
+they are home.
 
 - **Researchers prepare, they do not choose.** They refine sand to glass, raw iron, copper and gold to
   ingots, sugar cane to paper, paper and leather to books, cobblestone to stone, stone to smooth stone

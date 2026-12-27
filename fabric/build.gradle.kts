@@ -129,4 +129,22 @@ if (nerolandNode.mc == "26.4.1") {
             }
         }
     }
+
+    // Trade between two real colonies, start to finish; same rules as captureGallery.
+    //   ./gradlew :fabric:26.4.1:checkTrade           (pictures go to build/trade-check/)
+    val tradeOutDir = layout.buildDirectory.dir("trade-check")
+    tasks.register("checkTrade") {
+        group = "verification"
+        description = "Opens the game (Fabric 26.4.1) and trades between two colonies. Local only."
+        dependsOn(prepareGalleryRun, "runClientGameTest")
+    }
+    val checkTradePath = "${project.path}:checkTrade"
+    gradle.taskGraph.whenReady {
+        if (hasTask(checkTradePath)) {
+            tasks.named<JavaExec>("runClientGameTest").configure {
+                systemProperty("neroland.trade.check", "true")
+                systemProperty("neroland.trade.outDir", tradeOutDir.get().asFile.absolutePath)
+            }
+        }
+    }
 }

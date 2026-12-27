@@ -11,7 +11,9 @@ Your people are called Nerans. They have names, jobs, homes and a daily routine.
 - 🏗️ **A town that builds itself.** After the starter buildings, the colony chooses and builds its own. Bring materials and it works about four times faster.
 - 👷 **Nineteen trades, really worked.** Farmers till fields, Miners dig quarries, Fishers fish, Ranchers shear sheep, and the goods are carried to storage on foot.
 - 🎁 **They say thank you.** A happy colony fills its Gratitude Cache with gifts for you. The bigger the colony, the better the gifts.
-- 🌆 **From campsite to Metropolis.** Grow through five stages with 60 building plans, including upgrades, in the standard, sandstone or deepslate look.
+- 🌆 **From campsite to Metropolis.** Grow through five stages with 63 building plans, including upgrades, in the standard, sandstone or deepslate look.
+- 🐎 **Colonies that trade.** Link two colonies and they keep each other stocked. Caravans walk the goods over, and trains, ships and rockets from other Nero mods can carry them too.
+- 🧭 **Expeditions.** Send a few Nerans out to forage, prospect or survey. They always come home, sometimes with something rare.
 - 🛡️ **Guards on patrol.** Guards, trained wolves and golems protect the colony from monsters and from players you mark as enemies.
 - 👨‍👩‍👧 **Build it with friends.** Make someone a Chief to plan buildings with you, or an Ally to help out.
 - 💚 **No punishing collapse.** If food or air runs short, morale drops and work slows. Your Nerans do not die for it.
@@ -30,11 +32,11 @@ Your people are called Nerans. They have names, jobs, homes and a daily routine.
 
 All optional. NeroColonies is complete without them.
 
-- [Nerospace](https://www.curseforge.com/minecraft/mc-mods/nerospace): found colonies on six other worlds, each with its own buildings, and raise a Terraforming Spire.
+- [Nerospace](https://www.curseforge.com/minecraft/mc-mods/nerospace): found colonies on six other worlds, each with its own buildings, raise a Terraforming Spire, and trade between planets by cargo rocket.
 - [NeroEconomy](https://www.curseforge.com/minecraft/mc-mods/neroeconomy): sell your colony's exports for credits, on its own through a Trading Post.
 - [NeroTech](https://www.curseforge.com/minecraft/mc-mods/nerotech): build a Machine Shop where Engineers keep the machines supplied.
-- [NeroMaps](https://www.curseforge.com/minecraft/mc-mods/neromaps): see borders, buildings and paths on your map.
-- [NeroQuests](https://www.curseforge.com/minecraft/mc-mods/neroquests): 22 quests in the Colony Chronicle chapter.
+- [NeroMaps](https://www.curseforge.com/minecraft/mc-mods/neromaps): see borders, buildings, paths and trade lanes on your map.
+- [NeroQuests](https://www.curseforge.com/minecraft/mc-mods/neroquests): 25 quests in the Colony Chronicle chapter.
 
 ## Good to know
 

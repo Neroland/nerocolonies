@@ -227,6 +227,19 @@ See [Repairs](Repairs.md).
 | `outpostJobSlots` | integer | `1` | 0–16 | yes | Job slots an outpost may work. |
 | `outpostMaxDistance` | integer | `512` | 16–16,384 | yes | Maximum distance between an outpost and its parent colony, same dimension only. |
 
+## Trade lanes and expeditions
+
+See [Trade lanes](Trade-Lanes.md) and [Expeditions](Expeditions.md).
+
+| Key | Type | Default | Range | Server-authoritative | Purpose |
+| --- | --- | --- | --- | --- | --- |
+| `tradeLanes` | boolean | `true` | — | yes | Whether sister colonies trade. `false` stops new loads; goods already on their way still arrive. |
+| `tradeLanesPerColony` | integer | `4` | 1–16 | yes | The most trade lanes one colony may run. A Trade Dock allows 1, 2 or 4 by its level, never more than this. |
+| `caravanMaxDistance` | integer | `6000` | 0–100,000 | yes | The longest walk of a caravan between two colonies of one world, in blocks. `0` turns caravans off, so only other mods' carriers are left. |
+| `caravanSpeed` | decimal | `4.0` | 0.5–20.0 | yes | How fast a caravan walks, in blocks a second. A trip takes a fifth longer in rain and half as long again in a thunderstorm. |
+| `expeditions` | boolean | `true` | — | yes | Whether a Trade Dock can send Nerans on expeditions. Those already away still come home. |
+| `expeditionLengthPercent` | integer | `100` | 5–1,000 | yes | How long expeditions take. At 100 foraging is half a Minecraft day, prospecting three quarters and a survey a whole day. |
+
 ## Privacy
 
 | Key | Type | Default | Range | Server-authoritative | Purpose |

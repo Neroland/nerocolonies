@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "facing=north,load=0": {
+      "model": "nerocolonies:block/trade_dock_0"
+    },
+    "facing=north,load=1": {
+      "model": "nerocolonies:block/trade_dock_1"
+    },
+    "facing=north,load=2": {
+      "model": "nerocolonies:block/trade_dock_2"
+    },
+    "facing=north,load=3": {
+      "model": "nerocolonies:block/trade_dock_3"
+    },
+    "facing=east,load=0": {
+      "model": "nerocolonies:block/trade_dock_0",
+      "y": 90
+    },
+    "facing=east,load=1": {
+      "model": "nerocolonies:block/trade_dock_1",
+      "y": 90
+    },
+    "facing=east,load=2": {
+      "model": "nerocolonies:block/trade_dock_2",
+      "y": 90
+    },
+    "facing=east,load=3": {
+      "model": "nerocolonies:block/trade_dock_3",
+      "y": 90
+    },
+    "facing=south,load=0": {
+      "model": "nerocolonies:block/trade_dock_0",
+      "y": 180
+    },
+    "facing=south,load=1": {
+      "model": "nerocolonies:block/trade_dock_1",
+      "y": 180
+    },
+    "facing=south,load=2": {
+      "model": "nerocolonies:block/trade_dock_2",
+      "y": 180
+    },
+    "facing=south,load=3": {
+      "model": "nerocolonies:block/trade_dock_3",
+      "y": 180
+    },
+    "facing=west,load=0": {
+      "model": "nerocolonies:block/trade_dock_0",
+      "y": 270
+    },
+    "facing=west,load=1": {
+      "model": "nerocolonies:block/trade_dock_1",
+      "y": 270
+    },
+    "facing=west,load=2": {
+      "model": "nerocolonies:block/trade_dock_2",
+      "y": 270
+    },
+    "facing=west,load=3": {
+      "model": "nerocolonies:block/trade_dock_3",
+      "y": 270
+    }
+  }
+}

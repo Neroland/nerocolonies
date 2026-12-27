@@ -99,6 +99,14 @@ import za.co.neroland.nerolandcore.command.CommandArguments;
  *   /nerocolonies colony cache share &lt;colony&gt; &lt;true|false&gt;   owner — share the Gratitude Cache with Allies
  *   /nerocolonies colony need prioritise &lt;colony&gt; [&lt;item&gt;]   owner or Chief — no item clears it
  *
+ *   /nerocolonies trade info                           any member: the trade of the colony you stand in
+ *   /nerocolonies trade link|unlink &lt;name&gt;             owner or Chief, as everything below
+ *   /nerocolonies trade lane open|close &lt;name&gt;
+ *   /nerocolonies trade order &lt;name&gt; &lt;item&gt; &lt;amount&gt;
+ *   /nerocolonies trade reserve|price|pay &lt;name&gt; &lt;number&gt;
+ *   /nerocolonies trade pause|resume &lt;name&gt;
+ *   /nerocolonies trade expedition &lt;forage|prospect|survey&gt; &lt;party&gt;
+ *
  *   /nerocolonies data export                          your own stored records, as JSON
  *   /nerocolonies data erase                           erase yourself across every Nero mod
  *
@@ -333,6 +341,7 @@ public final class NeroColoniesCommands {
                         .requires(VersionCompat.gamemasters())
                         .executes(ctx -> runSafely(ctx.getSource(), "purge-stale",
                                 () -> purgeStale(ctx.getSource()))))
+                .then(TradeCommands.node())
                 .then(GalleryCommand.node()));
     }
 

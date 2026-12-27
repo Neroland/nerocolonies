@@ -154,6 +154,10 @@ public final class GoodsWork {
      */
     public static void settle(ServerLevel level, ColonistEntity neran, @Nullable Colony colony) {
         WorkMemory memory = neran.workMemory();
+        if (colony != null && memory.carry == WorkMemory.Carry.DOCK) {
+            DockWork.putBack(level, neran, colony); // a trade lane's stack goes back the same way
+            return;
+        }
         if (colony == null || memory.carry != WorkMemory.Carry.GOODS) {
             return;
         }
@@ -203,7 +207,7 @@ public final class GoodsWork {
 
     /** The colony's nearest Storage Crate or Colony Depot in this dimension, or null. */
     @Nullable
-    private static BlockPos nearestBox(ServerLevel level, Colony colony, BlockPos from) {
+    static BlockPos nearestBox(ServerLevel level, Colony colony, BlockPos from) {
         BlockPos best = null;
         double bestDistance = Double.MAX_VALUE;
         for (ColonyStorageBlocks.Box box : ColonyStorageBlocks.get(level.getServer()).boxes(colony.colonyId())) {

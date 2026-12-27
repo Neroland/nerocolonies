@@ -101,7 +101,7 @@ become Settled on their first cycle.
 | Stage | Blueprints that become buildable | Structures the colony will build unprompted | Gift table |
 | --- | --- | --- | --- |
 | Founding | The 4 Starter Works | 12 | `gratitude/tier_1` |
-| Settled | 18 more, among them cottages, the granary and canteen, the Needs Board and Gratitude Cache pavilions, the watch post and the kennel | 12 | `gratitude/tier_2` |
+| Settled | 19 more, among them cottages, the granary and canteen, the Trade Dock, the Needs Board and Gratitude Cache pavilions, the watch post and the kennel | 12 | `gratitude/tier_2` |
 | Growing | 13 more, among them the longhouse, barracks, watchtowers, med bay and golem forge | 24 | `gratitude/tier_3` |
 | Thriving | 11 more, among them the town hall, citadel, bazaar and the first landmarks | 36 | `gratitude/tier_4` |
 | Metropolis | 5 more: the arcology tower, the grand archive and three landmarks | 48 | `gratitude/tier_5` |
@@ -112,6 +112,10 @@ The third column is `maxAutoStructures` (default 12) multiplied by one for Found
 for Growing, three for Thriving and four for Metropolis. It limits only what the colony starts on its
 own. Buildings you place with the Colony Planner are not stopped by it, though they count towards
 it; upgrades are not stopped by it either, and do not change the count.
+
+A Settled colony can also start to [trade with other colonies](Trade-Lanes.md) and send out
+[expeditions](Expeditions.md). Both grow with the Trade Dock, whose level II comes at Growing and level III
+at Thriving.
 
 Besides buildings, reaching **Growing** switches on two things that follow the growth curve below:
 births and the claim bonus.

@@ -35,12 +35,14 @@ import net.minecraft.world.level.block.state.BlockState;
 //? if >=1.21.6 {
 import net.minecraft.world.level.storage.TagValueInput;
 //?}
+import net.minecraft.world.phys.Vec3;
 
 import org.jetbrains.annotations.Nullable;
 
 import za.co.neroland.nerocolonies.content.BlockStateText;
 import za.co.neroland.nerocolonies.content.ProfessionDefinition;
 import za.co.neroland.nerocolonies.entity.ColonistEntity;
+import za.co.neroland.nerocolonies.entity.TradeCartEntity;
 import za.co.neroland.nerocolonies.platform.VersionCompat;
 import za.co.neroland.nerocolonies.registry.NeroColoniesEntityTypes;
 
@@ -265,6 +267,20 @@ final class GalleryKit {
         Population.invalidate(site.colonyId());
         tally.nerans++;
         return neran;
+    }
+
+    /**
+     * Stands a caravan or an expedition party on show, a picture that no trade moves, at the centre of the
+     * block offset and looking along {@code yaw}. It is tagged for clearing; nothing goes into the trade store.
+     */
+    @Nullable
+    static TradeCartEntity travellers(Site site, int dx, int dz, float yaw, boolean party, int walkers, int load) {
+        BlockPos spot = site.at(dx, 0, dz);
+        TradeCartEntity travellers = TradeCartEntity.create(site.level(), party, walkers, load);
+        travellers.moveAlong(new Vec3(spot.getX() + 0.5D, spot.getY(), spot.getZ() + 0.5D), yaw);
+        travellers.standStill();
+        travellers.addTag(TAG);
+        return site.level().addFreshEntity(travellers) ? travellers : null;
     }
 
     /** Spawns a persistent mob at a block offset, tagged for clearing. */

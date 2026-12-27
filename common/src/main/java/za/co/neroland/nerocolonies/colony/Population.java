@@ -22,6 +22,8 @@ import net.minecraft.world.phys.AABB;
 import org.jetbrains.annotations.Nullable;
 
 import za.co.neroland.nerocolonies.NeroColoniesCommon;
+import za.co.neroland.nerocolonies.colony.trade.Expedition;
+import za.co.neroland.nerocolonies.colony.trade.Expeditions;
 import za.co.neroland.nerocolonies.config.NeroColoniesConfig;
 import za.co.neroland.nerocolonies.entity.ColonistEntity;
 import za.co.neroland.nerocolonies.platform.VersionCompat;
@@ -101,7 +103,9 @@ public final class Population {
             return colony;
         }
         List<ColonistEntity> present = new ArrayList<>(colonistsOf(level, colony));
-        int target = targetPopulation(level, colony, housingCapacity);
+        // Nerans on an expedition keep their beds: they count for the colony, not for who should be here now.
+        int away = Expeditions.away(level.getServer(), colony.colonyId());
+        int target = Math.max(0, targetPopulation(level, colony, housingCapacity) - away);
 
         if (present.size() > target) {
             // Housing was lost (or the cap was lowered). Surplus Nerans leave: the most recent
@@ -113,8 +117,8 @@ public final class Population {
             }
             present = new ArrayList<>(present.subList(0, Math.max(0, target)));
             invalidate(colony.colonyId());
-        } else if ((arrivals || present.size() < founderFloor()) && present.size() < target
-                && mayGrow(colony, present.size())) {
+        } else if ((arrivals || present.size() + away < founderFloor()) && present.size() < target
+                && mayGrow(colony, present.size() + away)) {
             ColonistEntity arrival = spawnOne(level, colony, false);
             if (arrival != null) {
                 present.add(arrival);
@@ -123,7 +127,7 @@ public final class Population {
 
         assignHomes(present, homes);
 
-        int count = present.size();
+        int count = present.size() + away;
         return count == colony.population() ? colony : colony.withPopulation(count);
     }
 
@@ -372,6 +376,40 @@ public final class Population {
         return colonist;
     }
 
+    /**
+     * Puts a Neran back who was away on an expedition, as the one who left (since 1.10.0).
+     *
+     * @param near where to look for a place to stand first, or null for the beacon
+     * @return false when there is nowhere to stand right now
+     */
+    public static boolean comeHome(ServerLevel level, Colony colony, Expedition.Traveller traveller,
+            @Nullable BlockPos near) {
+        ColonistEntity neran = null;
+        if (near != null && level.isLoaded(near)) {
+            BlockPos best = null;
+            for (BlockPos pos : BlockPos.betweenClosed(near.offset(-4, -2, -4), near.offset(4, 2, 4))) {
+                if ((best == null || pos.distSqr(near) < best.distSqr(near)) && level.isLoaded(pos)
+                        && standable(level, pos)) {
+                    best = pos.immutable();
+                }
+            }
+            if (best != null) {
+                neran = place(level, colony, best, traveller.founder());
+            }
+        }
+        if (neran == null) {
+            neran = spawnOne(level, colony, traveller.founder());
+        }
+        if (neran == null) {
+            return false;
+        }
+        neran.markArrival(traveller.arrivedAt(), traveller.founder());
+        neran.setProfession(traveller.profession().orElse(null));
+        neran.addProfessionXp(traveller.xp());
+        neran.takeName(traveller.name());
+        return true;
+    }
+
     // --- breeding -----------------------------------------------------------------
 
     /**
@@ -396,7 +434,8 @@ public final class Population {
             }
         }
         int cap = Math.min(Math.max(0, housingCapacity), NeroColoniesConfig.COLONISTS_PER_COLONY.get());
-        int freeBeds = cap - roster.size();
+        int away = Expeditions.away(level.getServer(), colony.colonyId());
+        int freeBeds = cap - roster.size() - away;
         if (!Growth.breedingAllowed(stage, adults, freeBeds, colony.foodStock(), roster.size(),
                 NeroColoniesConfig.FOOD_PER_COLONIST_PER_CYCLE.get(),
                 NeroColoniesConfig.BREEDING_SURPLUS_CYCLES.get(), colony.morale(),
@@ -419,11 +458,11 @@ public final class Population {
         store.life(colony.colonyId()).countBirth(level.getGameTime());
         store.touch();
         com.google.gson.JsonObject extra = new com.google.gson.JsonObject();
-        extra.addProperty("population", roster.size() + 1);
+        extra.addProperty("population", roster.size() + 1 + away);
         za.co.neroland.nerocolonies.link.ColonyLinkEvents.colonyEvent(colony,
                 za.co.neroland.nerocolonies.link.ColonyLinkModule.TOPIC_BIRTH, extra);
         NeroColoniesCommon.LOGGER.debug("[NeroColonies] A Neran was born.");
-        return colony.withPopulation(roster.size() + 1);
+        return colony.withPopulation(roster.size() + 1 + away);
     }
 
     /** Sturdy, dry, hazard-free floor with two blocks of air above. */

@@ -24,10 +24,15 @@ registered and no event is ever published.
 | Section | `professions` | Head-count against places, per trade (schema 2) |
 | Section | `roles` | Your own role, and how many allies, chiefs and enemies (schema 2) |
 | Section | `cache` | How full the Gratitude Cache is (schema 2) |
+| Section | `trade` | Trade Dock, sister colonies, lanes, orders and loads on their way (schema 4) |
+| Section | `expeditions` | Who is away, when they are back, and what could leave now (schema 4) |
 | Action | `toggle_export` | Route a job's output to the export buffer, or back to storage |
 | Action | `acknowledge_alert` | Acknowledge one of your own NeroColonies alerts |
 | Action | `prioritise_need` | Ask a colony to gather one need first, or clear that (schema 2) |
 | Action | `toggle_cache_sharing` | Share the Gratitude Cache with allies, or stop (schema 2) |
+| Action | `lane_pause` | Pause a trade lane, or start it again (schema 4) |
+| Action | `order_set` | Set how many of an item a lane keeps at the other colony (schema 4) |
+| Action | `expedition_send` | Send an expedition (schema 4) |
 | Event | `life_support` | One of your colonies changed life-support state |
 | Event | `morale` | One of your colonies crossed the work-stop threshold |
 | Event | `food` | One of your colonies ran out of rations, or started eating again |
@@ -39,6 +44,8 @@ registered and no event is ever published.
 | Event | `enemy` | Enemies are inside one of your colonies' claims (a count) |
 | Event | `cache` | A Gratitude Cache was stocked, or is full |
 | Event | `guards` | A colony's guards engaged a target |
+| Event | `load_arrived` | A load arrived at one of your colonies over a trade lane (schema 4) |
+| Event | `expedition_home` | One of your colonies' expeditions came home (schema 4) |
 | Event | `colony_state` | A colony changed life-support state (**broadcast**) |
 | Alert | life support has failed | Raised for each colony member |
 | Alert | morale collapsed, work stopped | Raised for each colony member |
@@ -46,15 +53,19 @@ registered and no event is ever published.
 | Alert | the colony needs your help | Raised for each colony member |
 | Alert | the Gratitude Cache is full | Raised for each colony member |
 
-Module id `nerocolonies`, **schema version 3**. The schema version is bumped whenever the shape of a
+Module id `nerocolonies`, **schema version 4**. The schema version is bumped whenever the shape of a
 section changes, so an app can tell what it is parsing.
+
+Version 4 (1.10.0) **added** the `trade` and `expeditions` sections, the `lane_pause`, `order_set` and
+`expedition_send` actions, and the `load_arrived` and `expedition_home` events, for
+[trade lanes](Trade-Lanes.md) and [expeditions](Expeditions.md). The older sections did not change.
 
 Version 3 (0.7) **added** one field to each `colonies` row, `colony_type`: `generic`, or the planetary
 type the colony was founded as (see [Planetary colonies](Planetary-Colonies.md)). Nothing else changed.
 
 Version 2 **added** six sections, two actions and six events. The five version 1 sections are still
 served with the same fields they always had, so an app written against version 1 keeps working; the
-only thing it will notice is that `schema_version` now reads `2` in every envelope.
+only thing it will notice is a higher `schema_version` in every envelope.
 
 ## What "yours" means
 
@@ -439,6 +450,109 @@ its `slots` hold something. `last_stocked_minutes_ago` is `-1` if the cache has 
 Every member sees this row, whether or not they may open the cache, because it says how full the
 cache is and **never what is in it**.
 
+## Section: `trade`
+
+```json
+{
+  "id": "1f4f7a52-…",
+  "name": "Kestrel Landing",
+  "dimension": "minecraft:overworld",
+  "is_owner": true,
+  "role": "owner",
+  "can_manage": true,
+  "dock_level": 2,
+  "lane_limit": 2,
+  "load_stacks": 8,
+  "money": true,
+  "items_on_dock": 64,
+  "credits_owed": 0,
+  "items_sent": 4352,
+  "items_received": 1280,
+  "sisters": [
+    { "colony": "8c02e6d1-…", "name": "Red Mesa", "tie": "linked", "has_dock": true }
+  ],
+  "lanes": [
+    {
+      "lane": 7,
+      "other_colony": "8c02e6d1-…",
+      "other_name": "Red Mesa",
+      "status": "under_way",
+      "paused": false,
+      "reserve": 64,
+      "ask_per_item": 2,
+      "bid_per_item": 3,
+      "carrier": "freight.nerocolonies.caravan",
+      "orders": [
+        { "item": "minecraft:bread", "keep": 256, "in_stock_there": 96, "loaded": 0 }
+      ]
+    }
+  ],
+  "incoming_lanes": [],
+  "loads": [
+    {
+      "direction": "out",
+      "other_name": "Red Mesa",
+      "carrier": "freight.nerocolonies.caravan",
+      "items": 160,
+      "ticks_left": 1840,
+      "ticks_total": 4200
+    }
+  ]
+}
+```
+
+`can_manage` is whether your own role may change trade here (owner or Chief). `dock_level` is 0 without a
+Trade Dock, and then `lane_limit` and `load_stacks` are 0 too. `money` is whether a currency mod is installed;
+without one the prices do nothing. `items_on_dock` are goods that arrived and are not in storage yet, and
+`credits_owed` is what the colony still has to pay for them.
+
+`tie` is `linked`, `asked` (this colony asked), `asks` (the other colony asked) or `own` (not linked yet, but
+you manage both and could link them at once).
+
+`lanes` run from this colony, `incoming_lanes` towards it. `status` is one of `idle`, `loading`, `under_way`,
+`paused`, `no_dock`, `no_route`, `no_surplus`, `price` or `unpaid`; they are explained on
+[Trade lanes](Trade-Lanes.md#what-the-dock-tells-you). `carrier` is a language key, and empty when no carrier has a
+route. In an order, `in_stock_there` is what the receiving colony has and `loaded` is what lies ready on the dock.
+
+A load's `ticks_left` and `ticks_total` are `null` when the carrier cannot say, for example while goods wait for
+a ship.
+
+Lanes, sister colonies and loads name the other **colony** by id and name, which both sides agreed to share when
+they linked. No position, no owner and no player appears.
+
+## Section: `expeditions`
+
+```json
+{
+  "id": "1f4f7a52-…",
+  "name": "Kestrel Landing",
+  "dimension": "minecraft:overworld",
+  "is_owner": true,
+  "role": "owner",
+  "can_manage": true,
+  "enabled": true,
+  "dock_level": 2,
+  "trips_finished": 5,
+  "under_way": {
+    "kind": "prospect",
+    "party": 3,
+    "ticks_left": 7400,
+    "ticks_total": 18000
+  },
+  "largest_party_now": 0,
+  "food_in_storage": 312,
+  "kinds": [
+    { "kind": "forage", "food_per_neran": 2, "tool": "#minecraft:axes", "has_tool": true },
+    { "kind": "prospect", "food_per_neran": 3, "tool": "#minecraft:pickaxes", "has_tool": true },
+    { "kind": "survey", "food_per_neran": 4, "tool": "minecraft:compass", "has_tool": false }
+  ]
+}
+```
+
+`under_way` is `null` when nobody is away. `enabled` is the server's `expeditions` setting. `largest_party_now` is
+how many Nerans could leave at this moment, and 0 when too few are at home, there is no dock or the colony is not
+loaded. A `tool` starting with `#` is an item tag. The Nerans who are away are a count, never named.
+
 ## Action: `toggle_export`
 
 Routes every loaded station running one job to the export buffer, or back to colony storage.
@@ -507,6 +621,48 @@ owner's call alone. It works while you are offline.
 Refusals: `NOT_OWNER` for a colony you cannot see, one that does not exist, or one you do not own;
 `VALIDATION` when `shared` is present but is not `true` or `false`.
 
+## Action: `lane_pause`
+
+Pauses one of your colony's trade lanes, or starts it again.
+
+```json
+{ "colony": "1f4f7a52-…", "lane": 7, "paused": true }
+```
+
+`lane` is the number from the `trade` section's `lanes`. Goods waiting on the dock go back into storage; a load on
+its way still arrives.
+
+**Owner or Chief, and you have to be online.** All three trade actions follow the same rules as the Trade Dock's
+own screen, which asks its question of a live player, so they answer `PLAYER_OFFLINE_REQUIRED` otherwise. Your
+role is read from the colony's stored lists, with no extra power for operators.
+
+## Action: `order_set`
+
+Sets how many of one item a lane keeps at the other colony.
+
+```json
+{ "colony": "1f4f7a52-…", "lane": 7, "item": "minecraft:bread", "keep": 256 }
+```
+
+`keep` is 0 to 9999, and `0` takes the order off the lane. An item that has no order yet gets one, up to eight
+orders on a lane.
+
+## Action: `expedition_send`
+
+Sends an expedition.
+
+```json
+{ "colony": "1f4f7a52-…", "kind": "forage", "party": 3 }
+```
+
+`kind` is `forage`, `prospect` or `survey`, and `party` is 1 to 5. The answer's `party` says how many really left:
+never fewer than two, and never more than `largest_party_now`. The food and the tool come out of colony storage.
+
+Refusals for all three: `NOT_OWNER` for a colony you cannot see, one that does not exist, or one where you are an
+Ally; `PLAYER_OFFLINE_REQUIRED`; `ACTION_DISABLED` when the server has turned expeditions off; and `VALIDATION`
+with a reason for the rest: an unknown lane, item or kind, no Trade Dock, too many orders, a party already away,
+too few Nerans at home, or not enough food or no tool in storage.
+
 ## Why so few actions
 
 Everything else a companion client might want to do to a colony — founding one, dissolving one,
@@ -517,7 +673,8 @@ let a player alter the world, and other people's position in it, without being i
 The actions that are here are settings. Flipping where a job's output goes changes no quantity of
 anything and is reversible with the same tap. Prioritising a need moves nothing and spends nothing;
 it tells the colony's own gatherers what to work on first. Sharing the cache is the owner's own
-switch and adds nobody to the colony.
+switch and adds nobody to the colony. The trade actions change a standing order or send out a party under exactly
+the rules the dock itself applies, and only while you are in the game.
 
 **`set_job_priority` is deliberately absent.** The job board has no priority model in 0.1.0 — slots
 are allocated first-fit in a stable order — so an action by that name would either do nothing or
@@ -546,6 +703,8 @@ Every member-scoped payload starts with `schema_version`, `colony` (its id), `na
 | `needs` | `critical`, `total` | The needs list starts, or stops, wanting your help |
 | `enemy` | `enemies` | Enemies enter the claim |
 | `cache` | `stocked`, `full`, `filled`, `slots` | The Gratitude Cache is stocked, or a restock does not fit (reported once, until there is room again) |
+| `load_arrived` | `items` | A load arrives over a trade lane (sent to the receiving colony's members) |
+| `expedition_home` | `party` | An expedition comes home |
 | `guards` | nothing | The colony's guards engage a target (at most once a minute) |
 
 `construction` fires once per completed structure. It raises **no alert**: a colony building itself
@@ -596,6 +755,8 @@ which any mod can subscribe to:
 | `nerocolonies:morale` | A colony crosses the work-stop threshold |
 | `nerocolonies:structures` | A colony finishes building a structure for itself (the value is the new total) |
 | `nerocolonies:stage` | A colony reaches a new growth stage (the value is the stage index, 0 to 4) |
+| `nerocolonies:goods_traded` | A load arrives over a trade lane, once for each of the two colonies (the value is the items it has sent and received) |
+| `nerocolonies:expeditions_home` | An expedition comes home (the value is the number finished) |
 
 The scope of every one of them is a **colony id string, never a person**. They are crossings only —
 a colony that has been starving for an hour publishes nothing further — which is what makes them
@@ -612,6 +773,7 @@ usable as quest-objective triggers. Switch them off with `thresholdEventsEnabled
   two of your bases apart. Stations, housing and generators are counts and indexes; buildings are
   blueprint ids.
 - The Gratitude Cache is reported as how full it is, never what is in it.
+- A trade lane names the colony at its other end, which both sides agreed to, and never where it is or whose.
 - Every action re-checks your role on the server, from the colony's own records, on every call.
 - Broadcasts carry a place and a state, never a person.
 - Alert text names a colony and a condition, never a player.
@@ -621,4 +783,4 @@ usable as quest-objective triggers. Switch them off with `thresholdEventsEnabled
 
 See [`PRIVACY.md`](https://github.com/Neroland/nerocolonies/blob/main/PRIVACY.md) and [Data storage](Data-Storage.md).
 
-**Maps.** With a map mod that reads Neroland Core's map registry, your colonies' borders, buildings, outposts and laid paths appear as map layers (Storage Crates and depots for owners and Chiefs only); nobody else's colony is ever shown. A colony's beacon marker carries a card that shows this module's `summary` section for that colony (the `colony` parameter), as you, and the `enemy` alert is also pinned to the beacon on your map for the same players. See [Maps](Maps.md).
+**Maps.** With a map mod that reads Neroland Core's map registry, your colonies' borders, buildings, outposts, laid paths and trade lanes appear as map layers (Storage Crates and depots for owners and Chiefs only); nobody else's colony is ever shown. A colony's beacon marker carries a card that shows this module's `summary` section for that colony (the `colony` parameter), as you, and the `enemy` alert is also pinned to the beacon on your map for the same players. See [Maps](Maps.md).

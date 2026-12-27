@@ -112,6 +112,21 @@
       "quest": "nerocolonies:colony_chronicle/bustling",
       "x": 8,
       "y": 4
+    },
+    {
+      "quest": "nerocolonies:colony_chronicle/loading_bay",
+      "x": 4,
+      "y": -6
+    },
+    {
+      "quest": "nerocolonies:colony_chronicle/sister_colonies",
+      "x": 6,
+      "y": -6
+    },
+    {
+      "quest": "nerocolonies:colony_chronicle/home_again",
+      "x": 8,
+      "y": -6
     }
   ]
 }

@@ -114,6 +114,10 @@
     {
       "id": "nerocolonies:planning_table",
       "required": false
+    },
+    {
+      "id": "nerocolonies:trade_dock",
+      "required": false
     }
   ]
 }

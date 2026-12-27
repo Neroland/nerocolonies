@@ -54,6 +54,9 @@ import za.co.neroland.nerocolonies.content.ResearchNode;
  * planetary profile ({@code generic} unless it was founded on a Nerospace planet that names one). Nothing
  * was removed or renamed.
  *
+ * <p>Schema version 4 added two sections, built by {@link ColonyLinkTrade}: {@code trade} and
+ * {@code expeditions}. Every older section is unchanged.
+ *
  * <p>Any other section name yields an empty object, as Core's contract prescribes. Every section
  * accepts an optional {@code colony} parameter to narrow to one of them.
  *
@@ -87,7 +90,9 @@ public final class ColonyLinkSnapshots implements LinkSnapshotProvider {
             ColonyLinkModule.SECTION_BUILDINGS,
             ColonyLinkModule.SECTION_PROFESSIONS,
             ColonyLinkModule.SECTION_ROLES,
-            ColonyLinkModule.SECTION_CACHE);
+            ColonyLinkModule.SECTION_CACHE,
+            ColonyLinkModule.SECTION_TRADE,
+            ColonyLinkModule.SECTION_EXPEDITIONS);
 
     @Override
     public String moduleId() {
@@ -129,6 +134,9 @@ public final class ColonyLinkSnapshots implements LinkSnapshotProvider {
                         ColonyLinkSections.professions(server, playerId, colonies);
                 case ColonyLinkModule.SECTION_ROLES -> ColonyLinkSections.roles(server, playerId, colonies);
                 case ColonyLinkModule.SECTION_CACHE -> ColonyLinkSections.cache(server, playerId, colonies);
+                case ColonyLinkModule.SECTION_TRADE -> ColonyLinkTrade.trade(server, playerId, colonies);
+                case ColonyLinkModule.SECTION_EXPEDITIONS ->
+                        ColonyLinkTrade.expeditions(server, playerId, colonies);
                 // Unknown section: nothing to say.
                 default -> new JsonObject();
             };

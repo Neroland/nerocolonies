@@ -294,6 +294,20 @@ public final class ColonyLinkEvents {
         raise(server, colony, kind, critical ? LinkAlert.Severity.CRITICAL : LinkAlert.Severity.WARN, text);
     }
 
+    /** A trade lane's load came in at this colony: how many items, never from whom (1.10.0). */
+    public static void loadArrived(Colony colony, int items) {
+        JsonObject extra = new JsonObject();
+        extra.addProperty("items", items);
+        colonyEvent(colony, ColonyLinkModule.TOPIC_LOAD_ARRIVED, extra);
+    }
+
+    /** An expedition came home: how many Nerans, never who (1.10.0). */
+    public static void expeditionHome(Colony colony, int party) {
+        JsonObject extra = new JsonObject();
+        extra.addProperty("party", party);
+        colonyEvent(colony, ColonyLinkModule.TOPIC_EXPEDITION_HOME, extra);
+    }
+
     private static boolean sandbox(Colony colony) {
         try {
             return ColonyLife.isSandbox(ServerStateReset.currentServer(), colony.colonyId());

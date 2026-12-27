@@ -14,6 +14,7 @@ import za.co.neroland.nerocolonies.menu.JobStationMenu;
 import za.co.neroland.nerocolonies.menu.OutpostMenu;
 import za.co.neroland.nerocolonies.menu.OxygenGeneratorMenu;
 import za.co.neroland.nerocolonies.menu.ResearchMenu;
+import za.co.neroland.nerocolonies.menu.TradeDockMenu;
 
 /** Menu types, through Neroland Core's {@link RegistrationProvider} over the vanilla MENU registry. */
 public final class NeroColoniesMenus {
@@ -44,6 +45,11 @@ public final class NeroColoniesMenus {
     public static final RegistryEntry<MenuType<OutpostMenu>> OUTPOST_BEACON =
             MENUS.register("outpost_beacon",
                     key -> new MenuType<>(OutpostMenu::new, FeatureFlags.VANILLA_SET));
+
+    /** Since 1.10.0. */
+    public static final RegistryEntry<MenuType<TradeDockMenu>> TRADE_DOCK =
+            MENUS.register("trade_dock",
+                    key -> new MenuType<>(TradeDockMenu::new, FeatureFlags.VANILLA_SET));
 
     private NeroColoniesMenus() {
     }
