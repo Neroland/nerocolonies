@@ -21,7 +21,6 @@ pluginManagement {
         maven("https://maven.fabricmc.net/")            // Fabric Loom, Loader, API
         maven("https://maven.neoforged.net/releases/")  // NeoForge / NeoForm / ModDevGradle
         maven("https://maven.minecraftforge.net/")      // ForgeGradle / Forge
-        maven("https://maven.kikugie.dev/releases")     // Stonecutter
         gradlePluginPortal()
         mavenCentral()
     }
