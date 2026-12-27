@@ -29,7 +29,7 @@ public record Expedition(long id, ExpeditionKind kind, List<Traveller> party, Li
                 return kind == null ? ExpeditionKind.FORAGE : kind;
             }, ExpeditionKind::id).fieldOf("kind").forGetter(Expedition::kind),
             LenientCodecs.list(Traveller.CODEC, "traveller").fieldOf("party").forGetter(Expedition::party),
-            LenientCodecs.list(ItemStack.CODEC, "expedition tool").optionalFieldOf("tool", List.of())
+            LenientCodecs.list(() -> ItemStack.CODEC, "expedition tool").optionalFieldOf("tool", List.of())
                     .forGetter(Expedition::tool),
             Codec.LONG.fieldOf("departed").forGetter(Expedition::departed),
             Codec.LONG.fieldOf("returns").forGetter(Expedition::returns)

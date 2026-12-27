@@ -2,6 +2,7 @@ package za.co.neroland.nerocolonies.data;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Supplier;
 
 import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
@@ -36,14 +37,21 @@ public final class LenientCodecs {
      * @param label   a stable, non-identifying name for log lines, e.g. {@code "colony"}
      */
     public static <T> Codec<List<T>> list(Codec<T> element, String label) {
-        Codec<List<T>> strict = element.listOf();
+        return list(() -> element, label);
+    }
+
+    /**
+     * The same, for an element codec that needs the game's registries, such as an item stack's: it is looked up only
+     * when a list holds something to read or write.
+     */
+    public static <T> Codec<List<T>> list(Supplier<Codec<T>> element, String label) {
         return new Codec<>() {
             @Override
             public <D> DataResult<Pair<List<T>, D>> decode(DynamicOps<D> ops, D input) {
                 return ops.getList(input).map(stream -> {
                     List<T> out = new ArrayList<>();
                     int[] skipped = {0};
-                    stream.accept(raw -> element.parse(ops, raw).result()
+                    stream.accept(raw -> element.get().parse(ops, raw).result()
                             .ifPresentOrElse(out::add, () -> skipped[0]++));
                     if (skipped[0] > 0) {
                         NeroColoniesCommon.LOGGER.warn(
@@ -57,12 +65,12 @@ public final class LenientCodecs {
 
             @Override
             public <D> DataResult<D> encode(List<T> input, DynamicOps<D> ops, D prefix) {
-                return strict.encode(input, ops, prefix);
+                return element.get().listOf().encode(input, ops, prefix);
             }
 
             @Override
             public String toString() {
-                return "LenientList[" + element + "]";
+                return "LenientList[" + label + "]";
             }
         };
     }
