@@ -5,6 +5,13 @@ All notable changes to **NeroColonies** are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- For contributors: the Run, Debug and Server tasks in the workspace now build the Neroland mods they need before the game
+  starts, through `tools/launch.py`. They also cover Minecraft 26.4.1.
+
 ## [1.10.0] - 2026-12-27
 
 ### Added
