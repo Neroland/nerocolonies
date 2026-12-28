@@ -7,8 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.10.1] - 2026-12-28
+
+### Fixed
+
+- A colony on another planet at the same coordinates as an older colony no longer switches off the older colony's claim.
+  Before, the older colony lost its protection and its commands answered "You are not standing in a colony claim". The
+  same went for outposts. Existing worlds are put right when they load.
+- Two claims that meet inside one chunk now both count there.
+
 ### Changed
 
+- Requires Neroland Core 1.39.2.
+- For contributors: `checkCarriers` trades between real colonies by caravan, ship, cargo rocket and train, with NeroLogistics,
+  NeroShips and Nerospace in one game, and counts every item on the way.
 - For contributors: the Run, Debug and Server tasks in the workspace now build the Neroland mods they need before the game
   starts, through `tools/launch.py`, and the Fabric jars Gradle asks for whichever loader you start. They also cover
   Minecraft 26.4.1.

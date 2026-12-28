@@ -20,7 +20,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
@@ -49,8 +48,8 @@ import za.co.neroland.nerolandcore.data.SavedDataRecovery;
  * <ul>
  *   <li><b>by id</b> — the store itself;</li>
  *   <li><b>by dimension</b> — for "list the colonies here" and for the colony ticker's batches;</li>
- *   <li><b>by chunk</b> — a {@code ChunkPos.pack() → colony id} map so "which colony owns this
- *       block?" is O(1) on the hot path (every block placement inside a claim asks).</li>
+ *   <li><b>by chunk</b> — a {@link ClaimIndex} per dimension, so "which colony owns this block?" is
+ *       O(1) on the hot path (every block placement inside a claim asks).</li>
  * </ul>
  *
  * <h2>Threading</h2>
@@ -99,8 +98,8 @@ public final class ColonyState extends SavedData {
 
     // Derived indexes — never serialised, always rebuilt from byId.
     private final Map<ResourceKey<Level>, Set<UUID>> byDimension = new LinkedHashMap<>();
-    private final Map<Long, UUID> byChunk = new LinkedHashMap<>();
-    private final Map<Long, UUID> outpostByChunk = new LinkedHashMap<>();
+    private final ClaimIndex<ResourceKey<Level>> byChunk = new ClaimIndex<>();
+    private final ClaimIndex<ResourceKey<Level>> outpostByChunk = new ClaimIndex<>();
 
     /**
      * Whether the one-time pass that renames colonies still carrying a founder's player name has
@@ -255,19 +254,17 @@ public final class ColonyState extends SavedData {
 
     /**
      * The colony whose claim contains {@code pos}, or {@code null}. O(1): the chunk index answers
-     * first and the exact square test only runs for the one candidate.
+     * first and the exact square test only runs for the few candidates.
      */
     @Nullable
     public Colony colonyAt(ResourceKey<Level> dimension, BlockPos pos) {
-        UUID id = this.byChunk.get(ChunkPos.pack(pos.getX() >> 4, pos.getZ() >> 4));
-        if (id == null) {
-            return null;
+        for (UUID id : this.byChunk.at(dimension, pos.getX(), pos.getZ())) {
+            Colony colony = this.byId.get(id);
+            if (colony != null && colony.contains(pos)) {
+                return colony;
+            }
         }
-        Colony colony = this.byId.get(id);
-        if (colony == null || !colony.dimension().equals(dimension) || !colony.contains(pos)) {
-            return null;
-        }
-        return colony;
+        return null;
     }
 
     /** Server-side only: how many colonies this player owns. */
@@ -335,15 +332,13 @@ public final class ColonyState extends SavedData {
      */
     @Nullable
     public Outpost outpostAt(ResourceKey<Level> dimension, BlockPos pos) {
-        UUID id = this.outpostByChunk.get(ChunkPos.pack(pos.getX() >> 4, pos.getZ() >> 4));
-        if (id == null) {
-            return null;
+        for (UUID id : this.outpostByChunk.at(dimension, pos.getX(), pos.getZ())) {
+            Outpost outpost = this.outposts.get(id);
+            if (outpost != null && outpost.contains(pos)) {
+                return outpost;
+            }
         }
-        Outpost outpost = this.outposts.get(id);
-        if (outpost == null || !outpost.dimension().equals(dimension) || !outpost.contains(pos)) {
-            return null;
-        }
-        return outpost;
+        return null;
     }
 
     /**
@@ -356,11 +351,9 @@ public final class ColonyState extends SavedData {
         }
         Outpost previous = this.outposts.put(outpost.outpostId(), outpost);
         if (previous != null) {
-            forEachClaimedChunk(previous.pos(), previous.claimRadius(),
-                    key -> this.outpostByChunk.remove(key, previous.outpostId()));
+            unindex(previous);
         }
-        forEachClaimedChunk(outpost.pos(), outpost.claimRadius(),
-                key -> this.outpostByChunk.put(key, outpost.outpostId()));
+        index(outpost);
         Colony parent = this.byId.get(outpost.parentColonyId());
         if (parent != null && !parent.outpostIds().contains(outpost.outpostId())) {
             Set<UUID> ids = new LinkedHashSet<>(parent.outpostIds());
@@ -381,8 +374,7 @@ public final class ColonyState extends SavedData {
         if (removed == null) {
             return null;
         }
-        forEachClaimedChunk(removed.pos(), removed.claimRadius(),
-                key -> this.outpostByChunk.remove(key, removed.outpostId()));
+        unindex(removed);
         Colony parent = this.byId.get(removed.parentColonyId());
         if (parent != null && parent.outpostIds().contains(outpostId)) {
             Set<UUID> ids = new LinkedHashSet<>(parent.outpostIds());
@@ -426,8 +418,7 @@ public final class ColonyState extends SavedData {
         for (UUID outpostId : removed.outpostIds()) {
             Outpost outpost = this.outposts.remove(outpostId);
             if (outpost != null) {
-                forEachClaimedChunk(outpost.pos(), outpost.claimRadius(),
-                        key -> this.outpostByChunk.remove(key, outpostId));
+                unindex(outpost);
             }
         }
         this.setDirty();
@@ -635,7 +626,8 @@ public final class ColonyState extends SavedData {
     private void index(Colony colony) {
         this.byDimension.computeIfAbsent(colony.dimension(), key -> new LinkedHashSet<>())
                 .add(colony.colonyId());
-        forEachClaimedChunk(colony, key -> this.byChunk.put(key, colony.colonyId()));
+        this.byChunk.add(colony.dimension(), colony.beaconPos().getX(), colony.beaconPos().getZ(),
+                colony.claimRadius(), colony.colonyId());
     }
 
     private void unindex(Colony colony) {
@@ -646,24 +638,18 @@ public final class ColonyState extends SavedData {
                 this.byDimension.remove(colony.dimension());
             }
         }
-        forEachClaimedChunk(colony, key -> this.byChunk.remove(key, colony.colonyId()));
+        this.byChunk.remove(colony.dimension(), colony.beaconPos().getX(), colony.beaconPos().getZ(),
+                colony.claimRadius(), colony.colonyId());
     }
 
-    private static void forEachClaimedChunk(Colony colony, java.util.function.LongConsumer action) {
-        forEachClaimedChunk(colony.beaconPos(), colony.claimRadius(), action);
+    private void index(Outpost outpost) {
+        this.outpostByChunk.add(outpost.dimension(), outpost.pos().getX(), outpost.pos().getZ(),
+                outpost.claimRadius(), outpost.outpostId());
     }
 
-    private static void forEachClaimedChunk(BlockPos pos, int radius,
-            java.util.function.LongConsumer action) {
-        int minX = (pos.getX() - radius) >> 4;
-        int maxX = (pos.getX() + radius) >> 4;
-        int minZ = (pos.getZ() - radius) >> 4;
-        int maxZ = (pos.getZ() + radius) >> 4;
-        for (int x = minX; x <= maxX; x++) {
-            for (int z = minZ; z <= maxZ; z++) {
-                action.accept(ChunkPos.pack(x, z));
-            }
-        }
+    private void unindex(Outpost outpost) {
+        this.outpostByChunk.remove(outpost.dimension(), outpost.pos().getX(), outpost.pos().getZ(),
+                outpost.claimRadius(), outpost.outpostId());
     }
 
     private void rebuildIndexes() {
@@ -674,8 +660,7 @@ public final class ColonyState extends SavedData {
             index(colony);
         }
         for (Outpost outpost : this.outposts.values()) {
-            forEachClaimedChunk(outpost.pos(), outpost.claimRadius(),
-                    key -> this.outpostByChunk.put(key, outpost.outpostId()));
+            index(outpost);
         }
     }
 

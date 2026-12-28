@@ -58,6 +58,7 @@ if (compatOn("nerospace_compat") && compatOn("nerospace_compat_fabric")) {
 // ------------------------------------------------------------------------------------------------------------
 if (nerolandNode.mc == "26.4.1") {
     val galleryBranchDir = project.parent!!.projectDir
+    val withCarriers = project.hasProperty("withCarriers")
     (project.extensions.getByName("fabricApi") as FabricApiExtension).configureTests {
         createSourceSet.set(true)
         modId.set("nerocolonies_gallery")
@@ -68,7 +69,20 @@ if (nerolandNode.mc == "26.4.1") {
     }
     sourceSets.maybeCreate("gametest").apply {
         java.setSrcDirs(listOf("$galleryBranchDir/src/gametest/java"))
+        if (withCarriers) {
+            java.srcDir("$galleryBranchDir/src/gametestCarriers/java")
+        }
         resources.setSrcDirs(listOf("$galleryBranchDir/src/gametest/resources"))
+    }
+    // checkCarriers trades through the sibling mods' own carriers, so it alone compiles against them and runs them.
+    if (withCarriers) {
+        dependencies {
+            listOf("nerologistics", "neroships", "nerospace").forEach { id ->
+                val sibling = node.siblingNotation(id, rootProject.property("${id}_version").toString())
+                add("gametestCompileOnly", sibling)
+                add("gametestRuntimeOnly", sibling)
+            }
+        }
     }
     val galleryRunDir = "runs/gallery"
     extensions.getByType<LoomGradleExtensionAPI>().runs.matching { it.name == "clientGameTest" }.configureEach {
@@ -80,7 +94,7 @@ if (nerolandNode.mc == "26.4.1") {
         doLast {
             val cfgDir = file("$galleryRunDir/config")
             cfgDir.mkdirs()
-            listOf("nerocolonies", "nerolandcore").forEach { id ->
+            listOf("nerocolonies", "nerolandcore", "nerologistics", "neroships", "nerospace").forEach { id ->
                 val f = File(cfgDir, "$id.properties")
                 var text = if (f.exists()) f.readText(Charsets.UTF_8) else ""
                 text = if (text.contains("telemetryEnabled="))
@@ -144,6 +158,23 @@ if (nerolandNode.mc == "26.4.1") {
             tasks.named<JavaExec>("runClientGameTest").configure {
                 systemProperty("neroland.trade.check", "true")
                 systemProperty("neroland.trade.outDir", tradeOutDir.get().asFile.absolutePath)
+            }
+        }
+    }
+
+    // Trade by caravan, train, ship and rocket with NeroLogistics, NeroShips and Nerospace in one game.
+    //   ./gradlew :fabric:26.4.1:checkCarriers -PwithCarriers   (-PcarrierTrips=ship,luna runs only those)
+    tasks.register("checkCarriers") {
+        group = "verification"
+        description = "Opens the game (Fabric 26.4.1) and trades by every carrier mod. Needs -PwithCarriers. Local only."
+        dependsOn(prepareGalleryRun, "runClientGameTest")
+    }
+    val checkCarriersPath = "${project.path}:checkCarriers"
+    gradle.taskGraph.whenReady {
+        if (hasTask(checkCarriersPath)) {
+            tasks.named<JavaExec>("runClientGameTest").configure {
+                systemProperty("neroland.carriers.check", "true")
+                systemProperty("neroland.carriers.trips", node.prop("carrierTrips") ?: "")
             }
         }
     }
