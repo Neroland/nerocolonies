@@ -17,7 +17,8 @@
   stay `*Colonist*`, so existing worlds and configs load. Never rename any of them.
 - Mod id: **`nerocolonies`** (matches the registry namespace + every loader manifest). Package root:
   `za.co.neroland.nerocolonies`. Author: **Neroland**.
-- Version: **1.10.0** (`mod_version`; 1.10.0 adds trade lanes and expeditions in `colony/trade/`, and the Trade Dock
+- Version: **1.10.1** (`mod_version`; 1.10.1 files claims per world in `colony/ClaimIndex`: colonies on two worlds may stand at the
+  same coordinates, so never key anything by position or chunk alone. 1.10.0 adds trade lanes and expeditions in `colony/trade/`, and the Trade Dock
   (`block/TradeDockBlock`, three blueprint levels); see "Goods are in exactly one place" below. A colony cycle
   (`TradeCycle`) plans loads from a lane's standing orders, Porters (`DockWork`) or the cycle itself bring the goods to the
   dock, and a carrier takes them. `TradeDesk` is the one place that checks and changes trade for a player: the dock's
@@ -130,7 +131,7 @@
   Forge has not released), and Fabric** → **60 cells**, the same matrix as Neroland Core (old-version code lives in `//?` blocks and the rename list in
   `stonecutter.gradle.kts`; the source stays in the 26.x state).
   **Java 25.** Mappings = official Mojang names (26.x ships de-obfuscated; no Parchment).
-- **Neroland Core is the only hard dependency** (floor 1.39.0, the `nerolandcore_version` pin). Nerospace, NeroAgriculture,
+- **Neroland Core is the only hard dependency** (floor 1.39.2, the `nerolandcore_version` pin). Nerospace, NeroAgriculture,
   NeroLogistics, NeroEconomy and Energized Power are optional, detected once at init, and interop
   runs through tags and capabilities. No third-party mod is a dependency in any build script.
 - **NeroQuests is never a dependency, in any form** — no import, no manifest entry, no `compileOnly`.
@@ -282,6 +283,9 @@
 - Trade check: `./gradlew :fabric:26.4.1:checkTrade` opens the game, founds two colonies, runs one lane and one
   expedition (`TradeClientGameTest`) and fails if an item or a Neran goes missing. Run it after a change in `colony/trade/`;
   its pictures are the source of `art/trade/`.
+- Carrier check: `./gradlew :fabric:26.4.1:checkCarriers -PwithCarriers` trades by caravan, ship, rocket and train, and with a
+  colony on Luna, with NeroLogistics, NeroShips and Nerospace in one game (`fabric/src/gametestCarriers`;
+  `-PcarrierTrips=ship,luna` runs only those trips). Run it after a change in `colony/trade/` or to Core's freight contract.
 - A Cowork agent sandbox cannot decompile Minecraft — run builds natively (or via the local gradle MCP)
   on the developer's machine.
 - **Verify the cells build before marking a task done.** Never sign off on an uncompiled change.
