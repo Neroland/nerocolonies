@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.11.0] - 2026-12-28
+
+### Changed
+
+- Block textures have new, slightly brighter shading. Every block keeps its own colours.
+- For contributors: block textures are finished by `tools/neroland_style.py` (`--check`), and `tools/gen_textures.py`
+  saves them through it.
+
 ## [1.10.1] - 2026-12-28
 
 ### Fixed

@@ -12,9 +12,10 @@ ADDITIVE-ONLY: a texture that already exists on disk is never overwritten, so ha
 replacements survive every rerun and this script only fills gaps. `--force` replaces the whole
 generated set in one shot.
 
-No third-party dependency: PNGs are encoded here with `zlib` + `struct` (ported from
-NeroCreatures' generator), so the script runs on a bare Python 3 install and `genAssets` stays
-green on machines without Pillow. The painting recipes are ported from NeroTech's 32x generator
+PNGs are encoded here with `zlib` + `struct` (ported from NeroCreatures' generator). Block
+textures then go through `neroland_style.save_block`, which finishes their shading and marks them;
+only that step needs Pillow, and it is loaded only when a block texture is written, so `genAssets`
+stays green without Pillow while every texture is present. The painting recipes are ported from NeroTech's 32x generator
 and scaled back to 16x: noise-filled hull plate, 1px bevel, corner rivets, a recessed face panel
 and an accent glyph or lens per machine family.
 
@@ -47,6 +48,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import io
 import json
 import os
 import random
@@ -1099,6 +1101,16 @@ ENTITY_MOTIFS = {
 # --- writing + coverage ---------------------------------------------------
 
 
+def _save_block(data: bytes, path: str) -> None:
+    """Writes a block texture through the shared Neroland finish. Pillow is needed only here."""
+    from PIL import Image
+    from neroland_style import save_block
+
+    with Image.open(io.BytesIO(data)) as img:
+        img.load()
+        save_block(img, path)
+
+
 def _write_set(motifs, folder: str, args) -> tuple:
     directory = DIRS[folder]
     os.makedirs(directory, exist_ok=True)
@@ -1115,8 +1127,11 @@ def _write_set(motifs, folder: str, args) -> tuple:
             written += 1
             continue
         data = motif().to_png()
-        with open(path, "wb") as handle:
-            handle.write(data)
+        if folder == "block":
+            _save_block(data, path)
+        else:
+            with open(path, "wb") as handle:
+                handle.write(data)
         print("wrote " + os.path.relpath(path, REPO_ROOT).replace("\\", "/"))
         written += 1
     return written, skipped
