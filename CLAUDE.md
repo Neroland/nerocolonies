@@ -17,7 +17,8 @@
   stay `*Colonist*`, so existing worlds and configs load. Never rename any of them.
 - Mod id: **`nerocolonies`** (matches the registry namespace + every loader manifest). Package root:
   `za.co.neroland.nerocolonies`. Author: **Neroland**.
-- Version: **1.11.0** (`mod_version`; 1.11.0 finishes the block textures with the Neroland block style (`tools/neroland_style.py`).
+- Version: **1.12.0** (`mod_version`; 1.12.0 spares living trees: ask `Construction.offLimits(state)` (block tags `protected` and
+  `living_trees`) before anything the colony breaks or replaces, never the `PROTECTED` tag alone (`LivingTreesTest`). 1.11.0 finishes the block textures with the Neroland block style (`tools/neroland_style.py`).
   1.10.1 files claims per world in `colony/ClaimIndex`: colonies on two worlds may stand at the
   same coordinates, so never key anything by position or chunk alone. 1.10.0 adds trade lanes and expeditions in `colony/trade/`, and the Trade Dock
   (`block/TradeDockBlock`, three blueprint levels); see "Goods are in exactly one place" below. A colony cycle
@@ -132,7 +133,7 @@
   Forge has not released), and Fabric** → **60 cells**, the same matrix as Neroland Core (old-version code lives in `//?` blocks and the rename list in
   `stonecutter.gradle.kts`; the source stays in the 26.x state).
   **Java 25.** Mappings = official Mojang names (26.x ships de-obfuscated; no Parchment).
-- **Neroland Core is the only hard dependency** (floor 1.39.2, the `nerolandcore_version` pin). Nerospace, NeroAgriculture,
+- **Neroland Core is the only hard dependency** (floor 1.40.0, the `nerolandcore_version` pin). Nerospace, NeroAgriculture,
   NeroLogistics, NeroEconomy and Energized Power are optional, detected once at init, and interop
   runs through tags and capabilities. No third-party mod is a dependency in any build script.
 - **NeroQuests is never a dependency, in any form** — no import, no manifest entry, no `compileOnly`.

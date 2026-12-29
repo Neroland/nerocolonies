@@ -405,7 +405,7 @@ final class QuarryWork {
                     return false;
                 }
                 BlockState state = level.getBlockState(top);
-                if (state.is(Construction.PROTECTED) || state.hasBlockEntity()) {
+                if (Construction.offLimits(state) || state.hasBlockEntity()) {
                     return false;
                 }
                 if (state.is(QUARRYABLE)) {

@@ -5,6 +5,8 @@ import org.apache.logging.log4j.core.LogEvent;
 import org.apache.logging.log4j.core.appender.AbstractAppender;
 import org.apache.logging.log4j.core.config.Property;
 
+import za.co.neroland.nerolandcore.telemetry.RegistrationKnockOn;
+
 /**
  * Log4j2 appender that feeds {@link NeroColoniesTelemetry}. Minecraft routes essentially every
  * failure through log4j — handled errors, event-bus listener exceptions, and the crash report
@@ -41,6 +43,7 @@ final class SentryLogAppender extends AbstractAppender {
         }
         Throwable thrown = event.getThrown();
         if (thrown != null) {
+            RegistrationKnockOn.observe(thrown);
             if (NeroColoniesTelemetry.touchesNeroColonies(thrown)) {
                 NeroColoniesTelemetry.capture(thrown);
             }
