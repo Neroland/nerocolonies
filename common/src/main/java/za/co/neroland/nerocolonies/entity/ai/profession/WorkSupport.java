@@ -119,7 +119,7 @@ public final class WorkSupport {
 
     /** Whether the colony may break this block: in the claim, not protected, no block entity. */
     static boolean mayBreak(ServerLevel level, Colony colony, BlockPos pos, BlockState state) {
-        return inClaim(level, colony, pos) && !state.isAir() && !state.is(Construction.PROTECTED)
+        return inClaim(level, colony, pos) && !state.isAir() && !Construction.offLimits(state)
                 && !state.hasBlockEntity() && level.getBlockEntity(pos) == null;
     }
 
@@ -129,7 +129,7 @@ public final class WorkSupport {
             return false;
         }
         BlockState existing = level.getBlockState(pos);
-        return !existing.is(Construction.PROTECTED) && !existing.hasBlockEntity()
+        return !Construction.offLimits(existing) && !existing.hasBlockEntity()
                 && level.getBlockEntity(pos) == null && !occupied(level, pos);
     }
 

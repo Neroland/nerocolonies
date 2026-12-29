@@ -585,7 +585,7 @@ public final class WorkSiteWork {
                     return false;
                 }
                 BlockState ground = level.getBlockState(top);
-                if (ground.is(Construction.PROTECTED) || ground.hasBlockEntity()) {
+                if (Construction.offLimits(ground) || ground.hasBlockEntity()) {
                     return false;
                 }
                 boolean flat = Math.abs(groundY - y) <= 1;
@@ -774,7 +774,7 @@ public final class WorkSiteWork {
         if (state.isAir()) {
             return true;
         }
-        return state.is(Construction.VEGETATION) && !state.is(BlockTags.LOGS) && !state.is(Construction.PROTECTED)
+        return state.is(Construction.VEGETATION) && !state.is(BlockTags.LOGS) && !Construction.offLimits(state)
                 && !state.hasBlockEntity() && level.getBlockEntity(pos) == null;
     }
 

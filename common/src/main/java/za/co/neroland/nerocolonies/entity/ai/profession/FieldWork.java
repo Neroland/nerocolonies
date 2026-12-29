@@ -453,7 +453,7 @@ final class FieldWork {
     /** Air, or a plant that gives way (grass, flowers): what may stand on a field cell. */
     private static boolean clearAbove(BlockState state) {
         return state.isAir() || (state.canBeReplaced() && state.getFluidState().isEmpty()
-                && !state.is(Construction.PROTECTED) && !state.hasBlockEntity());
+                && !Construction.offLimits(state) && !state.hasBlockEntity());
     }
 
     /** The first field cell (crop level) matching {@code test}, or null. */
@@ -568,7 +568,7 @@ final class FieldWork {
                 }
                 BlockState state = level.getBlockState(ground);
                 if ((tillable(state) || state.is(Blocks.FARMLAND)) && clearAbove(level.getBlockState(ground.above()))
-                        && !state.is(Construction.PROTECTED)) {
+                        && !Construction.offLimits(state)) {
                     workable++;
                 }
             }

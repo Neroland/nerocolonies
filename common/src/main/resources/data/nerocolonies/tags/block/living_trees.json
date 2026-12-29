@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "#neroland:living_logs",
+      "required": false
+    },
+    {
+      "id": "#neroland:living_leaves",
+      "required": false
+    },
+    {
+      "id": "#nerotrees:living",
+      "required": false
+    }
+  ]
+}

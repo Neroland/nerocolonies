@@ -5,6 +5,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Predicate;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -122,6 +123,13 @@ public final class Construction {
     /** Blocks the colony never breaks, whatever else they are. */
     public static final TagKey<Block> PROTECTED = TagKey.create(Registries.BLOCK,
             Identifier.fromNamespaceAndPath(NeroColoniesCommon.MOD_ID, "protected"));
+
+    /**
+     * Trees that are alive in another mod's sense: logs, wood and leaves the colony leaves standing. Every
+     * entry is optional, so the tag is empty without such a mod.
+     */
+    public static final TagKey<Block> LIVING_TREES = TagKey.create(Registries.BLOCK,
+            Identifier.fromNamespaceAndPath(NeroColoniesCommon.MOD_ID, "living_trees"));
 
     private static final int CANDIDATES_PER_CYCLE = 8;
     private static final int BLUEPRINTS_PER_CYCLE = 2;
@@ -1495,12 +1503,15 @@ public final class Construction {
         for (BlockPos cell : blueprint.buildOrder()) {
             BlockPos pos = origin.offset(blueprint.rotate(cell, rotation));
             BlockState existing = level.getBlockState(pos);
-            if (!existing.canBeReplaced() && !(clearing && clearable(level, pos, existing))) {
+            if (!givesWay(existing) && !(clearing && clearable(level, pos, existing))) {
                 return null;
             }
             if (cell.getY() == 0 && level.getBlockState(pos.below()).canBeReplaced()) {
                 return null; // no floating structures
             }
+        }
+        if (livingTreeInside(level, blueprint, origin, rotation, pos -> false)) {
+            return null;
         }
         ColonyConstruction.PlotRect plot = plotted
                 ? new ColonyConstruction.PlotRect(new BlockPos(plotX, baseY, plotZ), areaX, areaZ) : null;
@@ -1595,12 +1606,16 @@ public final class Construction {
                 continue;
             }
             BlockState existing = level.getBlockState(pos);
-            if (!existing.canBeReplaced() && !(clearing && clearable(level, pos, existing))) {
+            if (!givesWay(existing) && !(clearing && clearable(level, pos, existing))) {
                 return null;
             }
             if (cell.getY() == 0 && level.getBlockState(pos.below()).canBeReplaced()) {
                 return null; // no floating structures
             }
+        }
+        if (livingTreeInside(level, next, origin, rotation,
+                pos -> insideColumn(pos.getX(), pos.getZ(), standing, oldX, oldZ))) {
+            return null;
         }
         return new ColonyConstruction.PlotRect(new BlockPos(corner.getX(), baseY, corner.getZ()), areaX, areaZ);
     }
@@ -1667,9 +1682,34 @@ public final class Construction {
         return WorkSiteWork.overlapsReserve(server, colony.colonyId(), x, z, sizeX, sizeZ, SITE_GAP);
     }
 
+    /** Whether the colony keeps its hands off this block: it is protected or part of a living tree. */
+    public static boolean offLimits(BlockState state) {
+        return state.is(PROTECTED) || state.is(LIVING_TREES);
+    }
+
+    /** Whether a new block may simply take this one's place. The hanging parts of a living tree may not go. */
+    private static boolean givesWay(BlockState state) {
+        return state.canBeReplaced() && !state.is(LIVING_TREES);
+    }
+
+    /**
+     * Whether part of a living tree grows into the cells {@code blueprint} wants empty. Cells {@code skip}
+     * accepts belong to the building that already stands there.
+     */
+    private static boolean livingTreeInside(ServerLevel level, Blueprint blueprint, BlockPos origin,
+            Rotation rotation, Predicate<BlockPos> skip) {
+        for (BlockPos cell : blueprint.clearCells()) {
+            BlockPos pos = origin.offset(blueprint.rotate(cell, rotation));
+            if (!skip.test(pos) && level.getBlockState(pos).is(LIVING_TREES)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** Whether the colony may break this block to make room: natural, unprotected, no block entity. */
     static boolean clearable(ServerLevel level, BlockPos pos, BlockState state) {
-        return state.is(CLEARABLE) && !state.is(PROTECTED) && !state.hasBlockEntity()
+        return state.is(CLEARABLE) && !offLimits(state) && !state.hasBlockEntity()
                 && level.getBlockEntity(pos) == null;
     }
 
@@ -1841,7 +1881,7 @@ public final class Construction {
     }
 
     private static boolean guarded(ServerLevel level, BlockPos pos, BlockState state) {
-        return state.is(PROTECTED) || state.hasBlockEntity() || level.getBlockEntity(pos) != null;
+        return offLimits(state) || state.hasBlockEntity() || level.getBlockEntity(pos) != null;
     }
 
     /**
@@ -2008,11 +2048,12 @@ public final class Construction {
                 level.setBlock(pos, target, Block.UPDATE_ALL); // same block, new orientation
                 continue;
             }
-            if (!existing.canBeReplaced()) {
+            if (!givesWay(existing)) {
                 boolean mayClear = clearing && clearable(level, pos, existing);
+                // Living wood the old level was built of goes with it; a living tree never does.
                 boolean mayReplace = upgrade && (old == null || old.coversColumn(pos.getX(), pos.getZ()))
-                        && !existing.is(PROTECTED) && !existing.hasBlockEntity()
-                        && level.getBlockEntity(pos) == null;
+                        && (!offLimits(existing) || (old != null && old.placed(level, pos, existing)))
+                        && !existing.hasBlockEntity() && level.getBlockEntity(pos) == null;
                 if (!mayClear && !mayReplace) {
                     continue; // somebody built here; the player wins
                 }
@@ -2153,7 +2194,7 @@ public final class Construction {
         for (int dy = 0; dy <= 1; dy++) {
             BlockPos pos = new BlockPos(x, spot.getY() + dy, z);
             BlockState state = level.getBlockState(pos);
-            if (!state.isAir() && !state.is(PROTECTED) && !state.hasBlockEntity()) {
+            if (!state.isAir() && !offLimits(state) && !state.hasBlockEntity()) {
                 breakToStorage(level, colony, pos, state);
             }
         }

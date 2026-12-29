@@ -426,7 +426,7 @@ public final class ColonyRepairs {
         if (found.is(expected.getBlock())) {
             return RepairRules.Found.SAME; // any state: a tended machine running is never damage
         }
-        boolean guarded = found.is(Construction.PROTECTED) || found.hasBlockEntity()
+        boolean guarded = Construction.offLimits(found) || found.hasBlockEntity()
                 || level.getBlockEntity(pos) != null;
         return RepairRules.classify(false, found.isAir(), found.is(BlockTags.FIRE), guarded,
                 !found.getFluidState().isEmpty() && found.canBeReplaced(),

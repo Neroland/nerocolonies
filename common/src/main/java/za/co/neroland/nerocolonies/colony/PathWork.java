@@ -341,7 +341,7 @@ public final class PathWork {
      */
     static boolean layable(ServerLevel level, BlockPos cell) {
         BlockState state = level.getBlockState(cell);
-        if (!(state.is(PATH_GROUND) || state.is(PATHS)) || state.is(Construction.PROTECTED)
+        if (!(state.is(PATH_GROUND) || state.is(PATHS)) || Construction.offLimits(state)
                 || state.hasBlockEntity() || level.getBlockEntity(cell) != null) {
             return false;
         }
@@ -354,7 +354,7 @@ public final class PathWork {
             if (above.isAir()) {
                 continue;
             }
-            if (!above.is(Construction.VEGETATION) || above.is(BlockTags.LOGS) || above.is(Construction.PROTECTED)
+            if (!above.is(Construction.VEGETATION) || above.is(BlockTags.LOGS) || Construction.offLimits(above)
                     || above.hasBlockEntity() || level.getBlockEntity(pos) != null) {
                 return false;
             }

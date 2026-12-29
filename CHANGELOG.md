@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.12.0] - 2026-12-29
+
+### Added
+
+- **Living trees are left standing.** Foresters, builders, path layers, repair crews and field and quarry workers never cut or
+  replace the logs and leaves of living trees from other mods, and new buildings are not sited where one grows. Pack
+  makers can add trees to the block tag `nerocolonies:living_trees`.
+
+### Changed
+
+- Requires Neroland Core 1.40.0.
+- Built against NeroEconomy 0.16.0, Nerospace 2.25.0 and NeroLogistics 0.21.0.
+- Updated NeoForge for 1.21.1.
+- Crash reports leave out follow-up errors that another mod's failed start causes.
+
 ## [1.11.0] - 2026-12-28
 
 ### Changed

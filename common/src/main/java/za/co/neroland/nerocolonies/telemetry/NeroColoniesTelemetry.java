@@ -25,6 +25,8 @@ import io.sentry.protocol.SentryException;
 import io.sentry.protocol.SentryStackFrame;
 import io.sentry.protocol.SentryStackTrace;
 
+import za.co.neroland.nerolandcore.telemetry.RegistrationKnockOn;
+
 import za.co.neroland.nerocolonies.NeroColoniesCommon;
 import za.co.neroland.nerocolonies.config.NeroColoniesConfig;
 import za.co.neroland.nerocolonies.platform.Services;
@@ -160,7 +162,8 @@ public final class NeroColoniesTelemetry {
         // No performance tracing: nothing in this mod opens a transaction, and a transaction would
         // bypass beforeSend's scrubbing.
         options.setTracesSampleRate(0.0D);
-        options.setBeforeSend((event, hint) -> ForeignMixinFailure.matches(event) ? null : filterAndScrub(event));
+        options.setBeforeSend((event, hint) -> ForeignMixinFailure.matches(event)
+                || RegistrationKnockOn.matches(event.getThrowable()) ? null : filterAndScrub(event));
         // Never the global hub: other mods' Sentry.init must not replace or silence this client.
         options.setEnableShutdownHook(false);
         IScopes own = isolatedScopes(options, "nerocolonies");

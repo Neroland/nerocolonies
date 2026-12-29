@@ -271,7 +271,7 @@ work phase ends. Everything it breaks goes to colony storage (and onto the groun
 full), and every block it changes follows the colony's land rules:
 
 - inside the claim, checked for every block;
-- never a block in the `nerocolonies:protected` tag, and never a block with a block entity (chests,
+- never a block in the `nerocolonies:protected` or `nerocolonies:living_trees` tag, and never a block with a block entity (chests,
   furnaces, machines);
 - never into a cell where somebody is standing;
 - fields and quarries are never laid out on or beside the colony's own buildings or the building
@@ -310,6 +310,7 @@ Details that matter:
   only player-placed leaves, or a mass of more than 64 logs, are someone's build and are left alone,
   as are logs inside the colony's own buildings or the building site. Keep log builds of your own out
   of the claim, give them placed leaves, or add their blocks to `nerocolonies:protected`.
+  Living trees from other mods (`nerocolonies:living_trees`) are never felled.
 - **Quarries.** A quarry is sited near its building, where at least 60% of its top layer is quarryable.
   A Miner breaks only blocks in the `nerocolonies:quarryable` tag (stone, deepslate, netherrack and the
   like, ores, dirt, sand, gravel, clay; a datapack can change it) and never a block with water or lava
