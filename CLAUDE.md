@@ -17,7 +17,8 @@
   stay `*Colonist*`, so existing worlds and configs load. Never rename any of them.
 - Mod id: **`nerocolonies`** (matches the registry namespace + every loader manifest). Package root:
   `za.co.neroland.nerocolonies`. Author: **Neroland**.
-- Version: **1.10.1** (`mod_version`; 1.10.1 files claims per world in `colony/ClaimIndex`: colonies on two worlds may stand at the
+- Version: **1.11.0** (`mod_version`; 1.11.0 finishes the block textures with the Neroland block style (`tools/neroland_style.py`).
+  1.10.1 files claims per world in `colony/ClaimIndex`: colonies on two worlds may stand at the
   same coordinates, so never key anything by position or chunk alone. 1.10.0 adds trade lanes and expeditions in `colony/trade/`, and the Trade Dock
   (`block/TradeDockBlock`, three blueprint levels); see "Goods are in exactly one place" below. A colony cycle
   (`TradeCycle`) plans loads from a lane's standing orders, Porters (`DockWork`) or the cycle itself bring the goods to the
@@ -388,6 +389,9 @@ za.co.neroland.nerocolonies
   overwrites the blueprint JSON and runs `tools/check_blueprints.py`). A hand edit to a generated
   blueprint is lost on the next run. Every shipped design must stay original; an imported design
   needs a licence that allows redistribution and a row in `CREDITS.md`.
+- **Block textures go through `tools/neroland_style.py`** (`save_block` from a generator, `--check` to verify; the same
+  file in every Neroland mod). It keeps every pixel's colour and only changes shading; natural blocks are skipped by
+  name. Never run a hue change over a block. `tools/gen_textures.py` draws them all and saves through it.
 - **Platform seams via ServiceLoader (no Architectury).** Put loader-agnostic code in `common/`; ship one
   impl per loader plus a `META-INF/services` entry. Keep `common/` free of `net.neoforged.*` /
   `net.fabricmc.*` / `net.minecraftforge.*` imports.
