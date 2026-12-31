@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.13.0] - Unreleased
+
+### Changed
+
+- Requires Neroland Core 1.41.1.
+- Built against Nerospace 2.25.3, and tested with NeroShips 0.5.0.
+- Updated NeoForge and Forge for the newest Minecraft versions.
+
 ### Fixed
 
 - For contributors: `tools/launch.py`, which the Run, Debug and Server tasks use, also starts on Python 3.8.
