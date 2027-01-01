@@ -192,6 +192,22 @@
       "slug": "school",
       "camera": [18.6, 4.4, 32.2],
       "target": [23.9, 1.4, 36.2]
+    },
+    {
+      "slug": "tour",
+      "camera": [
+        15.5,
+        4.6,
+        24.5
+      ],
+      "target": [
+        22,
+        2.2,
+        15.5
+      ],
+      "commands": [
+        "nerocolonies tour"
+      ]
     }
   ]
 }

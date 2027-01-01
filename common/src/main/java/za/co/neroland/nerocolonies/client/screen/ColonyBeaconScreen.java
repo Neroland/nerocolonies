@@ -1077,7 +1077,7 @@ public class ColonyBeaconScreen extends NeroColoniesScreen<ColonyBeaconMenu> {
         boolean paused = growth == GROWTH_LIFE_SUPPORT || growth == GROWTH_FOOD;
         y = section(g, y + 2, "gui.nerocolonies.section.growth", null);
         paragraph(g, y, Component.translatable(growthKey), paused ? WARN : SUBTLE);
-        this.tourButtonY = HUD_BUTTON_Y;
+        this.tourButtonY = HUD_BUTTON_Y + 10;
         button(g, this.cx, this.tourButtonY, this.cw, HUD_BUTTON_HEIGHT,
                 Component.translatable("gui.nerocolonies.tour.button"), true);
         if (within(this.hoverX, this.hoverY, this.cx, this.tourButtonY, this.cw, HUD_BUTTON_HEIGHT)) {

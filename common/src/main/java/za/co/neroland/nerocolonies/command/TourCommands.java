@@ -47,7 +47,7 @@ final class TourCommands {
                         }))
                         .executes(ctx -> run(ctx.getSource(), new TourRules.Choice(TourRules.Kind.TRADE,
                                 IdentifierArgument.getId(ctx, "trade").toString())))))
-                .then(Commands.literal("mod").then(Commands.argument("mod", StringArgumentType.word())
+                .then(Commands.literal("mod").then(Commands.argument("mod", CommandArguments.word())
                         .suggests(CommandArguments.suggest((ctx, builder) -> {
                             TourDesk.Choices choices = choices(ctx.getSource());
                             if (choices != null) {

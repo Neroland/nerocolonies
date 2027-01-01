@@ -39,6 +39,7 @@ import za.co.neroland.nerocolonies.colony.Colony;
 import za.co.neroland.nerocolonies.colony.ColonyApi;
 import za.co.neroland.nerocolonies.colony.ColonyBuildings;
 import za.co.neroland.nerocolonies.colony.ColonyConstruction;
+import za.co.neroland.nerocolonies.colony.ColonyGallery;
 import za.co.neroland.nerocolonies.colony.ColonyState;
 import za.co.neroland.nerocolonies.colony.ColonyStorage;
 import za.co.neroland.nerocolonies.colony.Population;
@@ -116,7 +117,10 @@ public final class TourClientGameTest implements FabricClientGameTest {
         check(guide != null, "somebody guides");
         check(total >= 9, total + " stops");
 
-        // Round the colony behind the guide.
+        // Round the colony behind the guide, without an arm and a hotbar in the pictures.
+        world.getServer().runCommand("gamerule send_command_feedback false");
+        world.getServer().runCommand("gamemode spectator @a");
+        context.runOnClient(mc -> mc.gui.hud.getChat().clearMessages(true));
         int trouble = 0;
         for (int stop = 0; stop < total; stop++) {
             if (stop == 2) {
@@ -127,7 +131,7 @@ public final class TourClientGameTest implements FabricClientGameTest {
                 context.waitTicks(100);
                 check(world.getServer().computeOnServer(server -> at(server, guide)).pos().distanceTo(at.pos()) < 1.5D,
                         "it stands still while it waits");
-                look(context, world, at.pos().add(3.0D, 0.2D, 3.5D).subtract(0, 0, 0), at.pos().add(0, 1.2D, 0));
+                look(context, world, at.pos().add(-7.0D, 1.5D, 9.0D), at.pos().add(0, 1.2D, 0));
                 shot(context, "tour_waits");
             }
             int walked = follow(context, world, id, stop);
@@ -135,7 +139,7 @@ public final class TourClientGameTest implements FabricClientGameTest {
             trouble += glance.trouble();
             System.out.println(LOG + "stop " + (stop + 1) + ": " + glance.kind() + " after " + walked + " ticks, "
                     + glance.trouble() + " things to look at");
-            view(context, world, "tour_" + (stop + 1) + "_" + glance.kind().getPath());
+            view(context, world, "tour_" + (stop + 1) + "_" + glance.kind().getPath().replace("/", "_"));
             context.getInput().pressKey(ClientTour.keys().get(0));
             context.waitTicks(10);
         }
@@ -176,7 +180,7 @@ public final class TourClientGameTest implements FabricClientGameTest {
         context.getInput().pressKey(ClientTour.keys().get(0));
         context.waitTicks(10);
         BlockPos stand = world.getServer().computeOnServer(server -> glance(server).stand());
-        look(context, world, Vec3.atBottomCenterOf(stand).add(6, 3, 12), Vec3.atCenterOf(stand));
+        look(context, world, Vec3.atBottomCenterOf(stand).add(5, 3, 15), Vec3.atCenterOf(stand).add(0, 3, 0));
         shot(context, "tour_alone");
 
         // The alarm ends it, and none starts while it rings.
@@ -184,6 +188,7 @@ public final class TourClientGameTest implements FabricClientGameTest {
         BlockPos bell = new BlockPos(4, this.y, 4);
         world.getServer().runOnServer(server -> place(level(server), player(server), bell,
                 NeroColoniesBlocks.ALARM_BELL.get().defaultBlockState()));
+        world.getServer().runCommand("gamemode creative @a");
         look(context, world, Vec3.atBottomCenterOf(bell).add(0, 0, 2.5D), Vec3.atCenterOf(bell));
         context.waitTicks(20);
         command(context, "nerocolonies bell ring");
@@ -198,21 +203,39 @@ public final class TourClientGameTest implements FabricClientGameTest {
 
     /** The same tour round the gallery, which runs no colony cycle. */
     private void gallery(ClientGameTestContext context, TestSingleplayerContext world) {
+        world.getServer().runCommand("forceload add 840 824 999 1159");
+        world.getServer().runCommand("forceload add 1000 824 1175 999");
+        world.getServer().runCommand("forceload add 1000 1000 1175 1159");
         look(context, world, new Vec3(1000.5D, this.y, 1000.5D), new Vec3(1000.5D, this.y + 1, 1010.5D));
+        for (int i = 0; i < 20 && !sandbox(world); i++) {
+            context.waitTicks(40);
+            command(context, "nerocolonies gallery");
+        }
+        check(sandbox(world), "the gallery stands");
+        BlockPos beacon = world.getServer().computeOnServer(server -> ColonyGallery.find(server).beaconPos());
+        look(context, world, Vec3.atBottomCenterOf(beacon).add(0, 0, 4), Vec3.atCenterOf(beacon));
         context.waitTicks(40);
-        command(context, "nerocolonies gallery");
-        context.waitTicks(100);
         command(context, "nerocolonies tour");
         check(world.getServer().computeOnServer(server -> glance(server) != null), "the gallery gives a tour too");
         System.out.println(LOG + "gallery: " + world.getServer().computeOnServer(TourClientGameTest::glance));
         context.getInput().pressKey(ClientTour.keys().get(0));
-        context.waitTicks(20);
+        context.waitTicks(5);
         BlockPos stand = world.getServer().computeOnServer(server -> glance(server).stand());
-        look(context, world, Vec3.atBottomCenterOf(stand).add(4, 2, 9), Vec3.atCenterOf(stand));
+        look(context, world, Vec3.atBottomCenterOf(stand).add(2, 1, 2), Vec3.atCenterOf(stand));
+        context.waitTicks(60);
+        check(world.getServer().computeOnServer(server -> glance(server) != null && glance(server).here()),
+                "and shows a place of it");
+        world.getServer().runCommand("gamerule send_command_feedback false");
+        world.getServer().runCommand("gamemode spectator @a");
+        look(context, world, Vec3.atBottomCenterOf(stand).add(9, 9, 15), Vec3.atCenterOf(stand).add(0, 2, 0));
         context.waitTicks(40);
         shot(context, "tour_gallery");
         command(context, "nerocolonies tour stop");
         check(world.getServer().computeOnServer(server -> glance(server) == null), "stopped by command");
+    }
+
+    private static boolean sandbox(TestSingleplayerContext world) {
+        return world.getServer().computeOnServer(server -> ColonyGallery.find(server) != null);
     }
 
     private record ColonistAt(Vec3 pos) {
@@ -264,8 +287,8 @@ public final class TourClientGameTest implements FabricClientGameTest {
         Vec3 away = places[0].subtract(places[1]).multiply(1, 0, 1);
         away = away.lengthSqr() < 0.1D ? new Vec3(0, 0, 1) : away.normalize();
         Vec3 side = new Vec3(-away.z, 0, away.x);
-        look(context, world, places[0].add(away.scale(4.5D)).add(side.scale(1.8D)).add(0, 0.8D, 0),
-                places[0].add(0, 2.2D, 0).subtract(away.scale(2.0D)));
+        look(context, world, places[0].add(away.scale(8.0D)).add(side.scale(3.0D)).add(0, 1.2D, 0),
+                places[0].add(0, 2.6D, 0).subtract(away.scale(2.0D)));
         context.waitTicks(20);
         shot(context, name);
     }

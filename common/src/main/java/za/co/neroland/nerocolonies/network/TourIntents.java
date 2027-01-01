@@ -18,7 +18,7 @@ public final class TourIntents {
 
     /** Server thread. A request that does not fit what the player has open is dropped without an answer. */
     public static void handle(TourIntentPayload payload, ServerPlayer player) {
-        if (player == null || player.isSpectator()) {
+        if (player == null) {
             return;
         }
         switch (payload.op()) {
