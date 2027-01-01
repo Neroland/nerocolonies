@@ -22,6 +22,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
 import za.co.neroland.nerocolonies.NeroColoniesCommon;
+import za.co.neroland.nerocolonies.block.OrderBoardBlock;
+import za.co.neroland.nerocolonies.block.PickupCounterBlock;
 import za.co.neroland.nerocolonies.block.TradeDockBlock;
 import za.co.neroland.nerocolonies.colony.GalleryKit.Site;
 import za.co.neroland.nerocolonies.colony.GalleryKit.Tally;
@@ -306,8 +308,10 @@ final class GalleryCourt {
         block(site, tally, 5, NeroColoniesBlocks.NEEDS_BOARD.get(), "gallery.nerocolonies.demo.needs_board");
         block(site, tally, 7, NeroColoniesBlocks.PLANNING_TABLE.get(), "gallery.nerocolonies.demo.planning_table");
         block(site, tally, 9, NeroColoniesBlocks.TRADE_DOCK.get(), "gallery.nerocolonies.demo.trade_dock");
-        block(site, tally, 11, NeroColoniesBlocks.ORDER_BOARD.get(), "gallery.nerocolonies.demo.order_board");
-        block(site, tally, 13, NeroColoniesBlocks.PICKUP_COUNTER.get(), "gallery.nerocolonies.demo.pickup_counter");
+        block(site, tally, 11, NeroColoniesBlocks.ORDER_BOARD.get().defaultBlockState()
+                .setValue(OrderBoardBlock.FACING, Direction.SOUTH), "gallery.nerocolonies.demo.order_board");
+        block(site, tally, 13, NeroColoniesBlocks.PICKUP_COUNTER.get().defaultBlockState()
+                .setValue(PickupCounterBlock.FACING, Direction.SOUTH), "gallery.nerocolonies.demo.pickup_counter");
         GalleryKit.fillCounter(site.level(), site.at(13, 0, -2));
     }
 
@@ -331,9 +335,13 @@ final class GalleryCourt {
     }
 
     private static void block(Site site, Tally tally, int dx, Block block, String textKey) {
-        GalleryKit.place(site, tally, dx, 0, -2, block.defaultBlockState());
+        block(site, tally, dx, block.defaultBlockState(), textKey);
+    }
+
+    private static void block(Site site, Tally tally, int dx, BlockState state, String textKey) {
+        GalleryKit.place(site, tally, dx, 0, -2, state);
         GalleryKit.label(site, tally, dx, 1.6D, -2, lines(
-                Component.translatable(block.getDescriptionId()).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD),
+                Component.translatable(state.getBlock().getDescriptionId()).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD),
                 Component.translatable(textKey)), 0.7F);
     }
 
