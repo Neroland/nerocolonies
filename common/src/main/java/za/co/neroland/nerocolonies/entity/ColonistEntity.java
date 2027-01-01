@@ -936,7 +936,13 @@ public class ColonistEntity extends PathfinderMob {
 
         @Override
         public boolean canUse() {
-            return this.colonist.aiActive() && this.colonist.phase() != DayCycle.Phase.SLEEP && super.canUse();
+            if (!this.colonist.aiActive() || this.colonist.phase() == DayCycle.Phase.SLEEP) {
+                return false;
+            }
+            if (this.colonist.isInWater()) {
+                trigger(); // nobody floats about in a canal until a player comes near: out of it, now
+            }
+            return super.canUse();
         }
     }
 

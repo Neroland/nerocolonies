@@ -513,7 +513,13 @@ public final class Streets {
         int bestFar = Integer.MAX_VALUE;
         Set<Long> posts = new HashSet<>();
         for (Piece piece : account.built.values()) {
-            if (piece.part().blocks()) {
+            if (piece.part() == StreetPart.SIGN) {
+                for (int ox = -1; ox <= 1; ox++) { // one sign does not hide the next
+                    for (int oz = -1; oz <= 1; oz++) {
+                        posts.add(Paths.pack(piece.at().getX() + ox, piece.at().getZ() + oz));
+                    }
+                }
+            } else if (piece.part().blocks()) {
                 posts.add(piece.column());
             }
         }

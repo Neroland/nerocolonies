@@ -182,6 +182,11 @@ public final class ColonyStreets extends SavedData {
             return out;
         }
 
+        /** The blocks still to be laid, for the same checks. */
+        public List<Piece> waitingPieces() {
+            return List.copyOf(this.queue);
+        }
+
         public List<Long> stops() {
             return List.copyOf(this.stops);
         }

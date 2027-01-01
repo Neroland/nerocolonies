@@ -2,7 +2,9 @@ package za.co.neroland.nerocolonies.gallery;
 
 import java.nio.file.Path;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -45,6 +47,7 @@ import za.co.neroland.nerocolonies.content.ColonyDefinitions;
 import za.co.neroland.nerocolonies.entity.ColonistEntity;
 import za.co.neroland.nerocolonies.entity.TramEntity;
 import za.co.neroland.nerocolonies.registry.NeroColoniesBlocks;
+import za.co.neroland.nerolandcore.config.ConfigManager;
 
 /**
  * DEV ONLY: a colony on both sides of a canal and up a hill builds a bridge, stairs, streets and a tram line (since
@@ -58,6 +61,8 @@ public final class StreetsClientGameTest implements FabricClientGameTest {
 
     private Path out;
     private int y;
+    /** Whether day and night take turns while the check waits, so that Nerans walk between home and work. */
+    private boolean commute;
 
     @Override
     public void runTest(ClientGameTestContext context) {
@@ -89,6 +94,9 @@ public final class StreetsClientGameTest implements FabricClientGameTest {
         world.getServer().runOnServer(server -> this.y = level(server).getHeight(Heightmap.Types.MOTION_BLOCKING, 0, 0));
         look(context, world, new Vec3(8, this.y + 34, 44), new Vec3(4, this.y, 0));
         context.waitTicks(100);
+        // A quick colony that puts up no buildings of its own and sees a path as busy early.
+        config(world, Map.of("maxAutoStructures", "0", "colonyTickIntervalTicks", "20", "busyPathSteps", "4",
+                "streetBlocksPerCycle", "24", "pathCellsPerCycle", "24", "breedingEnabled", "false"));
         world.getServer().runOnServer(this::landscape);
         UUID id = world.getServer().computeOnServer(this::found);
         context.waitTicks(40);
@@ -98,11 +106,13 @@ public final class StreetsClientGameTest implements FabricClientGameTest {
             ColonyPaths.Network network = ColonyPaths.get(server).peek(id);
             StreetDesk.View view = view(server, id);
             return network != null && network.laid().size() > 40 && view != null && view.bridges() > 0
+                    && places(server, id, StreetPart.DECK).stream().anyMatch(pos -> pos.getX() < 0)
                     && view.waiting() == 0;
         }, id);
         report(world, id);
         check(places(world, id, StreetPart.DECK).size() >= 18, "a bridge three blocks wide crosses the canal");
         check(!places(world, id, StreetPart.RAIL).isEmpty(), "it has railings");
+        look(context, world, new Vec3(8, this.y + 34, 44), new Vec3(4, this.y, 0));
         shot(context, "town_paths");
         BlockPos deck = middle(places(world, id, StreetPart.DECK).stream().filter(pos -> pos.getX() >= 13).toList());
         look(context, world, Vec3.atCenterOf(deck).add(-2, 4, 12), Vec3.atCenterOf(deck));
@@ -118,8 +128,11 @@ public final class StreetsClientGameTest implements FabricClientGameTest {
             ColonyLife.get(server).life(id).setStage(ColonyStage.THRIVING);
             ColonyLife.get(server).touch();
         });
+        this.commute = true;
         await(context, world, "busy paths become streets", 12000, server -> view(server, id).wide()
                 + view(server, id).street() > 30, id);
+        this.commute = false;
+        world.getServer().runCommand("time set 3000");
         report(world, id);
         command(context, String.format("nerocolonies streets draw %d %d %d %d %d %d", -12, this.y, 8, 10, this.y, 8));
         command(context, String.format("nerocolonies streets draw %d %d %d %d %d %d", 10, this.y, 8, 40, this.y, 8));
@@ -147,8 +160,9 @@ public final class StreetsClientGameTest implements FabricClientGameTest {
 
         // A kerb that is dug up is laid again.
         BlockPos kerb = places(world, id, StreetPart.KERB).get(0);
+        System.out.println(LOG + "kerb " + kerb);
         world.getServer().runOnServer(server -> level(server).destroyBlock(kerb, false));
-        await(context, world, "a dug-up kerb is laid again", 3000, server -> !level(server).getBlockState(kerb).isAir(), id);
+        await(context, world, "a dug-up kerb is laid again", 1200, server -> !level(server).getBlockState(kerb).isAir(), id);
 
         // The tram.
         await(context, world, "a tram line of the colony's own", 9000, server -> Trams.running(id), id);
@@ -177,8 +191,12 @@ public final class StreetsClientGameTest implements FabricClientGameTest {
         shot(context, "tram_stop");
 
         // Nerans ride when it is quicker.
+        config(world, Map.of("colonyTickIntervalTicks", "100"));
+        this.commute = true;
         await(context, world, "Nerans ride the tram", 12000, server -> Trams.car(id) != null && Trams.car(id)
                 .getPassengers().stream().anyMatch(rider -> rider instanceof ColonistEntity), id);
+        this.commute = false;
+        world.getServer().runCommand("time set 3000");
         follow(context, world, id, "tram_nerans");
         int nerans = world.getServer().computeOnServer(server -> nerans(server, id));
 
@@ -290,6 +308,12 @@ public final class StreetsClientGameTest implements FabricClientGameTest {
         raise(server, id, "nerocolonies:longhouse", -36, this.y - 1, 14);
         raise(server, id, "nerocolonies:longhouse", 26, this.y - 1, 14);
         raise(server, id, "nerocolonies:longhouse", 26, this.y - 1, -24);
+        raise(server, id, "nerocolonies:canteen", 26, this.y - 1, -8);
+        raise(server, id, "nerocolonies:workshop_hall", 26, this.y - 1, 26);
+        raise(server, id, "nerocolonies:haulers_depot", -36, this.y - 1, -4);
+        raise(server, id, "nerocolonies:homestead_farm", -36, this.y - 1, 28);
+        raise(server, id, "nerocolonies:research_cabin", -22, this.y - 1, 30);
+        raise(server, id, "nerocolonies:planning_hall", -36, this.y + 3, -24);
         raise(server, id, "nerocolonies:well_plaza", -10, this.y - 1, -24);
         raise(server, id, "nerocolonies:market_square", -12, this.y - 1, 24);
         stock(server, id);
@@ -403,11 +427,34 @@ public final class StreetsClientGameTest implements FabricClientGameTest {
         return count;
     }
 
+    private static void config(TestSingleplayerContext world, Map<String, String> settings) {
+        world.getServer().runOnServer(server -> {
+            Map<String, String> all = new HashMap<>();
+            settings.forEach((key, value) -> all.put("nerocolonies:" + key, value));
+            ConfigManager.applyServerValues(all); // for this game only, the file stays
+        });
+    }
+
     private static void report(TestSingleplayerContext world, UUID id) {
         world.getServer().runOnServer(server -> {
             System.out.println(LOG + view(server, id));
             ColonyPaths.Network network = ColonyPaths.get(server).peek(id);
-            System.out.println(LOG + "laid path cells " + (network == null ? 0 : network.laid().size()));
+            System.out.println(LOG + "laid path cells " + (network == null ? 0 : network.laid().size())
+                    + ", under construction " + (ColonyConstruction.get(server).peek(id).active() != null) + ", blocked by "
+                    + za.co.neroland.nerocolonies.colony.Construction.workBlocker(colony(server, id)) + ", "
+                    + nerans(server, id) + " Nerans");
+            ColonyStreets.Account account = ColonyStreets.get(server).peek(id);
+            if (account != null) {
+                account.waitingPieces().stream().limit(8).forEach(piece -> System.out.println(LOG + "waiting " + piece.part()
+                        + " turn " + piece.turn() + " at " + piece.at() + " where there is " + level(server).getBlockState(piece.at())));
+            }
+            for (ColonistEntity neran : Population.colonistsOf(level(server), colony(server, id))) {
+                if (neran.isInWater()) {
+                    System.out.println(LOG + "in the water, way " + neran.getNavigation().getPath() + " stuck "
+                            + neran.getNavigation().isStuck() + " home " + neran.homePos() + " speed " + neran.getDeltaMovement()
+                            + " at " + neran.position());
+                }
+            }
         });
     }
 
@@ -430,9 +477,14 @@ public final class StreetsClientGameTest implements FabricClientGameTest {
                 System.out.println(LOG + what + " after " + i + " ticks");
                 return;
             }
+            if (this.commute && i % 500 == 0) {
+                world.getServer().runCommand("time set " + (i / 500 % 2 == 0 ? 13000 : 1000));
+            }
             context.waitTicks(5);
         }
         shot(context, "timed_out");
+        look(context, world, new Vec3(26, this.y + 4, 8), new Vec3(18, this.y, 0));
+        shot(context, "timed_out_bridge");
         report(world, id);
         world.getServer().runOnServer(server -> {
             for (ColonistEntity neran : Population.colonistsOf(level(server), colony(server, id))) {

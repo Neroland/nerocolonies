@@ -244,8 +244,7 @@ public final class StreetWork {
         boolean free = WorkSiteWork.mayTake(level, pos);
         boolean water = now.getFluidState().is(FluidTags.WATER) && now.canBeReplaced();
         if (inGround(piece)) {
-            if (!ours && !now.is(PathWork.PATH_GROUND) && !now.is(PathWork.PATHS) && !(free
-                    && piece.part() == StreetPart.TRACK)) {
+            if (!ours && !now.is(PathWork.PATH_GROUND) && !now.is(PathWork.PATHS) && !free) {
                 return Outcome.DROP;
             }
             if (piece.part() == StreetPart.KERB && now.is(PathWork.PATHS)) {
