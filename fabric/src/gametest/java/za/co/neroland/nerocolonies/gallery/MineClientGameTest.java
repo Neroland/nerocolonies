@@ -42,6 +42,7 @@ import za.co.neroland.nerocolonies.colony.ColonyBuildings;
 import za.co.neroland.nerocolonies.colony.ColonyConstruction;
 import za.co.neroland.nerocolonies.colony.ColonyState;
 import za.co.neroland.nerocolonies.colony.ColonyStorage;
+import za.co.neroland.nerocolonies.colony.ColonyWorkSites;
 import za.co.neroland.nerocolonies.colony.Population;
 import za.co.neroland.nerocolonies.colony.mine.ColonyMines;
 import za.co.neroland.nerocolonies.colony.mine.Mine;
@@ -209,9 +210,9 @@ public final class MineClientGameTest implements FabricClientGameTest {
         look(context, world, middle.add(2.9D, 1.5D, 8.6D), middle.add(0, 2.9D, 0));
         await(context, world, id, "everybody back at the surface", 6000, server -> Population
                 .colonistsOf(level(server), colony(server, id)).stream().noneMatch(n -> n.getY() < Y - 12));
-        int cobble = world.getServer().computeOnServer(server -> tally(server, id).get("stock"));
+        int pit = world.getServer().computeOnServer(server -> quarried(server, id));
         await(context, world, id, "the old quarry at work again", 24_000,
-                server -> tally(server, id).get("stock") > cobble + 8);
+                server -> quarried(server, id) > pit + 12);
 
         command(context, "nerocolonies mine close confirm");
         check(world.getServer().computeOnServer(server -> mined(server, id)) == null, "the mine is closed");
@@ -376,6 +377,11 @@ public final class MineClientGameTest implements FabricClientGameTest {
             }
         }
         return false;
+    }
+
+    /** How many cells of their quarries the Miners are done with. */
+    private static int quarried(MinecraftServer server, UUID id) {
+        return ColonyWorkSites.get(server).sites(id).stream().mapToInt(ColonyWorkSites.Site::cursor).sum();
     }
 
     private static Mine mined(MinecraftServer server, UUID id) {
