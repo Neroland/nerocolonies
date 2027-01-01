@@ -78,6 +78,12 @@ with the colony.
 stands, which block it is, and its settings (items, amounts, sides and two switches). It is keyed by colony id, contains
 **no player id**, and does not record who tagged a machine or changed a setting. It is forgotten with the colony.
 
+`nerocolonies:jobs` (since 1.15.0) holds what a colony remembers about its building jobs: the faction its goods go to, how
+many deliveries went out today, which of today's notices were done, which jobs are switched off, and when the next relic
+party may leave. It is keyed by colony id, contains **no player data**, and does not record who did a notice, chose the
+faction or switched a job. The owner's trophies and faction standing are read or changed through Neroland Core at the
+moment a job needs them and are never stored, logged or shown to anybody else. It is forgotten with the colony.
+
 Colony **research** is stored on the colony record as a set of node ids. It is colony-local rather
 than per-player, is shared by everyone with access to the colony, and is discarded when the colony
 is dissolved. It is not personal data.

@@ -101,6 +101,7 @@ final class DutyWork {
     }
 
     private static void show(ColonistEntity neran, Duty job) {
+        WorkLedger.note(neran, WorkLedger.Task.valueOf(job.name()), WorkLedger.Result.NONE, false);
         Identifier id = Identifier.parse(job.held());
         if (BuiltInRegistries.ITEM.containsKey(id)
                 && !neran.getMainHandItem().is(BuiltInRegistries.ITEM.getValue(id))

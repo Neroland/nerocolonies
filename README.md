@@ -20,7 +20,7 @@ Minecraft 1.20.5 on NeoForge requires loader 20.5.21-beta.
 - **Five stages** — Founding, Settled, Growing, Thriving and Metropolis. A Founding colony builds
   its four **Starter Works** (a lodge, a farm, a lumber yard and a mine head) only from materials
   you deliver. After that it builds, gathers and grows by itself, slowly at first and then faster.
-- **Nerans** — the colony's people. Each takes one of nineteen data-driven **trades** (Farmer,
+- **Nerans** — the colony's people. Each takes one of twenty-eight data-driven **trades** (Farmer,
   Forester, Miner, Fisher, Builder, Hauler, Porter, Cook, Miller, Mason, Toolsmith, Guard, Beastkeeper,
   Rancher, Researcher, Quartermaster, Lamplighter, Medic, Engineer), earns experience in it, carries its tool and keeps a daily schedule of work, a meal, an
   evening at the plaza and sleep. They are **never removed as a punishment**.

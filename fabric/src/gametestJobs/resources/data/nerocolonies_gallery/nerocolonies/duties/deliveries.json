@@ -1,0 +1,8 @@
+{
+  "buildings": ["nerocolonies:market_square"],
+  "kind": "deliveries",
+  "deliveries": [
+    { "faction": "nerofactions:miner_union", "tag": "c:ingots/iron", "count": 32, "keep": 64, "reputation": 5 },
+    { "faction": "nerofactions:free_colonists", "item": "minecraft:bread", "count": 48, "reputation": 5 }
+  ]
+}

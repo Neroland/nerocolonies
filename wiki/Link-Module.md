@@ -57,7 +57,7 @@ registered and no event is ever published.
 | Alert | the colony needs your help | Raised for each colony member |
 | Alert | the Gratitude Cache is full | Raised for each colony member |
 
-Module id `nerocolonies`, **schema version 6**. The schema version is bumped whenever the shape of a
+Module id `nerocolonies`, **schema version 7**. The schema version is bumped whenever the shape of a
 section changes, so an app can tell what it is parsing.
 
 Version 5 (1.13.0) **added** the `orders` section and the `order_place` and `order_cancel` actions, for
@@ -65,6 +65,9 @@ Version 5 (1.13.0) **added** the `orders` section and the `order_place` and `ord
 
 Version 6 (1.14.0) **added** the `machines` section, for [machines players tagged](Your-Own-Machines.md). The
 older sections did not change.
+
+Version 7 (1.15.0) **added** the `building_jobs` section, for [building jobs](Building-Jobs.md). The older sections did
+not change.
 
 Version 4 (1.10.0) **added** the `trade` and `expeditions` sections, the `lane_pause`, `order_set` and
 `expedition_send` actions, and the `load_arrived` and `expedition_home` events, for
@@ -630,6 +633,36 @@ how many are in the machine now, `stored` how many the colony has, `reserve` how
 
 **No positions**, and nothing about who tagged a machine: that is not stored. There is no action. Settings are changed in
 the game.
+
+## Section: `building_jobs`
+
+The [jobs](Building-Jobs.md) that buildings give the Nerans of each of your colonies. (The older `jobs` section is about
+Job Stations.)
+
+```json
+{
+  "jobs": [
+    { "job": "charts", "building": "neromaps:survey_office_1", "on": true, "state": "no_paper",
+      "missing": [ { "item": "minecraft:paper", "needed": 4, "have": 1 } ] }
+  ],
+  "notices": [
+    { "item": "minecraft:oak_log", "notice": 1, "count": 32, "done": false,
+      "reward": [ { "item": "minecraft:emerald", "count": 2 } ] }
+  ],
+  "events": [
+    { "name": "Meteor Shower", "advice": "Stay under a roof.", "severity": "major", "starts_at": 1767225600000, "started": false }
+  ],
+  "morale": 5
+}
+```
+
+Each job has its short name, the best building that gives it, whether it is on, how it is going and what it lacks. The text
+for a state has the translation key `job.nerocolonies.state.<state>`. `starts_at` is a wall-clock time in milliseconds.
+`notices` are today's, and `events` are the ones a Watch Post has seen. Either list is empty without a building for it.
+`item` is `tag` where any item of a tag will do. `morale` is what the jobs add right now.
+
+The section never says who did a notice, which faction the colony delivers to or which trophies its owner has. There
+is no action.
 
 ## Action: `toggle_export`
 

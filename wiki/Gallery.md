@@ -90,12 +90,13 @@ colony never sells anything.
   with finished goods on it, each labelled;
 - **the trade road** (since 1.10.0): a full [Trade Dock](Trade-Lanes.md) beside a dirt road, with a loaded caravan and
   its two walkers heading out and a party of three leaving on an [expedition](Expeditions.md). They stand still;
-- **a stall for every trade** (up to 24), with one Neran of that trade holding its tool at a small
+- **a stall for every trade** (up to 36), with one Neran of that trade holding its tool at a small
   work area: ripe wheat for the Farmer, trunks for the Forester, a wounded patient for the Medic, a
   wounded guardian wolf for the Beastkeeper, a half-built site for the Builder, a small pond for the
   Fisher, a fenced sheep for the Rancher, a grindstone and hay for the Miller, a stonecutter and
   cobblestone for the Mason, a short lit path for the Lamplighter, barrels for the Porter and, for the
-  Engineer, a furnace and a smoker with [tags](Your-Own-Machines.md) turning above them and a barrel;
+  Engineer, a furnace and a smoker with [tags](Your-Own-Machines.md) turning above them and a barrel. The nine trades of
+  [building jobs](Building-Jobs.md) (since 1.15.0) have stalls too;
 - **the door house**: a Neran whose home is inside and whose workplace is outside, so it uses the
   door at dawn and dusk;
 - **the maze**: a workplace sealed behind glass at the end of a maze. The Neran walks the maze, fails

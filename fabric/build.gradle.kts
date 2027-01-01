@@ -59,6 +59,8 @@ if (compatOn("nerospace_compat") && compatOn("nerospace_compat_fabric")) {
 if (nerolandNode.mc == "26.4.1") {
     val galleryBranchDir = project.parent!!.projectDir
     val withCarriers = project.hasProperty("withCarriers")
+    // checkJobs: a folder with the Fabric 26.4.1 jars of the mods whose buildings give Nerans a job.
+    val jobMods = node.prop("jobMods")
     (project.extensions.getByName("fabricApi") as FabricApiExtension).configureTests {
         createSourceSet.set(true)
         modId.set("nerocolonies_gallery")
@@ -73,6 +75,12 @@ if (nerolandNode.mc == "26.4.1") {
             java.srcDir("$galleryBranchDir/src/gametestCarriers/java")
         }
         resources.setSrcDirs(listOf("$galleryBranchDir/src/gametest/resources"))
+        if (jobMods != null) {
+            resources.srcDir("$galleryBranchDir/src/gametestJobs/resources")
+        }
+    }
+    if (jobMods != null) {
+        dependencies { add("gametestRuntimeOnly", rootProject.fileTree(jobMods) { include("*.jar") }) }
     }
     // checkCarriers trades through the sibling mods' own carriers, so it alone compiles against them and runs them.
     if (withCarriers) {
@@ -94,7 +102,8 @@ if (nerolandNode.mc == "26.4.1") {
         doLast {
             val cfgDir = file("$galleryRunDir/config")
             cfgDir.mkdirs()
-            listOf("nerocolonies", "nerolandcore", "nerologistics", "neroships", "nerospace").forEach { id ->
+            listOf("nerocolonies", "nerolandcore", "nerologistics", "neroships", "nerospace", "neronotes", "neromaps",
+                    "neroarcade", "neroevents", "nerofactions", "nerotrophies", "nerocompanion").forEach { id ->
                 val f = File(cfgDir, "$id.properties")
                 var text = if (f.exists()) f.readText(Charsets.UTF_8) else ""
                 text = if (text.contains("telemetryEnabled="))
@@ -194,6 +203,25 @@ if (nerolandNode.mc == "26.4.1") {
             tasks.named<JavaExec>("runClientGameTest").configure {
                 systemProperty("neroland.machines.check", "true")
                 systemProperty("neroland.machines.outDir", machinesOutDir.get().asFile.absolutePath)
+            }
+        }
+    }
+
+    // The jobs of mod buildings, with the mods they come from in one game; same rules as captureGallery.
+    //   ./gradlew :fabric:26.4.1:checkJobs -PjobMods=<folder with their Fabric 26.4.1 jars>   (build/jobs-check/)
+    val jobsOutDir = layout.buildDirectory.dir("jobs-check")
+    tasks.register("checkJobs") {
+        group = "verification"
+        description = "Opens the game (Fabric 26.4.1) and has Nerans do every building job. Needs -PjobMods. Local only."
+        dependsOn(prepareGalleryRun, "runClientGameTest")
+    }
+    val checkJobsPath = "${project.path}:checkJobs"
+    gradle.taskGraph.whenReady {
+        if (hasTask(checkJobsPath)) {
+            check(jobMods != null) { "checkJobs needs -PjobMods=<folder with the jars>" }
+            tasks.named<JavaExec>("runClientGameTest").configure {
+                systemProperty("neroland.jobs.check", "true")
+                systemProperty("neroland.jobs.outDir", jobsOutDir.get().asFile.absolutePath)
             }
         }
     }

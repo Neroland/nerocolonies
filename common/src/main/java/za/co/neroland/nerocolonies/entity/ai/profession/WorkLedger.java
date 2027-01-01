@@ -28,7 +28,18 @@ public final class WorkLedger {
         FISHING("fishing"),
         BUILDING("building"),
         IDLE("idle"),
-        ORDER("order");
+        ORDER("order"),
+        // One for each job of a building, named like its Duty (since 1.15.0).
+        RELICS("relics"),
+        WATCH("watch"),
+        NOTICES("notices"),
+        PATTERNS("patterns"),
+        CHARTS("charts"),
+        MUSIC("music"),
+        DELIVERIES("deliveries"),
+        TROPHIES("trophies"),
+        GAMES("games"),
+        ROBOTS("robots");
 
         private final String id;
 

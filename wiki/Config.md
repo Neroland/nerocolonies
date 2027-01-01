@@ -169,6 +169,26 @@ See [Your own machines](Your-Own-Machines.md).
 | `playerMachines` | boolean | `true` | — | yes | Whether a colony looks after machines that players built inside the claim and put a Machine Tag on. `false` leaves every tag in place but moves nothing in or out of those machines. |
 | `maxTaggedMachines` | integer | `32` | 1–256 | yes | The most machines players may tag in one colony. Lowering it takes no tag off. |
 
+### Building jobs
+
+See [Building jobs](Building-Jobs.md).
+
+| Key | Type | Default | Range | Server-authoritative | Purpose |
+| --- | --- | --- | --- | --- | --- |
+| `neranJobs` | boolean | `true` | — | yes | The jobs that buildings of other mods give Nerans. `false` switches all of them off. |
+| `jobMoraleCap` | integer | `8` | 0–50 | yes | The most morale points all these jobs give a colony together. |
+| `jobRelics` | boolean | `true` | — | yes | Relic trips. |
+| `relicAutoTrips` | boolean | `true` | — | yes | Whether a relic party sets off by itself. `false` leaves it to the owner and Chiefs. |
+| `jobWatch` | boolean | `true` | — | yes | The watch for events. |
+| `jobNotices` | boolean | `true` | — | yes | The notices Nerans put up each day. |
+| `jobPatterns` | boolean | `true` | — | yes | Whether Pattern Cards in storage teach a building recipes. |
+| `jobCharts` | boolean | `true` | — | yes | Drawing charts. |
+| `jobMusic` | boolean | `true` | — | yes | Concerts. |
+| `jobDeliveries` | boolean | `true` | — | yes | Deliveries to a faction. |
+| `jobTrophies` | boolean | `true` | — | yes | Honouring the owner's trophies. |
+| `jobGames` | boolean | `true` | — | yes | Tournaments between Nerans. |
+| `jobRobots` | boolean | `true` | — | yes | Mending golems and companions. |
+
 ## Paths
 
 See [Paths](Paths.md).

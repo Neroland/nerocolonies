@@ -173,6 +173,12 @@ While a colony has one of those buildings finished, its morale target rises by t
 sum, capped by the server. See [Building morale](Building-Morale.md). `check_blueprints.py --mod` checks the
 mod's `morale` folder as well.
 
+## Jobs
+
+A duty file (since 1.15.0) gives some of a mod's buildings a real job for Nerans: concerts, charts, relic trips,
+deliveries and more. A Neran of the right trade does it, and the colony does it by itself when there is none. See
+[Building jobs](Building-Jobs.md#the-duty-file).
+
 ## See also
 
 - [Buildings](Buildings.md) — how a colony chooses and places buildings
@@ -183,5 +189,6 @@ mod's `morale` folder as well.
 - [Colony crops](Colony-Crops.md) — crops a mod building teaches the Farmers
 - [Export sales](Export-Sales.md) — mod buildings that sell the export buffer
 - [Building morale](Building-Morale.md) — mod buildings that raise a colony's morale
+- [Building jobs](Building-Jobs.md): a real job for Nerans in a mod building
 - [Construction](Construction.md) — supplied builds and the needs list
 - [Gallery](Gallery.md) — the creative showcase

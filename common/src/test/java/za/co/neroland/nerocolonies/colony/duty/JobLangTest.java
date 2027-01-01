@@ -39,6 +39,7 @@ class JobLangTest {
                 "job.nerocolonies.state.off_server", "job.nerocolonies.state.failed"));
         for (Duty duty : Duty.values()) {
             keys.add(duty.key());
+            keys.add(za.co.neroland.nerocolonies.entity.ai.profession.WorkLedger.Task.valueOf(duty.name()).key());
         }
         try (Stream<Path> files = Files.list(java.resolve("colony/duty"))) {
             for (Path file : files.toList()) {

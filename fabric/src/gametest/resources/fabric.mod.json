@@ -13,6 +13,7 @@
       "za.co.neroland.nerocolonies.gallery.TradeClientGameTest",
       "za.co.neroland.nerocolonies.gallery.OrderClientGameTest",
       "za.co.neroland.nerocolonies.gallery.MachinesClientGameTest",
+      "za.co.neroland.nerocolonies.gallery.JobsClientGameTest",
       "za.co.neroland.nerocolonies.gallery.CarriersClientGameTest"
     ]
   },

@@ -65,6 +65,11 @@ blueprints folder, with the Python standard library only.
 | `moraleBuildingBonus` | `true` | `false` turns building morale off; the buildings still stand and still do whatever else they do |
 | `moraleBuildingBonusCap` | `10` | The most morale points a colony's buildings may add, 0 to 10. `0` adds nothing |
 
+## Morale from jobs
+
+Concerts, tournaments and trophies raise morale too, as long as somebody does them: see
+[Building jobs](Building-Jobs.md). That is added on top of this bonus and has its own limit, `jobMoraleCap`.
+
 ## Privacy
 
 Building morale stores nothing. Which bonus a colony's buildings give is worked out from its finished

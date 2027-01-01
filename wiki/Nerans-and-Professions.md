@@ -1,7 +1,7 @@
 # Nerans and professions
 
 The people of a colony are called **Nerans**. This page covers who they are, how they spend a day,
-what the symbols over their heads mean, and the nineteen trades a colony hands out.
+what the symbols over their heads mean, and the twenty-eight trades a colony hands out.
 
 In commands and datapacks the entity id is still `nerocolonies:colonist`, and a few configuration
 keys keep the old word (`colonistsPerColony`, `founderColonistCount`). Everywhere else they are
@@ -133,7 +133,7 @@ a member is near. Setting `aiActiveRadius` to `0` makes every Neran quiet all th
 
 ## Trades
 
-A colony has nineteen trades. A trade is opened by buildings: each finished building opens a number of
+A colony has twenty-eight trades. A trade is opened by buildings: each finished building opens a number of
 places in every trade it unlocks, up to the trade's maximum for one colony.
 
 | Trade | Opened by | Tool | Gathers each cycle | Places per building | Colony maximum |
@@ -157,6 +157,15 @@ places in every trade it unlocks, up to the trade's maximum for one colony.
 | Lamplighter | Planning Hall | — | `minecraft:torch` (5% chance) | 1 | 2 |
 | Medic | Med Bay | — | — | 2 | 8 |
 | Engineer | A [mod building](Mod-Buildings.md) whose machines are [tended](Machine-Tending.md) (since 1.0.0); Planning Hall, one for every eight [tagged machines](Your-Own-Machines.md) (since 1.14.0) | — | — | 1 | 4 |
+| Scout | A building with the job [relic trips](Building-Jobs.md) (since 1.15.0) | — | — | 1 | 2 |
+| Lookout | A building with the job [the watch](Building-Jobs.md) (since 1.15.0) | — | — | 1 | 2 |
+| Clerk | A building with the job [notices](Building-Jobs.md) (since 1.15.0) | — | — | 1 | 2 |
+| Cartographer | A building with the job [charts](Building-Jobs.md) (since 1.15.0) | — | — | 1 | 2 |
+| Musician | A building with the job [concerts](Building-Jobs.md) (since 1.15.0) | — | — | 1 | 2 |
+| Envoy | A building with the job [deliveries](Building-Jobs.md) (since 1.15.0) | — | — | 1 | 2 |
+| Curator | A building with the job [trophies](Building-Jobs.md) (since 1.15.0) | — | — | 1 | 2 |
+| Host | A building with the job [tournaments](Building-Jobs.md) (since 1.15.0) | — | — | 1 | 2 |
+| Mechanic | A building with the job [robots](Building-Jobs.md) (since 1.15.0) | — | — | 1 | 2 |
 
 The table is in the order places are filled. Every colony cycle:
 
@@ -297,6 +306,15 @@ full), and every block it changes follows the colony's land rules:
 | Mason | At its Mason's Yard, first makes the colony style's paving block when it can be made from something the colony gathers (sandstone from sand, smooth stone, bricks or stone), then cobblestone into stone bricks, stone into smooth stone and four clay balls into bricks. It always leaves 64 cobblestone in storage for building and paving, and makes no more than 128 of a product. With nothing to make it [repairs](Repairs.md) damaged blocks of the colony's buildings |
 | Lamplighter | Walks the [paths](Paths.md#lighting) the colony has laid and sets a light beside roughly every eighth cell, from colony storage: a fence post with a lantern when storage holds both, otherwise a torch |
 | Engineer | Keeps the colony's [tended machines](Machine-Tending.md) and the [machines you tagged](Your-Own-Machines.md) running, one machine at a time: takes the inputs and fuel a machine is short of from colony storage (never below a line's reserve), walks them over, puts them in through the machine's faces, takes out what the machine made and walks that to a Storage Crate or Colony Depot. It only moves items and never changes a machine. Without an Engineer, or while it is not working, the colony cycle moves the same items directly |
+| Scout | Packs for the next [relic trip](Building-Jobs.md#relic-trips) at its own building |
+| Lookout | Keeps an eye out for NeroEvents events and rings the bell before one begins. Right-click it to hear what is coming |
+| Clerk | Writes up what the Nerans ask for each day. Right-click it with the goods in hand to do a [notice](Building-Jobs.md#notices) |
+| Cartographer | Draws NeroMaps charts of the colony's ground from paper |
+| Musician | Plays your NeroNotes disks, or a song of the band's own |
+| Envoy | Packs goods for the faction the owner chose |
+| Curator | Looks after the trophies. Right-click it to see your own, if you are the colony's owner |
+| Host | Runs the tournaments that other Nerans play in |
+| Mechanic | Mends golems and companions near its workshop |
 | Porter | Carries goods from storage to the [Trade Dock](Trade-Lanes.md) when a lane is loading (since 1.10.0). Picks up loose items lying in the claim near its depot (at least five seconds old, not in an animal pen, and not within four blocks of a player), and takes over the load of a Miner, Farmer or Forester carrying 16 or more items so they can keep working. It never takes their tool. All of it counts as productive work |
 
 Details that matter:

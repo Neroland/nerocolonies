@@ -64,6 +64,14 @@ it is the same on every loader.
 | `/nerocolonies machines output <machine> <on or off>` | owner or Chief | Whether its products are carried to storage |
 | `/nerocolonies machines power <machine> <on or off>` | owner or Chief | Whether colony power feeds it |
 | `/nerocolonies machines suggest <machine>` | owner or Chief | Puts the suggested settings back |
+| `/nerocolonies jobs` | any member | Lists the [building jobs](Building-Jobs.md) of the colony you stand in and what each lacks |
+| `/nerocolonies jobs switch <job> <on or off>` | owner or Chief | Switches one job off or on for this colony |
+| `/nerocolonies jobs notices` | any member | Shows today's notices |
+| `/nerocolonies jobs deliver <number>` | any member | Does a notice with what is in your inventory |
+| `/nerocolonies jobs expedition <nerans>` | owner or Chief | Sends a relic party of that many |
+| `/nerocolonies jobs embassy` | any member | Shows the factions the colony can deliver to |
+| `/nerocolonies jobs embassy choose <faction>` | owner | Delivers to that faction from now on |
+| `/nerocolonies jobs embassy none` | owner | Stops the deliveries |
 | `/nerocolonies data export` | anyone | Prints your own stored records as JSON |
 | `/nerocolonies data erase` | anyone | Erases you across every installed Nero mod |
 | `/nerocolonies colony dissolve <colony>` | operator | Deletes a colony record and drops its goods |
@@ -295,6 +303,21 @@ machine offers it as you type.
 
 The first number after the position is how many to keep in the machine, the second how many always stay in
 storage.
+
+### `jobs ...`
+
+The [jobs of a colony's buildings](Building-Jobs.md). A job is named by its short name: `relics`, `watch`, `notices`,
+`patterns`, `charts`, `music`, `deliveries`, `trophies`, `games` or `robots`.
+
+```text
+/nerocolonies jobs
+/nerocolonies jobs switch music off
+/nerocolonies jobs deliver 1
+/nerocolonies jobs expedition 3
+/nerocolonies jobs embassy choose nerofactions:miner_union
+```
+
+![The list of jobs](https://raw.githubusercontent.com/Neroland/nerocolonies/main/art/jobs/nerocolonies_jobs_command.png)
 
 ### `data export`
 

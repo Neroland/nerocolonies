@@ -17,7 +17,12 @@
   stay `*Colonist*`, so existing worlds and configs load. Never rename any of them.
 - Mod id: **`nerocolonies`** (matches the registry namespace + every loader manifest). Package root:
   `za.co.neroland.nerocolonies`. Author: **Neroland**.
-- Version: **1.14.0** (`mod_version`; 1.14.0 lets the colony look after machines players built, in `colony/machines/`: a
+- Version: **1.15.0** (`mod_version`; 1.15.0 gives buildings of other mods a real job, in `colony/duty/`. A duty file
+  (`data/<ns>/nerocolonies/duties/`, `content/DutyDefinition`, pure `DutyRules`) names buildings and one kind of `Duty`; loading adds
+  the trade to their `unlocks`. `Duties` keeps when each is due and `Duties.perform` is the one place a job is done, by `DutyWork`
+  (behaviour `nerocolonies:duty`) or, two cycles later, by the colony cycle. A sibling is reached by data, Core or an item's own saved
+  data (`ForeignData`), never a class. Whatever concerns a player (trophies, standing) is for the owner only, read when used, never kept.
+  `JobDesk` checks and changes everything for a player. 1.14.0 lets the colony look after machines players built, in `colony/machines/`: a
   Machine Tag (`item/MachineTagItem`, through `ServerPlayerGameModeMixin`) puts a `TaggedMachine` into the side store `MachineTags`
   (`nerocolonies:machines`, no player in it). `MachineDesk` is the one place that checks and changes one for a player: the screen,
   `MachineCommands` and the tag all go through it; `MachineView` is what screen, commands and the link section `machines` show;
@@ -202,7 +207,8 @@
   `ColonyLife` (stage, counters, Gratitude Cache, prioritised need, sandbox flag), `ColonyPaths`
   (routed buildings, queued path cells), `ColonyWorkSites` (work sites), `ColonyWonders`
   (wonders) and `trade/ColonyTrade` (`nerocolonies:trade`: sister colonies, lanes, loads, parcels, expeditions), `orders/ColonyOrders` (`nerocolonies:orders`: orders, goods at the counter, counter
-  positions; never who ordered) and `machines/MachineTags` (`nerocolonies:machines`: tagged machines). Machine tending, colony power, colony crops, export sales and building morale add no store: `MachineTending`, `ColonyPower`, `ColonyCrops`, `ExportAutoSale` and `ColonyMoraleBonus` are session memory. Every dissolve
+  positions; never who ordered), `machines/MachineTags` (`nerocolonies:machines`: tagged machines) and `duty/ColonyJobs`
+  (`nerocolonies:jobs`: faction, today's deliveries and notices, switches; never who). Machine tending, colony power, colony crops, export sales and building morale add no store: `MachineTending`, `ColonyPower`, `ColonyCrops`, `ExportAutoSale` and `ColonyMoraleBonus` are session memory. Every dissolve
   path, erasure under the `dissolve` policy included, must forget all of them at once:
   `Construction.forget` drops the build record, the role lists, the life record, the path
   network, the work sites, the wonders (rolling their overlays back) trade (`TradeCycle.forget`) and orders (`OrderCycle.forget`), and the goods
@@ -283,7 +289,7 @@
   work sites, path routes and repairs go, Nerans only lose a trade, blocks are never touched, and a
   `nerocolonies:` id or a failed load is never orphaned.
 - **The link module is registered LAST in `NeroColoniesCommon.init()`, wholly inside a `try/catch`.**
-  Bump `ColonyLinkModule.SCHEMA_VERSION` (now 6) whenever a section's shape changes.
+  Bump `ColonyLinkModule.SCHEMA_VERSION` (now 7) whenever a section's shape changes.
 
 ## Build & verify
 
@@ -302,6 +308,9 @@
 - Order check: `./gradlew :fabric:26.4.1:checkOrders` has a colony make tools, keep planks in stock and work with an empty forge
   (`OrderClientGameTest`), counting every item. Run it after a change in `colony/orders/`; its pictures are the source of
   `art/orders/`.
+- Job check: `./gradlew :fabric:26.4.1:checkJobs -PjobMods=<folder>` plays all ten building jobs in a real game, first by the colony
+  alone and then by a Neran, with the released jars of the sibling mods in that folder. Run it after a change in `colony/duty/`; its
+  pictures are the source of `art/jobs/`.
 - Machine check: `./gradlew :fabric:26.4.1:checkMachines` tags a furnace, a smoker and a brewing stand in a real game, lets the
   colony and then an Engineer work them (`MachinesClientGameTest`) and fails if an item goes missing. Run it after a change to
   tending or `colony/machines/`; its pictures are the source of `art/machines/`.
@@ -369,8 +378,10 @@ za.co.neroland.nerocolonies
 │   ├── orders/                   OrderPlanner + MakingRecipe + Order (pure), RecipeBook, OrderReserves,
 │                                 ColonyOrders (side store), OrderCycle (plan, batches, fallback),
 │                                 OrderDesk (every player change), OrderView
-│   └── machines/                 MachineRules (pure), TaggedMachine, MachineTags (side store), TaggedMachines (reading
+│   ├── machines/                 MachineRules (pure), TaggedMachine, MachineTags (side store), TaggedMachines (reading
 │                                 and moving), MachineDesk (every player change), MachineView, MachineLabels
+│   └── duty/                     Duty (the ten kinds), Duties (when and by whom), ColonyJobs (side store), JobRules (pure),
+│                                 one *Duty class a kind, JobDesk (every player change), Tune, ForeignData
 ├── content/                      ColonyDefinitions + the six datapack record types + effects;
 │                                 Blueprint, BlockStateText, StructureNbt, ProfessionDefinition,
 │                                 ModBuildingRules (pure) + ModBuildingValidator (mod buildings),
@@ -388,7 +399,7 @@ za.co.neroland.nerocolonies
 │   └── ai/                       DayCycle, WalkToGoal + the walk goals, WorkGoal, GuardTargetGoal,
 │                                 nav/ (NeranNavigation, TargetResolver, StuckDetector,
 │                                 NeranNodeEvaluator: plans through nerocolonies:neran_doors),
-│                                 profession/ProfessionBehaviours (the nineteen behaviours),
+│                                 profession/ProfessionBehaviours (the twenty behaviours),
 │                                 profession/SiteDressing (work-site fences, gates and lights),
 │                                 profession/PenWork (the Beastkeeper's pen), profession/GoodsWork
 │                                 + CarryRules (pure) (goods on foot to a box), profession/

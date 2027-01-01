@@ -7,6 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.15.0] - Unreleased
+
+### Added
+
+- **Real jobs in the buildings of other Nero mods.** Nerans do them where you can watch, and the colony does them by itself
+  when nobody has the trade yet:
+  - the NeroNotes Bandstand plays the disks in colony storage;
+  - the NeroArcade Arcade Hall holds tournaments between Nerans;
+  - the NeroMaps Survey Office draws charts of the colony's ground for you to take away;
+  - the NeroLogistics Sorting Depot learns crafting recipes from the Pattern Cards in storage and makes them for orders.
+- Six more jobs, ready for buildings that other mods add: relic trips, a watch that warns before an event, daily notices
+  with rewards, deliveries to a faction, honouring the owner's trophies, and mending golems and companions.
+- Nine trades: Scout, Lookout, Clerk, Cartographer, Musician, Envoy, Curator, Host and Mechanic.
+- `/nerocolonies jobs` shows how every job is going and what it lacks, and switches jobs off and on. What a job lacks is on
+  the needs list too.
+- Settings `neranJobs`, `jobMoraleCap`, `relicAutoTrips` and one for each kind of job.
+- The companion app gets a `building_jobs` section (link schema 7).
+- For mod and pack makers: duty files in `data/<namespace>/nerocolonies/duties/` and the entity type tag
+  `nerocolonies:repairable`.
+- The gallery shows the nine new trades at work.
+
 ## [1.14.0] - Unreleased
 
 ### Added

@@ -42,6 +42,9 @@ machines inside a mod building fed (since 1.0.0): [Machine tending](Machine-Tend
 Since 1.13.0 a making file says what a building can make for a colony's orders:
 [Colony orders](Colony-Orders.md#the-making-file).
 
+Since 1.15.0 a duty file gives the buildings of a mod a real job for Nerans:
+[Building jobs](Building-Jobs.md#the-duty-file).
+
 Since 1.14.0 a machine preset file gives the usual settings of a machine players tag themselves:
 [Your own machines](Your-Own-Machines.md#the-preset-file).
 Since 1.0.0 a tending rule may carry a `power` field that makes its block a power source:
@@ -499,15 +502,16 @@ A profession is a Neran trade. The shipped `nerocolonies:farmer`:
 | `outputs` | list of item amounts | `[]` | — | what one Neran gathers on a successful roll; a Neran that gathered for real in the last two colony cycles does not roll |
 | `output_chance` | double | `1.0` | 0–64 | chance of that per daytime colony cycle; above 1 means whole extra batches |
 
-**Numbers and bindings are data; behaviours are code.** `behaviour` names one of the nineteen
+**Numbers and bindings are data; behaviours are code.** `behaviour` names one of the twenty
 behaviours compiled into the mod: `nerocolonies:farmer`, `forester`, `miner`, `builder`, `hauler`,
 `cook`, `toolsmith`, `guard`, `beastkeeper`, `researcher`, `quartermaster`, `medic`, `fisher`,
-`rancher`, `miller`, `mason`, `lamplighter`, `porter` and `engineer`. An unknown id
+`rancher`, `miller`, `mason`, `lamplighter`, `porter`, `engineer` and `duty` (the [job of a building](Building-Jobs.md)). An unknown id
 falls back to standing at the workplace.
 
 A profession is opened by any blueprint that lists it in `unlocks`. One that no blueprint unlocks
-loads, is reported, and is never assigned. The one exception is `nerocolonies:engineer`, which
-[tending files](Machine-Tending.md) open rather than a blueprint's own `unlocks`.
+loads, is reported, and is never assigned. The exceptions are `nerocolonies:engineer`, which
+[tending files](Machine-Tending.md) open rather than a blueprint's own `unlocks`, and since 1.15.0 the
+nine trades that [duty files](Building-Jobs.md#the-duty-file) open.
 
 **The special trades are tied to the profession's id, not to its behaviour.** Fighting belongs to
 `nerocolonies:guard`; the site speed bonus to `nerocolonies:builder`; meals, tool-making, the morale

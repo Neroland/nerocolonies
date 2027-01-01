@@ -218,7 +218,23 @@ Since 1.14.0, the [machines players tagged](Your-Own-Machines.md), keyed by colo
 **No player id anywhere.** It does not record who tagged a machine or changed a setting. The store entry is
 forgotten with the colony, and the retention sweep drops an entry whose colony has gone.
 
-### 12. The access log — optional, off by default
+### 12. The building jobs: `nerocolonies:jobs`
+
+Since 1.15.0, what a colony remembers about its [building jobs](Building-Jobs.md), keyed by colony id:
+
+| Field | What it is |
+| --- | --- |
+| faction | the faction its goods go to |
+| day, deliveries | how many deliveries went out today |
+| notices | which of today's notices were done |
+| switched off | the jobs switched off in this colony |
+| next trip | when the next relic party may leave |
+
+**No player id anywhere.** It does not record who did a notice, chose the faction or switched a job off. The owner's trophies
+and standing are never written down. The store entry is forgotten with the colony, and the retention sweep drops an
+entry whose colony has gone.
+
+### 13. The access log — optional, off by default
 
 When `accessLogEnabled` is switched on (it is `false` out of the box), a colony records rows of
 exactly three things:
