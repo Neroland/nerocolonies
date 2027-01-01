@@ -96,6 +96,11 @@ that stand or are still to be laid, and where the tram stops are. All of it lies
 colony id, contains **no player data**, and does not record who drew a street, set a stop or rode the tram. Nerans' steps are
 counted in memory only, and players' steps are never counted. It is forgotten with the colony.
 
+`nerocolonies:mines` (since 2.0.0) holds each colony's Deep Mine: where the shaft is, how deep it goes, which ore is looked for, how
+far each level is dug and which caves were closed off. It is keyed by colony id, contains **no player id**, and does not record who
+opened the mine, changed it or rode the lift. It is forgotten with the colony. Nothing that leaves the server says where a mine or a
+find is.
+
 Colony **research** is stored on the colony record as a set of node ids. It is colony-local rather
 than per-player, is shared by everyone with access to the colony, and is discarded when the colony
 is dissolved. It is not personal data.
@@ -369,9 +374,9 @@ to a UUID arriving over a bridge. The module can be switched off entirely with `
 
 Concretely, for **schema version 5** (this release):
 
-- **Sixteen read sections** — `colonies`, `colonists`, `jobs`, `research` and `exports` from version
+- **Eighteen read sections** — `colonies`, `colonists`, `jobs`, `research` and `exports` from version
   1, unchanged, `summary`, `needs`, `buildings`, `professions`, `roles` and `cache` from version 2, `trade` and
-  `expeditions` from version 4, and `orders`, `machines`, `building_jobs` and `streets` from version 5 — all
+  `expeditions` from version 4, and `orders`, `machines`, `building_jobs`, `streets` and `mine` from version 5 — all
   filtered to the requester's own colonies. People are **counts**: the `roles` section carries the
   requester's **own** role and how many Allies, Chiefs and Enemies the colony has, and there is no
   roster field. The only coordinates in any payload are the requester's own colony beacons;
@@ -379,10 +384,10 @@ Concretely, for **schema version 5** (this release):
   counts and stable indexes, and the Gratitude Cache is reported as how full it is, never what is
   in it. A trade lane names the colony at its other end by id and name, which both colonies agreed to by linking,
   and never its owner or its position. Nerans on an expedition are a count.
-- **Nine actions** — `toggle_export` (which requires the player to be online, because the
+- **Eleven actions** — `toggle_export` (which requires the player to be online, because the
   permission check is asked of a live player), `acknowledge_alert` (which touches only the caller's
   own row in Core's alert store), `prioritise_need` (owner or Chief) and `toggle_cache_sharing`
-  (owner), and `lane_pause`, `order_set`, `expedition_send`, `order_place` and `order_cancel` (owner or Chief, online only). All but the first two check the caller's role against the colony's stored lists on every call,
+  (owner), and `lane_pause`, `order_set`, `expedition_send`, `order_place`, `order_cancel`, `mine_dig` and `mine_depth` (owner or Chief, online only). All but the first two check the caller's role against the colony's stored lists on every call,
   with no operator elevation. None can reach another player's colony: "not yours" and "does not
   exist" are the same refusal, so an action cannot be used to probe for other people's bases.
 - **Thirteen member-scoped events** (`life_support`, `morale`, `food`, `exports`, `construction`,

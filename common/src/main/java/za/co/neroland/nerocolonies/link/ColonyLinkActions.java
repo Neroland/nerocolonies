@@ -29,8 +29,8 @@ import za.co.neroland.nerocolonies.network.ColonySync;
  * The write half of the link module, and a deliberately small one:
  * {@code toggle_export}, {@code acknowledge_alert}, {@code prioritise_need},
  * {@code toggle_cache_sharing} and, since schema 4, {@code lane_pause}, {@code order_set} and
- * {@code expedition_send} ({@link ColonyLinkTrade}), and since schema 5 {@code order_place} and
- * {@code order_cancel} ({@link ColonyLinkOrders}).
+ * {@code expedition_send} ({@link ColonyLinkTrade}), and since schema 5 {@code order_place},
+ * {@code order_cancel} ({@link ColonyLinkOrders}), {@code mine_dig} and {@code mine_depth} ({@link ColonyLinkMine}).
  *
  * <h2>Why these and no others</h2>
  *
@@ -172,6 +172,12 @@ public final class ColonyLinkActions implements LinkActionHandler {
             }
             if (ColonyLinkModule.ACTION_ORDER_CANCEL.equals(actionId)) {
                 return ColonyLinkOrders.cancel(server, playerId, params);
+            }
+            if (ColonyLinkModule.ACTION_MINE_DIG.equals(actionId)) {
+                return ColonyLinkMine.dig(server, playerId, params);
+            }
+            if (ColonyLinkModule.ACTION_MINE_DEPTH.equals(actionId)) {
+                return ColonyLinkMine.depth(server, playerId, params);
             }
             return LinkActionResult.error(LinkActionResult.Error.VALIDATION,
                     "NeroColonies does not know the action '" + actionId + "'.");

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "nerocolonies:block/mine_desk"
+    },
+    "facing=east": {
+      "model": "nerocolonies:block/mine_desk",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "nerocolonies:block/mine_desk",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "nerocolonies:block/mine_desk",
+      "y": 270
+    }
+  }
+}

@@ -74,7 +74,7 @@ PROFESSIONS = {"nerocolonies:" + p for p in (
     "lamplighter", "porter", "engineer",
     "scout", "lookout", "clerk", "cartographer", "musician", "envoy", "curator", "host", "mechanic")}
 ROLES = {"sleep", "eat", "social", "guard_post", "kennel", "golem_forge", "gratitude_cache",
-         "planning", "needs_board", "trade_dock"}
+         "planning", "needs_board", "trade_dock", "deep_mine"}
 FORBIDDEN = ("tnt", "fire", "lava", "command_block", "chest", "barrel", "furnace[")
 
 

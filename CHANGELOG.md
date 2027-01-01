@@ -75,8 +75,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `tramsEnabled`.
 - For mod and pack makers: the block tags `nerocolonies:tram_connections/train_stations`, `harbours` and `spaceports`.
 - The gallery shows a street, a bridge and a tram.
-- The companion app gets a `streets` section (link schema 5).
-- The companion app gets `orders`, `machines` and `building_jobs` sections and two actions for orders (link schema 5).
+- **The Deep Mine.** Miners dig a shaft under the Mine Head and open levels with tunnels, supports, lamps and track. A working
+  lift takes you and the Nerans down, and ore carts roll below. Choose the depth and the ore at the new **Mine Desk**.
+- The mine closes off water, lava, caves and crystal pockets before anything gets in. It tells you about the ones
+  worth seeing, and opens one when you ask for it.
+- On other worlds the mine finds that world's own ores. Tagged drills from NeroTech and Nerospace near the shaft make it faster.
+- The **Mine Support**, a timber post, beam and railing for mines and for your own builds.
+- `/nerocolonies mine` for everything the desk does.
+- Settings `deepMine`, `deepMineBlocksPerCycle` and `deepMineMaxDepth`.
+- For pack makers: ore files in `data/<namespace>/nerocolonies/mine_ores/` and block and item tags for the mine.
+- The gallery and the demo world show the headframe.
+- The companion app gets `orders`, `machines`, `building_jobs`, `streets` and `mine` sections, two actions for orders and two for the
+  mine (link schema 5).
 
 ### Changed
 
@@ -86,6 +96,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- On Minecraft 26.1 and newer, Foresters felled no trees that stand on grass and replanted none, because Minecraft no longer counts
+  grass as dirt. The new block tag `nerocolonies:tree_soil` says what trees grow on.
+- On Minecraft 26.1 and newer, Miners dug no grass block on top of a quarry.
+- Nerans who break blocks far from their workplace, like Miners with a quarry more than 13 blocks away, were called back
+  before the block broke and began again, without end.
 - A Neran bringing goods from far storage to its own workplace (tools and food for others, goods for the Trade Dock)
   could turn back halfway, put them down and begin again, without end.
 - For contributors: `tools/launch.py`, which the Run, Debug and Server tasks use, also starts on Python 3.8.

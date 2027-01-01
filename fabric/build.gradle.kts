@@ -207,6 +207,24 @@ if (nerolandNode.mc == "26.4.1") {
         }
     }
 
+    // The Deep Mine with real Miners, from the shaft to the lid on it; same rules as captureGallery.
+    //   ./gradlew :fabric:26.4.1:checkMine            (pictures go to build/mine-check/)
+    val mineOutDir = layout.buildDirectory.dir("mine-check")
+    tasks.register("checkMine") {
+        group = "verification"
+        description = "Opens the game (Fabric 26.4.1) and has a colony dig a Deep Mine. Local only."
+        dependsOn(prepareGalleryRun, "runClientGameTest")
+    }
+    val checkMinePath = "${project.path}:checkMine"
+    gradle.taskGraph.whenReady {
+        if (hasTask(checkMinePath)) {
+            tasks.named<JavaExec>("runClientGameTest").configure {
+                systemProperty("neroland.mine.check", "true")
+                systemProperty("neroland.mine.outDir", mineOutDir.get().asFile.absolutePath)
+            }
+        }
+    }
+
     // A player's own machines under the Machine Tag; same rules as captureGallery.
     //   ./gradlew :fabric:26.4.1:checkMachines        (pictures go to build/machines-check/)
     val machinesOutDir = layout.buildDirectory.dir("machines-check")

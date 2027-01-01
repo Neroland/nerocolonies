@@ -344,6 +344,14 @@ public final class ColonyTicker {
                     "[NeroColonies] Colony streets failed this cycle; the colony tick continued.", e);
         }
 
+        // 4b-vii. The Deep Mine (2.0.0): dig what no Miner got to.
+        try {
+            za.co.neroland.nerocolonies.colony.mine.MineCycle.tick(level, updated);
+        } catch (RuntimeException e) {
+            NeroColoniesCommon.LOGGER.warn(
+                    "[NeroColonies] The Deep Mine failed this cycle; the colony tick continued.", e);
+        }
+
         // 4c. The colony tick's half of every trade: gathered goods, tools, meals, the cache, guardians.
         updated = Professions.produce(level, updated);
 

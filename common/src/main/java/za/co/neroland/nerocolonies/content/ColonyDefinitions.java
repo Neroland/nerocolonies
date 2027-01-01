@@ -68,6 +68,7 @@ public final class ColonyDefinitions {
     private static final String TENDING_DIRECTORY = "nerocolonies/tending";
     private static final String MAKING_DIRECTORY = "nerocolonies/making";
     private static final String DUTIES_DIRECTORY = "nerocolonies/duties";
+    private static final String MINE_ORES_DIRECTORY = "nerocolonies/mine_ores";
     private static final String PRESET_DIRECTORY = "nerocolonies/machine_presets";
     private static final String CROPS_DIRECTORY = "nerocolonies/crops";
     private static final String EXPORT_SALES_DIRECTORY = "nerocolonies/export_sales";
@@ -113,6 +114,7 @@ public final class ColonyDefinitions {
     /** What each trade can make for an order (since 2.0.0), keyed by file id. */
     private static Map<Identifier, MakingDefinition> making = Map.of();
     private static Map<Identifier, DutyDefinition> duties = Map.of();
+    private static Map<Identifier, MineOre> mineOres = Map.of();
     private static Map<Identifier, List<DutyDefinition>> dutiesByBuilding = Map.of();
 
     /** Each tended building's tending file (since 1.0.0), rebuilt with the definitions. */
@@ -389,6 +391,11 @@ public final class ColonyDefinitions {
         return tending;
     }
 
+    /** The ores a Deep Mine can look for, keyed by id, in the order they are offered (since 2.0.0). */
+    public static Map<Identifier, MineOre> mineOres() {
+        return mineOres;
+    }
+
     /** The loaded duties files, keyed by id (since 2.0.0). */
     public static Map<Identifier, DutyDefinition> duties() {
         return duties;
@@ -518,6 +525,7 @@ public final class ColonyDefinitions {
         Map<Identifier, TendingDefinition> loadedTending = Map.of();
         Map<Identifier, MakingDefinition> loadedMaking = Map.of();
         Map<Identifier, DutyDefinition> loadedDuties = Map.of();
+        Map<Identifier, MineOre> loadedOres = Map.of();
         Map<Identifier, MachinePreset.Machine> loadedPresets = Map.of();
         Map<Identifier, CropDefinition> loadedCrops = Map.of();
         Map<Identifier, ExportSaleDefinition> loadedExportSales = Map.of();
@@ -570,6 +578,8 @@ public final class ColonyDefinitions {
                     DutyDefinition::withId, "duties file", collected), loadedBlueprints, collected,
                     ColonyDefinitions::modLoaded);
             loadedBlueprints = DutyRules.withWorkers(loadedBlueprints, loadedDuties.values());
+            loadedOres = sortOres(read(resources, MINE_ORES_DIRECTORY, MineOre.CODEC, MineOre::withId,
+                    "mine ore file", collected));
             loadedPresets = MachinePresetRules.index(read(resources, PRESET_DIRECTORY, MachinePreset.CODEC,
                     MachinePreset::withId, "machine preset file", collected).values(),
                     net.minecraft.core.registries.BuiltInRegistries.BLOCK::containsKey,
@@ -614,6 +624,7 @@ public final class ColonyDefinitions {
             loadedTending = Map.of();
             loadedMaking = Map.of();
             loadedDuties = Map.of();
+            loadedOres = Map.of();
             loadedPresets = Map.of();
             loadedCrops = Map.of();
             loadedExportSales = Map.of();
@@ -643,6 +654,7 @@ public final class ColonyDefinitions {
         tending = loadedTending;
         making = loadedMaking;
         duties = loadedDuties;
+        mineOres = loadedOres;
         dutiesByBuilding = loadedDuties.values().stream()
                 .flatMap(file -> file.buildings().stream().map(building -> Map.entry(building, file)))
                 .collect(java.util.stream.Collectors.groupingBy(Map.Entry::getKey,
@@ -1178,6 +1190,16 @@ public final class ColonyDefinitions {
                     file.makes()));
         }
         return Collections.unmodifiableMap(accepted);
+    }
+
+    /** NeroColonies' own ores first, each part by name: a screen shows them in this order. */
+    private static Map<Identifier, MineOre> sortOres(Map<Identifier, MineOre> loaded) {
+        Map<Identifier, MineOre> out = new LinkedHashMap<>();
+        loaded.values().stream().sorted(java.util.Comparator
+                .comparing((MineOre ore) -> !NeroColoniesCommon.MOD_ID.equals(ore.id().getNamespace()))
+                .thenComparing(ore -> !"minecraft".equals(ore.icon().getNamespace()))
+                .thenComparing(ore -> ore.id().toString())).forEach(ore -> out.put(ore.id(), ore));
+        return Collections.unmodifiableMap(out);
     }
 
     /**

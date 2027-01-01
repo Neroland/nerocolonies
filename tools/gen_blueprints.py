@@ -466,7 +466,7 @@ def lumber_yard():
 
 
 @bp("mine_head", category="industry", stage="founding", priority=4, max=1,
-    upgrade_to="mine_head_2", unlocks=["miner"], capacity={"jobs": 2})
+    upgrade_to="mine_head_2", unlocks=["miner"], roles=["deep_mine"], capacity={"jobs": 2})
 def mine_head():
     b = B()
     b.floor(0, 0, 6, 6, "cobblestone")
@@ -565,13 +565,13 @@ def mine_head_level(level):
 
 
 @bp("mine_head_2", category="industry", stage="growing", priority=45, max=1, level=2,
-    upgrade_to="mine_head_3", unlocks=["miner"], capacity={"jobs": 2})
+    upgrade_to="mine_head_3", unlocks=["miner"], roles=["deep_mine"], capacity={"jobs": 2})
 def mine_head_2():
     return mine_head_level(2)
 
 
 @bp("mine_head_3", category="industry", stage="thriving", priority=75, max=1, level=3,
-    unlocks=["miner"], capacity={"jobs": 2})
+    unlocks=["miner"], roles=["deep_mine"], capacity={"jobs": 2})
 def mine_head_3():
     return mine_head_level(3)
 

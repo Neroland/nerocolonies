@@ -1,0 +1,6 @@
+{
+  "icon": "minecraft:emerald",
+  "blocks": [
+    "#minecraft:emerald_ores"
+  ]
+}

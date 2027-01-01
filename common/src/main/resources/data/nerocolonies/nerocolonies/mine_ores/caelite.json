@@ -1,0 +1,6 @@
+{
+  "icon": "nerolandcore:caelite_ore",
+  "blocks": [
+    "#c:ores/caelite"
+  ]
+}

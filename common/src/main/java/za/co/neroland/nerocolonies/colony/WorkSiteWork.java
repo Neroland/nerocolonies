@@ -441,6 +441,13 @@ public final class WorkSiteWork {
         return true;
     }
 
+    /** Whether a square of ground is in the claim, loaded and clear of every building, plot, work site and mine. */
+    public static boolean clearGround(ServerLevel level, Colony colony, int x, int y, int z, int side) {
+        MinecraftServer server = level.getServer();
+        return columnsInClaim(level, colony, x, z, side, y) && clearOf(keepClear(server, colony.colonyId()), x, z, side)
+                && clearOf(reserves(server, colony.colonyId()), x, z, side);
+    }
+
     /** Every column of the square inside the claim and in a loaded chunk. */
     private static boolean columnsInClaim(ServerLevel level, Colony colony, int x0, int z0, int side, int y) {
         for (int dx = 0; dx < side; dx++) {
@@ -464,10 +471,17 @@ public final class WorkSiteWork {
             return List.of();
         }
         List<ColonyWorkSites.Site> sites = ColonyWorkSites.get(server).peek(colonyId);
-        if (sites == null || sites.isEmpty()) {
+        ColonyConstruction.PlotRect mine = za.co.neroland.nerocolonies.colony.mine.MineSites.reserve(server, colonyId);
+        if (mine == null && (sites == null || sites.isEmpty())) {
             return List.of();
         }
-        List<ColonyConstruction.PlotRect> out = new ArrayList<>(sites.size());
+        List<ColonyConstruction.PlotRect> out = new ArrayList<>();
+        if (mine != null) {
+            out.add(mine);
+        }
+        if (sites == null) {
+            return out;
+        }
         for (ColonyWorkSites.Site site : sites) {
             out.add(site.reserve());
         }

@@ -57,6 +57,8 @@
     "nerocolonies:pickup_counter",
     "nerocolonies:needs_board",
     "nerocolonies:tram_stop",
-    "nerocolonies:tram_track"
+    "nerocolonies:tram_track",
+    "nerocolonies:mine_desk",
+    "nerocolonies:mine_support"
   ]
 }

@@ -7,12 +7,16 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.Rotation;
 
+import za.co.neroland.nerocolonies.block.MineDeskBlock;
+import za.co.neroland.nerocolonies.block.MineSupportBlock;
+import za.co.neroland.nerocolonies.colony.mine.MineExhibit;
 import za.co.neroland.nerolandcore.demo.DemoBuildContext;
 import za.co.neroland.nerolandcore.demo.DemoFootprint;
 import za.co.neroland.nerolandcore.demo.DemoModule;
@@ -87,6 +91,7 @@ public final class NeroColoniesDemoModule implements DemoModule {
         trade(ctx, colony);
         south(ctx, colony);
         pond(ctx, colony);
+        mine(ctx);
         stock(colony);
         residents(ctx, colony);
         colony.finish();
@@ -205,11 +210,10 @@ public final class NeroColoniesDemoModule implements DemoModule {
             }
         }
         tree(ctx, 23, 35);
-        tree(ctx, 38, 35);
-        for (int[] flower : new int[][] {{12, 38}, {20, 33}, {21, 38}, {25, 33}, {35, 33}, {36, 37}, {41, 34}}) {
+        for (int[] flower : new int[][] {{12, 38}, {20, 33}, {21, 38}, {25, 33}}) {
             ctx.set(ctx.at(flower[0], 1, flower[1]), Blocks.DANDELION.defaultBlockState());
         }
-        for (int[] flower : new int[][] {{13, 32}, {20, 37}, {26, 37}, {34, 35}, {40, 38}, {40, 32}}) {
+        for (int[] flower : new int[][] {{13, 32}, {20, 37}, {26, 37}, {34, 35}}) {
             ctx.set(ctx.at(flower[0], 1, flower[1]), Blocks.CORNFLOWER.defaultBlockState());
         }
         for (int x : new int[] {22, 35}) {
@@ -218,6 +222,21 @@ public final class NeroColoniesDemoModule implements DemoModule {
         }
         colony.crate(ctx.at(10, 1, 38));
         sign(ctx, "pond", 15, 4, 33);
+    }
+
+    // On the green east of the pond: a mine's headframe with its lift, a cart on a bit of track, and the desk.
+    private static void mine(DemoBuildContext ctx) {
+        BlockPos middle = ctx.at(37, 0, 35);
+        List<Entity> parts = List.of(MineExhibit.headframe(ctx.level(), middle, true, ctx::set),
+                MineExhibit.cart(ctx.level(), ctx.at(36, 0, 38)));
+        for (int x = 34; x <= 40; x++) {
+            ctx.set(ctx.at(x, 1, 38), NeroColoniesBlocks.MINE_SUPPORT.get().defaultBlockState()
+                    .setValue(MineSupportBlock.PART, MineSupportBlock.Part.TRACK));
+        }
+        parts.forEach(ctx.level()::addFreshEntity);
+        ctx.set(ctx.at(40, 1, 33), NeroColoniesBlocks.MINE_DESK.get().defaultBlockState()
+                .setValue(MineDeskBlock.FACING, Direction.NORTH));
+        sign(ctx, "mine", 40, 4, 32);
     }
 
     private static void tree(DemoBuildContext ctx, int x, int z) {

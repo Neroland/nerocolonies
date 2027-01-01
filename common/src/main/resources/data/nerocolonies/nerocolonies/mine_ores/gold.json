@@ -1,0 +1,7 @@
+{
+  "icon": "minecraft:raw_gold",
+  "blocks": [
+    "#minecraft:gold_ores"
+  ],
+  "name": "block.minecraft.gold_ore"
+}

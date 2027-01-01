@@ -1,0 +1,6 @@
+{
+  "icon": "nerolandcore:ferronickel_ore",
+  "blocks": [
+    "#c:ores/ferronickel"
+  ]
+}

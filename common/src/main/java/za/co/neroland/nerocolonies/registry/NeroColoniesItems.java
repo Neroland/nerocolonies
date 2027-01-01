@@ -84,6 +84,10 @@ public final class NeroColoniesItems {
             describedBlockItem("tram_stop", NeroColoniesBlocks.TRAM_STOP);
     public static final RegistryEntry<BlockItem> TRAM_TRACK =
             describedBlockItem("tram_track", NeroColoniesBlocks.TRAM_TRACK);
+    public static final RegistryEntry<BlockItem> MINE_DESK =
+            describedBlockItem("mine_desk", NeroColoniesBlocks.MINE_DESK);
+    public static final RegistryEntry<BlockItem> MINE_SUPPORT =
+            describedBlockItem("mine_support", NeroColoniesBlocks.MINE_SUPPORT);
 
     /** Places buildings by hand: pick, turn, preview, confirm. */
     public static final RegistryEntry<Item> COLONY_PLANNER = register("colony_planner",

@@ -1,0 +1,6 @@
+{
+  "icon": "minecraft:diamond",
+  "blocks": [
+    "#minecraft:diamond_ores"
+  ]
+}

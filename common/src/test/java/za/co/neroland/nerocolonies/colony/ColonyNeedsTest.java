@@ -145,7 +145,7 @@ class ColonyNeedsTest {
     void reasonOrderAndKeys() {
         assertArrayEquals(new Reason[] {Reason.STORAGE, Reason.STARTER, Reason.CONSTRUCTION, Reason.FOOD,
                 Reason.TOOLS, Reason.REPAIR, Reason.WONDER, Reason.MACHINES, Reason.CROPS,
-                Reason.ORDERS, Reason.JOBS}, Reason.values());
+                Reason.ORDERS, Reason.JOBS, Reason.MINE}, Reason.values());
         assertEquals("storage", Reason.STORAGE.key());
         assertEquals("starter", Reason.STARTER.key());
         assertEquals("construction", Reason.CONSTRUCTION.key());

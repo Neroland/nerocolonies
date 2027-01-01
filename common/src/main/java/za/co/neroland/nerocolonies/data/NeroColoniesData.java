@@ -142,6 +142,7 @@ public final class NeroColoniesData {
             za.co.neroland.nerocolonies.colony.duty.ColonyJobs.backupNow(server);
             za.co.neroland.nerocolonies.colony.machines.MachineTags.backupNow(server);
             za.co.neroland.nerocolonies.colony.streets.ColonyStreets.backupNow(server);
+            za.co.neroland.nerocolonies.colony.mine.ColonyMines.backupNow(server);
         }
     }
 }

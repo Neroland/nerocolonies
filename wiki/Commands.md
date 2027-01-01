@@ -73,6 +73,12 @@ it is the same on every loader.
 | `/nerocolonies designs add level <design>` | owner or Chief | Adds it as the next level of a design |
 | `/nerocolonies designs save <design>` | owner or Chief | Saves a design as a file on the server |
 | `/nerocolonies designs delete <design>` | owner or Chief | Deletes a design; buildings that stand stay |
+| `/nerocolonies mine info` | member | The [Deep Mine](Deep-Mine.md) of the colony you stand in: depth, levels and finds |
+| `/nerocolonies mine open` and `mine close confirm` | owner or Chief | Opens a mine, or closes it for good |
+| `/nerocolonies mine start` and `mine stop` | owner or Chief | The Miners dig on, or go back to the quarry |
+| `/nerocolonies mine depth <blocks>` | owner or Chief | How deep the next level lies |
+| `/nerocolonies mine ore any` and `mine ore <ore>` | owner or Chief | Which ore the Miners look for |
+| `/nerocolonies mine explore <find>` | owner or Chief | Opens a cave or crystal pocket that was closed off |
 | `/nerocolonies jobs` | any member | Lists the [building jobs](Building-Jobs.md) of the colony you stand in and what each lacks |
 | `/nerocolonies jobs switch <job> <on or off>` | owner or Chief | Switches one job off or on for this colony |
 | `/nerocolonies jobs notices` | any member | Shows today's notices |
@@ -345,6 +351,18 @@ The [jobs of a colony's buildings](Building-Jobs.md). A job is named by its shor
 ```
 
 ![The list of jobs](https://raw.githubusercontent.com/Neroland/nerocolonies/main/art/jobs/nerocolonies_jobs_command.png)
+
+### `mine ...`
+
+What the [Mine Desk](Deep-Mine.md) does, for the colony you are standing in. `<find>` is the number that `mine info` shows in
+front of each find. `mine close` asks you to add `confirm`, because it can't be undone.
+
+```text
+/nerocolonies mine open
+/nerocolonies mine depth 40
+/nerocolonies mine ore nerocolonies:iron
+/nerocolonies mine explore 1
+```
 
 ### `data export`
 

@@ -71,7 +71,7 @@ Minecraft 1.20.5 on NeoForge requires loader 20.5.21-beta.
 - **Commands** — a player tree (including roles, plans and needs), an operator tree, a datapack
   `reload-check`, the two data-protection commands, and `/nerocolonies gallery`, a creative-mode
   showcase of every building and trade.
-- **Companion app support** — sixteen read sections and nine actions through Core's link API (schema
+- **Companion app support** — eighteen read sections and eleven actions through Core's link API (schema
   version 5), scoped to the colonies the requesting player owns or is a member of. People are
   counts, never names.
 - **A quest chapter** — *Colony Chronicle*, 25 quests that follow a colony from its beacon to a

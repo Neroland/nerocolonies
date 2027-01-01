@@ -1,6 +1,7 @@
 package za.co.neroland.nerocolonies.colony;
 
 import za.co.neroland.nerocolonies.colony.designs.ExampleHouse;
+import za.co.neroland.nerocolonies.colony.mine.MineExhibit;
 
 /**
  * Where the gallery's <b>work-site and path exhibits</b> go: one row along the south of the court, west
@@ -54,12 +55,12 @@ final class GalleryWorks {
 
     /** How far south the court reaches once the row is in. */
     static int south(int courtSouth) {
-        return north(courtSouth) + depth() - 1 + GAP + DESIGN_SIZE + GAP;
+        return north(courtSouth) + depth() - 1 + 2 * (GAP + DESIGN_SIZE) + GAP;
     }
 
     /** The row's north edge, given how far south the court reaches with the row in ({@link #south}). */
     static int northOfRow(int southWithRow) {
-        return southWithRow - DESIGN_SIZE - GAP - GAP - depth() + 1;
+        return southWithRow - 2 * (DESIGN_SIZE + GAP) - GAP - depth() + 1;
     }
 
     /** The exhibit of a player's own design (2.0.0): how wide and deep each of its two houses is. */
@@ -85,6 +86,16 @@ final class GalleryWorks {
     /** West end of that street. */
     static int streetX() {
         return WEST + 2 * (DESIGN_SIZE + GAP);
+    }
+
+    /** The Deep Mine exhibit (2.0.0): the middle of its headframe, at the west end of the last row; its tunnel goes east. */
+    static int mineX() {
+        return WEST + MineExhibit.REACH;
+    }
+
+    /** North edge of the last row (the mine's), south of the designs and as deep as theirs. */
+    static int lastRowZ(int northOfRow) {
+        return designZ(northOfRow) + DESIGN_SIZE + GAP;
     }
 
     /** West edge of the quarry's reserve. */

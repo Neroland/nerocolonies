@@ -1,0 +1,25 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "nerotech:deep_core_drill",
+      "required": false
+    },
+    {
+      "id": "nerotech:drill_derrick",
+      "required": false
+    },
+    {
+      "id": "nerospace:tunnel_bore",
+      "required": false
+    },
+    {
+      "id": "nerospace:tunnel_bore_t2",
+      "required": false
+    },
+    {
+      "id": "nerospace:tunnel_bore_t3",
+      "required": false
+    }
+  ]
+}

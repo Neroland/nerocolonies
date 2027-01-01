@@ -1,0 +1,6 @@
+{
+  "icon": "minecraft:coal",
+  "blocks": [
+    "#minecraft:coal_ores"
+  ]
+}

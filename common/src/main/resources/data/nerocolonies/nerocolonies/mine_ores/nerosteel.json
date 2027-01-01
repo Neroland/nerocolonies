@@ -1,0 +1,6 @@
+{
+  "icon": "nerolandcore:nerosteel_ore",
+  "blocks": [
+    "#c:ores/nerosteel"
+  ]
+}

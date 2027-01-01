@@ -26,6 +26,7 @@ make a new one whenever you want a fresh copy.
 | The toolsmith's forge | A Toolsmith at the anvil | Look in from the path |
 | The Trade Dock | A dock with a caravan setting off and a party ready for an expedition | Right-click the dock to see lanes and expeditions |
 | The fishing pond | A Fishing Hut and a pond, behind the cottages | Take the lane beside the forge and watch the Fisher at the water |
+| The Deep Mine | The headframe over a mine shaft, and a Mine Desk | Right-click the desk to see what it runs |
 | Your own machines | A tagged furnace at work and a smoker that waits for food | See the tags turn above them and read the sign |
 
 A Guard walks between the two watchtowers.
@@ -39,6 +40,8 @@ A Guard walks between the two watchtowers.
 ![A caravan and an expedition party in front of the Trade Dock](https://raw.githubusercontent.com/Neroland/nerocolonies/main/art/demo/nerocolonies_demo_trade.png)
 
 ![The Order Board and the Pickup Counter](https://raw.githubusercontent.com/Neroland/nerocolonies/main/art/demo/nerocolonies_demo_orders.png)
+
+![The Deep Mine with its lift, a cart and the Mine Desk](https://raw.githubusercontent.com/Neroland/nerocolonies/main/art/demo/nerocolonies_demo_mine.png)
 
 ![The colony beacon's screen](https://raw.githubusercontent.com/Neroland/nerocolonies/main/art/demo/nerocolonies_demo_beacon_screen.png)
 

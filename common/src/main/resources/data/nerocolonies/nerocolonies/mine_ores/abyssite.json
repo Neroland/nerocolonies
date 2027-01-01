@@ -1,0 +1,6 @@
+{
+  "icon": "nerolandcore:abyssite_ore",
+  "blocks": [
+    "#c:ores/abyssite"
+  ]
+}

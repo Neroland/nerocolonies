@@ -18,6 +18,12 @@
 - Mod id: **`nerocolonies`** (matches the registry namespace + every loader manifest). Package root:
   `za.co.neroland.nerocolonies`. Author: **Neroland**.
 - Version: **2.0.0** (`mod_version`), the release of the ten big features. New state of a feature goes in its own package and side store.
+- **The Deep Mine (2.0.0)** is dug under the Mine Head, in `colony/mine/`. `MineLayout` and `MineRules` are pure and see the world only through
+  `MineWorld` (`ServerMineWorld` live, a fake in tests): a cell is opened only once all its sides are closed, so water, lava and caves never
+  get in. `MineCycle.dig` is the one place a block is dug, for a Miner (`MineWork`) and for the colony cycle alike, so nothing is paid twice.
+  `MineDesk` checks and changes everything for a player; side store `ColonyMines`, no player in it. The lift (`entity/MineLiftEntity`, saved)
+  carries players and Nerans; nobody may ever be lost in it: whatever ends it puts riders down at a stop. `OreCartEntity` is only a picture.
+  Ores are data (`mine_ores/`), drills are tagged machines in `nerocolonies:mine_drills`. Nothing off the server tells where a mine or find is.
 - **Own buildings (2.0.0)** let players design buildings, in `colony/designs/`. The Design Book (`item/DesignBookItem`, through
   `ServerPlayerGameModeMixin`) marks a house, Core's `plan` package reads it (never write a plan or code format here), and a `Design`
   (one to three immutable plans, facing south) goes into the side store `ColonyDesigns`. `DesignBlueprints` turns each level into an
@@ -228,9 +234,9 @@
   (routed buildings, queued path cells), `ColonyWorkSites` (work sites), `ColonyWonders`
   (wonders) and `trade/ColonyTrade` (`nerocolonies:trade`: sister colonies, lanes, loads, parcels, expeditions), `orders/ColonyOrders` (`nerocolonies:orders`: orders, goods at the counter, counter
   positions; never who ordered), `machines/MachineTags` (`nerocolonies:machines`: tagged machines) and `duty/ColonyJobs`
-  (`nerocolonies:jobs`: faction, today's deliveries and notices, switches; never who) and `streets/ColonyStreets` (`nerocolonies:streets`: streets,
-  bridges, tram line) and `designs/ColonyDesigns`
-  (`nerocolonies:designs`: players' building plans; never who drew one or where). Machine tending, colony power, colony crops, export sales and building morale add no store: `MachineTending`, `ColonyPower`, `ColonyCrops`, `ExportAutoSale` and `ColonyMoraleBonus` are session memory. Every dissolve
+  (`nerocolonies:jobs`: faction, today's deliveries and notices, switches; never who), `streets/ColonyStreets` (`nerocolonies:streets`: streets,
+  bridges, tram line), `designs/ColonyDesigns`
+  (`nerocolonies:designs`: players' building plans; never who drew one or where) and `mine/ColonyMines` (`nerocolonies:mines`: Deep Mines). Machine tending, colony power, colony crops, export sales and building morale add no store: `MachineTending`, `ColonyPower`, `ColonyCrops`, `ExportAutoSale` and `ColonyMoraleBonus` are session memory. Every dissolve
   path, erasure under the `dissolve` policy included, must forget all of them at once:
   `Construction.forget` drops the build record, the role lists, the life record, the path
   network, the work sites, the wonders (rolling their overlays back) trade (`TradeCycle.forget`) and orders (`OrderCycle.forget`), and the goods
@@ -321,7 +327,7 @@
 - Static analysis: `./gradlew :fabric:26.4:ecjCheck` (the VS Code Problems panel, via `tools/ecj.prefs`).
   The task only FAILS on errors.
 - Tests: `./gradlew :neoforge:26.2:test` runs the pure-JVM JUnit suite in `common/src/test/java`
-  (646 tests in 115 classes; also part of every `:neoforge:<mc>:build`). `common` is source-only, so
+  (666 tests in 121 classes; also part of every `:neoforge:<mc>:build`). `common` is source-only, so
   the NeoForge nodes own test execution. Model tests only: no server or client is started. Put the
   pure half of new logic where a test can reach it.
 - Trade check: `./gradlew :fabric:26.4.1:checkTrade` opens the game, founds two colonies, runs one lane and one
@@ -343,6 +349,9 @@
 - Street check: `./gradlew :fabric:26.4.1:checkStreets` grows streets, a bridge, steps and a tram line in a real game, rides along and
   counts a Porter's cartload (`StreetsClientGameTest`). Run it after a change in `colony/streets/`, paths or Neran walking; its
   pictures are the source of `art/streets/`.
+- Mine check: `./gradlew :fabric:26.4.1:checkMine` has a colony dig a shaft and a whole level in a real game, rides the lift, opens the finds,
+  stops and closes the mine (`MineClientGameTest`), counting every block. Run it after a change in `colony/mine/` or to the lift; its pictures
+  are the source of `art/mine/`.
 - Carrier check: `./gradlew :fabric:26.4.1:checkCarriers -PwithCarriers` trades by caravan, ship, rocket and train, and with a
   colony on Luna, with NeroLogistics, NeroShips and Nerospace in one game (`fabric/src/gametestCarriers`;
   `-PcarrierTrips=ship,luna` runs only those trips). Run it after a change in `colony/trade/` or to Core's freight contract.
@@ -415,6 +424,8 @@ za.co.neroland.nerocolonies
 │   ├── MakeRoom                  somebody on the spot of a block to lay steps aside
 │   ├── streets/                  StreetRules, Crossings, TramRules, TrackShape, Footfall (pure), ColonyStreets (side
 │                                 store), Streets, StreetWork, StreetGround, TramLines, Trams, StreetDesk, StreetPlanner
+│   ├── mine/                     MineLayout + MineRules + LiftRules (pure), MineWorld, Mine, ColonyMines (side store),
+│                                 ServerMineWorld, MineSites, MineCycle, MineDesk (every player change), MineView, MineTraffic
 │   └── duty/                     Duty (the ten kinds), Duties (when and by whom), ColonyJobs (side store), JobRules (pure),
 │                                 one *Duty class a kind, JobDesk (every player change), Tune, ForeignData
 ├── content/                      ColonyDefinitions + the six datapack record types + effects;

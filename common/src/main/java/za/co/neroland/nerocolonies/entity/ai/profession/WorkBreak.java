@@ -35,6 +35,9 @@ public final class WorkBreak {
             memory.breakPos = pos.immutable();
             memory.breakStage = 0;
         }
+        // A block takes longer than a work target lasts. Without this, a Neran far from its workplace
+        // was called back before the block broke.
+        memory.setTarget(pos, level.getGameTime());
         WorkSupport.strike(neran, pos);
         int cracks = Math.min(9, memory.breakStage * 2);
         level.destroyBlockProgress(neran.getId(), pos, cracks);

@@ -45,7 +45,9 @@ class GalleryWorksTest {
             assertTrue(north + GalleryWorks.depth() - 1 < south, "a gap before the court's edge");
             int designs = GalleryWorks.designZ(north);
             assertEquals(GalleryWorks.GAP, designs - (north + GalleryWorks.depth()), "the designs south of the sites");
-            assertEquals(south, designs + GalleryWorks.DESIGN_SIZE - 1 + GalleryWorks.GAP, "and inside the court");
+            int last = GalleryWorks.lastRowZ(north);
+            assertEquals(GalleryWorks.GAP, last - (designs + GalleryWorks.DESIGN_SIZE), "the last row south of the designs");
+            assertEquals(south, last + GalleryWorks.DESIGN_SIZE - 1 + GalleryWorks.GAP, "and inside the court");
         }
     }
 
@@ -89,5 +91,14 @@ class GalleryWorksTest {
             assertTrue(seen.add(cell[0] + "," + cell[1]), "no cell listed twice");
         }
         assertTrue(!seen.isEmpty() && seen.size() < GalleryWorks.REPAIR_WALL * GalleryWorks.REPAIR_HEIGHT);
+    }
+
+    @Test
+    @DisplayName("The mine exhibit stands at the west end of the last row, inside the court")
+    void mineExhibit() {
+        int reach = za.co.neroland.nerocolonies.colony.mine.MineExhibit.REACH;
+        assertEquals(GalleryWorks.WEST, GalleryWorks.mineX() - reach);
+        assertTrue(GalleryWorks.mineX() + za.co.neroland.nerocolonies.colony.mine.MineExhibit.TUNNEL <= GalleryWorks.east());
+        assertTrue(2 * reach + 1 <= GalleryWorks.DESIGN_SIZE);
     }
 }

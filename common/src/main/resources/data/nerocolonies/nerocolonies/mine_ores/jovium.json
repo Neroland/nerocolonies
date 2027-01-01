@@ -1,0 +1,6 @@
+{
+  "icon": "nerolandcore:jovium_ore",
+  "blocks": [
+    "#c:ores/jovium"
+  ]
+}

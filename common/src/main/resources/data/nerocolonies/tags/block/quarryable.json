@@ -4,6 +4,15 @@
     "#minecraft:base_stone_overworld",
     "#minecraft:base_stone_nether",
     "#minecraft:dirt",
+    "minecraft:grass_block",
+    "minecraft:podzol",
+    "minecraft:mycelium",
+    "minecraft:mud",
+    "minecraft:moss_block",
+    {
+      "id": "minecraft:pale_moss_block",
+      "required": false
+    },
     "#minecraft:sand",
     "minecraft:gravel",
     "minecraft:cobblestone",

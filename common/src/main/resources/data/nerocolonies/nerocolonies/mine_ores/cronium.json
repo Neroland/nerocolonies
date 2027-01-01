@@ -1,0 +1,6 @@
+{
+  "icon": "nerolandcore:cronium_ore",
+  "blocks": [
+    "#c:ores/cronium"
+  ]
+}

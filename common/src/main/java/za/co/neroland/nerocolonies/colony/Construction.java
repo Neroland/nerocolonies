@@ -1169,6 +1169,7 @@ public final class Construction {
         za.co.neroland.nerocolonies.colony.trade.TradeCycle.forget(server, colonyId);
         za.co.neroland.nerocolonies.colony.orders.OrderCycle.forget(server, colonyId);
         za.co.neroland.nerocolonies.colony.duty.Duties.forget(server, colonyId);
+        za.co.neroland.nerocolonies.colony.mine.MineCycle.forget(server, colonyId);
         za.co.neroland.nerocolonies.colony.designs.DesignDesk.forget(server, colonyId);
         za.co.neroland.nerocolonies.colony.streets.Streets.forget(server, colonyId);
         Wonders.forget(server, colonyId); // and rolls back their overlays

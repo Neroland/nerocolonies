@@ -68,6 +68,7 @@
     {
       "id": "nerocolonies:tram_stop",
       "required": false
-    }
+    },
+    "nerocolonies:mine_desk"
   ]
 }

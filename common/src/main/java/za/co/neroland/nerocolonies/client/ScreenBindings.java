@@ -53,6 +53,8 @@ public final class ScreenBindings {
         registrar.register(NeroColoniesMenus.ORDER_BOARD.get(), OrderBoardScreen::new);
         registrar.register(NeroColoniesMenus.MACHINE_TAG.get(),
                 za.co.neroland.nerocolonies.client.screen.MachineTagScreen::new);
+        registrar.register(NeroColoniesMenus.MINE_DESK.get(),
+                za.co.neroland.nerocolonies.client.screen.MineDeskScreen::new);
         registrar.register(NeroColoniesMenus.DESIGN_BOOK.get(),
                 za.co.neroland.nerocolonies.client.screen.DesignBookScreen::new);
     }

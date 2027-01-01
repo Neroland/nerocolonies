@@ -28,6 +28,8 @@ registered and no event is ever published.
 | Section | `expeditions` | Who is away, when they are back, and what could leave now (schema 4) |
 | Section | `orders` | Orders, what each one lacks, and what the colony can make (schema 5) |
 | Section | `machines` | The machines players tagged, what each keeps and how it is doing (schema 5) |
+| Section | `building_jobs` | The jobs buildings give, today's notices and the events a Watch Post has seen (schema 5) |
+| Section | `mine` | The Deep Mine: how deep, which ore, its levels and what was found (schema 5) |
 | Action | `toggle_export` | Route a job's output to the export buffer, or back to storage |
 | Action | `acknowledge_alert` | Acknowledge one of your own NeroColonies alerts |
 | Action | `prioritise_need` | Ask a colony to gather one need first, or clear that (schema 2) |
@@ -37,6 +39,8 @@ registered and no event is ever published.
 | Action | `expedition_send` | Send an expedition (schema 4) |
 | Action | `order_place` | Ask a colony to make something, or to keep it in stock (schema 5) |
 | Action | `order_cancel` | Cancel an order (schema 5) |
+| Action | `mine_dig` | Let the Miners dig in the Deep Mine, or stop them (schema 5) |
+| Action | `mine_depth` | Choose how deep the next mine level lies (schema 5) |
 | Event | `life_support` | One of your colonies changed life-support state |
 | Event | `morale` | One of your colonies crossed the work-stop threshold |
 | Event | `food` | One of your colonies ran out of rations, or started eating again |
@@ -60,9 +64,10 @@ registered and no event is ever published.
 Module id `nerocolonies`, **schema version 5**. The schema version is bumped whenever the shape of a
 section changes, so an app can tell what it is parsing.
 
-Version 5 (2.0.0) **added** four sections: `orders`, with the `order_place` and `order_cancel` actions, for
+Version 5 (2.0.0) **added** five sections: `orders`, with the `order_place` and `order_cancel` actions, for
 [colony orders](Colony-Orders.md); `machines`, for [machines players tagged](Your-Own-Machines.md); `building_jobs`,
-for [building jobs](Building-Jobs.md); and `streets`, for [streets and trams](Streets-and-Trams.md). The `needs` section has the new reason `orders`. Nothing else changed.
+for [building jobs](Building-Jobs.md); `streets`, for [streets and trams](Streets-and-Trams.md); and `mine`, with the `mine_dig` and `mine_depth` actions, for the
+[Deep Mine](Deep-Mine.md). The `needs` section has the new reasons `orders`, `jobs` and `mine`. Nothing else changed.
 
 Version 4 (1.10.0) **added** the `trade` and `expeditions` sections, the `lane_pause`, `order_set` and
 `expedition_send` actions, and the `load_arrived` and `expedition_home` events, for
@@ -676,6 +681,50 @@ Nerans still have to lay, and `lacks` what the next one needs, if the colony has
 tag). The text for `state` has the translation key `message.nerocolonies.tram.<state>`.
 
 **No positions**, and nothing about who rides. There is no action.
+
+## Section: `mine`
+
+The [Deep Mine](Deep-Mine.md) of each of your colonies.
+
+```json
+{
+  "enabled": true,
+  "mine_head": 2,
+  "open": true,
+  "status": "level",
+  "max_depth": 96,
+  "digging": true,
+  "depth": 48,
+  "shaft": 48,
+  "ore": "nerocolonies:iron",
+  "drill_bonus": 0,
+  "blocks_per_cycle": 48,
+  "dug": 1840,
+  "levels": [ { "depth": 24, "percent": 100 }, { "depth": 48, "percent": 35 } ],
+  "finds": [ { "kind": "cave", "depth": 24, "opened": false } ]
+}
+```
+
+`mine_head` is the level of the best finished Mine Head, 0 without one. Without a mine (`open` is false) only the fields up
+to `max_depth` are there. `ore` is left out while the Miners take any ore. Every depth is a number of blocks below the
+ground at the shaft. `status` is one of `off`, `no_head`, `stopped`, `frame`, `shaft`, `level`, `done`, `blocked`,
+`no_miners`, `no_fill`, `no_support`, `no_light`, `no_tool`, `storage_full` or `waiting`; the text for it has the
+translation key `gui.nerocolonies.mine.state.<status>`.
+
+**No positions**: a cave or a crystal pocket is a kind and a depth. Nothing says who opened the mine.
+
+## Action: `mine_dig` and `mine_depth`
+
+```json
+{ "colony": "1f4f7a52-…", "dig": true }
+{ "colony": "1f4f7a52-…", "depth": 48 }
+```
+
+Both need the Owner or a Chief, and you have to be online. The depth is rounded to what the mine can do; the answer
+carries `digging` and `depth` as they are now. A mine is opened, explored and given up in the game only.
+
+Refusals: `NOT_OWNER`, `PLAYER_OFFLINE_REQUIRED`, `ACTION_DISABLED` while Deep Mines are off on the server, and
+`VALIDATION` for a colony without a mine or a wrong parameter.
 
 ## Action: `toggle_export`
 

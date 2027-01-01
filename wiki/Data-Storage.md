@@ -5,7 +5,7 @@ of it. The formal statement is [`PRIVACY.md`](https://github.com/Neroland/neroco
 
 > **The short version:** two stores hold player-shaped data — a colony's owner UUID and its access
 > list in one, its Chief and Enemy lists in the other — and neither leaves the server as an id. Nine
-> more stores hold items, buildings, counters, paths, work sites, wonders, trade, orders and streets and no player data. An optional access log is off by
+> more stores hold items, buildings, counters, paths, work sites, wonders, trade, orders, streets and mines and no player data. An optional access log is off by
 > default. One erase request clears the lot, and every other Nero mod with it.
 
 ## The stores
@@ -268,7 +268,21 @@ Positions inside the colony's own claim only. **No player id anywhere.** It does
 rode the tram. How many steps Nerans took on a path, and where the tram is, are memory only. The store entry is
 forgotten with the colony, and the retention sweep drops an entry whose colony has gone.
 
-### 15. The access log — optional, off by default
+### 15. The Deep Mine: `nerocolonies:mines`
+
+Since 2.0.0, each colony's [mine](Deep-Mine.md), keyed by colony id:
+
+| Field | What it is |
+| --- | --- |
+| dimension and position | where the shaft is, a block of the colony |
+| choices | how deep the next level lies, which ore to look for, and whether the Miners dig |
+| progress | how far the shaft and every level are dug, and how many blocks are still to dig after the mine was not loaded |
+| finds | caves and crystal pockets that were closed off: where in the mine, which kind, and whether it was opened |
+
+**No player id anywhere.** It does not record who opened the mine, changed it or rode the lift. The store entry is forgotten
+with the colony, and the retention sweep drops an entry whose colony has gone.
+
+### 16. The access log — optional, off by default
 
 When `accessLogEnabled` is switched on (it is `false` out of the box), a colony records rows of
 exactly three things:

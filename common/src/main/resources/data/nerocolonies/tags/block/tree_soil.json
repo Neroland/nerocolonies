@@ -1,0 +1,15 @@
+{
+  "replace": false,
+  "values": [
+    "#minecraft:dirt",
+    "minecraft:grass_block",
+    "minecraft:podzol",
+    "minecraft:mycelium",
+    "minecraft:mud",
+    "minecraft:moss_block",
+    {
+      "id": "minecraft:pale_moss_block",
+      "required": false
+    }
+  ]
+}

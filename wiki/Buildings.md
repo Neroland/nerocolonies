@@ -97,6 +97,8 @@ Block tags decide what "natural" means, and a datapack can add to or replace any
 | `nerocolonies:living_trees` | `data/nerocolonies/tags/block/living_trees.json` | Logs and leaves of living trees from other mods, `#neroland:living_logs` among them. The colony never breaks or replaces them, and does not put a building where one grows. Empty when no such mod is installed |
 | `nerocolonies:quarryable` | `data/nerocolonies/tags/block/quarryable.json` | What a Miner may dig out of its quarry: overworld and nether base stone, dirt, sand, gravel, cobblestone, clay, calcite, sandstone, the vanilla ores, and the common `c:ores`, `c:stones`, `c:cobblestones`, `c:gravels` and `c:sands` tags when another mod fills them. `nerocolonies:protected` still wins. See [Nerans and professions](Nerans-and-Professions.md#what-they-do) |
 
+A [Deep Mine](Deep-Mine.md#for-pack-makers) has tags of its own.
+
 Beyond the tags, two things are never touched: **any block with a block entity**, and any block of
 another finished building.
 
