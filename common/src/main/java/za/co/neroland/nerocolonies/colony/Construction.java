@@ -2086,7 +2086,7 @@ public final class Construction {
                     || rz >= this.look.depth(this.rotation) || ry >= this.look.height()) {
                 return false;
             }
-            if (existing.is(PROTECTED) || existing.hasBlockEntity() || level.getBlockEntity(pos) != null) {
+            if (staysInUpgrades(existing) || level.getBlockEntity(pos) != null) {
                 return false;
             }
             BlockPos cell = Blueprint.unrotate(new BlockPos(rx, ry, rz), this.look.width(), this.look.depth(),
