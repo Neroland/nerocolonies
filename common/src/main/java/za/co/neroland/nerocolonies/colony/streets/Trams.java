@@ -377,6 +377,12 @@ public final class Trams {
         return CARS.containsKey(colony);
     }
 
+    /** Where people stand at the stops of a running line; empty when none runs. */
+    public static List<BlockPos> platforms(UUID colony) {
+        Car car = CARS.get(colony);
+        return car == null ? List.of() : car.platforms.stream().filter(java.util.Objects::nonNull).toList();
+    }
+
     /** Calls the car to a stop. Returns whether the line runs and has that stop; 0 blocks means it stands there. */
     static int call(ServerLevel level, UUID colony, BlockPos stop) {
         Car car = CARS.get(colony);

@@ -1,0 +1,11 @@
+{
+  "does": "listen",
+  "buildings": [
+    "nerocolonies:amphitheatre"
+  ],
+  "joy": 8,
+  "coins": 4,
+  "likes": [
+    "artisan"
+  ]
+}

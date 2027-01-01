@@ -1,0 +1,12 @@
+{
+  "does": "shop",
+  "buildings": [
+    "nerocolonies:market_square",
+    "nerocolonies:grand_bazaar"
+  ],
+  "joy": 5,
+  "coins": 6,
+  "likes": [
+    "merchant"
+  ]
+}

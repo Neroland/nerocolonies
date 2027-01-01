@@ -1,0 +1,23 @@
+{
+  "does": "see",
+  "buildings": [
+    "nerospace:spaceport_1",
+    "nerospace:spaceport_2",
+    "nerospace:spaceport_3",
+    "nerospace:terraforming_spire_1",
+    "nerospace:terraforming_spire_2",
+    "nerospace:terraforming_spire_3",
+    "nerospace:terraforming_spire_4",
+    "nerospace:canopy_crown",
+    "nerospace:cryo_aurora_vault",
+    "nerospace:ember_great_chimney",
+    "nerospace:lunar_earthrise_dome",
+    "nerospace:martian_red_bastion"
+  ],
+  "joy": 11,
+  "coins": 5,
+  "likes": [
+    "scholar",
+    "traveller"
+  ]
+}

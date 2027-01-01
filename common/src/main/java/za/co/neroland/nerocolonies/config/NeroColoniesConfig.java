@@ -758,6 +758,26 @@ public final class NeroColoniesConfig {
             "How much longer an item signed by a master lasts, in percent. Before Minecraft 1.20.5 anything above 0 is "
                     + "Unbreaking I instead. 0 leaves only the signature.");
 
+    // --- visitors and the Inn (2.0.0) -------------------------------------------
+
+    public static final ConfigValue<Boolean> VISITORS = SCHEMA.bool(
+            "visitors", true, true,
+            "Whether visitors come to a colony with an Inn. false sends the guests home and keeps the fame.");
+
+    public static final ConfigValue<Integer> VISITOR_INTERVAL = SCHEMA.intRange(
+            "visitorInterval", 12000, 600, 240000, true,
+            "Ticks between two visitors for a colony nobody has heard of. The most famous one gets them three times as "
+                    + "often. An Inn takes 3, 5 or 8 guests by its level.");
+
+    public static final ConfigValue<Integer> VISITOR_DAILY_COINS = SCHEMA.intRange(
+            "visitorDailyCoins", 200, 0, 100000, true,
+            "The most coins all visitors of one colony leave in one day, paid to the owner through NeroEconomy or left "
+                    + "as goods without it. 0 means visitors pay nothing.");
+
+    public static final ConfigValue<Boolean> VISITORS_MOVE_IN = SCHEMA.bool(
+            "visitorsMoveIn", true, true,
+            "Whether a happy visitor may ask to stay for good. Each Inn also has its own switch.");
+
     // --- trade lanes and expeditions (1.10.0) ---------------------------------
 
     public static final ConfigValue<Boolean> TRADE_LANES = SCHEMA.bool(

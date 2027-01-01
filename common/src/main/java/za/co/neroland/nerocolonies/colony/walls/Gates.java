@@ -37,6 +37,7 @@ import za.co.neroland.nerocolonies.entity.ColonistEntity;
 import za.co.neroland.nerocolonies.entity.OreCartEntity;
 import za.co.neroland.nerocolonies.entity.TradeCartEntity;
 import za.co.neroland.nerocolonies.entity.TramEntity;
+import za.co.neroland.nerocolonies.entity.VisitorEntity;
 import za.co.neroland.nerocolonies.entity.ai.DayCycle;
 import za.co.neroland.nerocolonies.platform.VersionCompat;
 
@@ -154,6 +155,10 @@ public final class Gates {
             }
             if (entity instanceof ColonistEntity neran) {
                 if (far <= NERANS && !neran.getNavigation().isDone()) {
+                    return true;
+                }
+            } else if (entity instanceof VisitorEntity visitor) {
+                if (far <= NERANS && !visitor.getNavigation().isDone()) {
                     return true;
                 }
             } else if (entity instanceof ServerPlayer player) {

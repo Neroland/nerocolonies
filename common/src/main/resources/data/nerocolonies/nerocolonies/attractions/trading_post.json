@@ -1,0 +1,13 @@
+{
+  "does": "shop",
+  "buildings": [
+    "neroeconomy:trading_post_1",
+    "neroeconomy:trading_post_2",
+    "neroeconomy:trading_post_3"
+  ],
+  "joy": 6,
+  "coins": 8,
+  "likes": [
+    "merchant"
+  ]
+}

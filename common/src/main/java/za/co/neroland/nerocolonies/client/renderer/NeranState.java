@@ -17,12 +17,16 @@ public class NeranState extends net.minecraft.client.renderer.entity.state.Armed
     boolean sitting;
     /** On a chair in the School (since 2.0.0). */
     boolean chair;
+    /** What it wears: a visitor's coat, or {@code null} for a Neran (since 2.0.0). */
+    @Nullable
+    net.minecraft.resources.Identifier coat;
     /** The handcart it pulls, or {@code null}. */
     @Nullable
     TradeCartState cart;
 
     static void read(Mob entity, net.minecraft.client.renderer.entity.state.ArmedEntityRenderState state) {
         if (state instanceof NeranState neran) {
+            neran.coat = ColonistRenderer.coat(entity);
             neran.chair = onChair(entity);
             neran.sitting = neran.chair || entity.isPassenger();
             neran.cart = HandcartLayer.pulls(entity) ? cart(state.walkAnimationPos) : null;

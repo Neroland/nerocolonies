@@ -368,6 +368,14 @@ public final class ColonyTicker {
                     "[NeroColonies] Colony walls failed this cycle; the colony tick continued.", e);
         }
 
+        // 4b-x. Visitors (2.0.0): who comes, what they did while nobody looked, who goes home.
+        try {
+            za.co.neroland.nerocolonies.colony.visitors.VisitorCycle.tick(level, updated);
+        } catch (RuntimeException e) {
+            NeroColoniesCommon.LOGGER.warn(
+                    "[NeroColonies] The Inn failed this cycle; the colony tick continued.", e);
+        }
+
         // 4c. The colony tick's half of every trade: gathered goods, tools, meals, the cache, guardians.
         updated = Professions.produce(level, updated);
 

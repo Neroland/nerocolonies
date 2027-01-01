@@ -69,6 +69,12 @@ public final class NeroColoniesMenus {
                     key -> new MenuType<>(za.co.neroland.nerocolonies.menu.SchoolBoardMenu::new,
                             FeatureFlags.VANILLA_SET));
 
+    /** The Reception Desk (since 2.0.0). */
+    public static final RegistryEntry<MenuType<za.co.neroland.nerocolonies.menu.ReceptionDeskMenu>> RECEPTION_DESK =
+            MENUS.register("reception_desk",
+                    key -> new MenuType<>(za.co.neroland.nerocolonies.menu.ReceptionDeskMenu::new,
+                            FeatureFlags.VANILLA_SET));
+
     /** Since 1.14.0. */
     public static final RegistryEntry<MenuType<za.co.neroland.nerocolonies.menu.MachineTagMenu>> MACHINE_TAG =
             MENUS.register("machine_tag",

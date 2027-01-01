@@ -310,6 +310,19 @@ public final class NeroColoniesBlocks {
                     /*.sound(SoundType.WOOD)));
                     *///?}
 
+    /** The Reception Desk of an Inn (since 2.0.0). */
+    public static final RegistryEntry<Block> RECEPTION_DESK = BLOCKS.register("reception_desk",
+            key -> new za.co.neroland.nerocolonies.block.ReceptionDeskBlock(BlockBehaviour.Properties.of()
+                    .setId(key)
+                    .mapColor(MapColor.WOOD)
+                    .strength(2.0F, 3.0F)
+                    .noOcclusion()
+                    //? if >=26.4 {
+                    .sound(BlockSoundSets.WOOD)));
+                    //?} else {
+                    /*.sound(SoundType.WOOD)));
+                    *///?}
+
     /** A gate in a colony's wall (since 2.0.0). */
     public static final RegistryEntry<Block> COLONY_GATE = BLOCKS.register("colony_gate",
             key -> new za.co.neroland.nerocolonies.block.ColonyGateBlock(BlockBehaviour.Properties.of()
@@ -356,7 +369,7 @@ public final class NeroColoniesBlocks {
             HABITAT_POD, HABITAT_MODULE, HABITAT_BLOCK,
             FARM_STATION, HYDROPONICS_STATION, REFINERY_STATION, FABRICATOR_STATION,
             NEEDS_BOARD, GRATITUDE_CACHE, PLANNING_TABLE, TRADE_DOCK, ORDER_BOARD,
-            PICKUP_COUNTER, TRAM_STOP, TRAM_TRACK, MINE_DESK, MINE_SUPPORT, SCHOOL_BOARD,
+            PICKUP_COUNTER, TRAM_STOP, TRAM_TRACK, MINE_DESK, MINE_SUPPORT, SCHOOL_BOARD, RECEPTION_DESK,
             COLONY_GATE, ALARM_BELL, ALLOY_WALL);
 
     /** Every housing block, in tier order — the shipped {@code HousingTier} content names these. */

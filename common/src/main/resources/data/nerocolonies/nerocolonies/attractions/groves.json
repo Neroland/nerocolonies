@@ -1,0 +1,13 @@
+{
+  "does": "see",
+  "buildings": [
+    "nerotrees:grovekeepers_lodge_1",
+    "nerotrees:grovekeepers_lodge_2",
+    "nerotrees:grovekeepers_lodge_3"
+  ],
+  "joy": 8,
+  "coins": 3,
+  "likes": [
+    "scholar"
+  ]
+}

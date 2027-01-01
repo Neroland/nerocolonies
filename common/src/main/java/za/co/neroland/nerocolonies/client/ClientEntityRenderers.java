@@ -42,6 +42,8 @@ public final class ClientEntityRenderers {
     public static void registerAll(Sink sink) {
         sink.register(NeroColoniesEntityTypes.COLONIST.get(), context ->
                 new ColonistRenderer(context, new ColonistModel(ColonistModel.createBodyLayer().bakeRoot())));
+        sink.register(NeroColoniesEntityTypes.VISITOR.get(), context ->
+                new ColonistRenderer(context, new ColonistModel(ColonistModel.createBodyLayer().bakeRoot())));
         sink.register(NeroColoniesEntityTypes.TRADE_CART.get(), TradeCartRenderer::new);
         sink.register(NeroColoniesEntityTypes.TRAM.get(), TramRenderer::new);
         sink.register(NeroColoniesEntityTypes.MINE_LIFT.get(),

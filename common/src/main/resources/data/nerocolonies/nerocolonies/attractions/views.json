@@ -1,0 +1,16 @@
+{
+  "does": "see",
+  "buildings": [
+    "nerocolonies:lighthouse",
+    "nerocolonies:sky_bridge",
+    "nerocolonies:skyport",
+    "nerocolonies:nexus_spire",
+    "nerocolonies:arcology_tower",
+    "nerocolonies:colossus"
+  ],
+  "joy": 7,
+  "coins": 2,
+  "likes": [
+    "traveller"
+  ]
+}

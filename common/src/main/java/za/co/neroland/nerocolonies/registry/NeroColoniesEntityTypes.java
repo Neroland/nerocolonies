@@ -107,6 +107,17 @@ public final class NeroColoniesEntityTypes {
                     /*.build(key.location().toString()));
                     *///?}
 
+    /** A visitor at the Inn (since 2.0.0): the picture of a guest, only saved when it stands on show. */
+    public static final RegistryEntry<EntityType<za.co.neroland.nerocolonies.entity.VisitorEntity>> VISITOR =
+            ENTITY_TYPES.register("visitor", key -> EntityType.Builder
+                    .of(za.co.neroland.nerocolonies.entity.VisitorEntity::new, MobCategory.MISC)
+                    .sized(0.6F, 1.95F).eyeHeight(1.62F).clientTrackingRange(10).noSummon()
+                    //? if >=1.21.2 {
+                    .build(key));
+                    //?} else {
+                    /*.build(key.location().toString()));
+                    *///?}
+
     private NeroColoniesEntityTypes() {
     }
 
@@ -121,5 +132,7 @@ public final class NeroColoniesEntityTypes {
     public static void registerEntitySupport() {
         EntityRegistrationSupport.get(NeroColoniesCommon.MOD_ID)
                 .registerAttributes(COLONIST, ColonistEntity::createAttributes);
+        EntityRegistrationSupport.get(NeroColoniesCommon.MOD_ID)
+                .registerAttributes(VISITOR, za.co.neroland.nerocolonies.entity.VisitorEntity::createAttributes);
     }
 }

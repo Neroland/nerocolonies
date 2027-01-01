@@ -479,6 +479,13 @@ public final class SchoolCycle {
         return session != null && session.teacher;
     }
 
+    /** Somebody who is about to move in has a talent: kept under its id until {@link #cameHome} (since 2.0.0). */
+    public static void gifted(MinecraftServer server, UUID colony, UUID newcomer, Identifier talent) {
+        ColonySchool store = ColonySchool.get(server);
+        store.account(colony).row(newcomer, server.overworld().getGameTime()).talent = talent;
+        store.setDirty();
+    }
+
     /** The experience that makes a master in a trade. */
     static int masterXp(ProfessionDefinition trade) {
         int top = trade.xpPerLevel() * trade.maxLevel() * (trade.maxLevel() - 1) / 2;

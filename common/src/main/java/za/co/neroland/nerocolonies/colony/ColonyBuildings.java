@@ -42,6 +42,8 @@ public final class ColonyBuildings {
     public static final String ROLE_DEEP_MINE = "deep_mine";
     /** Where children and learners have lessons: a School (since 2.0.0). */
     public static final String ROLE_SCHOOL = "school";
+    /** Where visitors stay: an Inn (since 2.0.0). */
+    public static final String ROLE_INN = "inn";
 
     private static final long CACHE_TICKS = 600L;
 

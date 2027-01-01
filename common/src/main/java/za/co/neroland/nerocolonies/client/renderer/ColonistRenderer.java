@@ -15,6 +15,7 @@ import org.jetbrains.annotations.Nullable;
 import za.co.neroland.nerocolonies.NeroColoniesCommon;
 import za.co.neroland.nerocolonies.entity.ColonistEntity;
 import za.co.neroland.nerocolonies.entity.NeranStatus;
+import za.co.neroland.nerocolonies.entity.VisitorEntity;
 import za.co.neroland.nerocolonies.entity.ai.profession.WorkLedger;
 
 /**
@@ -107,13 +108,16 @@ public class ColonistRenderer extends MobRenderer<Mob, ArmedEntityRenderState, C
         Component shown = name;
         if (entity instanceof ColonistEntity neran) {
             shown = nameTag(neran, name);
+        } else if (entity instanceof VisitorEntity visitor) {
+            shown = nameTag(visitor, name);
         }
         super.renderNameTag(entity, shown, poseStack, buffers, light, partialTick);
     }
 
     @Override
     public Identifier getTextureLocation(Mob entity) {
-        return TEXTURE;
+        Identifier coat = coat(entity);
+        return coat == null ? TEXTURE : coat;
     }
     *///?}
 
@@ -133,15 +137,35 @@ public class ColonistRenderer extends MobRenderer<Mob, ArmedEntityRenderState, C
         Component name = super.getNameTag(entity);
         if (entity instanceof ColonistEntity neran) {
             return nameTag(neran, name);
+        } else if (entity instanceof VisitorEntity visitor) {
+            return nameTag(visitor, name);
         }
         return name;
     }
 
     @Override
     public Identifier getTextureLocation(ArmedEntityRenderState state) {
-        return TEXTURE;
+        return state instanceof NeranState neran && neran.coat != null ? neran.coat : TEXTURE;
     }
     //?}
+
+    private static final Identifier[] COATS = java.util.Arrays.stream(
+            za.co.neroland.nerocolonies.colony.visitors.VisitorKind.values()).map(kind -> Identifier.fromNamespaceAndPath(
+                    NeroColoniesCommon.MOD_ID, "textures/entity/visitor_" + kind.id() + ".png")).toArray(Identifier[]::new);
+
+    /** The coat of a visitor (since 2.0.0), or {@code null} for everybody else. */
+    @Nullable
+    static Identifier coat(Mob entity) {
+        return entity instanceof VisitorEntity visitor ? COATS[visitor.kind().ordinal()] : null;
+    }
+
+    /** A visitor's name and what it is doing. */
+    @Nullable
+    private static Component nameTag(VisitorEntity visitor, @Nullable Component name) {
+        Component doing = visitor.doingText();
+        return name == null || doing == null ? name
+                : Component.empty().append(name).append(Component.literal(" · ")).append(doing);
+    }
 
     /** The status symbol, the name, and the current task when there is one. */
     private static Component nameTag(ColonistEntity neran, @Nullable Component name) {

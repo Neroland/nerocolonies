@@ -1,0 +1,14 @@
+{
+  "does": "see",
+  "buildings": [
+    "nerocreatures:menagerie_1",
+    "nerocreatures:menagerie_2",
+    "nerocreatures:menagerie_3"
+  ],
+  "joy": 11,
+  "coins": 6,
+  "likes": [
+    "scholar",
+    "traveller"
+  ]
+}

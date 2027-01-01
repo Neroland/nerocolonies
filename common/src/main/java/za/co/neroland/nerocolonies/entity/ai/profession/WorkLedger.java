@@ -41,6 +41,7 @@ public final class WorkLedger {
         GAMES("games"),
         ROBOTS("robots"),
         TEACHING("teaching"),
+        HOSTING("hosting"),
         LEARNING("learning");
 
         private final String id;
@@ -136,6 +137,7 @@ public final class WorkLedger {
             case "fisher" -> Task.FISHING;
             case "mason" -> Task.REPAIRING;
             case "teacher" -> Task.TEACHING;
+            case "innkeeper" -> Task.HOSTING;
             default -> Task.TENDING;
         };
     }

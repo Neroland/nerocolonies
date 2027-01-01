@@ -137,6 +137,10 @@ public final class ColonyNetwork {
         clientbound(SchoolViewPayload.TYPE, SchoolViewPayload.STREAM_CODEC,
                 za.co.neroland.nerocolonies.client.ClientSchoolView::accept);
         serverbound(SchoolIntentPayload.TYPE, SchoolIntentPayload.STREAM_CODEC, SchoolIntents::handle);
+        // Since 2.0.0: the Reception Desk's screen.
+        clientbound(InnViewPayload.TYPE, InnViewPayload.STREAM_CODEC,
+                za.co.neroland.nerocolonies.client.ClientInnView::accept);
+        serverbound(InnIntentPayload.TYPE, InnIntentPayload.STREAM_CODEC, InnIntents::handle);
     }
 
     /**
@@ -154,5 +158,6 @@ public final class ColonyNetwork {
         za.co.neroland.nerocolonies.client.ClientDesignView.clear();
         za.co.neroland.nerocolonies.client.ClientMineView.clear();
         za.co.neroland.nerocolonies.client.ClientSchoolView.clear();
+        za.co.neroland.nerocolonies.client.ClientInnView.clear();
     }
 }

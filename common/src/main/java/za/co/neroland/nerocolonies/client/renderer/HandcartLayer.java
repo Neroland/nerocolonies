@@ -39,6 +39,9 @@ class HandcartLayer extends RenderLayer<ArmedEntityRenderState, ColonistModel> {
     *///?}
 
     static boolean pulls(Mob entity) {
+        if (entity instanceof za.co.neroland.nerocolonies.entity.VisitorEntity visitor) {
+            return visitor.cart() && !visitor.isPassenger();
+        }
         return entity instanceof ColonistEntity neran && neran.handcart() && !neran.isPassenger() && !neran.isSleeping();
     }
 
