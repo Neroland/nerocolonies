@@ -63,7 +63,9 @@ When the building grows, the tunnels of the chosen level grow with it. Deeper ta
 Miners ride down, dig a block at a time and bring everything to storage. An **ore cart** rolls to the lift when there is
 something to fetch. The cart is only a picture: the goods are in storage from the moment a block is dug, and each block is counted once.
 
-![A Miner at work at the end of a tunnel](https://raw.githubusercontent.com/Neroland/nerocolonies/main/art/mine/nerocolonies_mine_work.png)
+![An ore cart on its way to the lift](https://raw.githubusercontent.com/Neroland/nerocolonies/main/art/mine/nerocolonies_mine_cart.png)
+
+![A Miner at a station, in front of a tunnel](https://raw.githubusercontent.com/Neroland/nerocolonies/main/art/mine/nerocolonies_mine_work.png)
 
 ### The lift
 
