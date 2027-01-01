@@ -369,6 +369,9 @@ Which goods a Porter is carrying to a Trade Dock, which lanes are being loaded a
 leaves alone for a while (since 1.10.0) are memory only too. The caravans and travellers you see on the road
 are a picture of a trip and are never saved.
 
+Who is on a [tour](Colony-Tour.md) of a colony (since 2.0.0), which stop they are at and which Neran guides them, is memory only. It is
+forgotten when the tour ends, when the player leaves and when the server stops. The guide and the pin save nothing about it.
+
 What a Neran is making for an [order](Colony-Orders.md), and the plan of the steps (since 2.0.0), are memory only. After a
 restart the parts a Neran carried go back to storage and the plan is worked out again.
 

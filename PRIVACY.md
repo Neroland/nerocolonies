@@ -196,6 +196,9 @@ A few things need a player's id or name for a moment and keep nothing:
   previewed it, is held in server memory under the player's id so that a second use can confirm
   the first. It is dropped when the player leaves and when the server stops, and is never saved,
   logged or sent anywhere.
+- **The colony tour (since 2.0.0).** Which player is on a tour, and at which stop, is held in server memory under the player's id.
+  It is dropped when the tour ends, when the player leaves and when the server stops, and is never saved, logged or shown to
+  anybody else. The player's distance to the guide is only compared, not kept.
 - **The needs overlay.** Which colony's needs a player asked to see on screen is held in server
   memory under the player's id (one entry) so the overlay stays up to date. Only members may watch a
   colony's needs, re-checked on every update. It is dropped when the player leaves and when the

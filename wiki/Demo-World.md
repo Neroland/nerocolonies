@@ -30,6 +30,9 @@ make a new one whenever you want a fresh copy.
 | The School | A classroom with a Teacher, children and a School Board, beside the pond | Right-click the board to see who is learning |
 | Your own machines | A tagged furnace at work and a smoker that waits for food | See the tags turn above them and read the sign |
 
+To be shown around, right-click the beacon, go to **People** and press **Take a tour**. A Neran walks [ahead of you](Colony-Tour.md) from
+one building to the next.
+
 A Guard walks between the two watchtowers.
 
 ![Farmers in the field below the windmill](https://raw.githubusercontent.com/Neroland/nerocolonies/main/art/demo/nerocolonies_demo_farm.png)
@@ -45,6 +48,8 @@ A Guard walks between the two watchtowers.
 ![The Deep Mine with its lift, a cart and the Mine Desk](https://raw.githubusercontent.com/Neroland/nerocolonies/main/art/demo/nerocolonies_demo_mine.png)
 
 ![The class and the School Board](https://raw.githubusercontent.com/Neroland/nerocolonies/main/art/demo/nerocolonies_demo_school.png)
+
+![A Neran shows a visitor around](https://raw.githubusercontent.com/Neroland/nerocolonies/main/art/demo/nerocolonies_demo_tour.png)
 
 ![The colony beacon's screen](https://raw.githubusercontent.com/Neroland/nerocolonies/main/art/demo/nerocolonies_demo_beacon_screen.png)
 

@@ -61,6 +61,7 @@ read by NeroColonies itself. They have no `requires` and gate nothing.
 | `nerocolonies:first_trade` | The owners of both colonies | The first load arrives over a trade lane (1.10.0) |
 | `nerocolonies:first_order` | The colony's owner | The colony finishes its first one-time [order](Colony-Orders.md) (2.0.0) |
 | `nerocolonies:first_master` | The owner | The first Neran of the colony becomes a [master](School-and-Masters.md) (2.0.0) |
+| `nerocolonies:first_tour` | The player on the tour | A tour of a whole colony was taken to its end (2.0.0) |
 | `nerocolonies:first_expedition` | The owner | The colony's first expedition comes home (1.10.0) |
 | `nerocolonies:population_25` / `population_50` | The owner | The colony first reaches a population of 25 / 50 |
 

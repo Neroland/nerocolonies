@@ -106,6 +106,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - For mod and pack makers: the entity type tag `nerocolonies:alarm` says which creatures ring the bell.
 - The companion app gets `orders`, `machines`, `building_jobs`, `streets`, `walls`, `mine` and `school` sections, two actions for orders and two for the
   mine (link schema 5).
+- **The colony tour.** Ask at the Colony Beacon, and a Neran shows you around: the whole colony, one trade or one mod. Your
+  guide walks ahead, waits for you and tells you at every building what it does, who works there and what needs attention.
+- Players who are not members can take the tour too. They never see what needs attention.
+- `/nerocolonies tour`, a key for the next stop (H), and the settings `tour` and `tourVisitors`.
+- The tour also runs in the gallery and in the demo world.
+- For mod and pack authors: **tour files** (`data/<namespace>/nerocolonies/tour/`) give a building its own line, and the record
+  gate `nerocolonies:first_tour` is there for quests.
 
 ### Changed
 

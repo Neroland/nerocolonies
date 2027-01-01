@@ -81,6 +81,10 @@ it is the same on every loader.
 | `/nerocolonies mine explore <find>` | owner or Chief | Opens a cave or crystal pocket that was closed off |
 | `/nerocolonies school info` | member | Who lives in the colony you stand in, their trades, [talents](School-and-Masters.md) and what they learn |
 | `/nerocolonies school learn <neran> <trade>` and `school learn <neran> none` | owner or Chief | Chooses the trade a Neran learns, or none |
+| `/nerocolonies tour` and `tour full` | anyone the colony shows around | A Neran shows you the [whole colony](Colony-Tour.md) |
+| `/nerocolonies tour trade <trade>` | as above | A tour of the buildings where that trade works |
+| `/nerocolonies tour mod <mod>` | as above | A tour of what another mod adds to the colony |
+| `/nerocolonies tour next` and `tour stop` | whoever is on a tour | The next stop, or the end of the tour |
 | `/nerocolonies jobs` | any member | Lists the [building jobs](Building-Jobs.md) of the colony you stand in and what each lacks |
 | `/nerocolonies jobs switch <job> <on or off>` | owner or Chief | Switches one job off or on for this colony |
 | `/nerocolonies jobs notices` | any member | Shows today's notices |
@@ -384,6 +388,17 @@ in front of each Neran.
 /nerocolonies school info
 /nerocolonies school learn 3 nerocolonies:toolsmith
 /nerocolonies school learn 3 none
+```
+
+### `tour ...`
+
+Takes you on a [tour](Colony-Tour.md) of the colony you are standing in.
+
+```text
+/nerocolonies tour
+/nerocolonies tour trade nerocolonies:miner
+/nerocolonies tour mod nerospace
+/nerocolonies tour stop
 ```
 
 ### `data export`

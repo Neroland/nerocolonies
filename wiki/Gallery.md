@@ -128,6 +128,11 @@ colony never sells anything.
 - **three walls** (since 2.0.0), south of the mine: a [wall](Walls-and-Bell.md) of wood, of stone and of alloy, each with two towers and a
   gate. The alloy one's gate is shut. An Alarm Bell stands beside them, and a Guard keeps watch. Nobody rings.
 
+You can also have a Neran [show you around](Colony-Tour.md) (since 2.0.0): use the beacon, or type `/nerocolonies tour` inside the
+gallery. `/nerocolonies tour mod <mod>` shows only what one mod adds.
+
+![A tour of the gallery](https://raw.githubusercontent.com/Neroland/nerocolonies/main/art/tour/nerocolonies_tour_gallery.png)
+
 ![Three walls, in wood, stone and alloy](https://raw.githubusercontent.com/Neroland/nerocolonies/main/art/gallery/nerocolonies_gallery_17_walls.png)
 
 ![The headframe of the Deep Mine and a piece of its tunnel](https://raw.githubusercontent.com/Neroland/nerocolonies/main/art/gallery/nerocolonies_gallery_16_deep_mine.png)

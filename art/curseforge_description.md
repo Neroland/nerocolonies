@@ -21,6 +21,7 @@ Your people are called Nerans. They have names, jobs, homes and a daily routine.
 - 🏰 **Walls, gates and an alarm bell.** Draw a wall, and your Nerans build it in wood, stone or alloy, with towers and gates that shut at night. When the bell rings, Nerans run indoors and Guards climb the wall.
 - 🏷️ **Your machines, their work.** Put a Machine Tag on a furnace or another mod's machine, and Engineers fill it, fuel it and carry what it makes to storage.
 - 🎺 **A real job in every building.** Bands play your NeroNotes disks, Cartographers draw charts, Nerans hold arcade tournaments, and relic parties go out and always come home.
+- 🚩 **Take the tour.** Ask at the beacon, and a Neran shows you around: what every building does, who works there and what needs your attention.
 - 🧭 **Expeditions.** Send a few Nerans out to forage, prospect or survey. They always come home, sometimes with something rare.
 - 🛡️ **Guards on patrol.** Guards, trained wolves and golems protect the colony from monsters and from players you mark as enemies.
 - 👨‍👩‍👧 **Build it with friends.** Make someone a Chief to plan buildings with you, or an Ally to help out.

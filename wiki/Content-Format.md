@@ -18,6 +18,7 @@ data/<namespace>/nerocolonies/wonders/<path>.json
 data/<namespace>/nerocolonies/tending/<path>.json
 data/<namespace>/nerocolonies/making/<path>.json
 data/<namespace>/nerocolonies/machine_presets/<path>.json
+data/<namespace>/nerocolonies/tour/<path>.json
 ```
 
 **The id is the file path.** `data/mypack/nerocolonies/research/mining/drills.json` is the node
@@ -47,6 +48,8 @@ Since 2.0.0 a duty file gives the buildings of a mod a real job for Nerans:
 
 Since 2.0.0 a machine preset file gives the usual settings of a machine players tag themselves:
 [Your own machines](Your-Own-Machines.md#the-preset-file).
+Since 2.0.0 a tour file says what the guide of a colony tour tells about a building:
+[The colony tour](Colony-Tour.md#for-mod-and-pack-authors).
 Since 1.0.0 a tending rule may carry a `power` field that makes its block a power source:
 [Colony power](Colony-Power.md#marking-a-power-source).
 Since 1.0.0 a crops file names a mod's buildings and the crops they teach a colony's Farmers:
