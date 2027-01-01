@@ -1,0 +1,13 @@
+{
+  "does": "see",
+  "buildings": [
+    "neroruins:expedition_hall_1",
+    "neroruins:expedition_hall_2",
+    "neroruins:expedition_hall_3"
+  ],
+  "joy": 8,
+  "coins": 4,
+  "likes": [
+    "scholar"
+  ]
+}

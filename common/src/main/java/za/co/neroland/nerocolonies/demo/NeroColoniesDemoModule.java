@@ -17,6 +17,7 @@ import za.co.neroland.nerocolonies.block.MineDeskBlock;
 import za.co.neroland.nerocolonies.block.MineSupportBlock;
 import za.co.neroland.nerocolonies.colony.mine.MineExhibit;
 import za.co.neroland.nerocolonies.colony.school.SchoolExhibit;
+import za.co.neroland.nerocolonies.colony.visitors.InnExhibit;
 import za.co.neroland.nerocolonies.entity.ColonistEntity;
 import za.co.neroland.nerolandcore.demo.DemoBuildContext;
 import za.co.neroland.nerolandcore.demo.DemoFootprint;
@@ -94,6 +95,7 @@ public final class NeroColoniesDemoModule implements DemoModule {
         pond(ctx, colony);
         mine(ctx);
         school(ctx, colony);
+        inn(ctx, colony);
         stock(colony);
         residents(ctx, colony);
         colony.finish();
@@ -259,6 +261,19 @@ public final class NeroColoniesDemoModule implements DemoModule {
             }
         }
         sign(ctx, "school", 23, 4, 32);
+    }
+
+    // South of the pond, at the plot's edge: an Inn's hall with an Innkeeper, the desk and one visitor of each kind.
+    private static void inn(DemoBuildContext ctx, GalleryExhibit colony) {
+        InnExhibit.Place place = new InnExhibit.Place(ctx.at(11, 0, 42), Direction.SOUTH);
+        InnExhibit.room(place, ctx::set);
+        ColonistEntity innkeeper = colony.neran(18, "innkeeper", place.innkeeper(), ctx.at(14, 1, 40),
+                ctx.at(25, 1, SOUTH_FRONT + 2));
+        if (innkeeper != null) {
+            InnExhibit.host(innkeeper, place);
+        }
+        InnExhibit.guests(ctx.level(), place).forEach(ctx.level()::addFreshEntity);
+        sign(ctx, "inn", 16, 4, 39);
     }
 
     private static void fill(DemoBuildContext ctx, int x0, int z0, int x1, int z1, Block block) {

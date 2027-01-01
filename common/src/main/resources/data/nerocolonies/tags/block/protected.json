@@ -134,6 +134,10 @@
     {
       "id": "nerocolonies:school_board",
       "required": false
+    },
+    {
+      "id": "nerocolonies:reception_desk",
+      "required": false
     }
   ]
 }

@@ -2264,6 +2264,138 @@ def school_3():
     return school_level(3)
 
 
+# ---- The Inn ----------------------------------------------------------------------------------------
+#
+# One plot for all three levels, so the Reception Desk and every bed stay where they are. West of the wall at
+# x=7 are the guests' beds, four alcoves on either side of a passage at x=4; east of it the hall with the desk.
+# Guests stand at (9, 1, 6) and the Innkeeper behind the desk at (9, 1, 4): keep both cells free.
+
+INN_BEDS = ((2, 1), (6, 1), (2, 3), (6, 3), (2, 5), (6, 5), (2, 7), (6, 7))
+INN_ROOM = {1: 3, 2: 5, 3: 8}
+
+
+def inn_bed(b, x, z):
+    """A bed with its head to the west wall (x=2) or to the wall of the hall (x=6)."""
+    facing, foot = ("west", x + 1) if x == 2 else ("east", x - 1)
+    b.set(x, 1, z, "red_bed[facing=%s,part=head,occupied=false]" % facing)
+    b.set(foot, 1, z, "red_bed[facing=%s,part=foot,occupied=false]" % facing)
+
+
+def inn_level(level):
+    wall = {1: "oak_planks", 2: "white_terracotta", 3: "bricks"}[level]
+    base = {1: "cobblestone", 2: "stone_bricks", 3: "stone_bricks"}[level]
+    roof = {1: "spruce", 2: "dark_oak", 3: "dark_oak"}[level]
+    wood = {1: "oak", 2: "spruce", 3: "dark_oak"}[level]
+    post = log(wood)
+    b = B(base)
+    _, _, top = cottage(b, 1, 0, 17, 11, 4, wall=wall, base=base, roof=roof, post=post, floor="spruce_planks",
+                        door_x=9)
+    # timber posts in the long front
+    for x in (5, 13):
+        b.fill(x, 1, 10, x, 4, 10, post)
+        b.fill(x, 1, 0, x, 4, 0, post)
+    # the wall between the beds and the hall, with the way through beside the front wall
+    b.fill(7, 1, 1, 7, 4, 7, wall if level > 1 else "spruce_planks")
+    b.fill(7, 3, 8, 7, 4, 9, "spruce_planks")
+    # the alcoves: a low wall between two beds, a night light on every second one
+    for z in (2, 4, 6, 8):
+        for x in (2, 6):
+            b.set(x, 1, z, "spruce_planks")
+            b.set(x, 2, z, LANTERN if z in (2, 6) else "flower_pot" if z == 4 else AIR)
+    for x, z in INN_BEDS[:INN_ROOM[level]]:
+        inn_bed(b, x, z)
+    for i, (x, z) in enumerate(INN_BEDS[INN_ROOM[level]:]):      # no bed yet: linen and firewood
+        b.set(x, 1, z, log("oak", "x") if i % 2 else "hay_block[axis=x]")
+    for z in rng(1, 7):
+        b.set(4, 1, z, "%s_carpet" % {1: "brown", 2: "green", 3: "red"}[level])
+    # the reception: the desk, its counter and the shelves behind it
+    b.set(9, 1, 5, nc("reception_desk[facing=south]"))
+    b.set(8, 1, 5, full("spruce"))
+    b.set(8, 2, 5, "potted_dandelion" if level == 1 else "potted_poppy")
+    b.set(10, 1, 5, full("spruce"))
+    b.set(10, 2, 5, LANTERN)
+    b.set(10, 1, 4, slab("spruce", "top"))
+    b.fill(8, 1, 1, 10, 1, 1, "bookshelf")
+    b.fill(8, 2, 1, 10, 2, 1, "bookshelf" if level > 1 else AIR)
+    # the hearth against the east wall, behind bars
+    b.fill(16, 1, 3, 16, 4, 5, "bricks" if level < 3 else "stone_bricks")
+    b.set(16, 1, 4, "iron_bars[east=false,north=true,south=true,west=false,waterlogged=false]")
+    b.set(17, 1, 4, "bricks")
+    b.set(16, 2, 4, "jack_o_lantern[facing=west]")
+    # the tables of the hall
+    for x, z in (((13, 2), (13, 7)) if level > 1 else ((13, 7),)):
+        b.set(x, 1, z, "spruce_fence")
+        b.set(x, 2, z, "%s_carpet" % ("white" if level < 3 else "yellow"))
+        b.set(x - 1, 1, z, stairs("spruce", "west"))
+        b.set(x + 1, 1, z, stairs("spruce", "east"))
+    if level == 3:
+        b.set(12, 1, 1, "cartography_table")
+        b.set(16, 1, 1, "bookshelf")
+        b.set(16, 2, 1, "potted_azure_bluet")
+        b.set(16, 1, 9, "jukebox[has_record=false]")
+    # beams with lanterns
+    for x in (9, 13):
+        b.fill(x, 4, 1, x, 4, 9, log("spruce", "z"))
+        b.set(x, 3, 7 if x == 9 else 5, HANG)
+    for z in (3, 7):
+        b.fill(2, 4, z, 6, 4, z, log("spruce", "x"))
+        b.set(4, 3, z, HANG)
+    # the chimney outside the east gable
+    b.fill(18, 0, 3, 18, top + 1, 5, AIR)
+    b.fill(18, 0, 3, 18, 3, 5, "bricks" if level < 3 else "stone_bricks")
+    b.fill(18, 4, 4, 18, top + 1, 4, "bricks")
+    b.set(18, top + 2, 4, "flower_pot")
+    for z in (3, 5):
+        b.set(18, 4, z, slab("brick" if level < 3 else "stone_brick", "bottom"))
+    # the yard: a porch over the door, benches and the sign of the house
+    b.floor(1, 11, 17, 13, "cobblestone" if level == 1 else "stone_bricks")
+    b.clear(1, 1, 11, 17, 4, 13)
+    for x in (7, 11):
+        b.fill(x, 1, 13, x, 3, 13, post if level > 1 else "oak_fence")
+        b.set(x, 3, 12, AIR)
+    for x in rng(6, 12):
+        b.set(x, 4, 13, stairs(roof, "north"))
+        b.set(x, 4, 12, full(roof))
+        b.set(x, 4, 11, full(roof))
+    b.set(9, 3, 12, HANG)
+    for x in (3, 15):
+        b.set(x, 1, 11, stairs("spruce", "north"))
+        b.set(x + 1, 1, 11, stairs("spruce", "north"))
+    for x in (2, 17):
+        b.set(x, 1, 11, {1: "azalea", 2: "flowering_azalea", 3: "flowering_azalea"}[level])
+    # the sign: a bed and a lamp on a post by the street
+    b.fill(15, 1, 13, 15, 3, 13, "%s_fence" % wood)
+    b.set(14, 3, 13, "%s_fence" % wood)
+    b.set(14, 2, 13, HANG)
+    if level > 1:
+        b.set(3, 1, 13, "composter[level=0]" if level == 2 else "potted_flowering_azalea_bush")
+    if level == 3:      # a little lantern on the ridge
+        for x in (8, 10):
+            b.fill(x, top + 1, 5, x, top + 2, 5, "%s_fence" % wood)
+        b.fill(8, top + 3, 5, 10, top + 3, 5, slab("dark_oak"))
+        b.set(9, top + 2, 5, HANG)
+        b.set(9, top + 1, 5, AIR)
+    return b
+
+
+@bp("inn", category="civic", stage="growing", priority=66, max=1, level=1,
+    upgrade_to="inn_2", roles=["inn"], unlocks=["innkeeper"], capacity={"jobs": 1})
+def inn():
+    return inn_level(1)
+
+
+@bp("inn_2", category="civic", stage="growing", priority=75, max=1, level=2,
+    upgrade_to="inn_3", roles=["inn"], unlocks=["innkeeper"], capacity={"jobs": 1})
+def inn_2():
+    return inn_level(2)
+
+
+@bp("inn_3", category="civic", stage="thriving", priority=89, max=1, level=3,
+    roles=["inn"], unlocks=["innkeeper"], capacity={"jobs": 1})
+def inn_3():
+    return inn_level(3)
+
+
 # --------------------------------------------------------------------------- emit
 
 PREF = {
@@ -2293,6 +2425,8 @@ def material_key(state):
         if "half=upper" in state:
             return None
         return ("item", bid, True)
+    if name.endswith("_bed"):
+        return ("item", bid, True) if "part=head" in state else None
     if name.endswith("_sapling") or name in ("azalea", "flowering_azalea"):
         return ("item", bid, True)
     if name in EXACT:
@@ -2347,9 +2481,10 @@ def materials_for(states):
 
 PROFESSIONS = ["farmer", "forester", "miner", "builder", "hauler", "cook", "toolsmith", "guard",
                "beastkeeper", "researcher", "quartermaster", "medic", "fisher", "rancher", "miller",
-               "mason", "lamplighter", "porter", "engineer", "teacher"]
+               "mason", "lamplighter", "porter", "engineer", "teacher", "innkeeper"]
 
 NAME_OVERRIDES = {
+    "inn_2": "Inn II", "inn_3": "Inn III",
     "school_2": "School II", "school_3": "School III",
     "toolsmiths_forge": "Toolsmith's Forge", "haulers_depot": "Hauler's Depot",
     "founders_lodge": "Founder's Lodge", "neran_cottage_2": "Neran Cottage II",

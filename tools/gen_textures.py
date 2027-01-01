@@ -983,6 +983,86 @@ def gen_school_board_frame() -> Canvas:
     return c
 
 
+def gen_reception_desk_front() -> Canvas:
+    """What the guests see: two panels, and between them a brass plate with a bed on it. Rows 0-3 are never seen."""
+    c = shop_boards("reception_desk_front", (), True)
+    c.rect(0, 4, 15, 4, SHOP_SEAM)                   # shadow under the counter
+    c.rect(0, 14, 15, 15, SHOP_SEAM)                 # plinth
+    c.rect(0, 14, 15, 14, _mix(SHOP_SEAM, SHOP_LIGHT, 0.35))
+    for (x0, x1) in ((1, 3), (12, 14)):
+        c.outline(x0, 6, x1, 12, SHOP_SEAM)
+        c.rect(x0 + 1, 7, x1 - 1, 11, SHOP_LIGHT)
+        c.rect(x0 + 1, 11, x1 - 1, 11, SHOP_WOOD[0])
+    brass: Colour = (206, 160, 72, 255)
+    c.rect(5, 6, 10, 12, SHOP_SEAM)
+    c.outline(5, 6, 10, 12, brass)
+    c.rect(5, 6, 10, 6, (240, 204, 120, 255))
+    c.rect(6, 10, 9, 10, brass)                      # the bed
+    c.set(6, 8, brass)
+    c.set(6, 9, brass)
+    c.set(7, 9, PAPER)
+    c.rect(8, 9, 9, 9, (178, 62, 54, 255))
+    c.set(6, 11, brass)
+    c.set(9, 11, brass)
+    return c
+
+
+def gen_reception_desk_side() -> Canvas:
+    c = shop_boards("reception_desk_side", (), True)
+    c.rect(0, 4, 15, 4, SHOP_SEAM)
+    c.outline(2, 6, 13, 12, SHOP_SEAM)
+    c.rect(3, 7, 12, 7, SHOP_LIGHT)
+    c.rect(0, 14, 15, 15, SHOP_SEAM)
+    return c
+
+
+def gen_reception_desk_back() -> Canvas:
+    """Where the Innkeeper stands: a shelf with room keys on hooks and the guests' post."""
+    c = shop_boards("reception_desk_back", (), True)
+    dark: Colour = (58, 40, 26, 255)
+    c.rect(0, 4, 15, 4, SHOP_SEAM)
+    c.rect(1, 5, 14, 9, dark)
+    c.rect(1, 11, 14, 13, dark)
+    c.rect(1, 10, 14, 10, SHOP_LIGHT)
+    for i, x in enumerate((2, 5, 8, 11, 13)):        # keys
+        c.set(x, 5, (240, 204, 120, 255))
+        c.set(x, 6, (206, 160, 72, 255))
+        c.set(x, 7, (206, 160, 72, 255) if i % 2 else (178, 62, 54, 255))
+    for (x0, x1, colour) in ((2, 4, PAPER), (6, 7, (178, 62, 54, 255)), (8, 9, (62, 104, 138, 255)),
+                             (11, 13, PAPER_SHADE)):
+        c.rect(x0, 12, x1, 13, colour)
+    c.rect(0, 14, 15, 15, SHOP_SEAM)
+    return c
+
+
+def gen_reception_desk_top() -> Canvas:
+    """A polished counter with a darker rim and a green mat under the guest book."""
+    c = shop_boards("reception_desk_top", (4, 8, 12))
+    c.outline(0, 0, 15, 15, SHOP_SEAM)
+    c.outline(1, 1, 14, 14, SHOP_LIGHT)
+    c.rect(3, 4, 10, 12, (52, 92, 70, 255))
+    c.outline(3, 4, 10, 12, (74, 122, 92, 255))
+    return c
+
+
+def gen_reception_desk_book() -> Canvas:
+    """The open guest book (rows 0-7), its red cover (rows 8-9) and the brass of the bell (rows 10-15)."""
+    c = Canvas(SIZE)
+    c.rect(0, 0, 15, 7, PAPER)
+    c.rect(7, 0, 8, 7, PAPER_SHADE)
+    for y in (1, 3, 5):
+        c.rect(1, y, 5, y, (96, 88, 110, 255))
+    for y in (1, 3):
+        c.rect(10, y, 13, y, (96, 88, 110, 255))
+    c.set(5, 3, PAPER)
+    c.set(13, 5, (178, 62, 54, 255))
+    c.rect(0, 8, 15, 9, (150, 48, 44, 255))
+    c.rect(0, 10, 15, 15, (206, 160, 72, 255))
+    c.rect(0, 10, 15, 11, (240, 204, 120, 255))
+    c.rect(0, 15, 15, 15, (150, 108, 44, 255))
+    return c
+
+
 def gen_gratitude_cache() -> Canvas:
     """A gift chest: amber plate, violet ribbon cross, glowing clasp."""
     c = hull_base("gratitude_cache")
@@ -1485,6 +1565,131 @@ def gen_colonist() -> Canvas:
         _face_rect(c, leg[key], 0, 9, 3, 11, SUIT_DARK)            # boot
         _face_rect(c, leg[key], 0, 9, 3, 9, H_MID)                 # boot lip
         _face_rect(c, leg[key], 0, 5, 3, 5, _mix(SUIT[1], AMBER, 0.35))  # knee band
+    return c
+
+
+# ---- visitors (the same body as a Neran, in travelling clothes) ----
+VISITOR_LOOKS = {
+    # coat (three shades), dark of it, trim, hat (three shades), skin, hair, pack
+    "traveller": (((70, 104, 74, 255), (78, 114, 82, 255), (62, 94, 66, 255)), (40, 62, 44, 255), (198, 160, 92, 255),
+                  ((128, 92, 58, 255), (138, 100, 64, 255), (118, 84, 52, 255)), (214, 168, 130, 255), (92, 58, 36, 255)),
+    "merchant": (((126, 58, 92, 255), (138, 66, 102, 255), (114, 50, 82, 255)), (74, 32, 56, 255), (236, 190, 84, 255),
+                 ((78, 40, 62, 255), (88, 46, 70, 255), (70, 34, 54, 255)), (232, 188, 152, 255), (52, 40, 36, 255)),
+    "scholar": (((62, 84, 140, 255), (70, 94, 154, 255), (54, 74, 126, 255)), (34, 46, 82, 255), (214, 222, 232, 255),
+                ((48, 62, 104, 255), (56, 72, 118, 255), (42, 54, 92, 255)), (168, 122, 88, 255), (206, 206, 210, 255)),
+    "artisan": (((170, 108, 52, 255), (182, 118, 60, 255), (156, 98, 46, 255)), (96, 60, 32, 255), (88, 96, 108, 255),
+                ((172, 62, 50, 255), (184, 70, 56, 255), (158, 54, 44, 255)), (198, 148, 110, 255), (60, 42, 32, 255)),
+}
+
+
+def gen_visitor(kind: str) -> Canvas:
+    coat, dark, trim, hat, skin, hair = VISITOR_LOOKS[kind]
+    coat = tuple(_mix(shade, coat[0], 0.45) for shade in coat)
+    c = Canvas(ENTITY_SIZE)
+    rng = rng_for("visitor_" + kind)
+    light = _mix(coat[1], (255, 255, 255, 255), 0.25)
+    head = _faces(0, 0, 8, 8, 8)
+    body = _faces(16, 16, 8, 12, 4)
+    pack = _faces(0, 32, 6, 8, 3)
+    arm = _faces(40, 16, 4, 12, 4)
+    leg = _faces(0, 16, 4, 12, 4)
+    skins = [skin, _mix(skin, (255, 255, 255, 255), 0.06), _mix(skin, (0, 0, 0, 255), 0.05)]
+
+    # Head: a hat down to the brow, hair at the sides, a friendly face.
+    for key in head:
+        _fill_face(c, head[key], skins, rng)
+    _fill_face(c, head["top"], hat, rng)
+    for key in ("right", "left", "back", "front"):
+        _face_rect(c, head[key], 0, 0, 7, 1, hat[1])
+        _face_rect(c, head[key], 0, 2, 7, 2, trim if kind != "artisan" else hat[2])
+    for key in ("right", "left"):
+        _face_rect(c, head[key], 0, 3, 7, 4, hair)
+    _face_rect(c, head["right"], 0, 5, 3, 6, hair)
+    _face_rect(c, head["left"], 4, 5, 7, 6, hair)
+    _face_rect(c, head["back"], 0, 3, 7, 6, hair)
+    front = head["front"]
+    _face_rect(c, front, 0, 3, 0, 4, hair)
+    _face_rect(c, front, 7, 3, 7, 4, hair)
+    for x in (1, 5):                                               # eyes
+        _face_rect(c, front, x, 4, x + 1, 4, (244, 244, 240, 255))
+    _face_rect(c, front, 2, 4, 2, 4, (44, 52, 64, 255))
+    _face_rect(c, front, 5, 4, 5, 4, (44, 52, 64, 255))
+    _face_rect(c, front, 3, 5, 4, 5, _mix(skin, (120, 50, 30, 255), 0.25))
+    _face_rect(c, front, 3, 6, 4, 6, _mix(skin, (130, 40, 40, 255), 0.5))
+    if kind == "merchant":                                         # a moustache
+        _face_rect(c, front, 2, 6, 5, 6, hair)
+    elif kind == "scholar":                                        # glasses and a beard
+        frame = (58, 62, 78, 255)
+        for x in (1, 5):
+            _face_rect(c, front, x, 3, x + 1, 3, frame)
+            _face_rect(c, front, x, 5, x + 1, 5, frame)
+        _face_rect(c, front, 3, 4, 4, 4, frame)
+        _face_rect(c, front, 1, 6, 6, 7, hair)
+        _face_rect(c, front, 3, 6, 4, 6, _mix(skin, (130, 40, 40, 255), 0.5))
+    elif kind == "artisan":                                        # a smudge of work
+        _face_rect(c, front, 6, 6, 6, 6, _mix(skin, dark, 0.5))
+
+    # Body: a buttoned coat, open at the neck, with a belt.
+    for key in body:
+        _fill_face(c, body[key], coat, rng)
+    chest = body["front"]
+    _face_rect(c, chest, 3, 0, 4, 1, skin)
+    _face_rect(c, chest, 2, 0, 2, 1, trim)
+    _face_rect(c, chest, 5, 0, 5, 1, trim)
+    _face_rect(c, chest, 3, 2, 4, 2, trim)
+    _face_rect(c, chest, 4, 3, 4, 11, dark)
+    for y in (4, 6, 10):
+        _face_rect(c, chest, 3, y, 3, y, trim)
+    if kind == "artisan":                                          # a leather apron with a pocket
+        _face_rect(c, chest, 1, 3, 6, 11, (122, 84, 54, 255))
+        _face_rect(c, chest, 1, 3, 6, 3, (152, 108, 72, 255))
+        _face_rect(c, chest, 2, 9, 5, 10, (96, 64, 40, 255))
+        _face_rect(c, chest, 3, 8, 3, 9, trim)
+    if kind == "scholar":                                          # a long white scarf
+        _face_rect(c, chest, 2, 0, 2, 6, trim)
+        _face_rect(c, chest, 2, 6, 2, 6, _mix(trim, dark, 0.4))
+    for key in ("front", "back", "right", "left"):
+        w = body[key][2]
+        _face_rect(c, body[key], 0, 7, w - 1, 7, dark)
+    _face_rect(c, chest, 3, 7, 4, 7, (236, 190, 84, 255))
+    _face_rect(c, body["top"], 0, 0, 7, 0, light)
+
+    # Pack: a leather bag with a rolled blanket (or the scholar's scrolls) on top.
+    leather = ((120, 82, 50, 255), (130, 90, 56, 255), (110, 74, 44, 255))
+    for key in pack:
+        _fill_face(c, pack[key], leather, rng)
+    roll = {"traveller": (176, 64, 56, 255), "merchant": (236, 190, 84, 255), "scholar": PAPER,
+            "artisan": (88, 96, 108, 255)}[kind]
+    for key in ("front", "back", "right", "left"):
+        w = pack[key][2]
+        _face_rect(c, pack[key], 0, 0, w - 1, 1, roll)
+        _face_rect(c, pack[key], 0, 1, w - 1, 1, deep(roll))
+        _face_rect(c, pack[key], 0, 4, w - 1, 4, (84, 56, 34, 255))
+    _face_rect(c, pack["top"], 0, 0, 5, 2, roll)
+    for key in ("front", "back"):
+        _face_rect(c, pack[key], 1, 2, 1, 7, (84, 56, 34, 255))
+        _face_rect(c, pack[key], 4, 2, 4, 7, (84, 56, 34, 255))
+        _face_rect(c, pack[key], 1, 4, 1, 4, (236, 190, 84, 255))
+        _face_rect(c, pack[key], 4, 4, 4, 4, (236, 190, 84, 255))
+
+    for key in arm:
+        _fill_face(c, arm[key], coat, rng)
+    for key in ("front", "back", "left", "right"):
+        _face_rect(c, arm[key], 0, 0, 3, 0, light)
+        _face_rect(c, arm[key], 0, 8, 3, 8, trim)                  # cuff
+        _face_rect(c, arm[key], 0, 9, 3, 11, skin)
+    _fill_face(c, arm["bottom"], skins, rng)
+
+    trousers = ((74, 64, 58, 255), (82, 72, 64, 255), (66, 58, 52, 255))
+    boot = (54, 38, 28, 255)
+    for key in leg:
+        _fill_face(c, leg[key], trousers, rng)
+    for key in ("front", "back", "left", "right"):
+        _face_rect(c, leg[key], 0, 0, 3, 2, coat[2])               # the skirt of the coat
+        _face_rect(c, leg[key], 0, 2, 3, 2, dark)
+        _face_rect(c, leg[key], 0, 8, 3, 11, boot)
+        _face_rect(c, leg[key], 0, 8, 3, 8, _mix(boot, (255, 255, 255, 255), 0.2))
+    _face_rect(c, leg["bottom"], 0, 0, 3, 3, boot)
     return c
 
 
@@ -2020,6 +2225,11 @@ BLOCK_MOTIFS = {
     "school_board_front": gen_school_board_front,
     "school_board_side": gen_school_board_side,
     "school_board_frame": gen_school_board_frame,
+    "reception_desk_front": gen_reception_desk_front,
+    "reception_desk_side": gen_reception_desk_side,
+    "reception_desk_back": gen_reception_desk_back,
+    "reception_desk_top": gen_reception_desk_top,
+    "reception_desk_book": gen_reception_desk_book,
 }
 
 ITEM_MOTIFS = {
@@ -2031,6 +2241,10 @@ ITEM_MOTIFS = {
 
 ENTITY_MOTIFS = {
     "colonist": gen_colonist,
+    "visitor_traveller": lambda: gen_visitor("traveller"),
+    "visitor_merchant": lambda: gen_visitor("merchant"),
+    "visitor_scholar": lambda: gen_visitor("scholar"),
+    "visitor_artisan": lambda: gen_visitor("artisan"),
     "trade_cart": gen_trade_cart,
     "tram": gen_tram,
 
@@ -2141,7 +2355,10 @@ def _scan_entity_refs() -> set:
     for path in RENDERERS_JAVA:
         if os.path.exists(path):
             with open(path, "r", encoding="utf-8") as handle:
-                refs |= set(_ENTITY_REF.findall(handle.read()))
+                text = handle.read()
+                refs |= set(_ENTITY_REF.findall(text))
+                if '"textures/entity/visitor_"' in text:       # one coat for each kind of visitor
+                    refs |= {"visitor_" + kind for kind in VISITOR_LOOKS}
     return refs
 
 
