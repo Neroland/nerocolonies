@@ -149,7 +149,7 @@ final class WallCommands {
         }
         return List.of(Component.translatable(BELL + "count", view.bells()),
                 view.cause().isEmpty() ? Component.translatable(WallDesk.CALM)
-                        : Component.translatable(BELL + "alarm." + view.cause()));
+                        : Component.translatable(BELL + "alarm." + view.cause(), colony.name()));
     }
 
     private static Component name(ItemTarget target) {

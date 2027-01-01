@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,ringing=false": {
+      "model": "nerocolonies:block/alarm_bell"
+    },
+    "facing=north,ringing=true": {
+      "model": "nerocolonies:block/alarm_bell_ringing"
+    },
+    "facing=east,ringing=false": {
+      "model": "nerocolonies:block/alarm_bell",
+      "y": 90
+    },
+    "facing=east,ringing=true": {
+      "model": "nerocolonies:block/alarm_bell_ringing",
+      "y": 90
+    },
+    "facing=south,ringing=false": {
+      "model": "nerocolonies:block/alarm_bell",
+      "y": 180
+    },
+    "facing=south,ringing=true": {
+      "model": "nerocolonies:block/alarm_bell_ringing",
+      "y": 180
+    },
+    "facing=west,ringing=false": {
+      "model": "nerocolonies:block/alarm_bell",
+      "y": 270
+    },
+    "facing=west,ringing=true": {
+      "model": "nerocolonies:block/alarm_bell_ringing",
+      "y": 270
+    }
+  }
+}

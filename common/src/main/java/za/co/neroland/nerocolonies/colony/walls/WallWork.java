@@ -168,7 +168,7 @@ public final class WallWork {
             case BODY, MERLON, FILL, LEG -> {
                 if (wood) {
                     out.add(List.of(tag("logs", 1)));
-                    out.add(List.of(tag("planks", 2)));
+                    out.add(List.of(tag("planks", 4)));
                 } else if (piece.grade() == WallGrade.STONE) {
                     out.add(List.of(STONE));
                 }
