@@ -81,6 +81,9 @@ it is the same on every loader.
 | `/nerocolonies mine explore <find>` | owner or Chief | Opens a cave or crystal pocket that was closed off |
 | `/nerocolonies school info` | member | Who lives in the colony you stand in, their trades, [talents](School-and-Masters.md) and what they learn |
 | `/nerocolonies school learn <neran> <trade>` and `school learn <neran> none` | owner or Chief | Chooses the trade a Neran learns, or none |
+| `/nerocolonies inn info` | member | The Inn of the colony you stand in: its fame, its [visitors](Visitors-and-the-Inn.md) and who wants to move in |
+| `/nerocolonies inn welcome <n>` and `inn decline <n>` | owner or Chief | Lets a visitor move in, or not |
+| `/nerocolonies inn policy ask`, `open` or `closed` | owner or Chief | Whether visitors who want to move in ask first, just move in, or never do |
 | `/nerocolonies jobs` | any member | Lists the [building jobs](Building-Jobs.md) of the colony you stand in and what each lacks |
 | `/nerocolonies jobs switch <job> <on or off>` | owner or Chief | Switches one job off or on for this colony |
 | `/nerocolonies jobs notices` | any member | Shows today's notices |
@@ -373,6 +376,18 @@ front of each find. `mine close` asks you to add `confirm`, because it can't be 
 /nerocolonies mine depth 40
 /nerocolonies mine ore nerocolonies:iron
 /nerocolonies mine explore 1
+```
+
+### `inn ...`
+
+What the [Reception Desk](Visitors-and-the-Inn.md) does, for the colony you are standing in. `<n>` is the number that `inn info` shows in
+front of each visitor.
+
+```text
+/nerocolonies inn info
+/nerocolonies inn welcome 2
+/nerocolonies inn decline 2
+/nerocolonies inn policy open
 ```
 
 ### `school ...`

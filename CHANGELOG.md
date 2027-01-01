@@ -104,7 +104,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `/nerocolonies walls` and `/nerocolonies bell`, and the settings `wallsEnabled`, `wallBlocksPerCycle`, `gatesClose`, `bellRingsByItself`,
   `bellMobs` and `bellLongestTicks`.
 - For mod and pack makers: the entity type tag `nerocolonies:alarm` says which creatures ring the bell.
-- The companion app gets `orders`, `machines`, `building_jobs`, `streets`, `walls`, `mine` and `school` sections, two actions for orders and two for the
+- **Visitors and the Inn.** A colony with the new **Inn** gets guests. They come on foot, with a cart, by tram or with your traders, look
+  round, eat, shop, sleep in the Inn and go home after a few days. They leave coins with NeroEconomy, or goods without it.
+- **Fame.** Happy visitors tell others. A famous colony gets more of them, and merchants, scholars and artisans too.
+- **Moving in.** A happy visitor may ask to stay. It brings its trade and years of experience, and you decide at the **Reception Desk**.
+- The Inn has three levels, and the **Innkeeper** is a new trade that makes every stay better.
+- Visitors like what other mods build in a colony: a meal from NeroAgriculture, the rides of NeroCoasters, the arcade of NeroArcade, the
+  animals of NeroCreatures and more. None of them is needed.
+- `/nerocolonies inn` for everything the desk does, the settings `visitors`, `visitorInterval`, `visitorDailyCoins` and `visitorsMoveIn`, and
+  the record gate `nerocolonies:first_guest`.
+- For mod and pack makers: attraction files in `data/<namespace>/nerocolonies/attractions/` say what visitors do in a building.
+- The gallery and the demo world show the front desk of an Inn.
+- The companion app gets `orders`, `machines`, `building_jobs`, `streets`, `walls`, `mine`, `school` and `visitors` sections, two actions for orders and two for the
   mine (link schema 5).
 
 ### Changed
@@ -115,6 +126,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- School II and School III could never be built: they asked for potted plants, which are no items. They ask for flower pots now.
 - A Neran who took a tool from storage got a new one instead: wear, enchantments and a name on it were lost. It now takes
   the very tool that lay there.
 - On Minecraft 1.20.4 and older, an order that keeps tools in stock never counted the tools it had made and went on making more.

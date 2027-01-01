@@ -506,15 +506,24 @@ public final class VisitorCycle {
         int missed = session.missed.merge(visitor.getUUID(), 1, Integer::sum);
         Inn.Place inn = Inn.place(level, colony);
         if (missed >= 2 && inn != null && call.want() != Want.VISIT) {
-            // Somebody gives it a lift: a visitor is never left standing outside.
-            visitor.getNavigation().stop();
-            BlockPos door = TargetResolver.standable(level, inn.door()) ? inn.door() : beside(level, inn.door());
-            if (door != null) {
-                visitor.setPos(door.getX() + 0.5D, door.getY(), door.getZ() + 0.5D);
-            }
+            lift(level, visitor);
             session.missed.remove(visitor.getUUID());
             session.here.add(visitor.getUUID());
             visitor.leaveCart();
+        }
+    }
+
+    /** Somebody gives it a lift to the Inn's door: a visitor is never left standing where it cannot get away. */
+    public static void lift(ServerLevel level, VisitorEntity visitor) {
+        Colony colony = visitor.colonyId() == null ? null : ColonyState.get(level.getServer()).colony(visitor.colonyId());
+        Inn.Place inn = colony == null ? null : Inn.place(level, colony);
+        if (inn == null) {
+            return;
+        }
+        visitor.getNavigation().stop();
+        BlockPos door = TargetResolver.standable(level, inn.door()) ? inn.door() : beside(level, inn.door());
+        if (door != null) {
+            visitor.setPos(door.getX() + 0.5D, door.getY(), door.getZ() + 0.5D);
         }
     }
 

@@ -29,6 +29,10 @@ import za.co.neroland.nerocolonies.entity.ai.nav.TargetResolver;
 public class VisitorGoal extends Goal {
 
     private static final int ASK = 10;
+    /** Goal ticks between two looks at whether it gets on: a second. */
+    private static final int CHECK = 10;
+    /** Strolls that led nowhere before somebody gives it a lift. */
+    private static final int ROOTED = 4;
     private static final int LOOKS_ROUND = 100; // goal ticks, every other game tick
     private static final double WALK = 0.85D;
     private static final double HURRY = 1.25D;
@@ -44,6 +48,8 @@ public class VisitorGoal extends Goal {
     private int check;
     private int stayed;
     private int idle;
+    private int rooted;
+    private BlockPos stood = BlockPos.ZERO;
 
     public VisitorGoal(VisitorEntity visitor) {
         this.visitor = visitor;
@@ -105,7 +111,7 @@ public class VisitorGoal extends Goal {
         this.resolver.invalidate();
         this.detector.arrived();
         this.repath = 0;
-        this.check = 20;
+        this.check = CHECK;
         this.stayed = 0;
         this.idle = 0;
         hold(ItemStack.EMPTY);
@@ -146,14 +152,14 @@ public class VisitorGoal extends Goal {
     private void walk(ServerLevel level, VisitorCycle.Call now) {
         double speed = now.want() == VisitorCycle.Want.COVER ? HURRY : WALK;
         BlockPos spot = this.resolver.resolve(level, now.where());
-        if (--this.repath <= 0 || this.visitor.getNavigation().isDone()) {
-            this.repath = 40;
+        if (--this.repath <= 0 || this.visitor.getNavigation().isDone() && this.repath < 15) {
+            this.repath = 20;
             go(spot, speed);
         }
         if (--this.check > 0) {
             return;
         }
-        this.check = 20;
+        this.check = CHECK;
         boolean hasPath = this.visitor.getNavigation().getPath() != null && !this.visitor.getNavigation().isDone();
         switch (this.detector.check(hasPath, this.visitor.blockPosition().distSqr(spot), level.getGameTime())) {
             case REPATH -> go(spot, speed);
@@ -189,6 +195,14 @@ public class VisitorGoal extends Goal {
             return;
         }
         this.idle = 40 + this.visitor.getRandom().nextInt(80);
+        BlockPos here = this.visitor.blockPosition();
+        this.rooted = here.equals(this.stood) ? this.rooted + 1 : 0;
+        this.stood = here;
+        if (this.rooted >= ROOTED) {
+            this.rooted = 0;
+            VisitorCycle.lift((ServerLevel) this.visitor.level(), this.visitor);
+            return;
+        }
         Vec3 to = this.visitor.blockPosition().distSqr(near) > 12.0D * 12.0D
                 ? DefaultRandomPos.getPosTowards(this.visitor, 10, 4, Vec3.atBottomCenterOf(near), Math.PI / 2.0D)
                 : DefaultRandomPos.getPos(this.visitor, 7, 3);

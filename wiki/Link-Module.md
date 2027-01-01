@@ -31,6 +31,7 @@ registered and no event is ever published.
 | Section | `building_jobs` | The jobs buildings give, today's notices and the events a Watch Post has seen (schema 5) |
 | Section | `mine` | The Deep Mine: how deep, which ore, its levels and what was found (schema 5) |
 | Section | `school` | The School: how many children, learners, apprentices, talents and masters (schema 5) |
+| Section | `visitors` | The Inn: its level, its fame, how many guests stay and ask to move in, and what they left (schema 5) |
 | Action | `toggle_export` | Route a job's output to the export buffer, or back to storage |
 | Action | `acknowledge_alert` | Acknowledge one of your own NeroColonies alerts |
 | Action | `prioritise_need` | Ask a colony to gather one need first, or clear that (schema 2) |
@@ -65,10 +66,11 @@ registered and no event is ever published.
 Module id `nerocolonies`, **schema version 5**. The schema version is bumped whenever the shape of a
 section changes, so an app can tell what it is parsing.
 
-Version 5 (2.0.0) **added** seven sections: `orders`, with the `order_place` and `order_cancel` actions, for
+Version 5 (2.0.0) **added** eight sections: `orders`, with the `order_place` and `order_cancel` actions, for
 [colony orders](Colony-Orders.md); `machines`, for [machines players tagged](Your-Own-Machines.md); `building_jobs`,
 for [building jobs](Building-Jobs.md); `streets`, for [streets and trams](Streets-and-Trams.md); `walls`, for
-[walls and the alarm bell](Walls-and-Bell.md); `school`, for the [School](School-and-Masters.md); and `mine`, with
+[walls and the alarm bell](Walls-and-Bell.md); `school`, for the [School](School-and-Masters.md); `visitors`, for
+the [Inn](Visitors-and-the-Inn.md); and `mine`, with
 the `mine_dig` and `mine_depth` actions, for the
 [Deep Mine](Deep-Mine.md). The `needs` section has the new reasons `orders`, `jobs` and `mine`. Nothing else changed.
 
@@ -755,6 +757,30 @@ One row per colony, like the others, and **counts only**: no Neran is named or l
 
 `level` is the level of the best finished School, 0 without one. `talents` counts grown-ups with a talent, and `learning` everybody for
 whom a trade was chosen. `enabled` is false while the School is off on the server. What a Neran learns is chosen in the game only.
+
+## Section: `visitors`
+
+One row per colony, like the others, and **counts only**: no guest is named or listed.
+
+```json
+{
+  "enabled": true,
+  "level": 2,
+  "room": 5,
+  "innkeeper": true,
+  "fame": 34,
+  "guests": 4,
+  "asking": 1,
+  "came": 27,
+  "stayed": 2,
+  "coins": 610,
+  "parcels": 0
+}
+```
+
+`level` is the level of the best finished [Inn](Visitors-and-the-Inn.md), 0 without one, and `room` how many guests it takes. `asking` counts
+the guests who want to move in, and `stayed` those who did. `coins` and `parcels` are what visitors left so far. `enabled` is false while
+visitors are off on the server. Who moves in is decided in the game only.
 
 ## Action: `mine_dig` and `mine_depth`
 

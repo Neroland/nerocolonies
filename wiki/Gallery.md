@@ -121,6 +121,7 @@ colony never sells anything.
   owner drew it, and its second level in brick.
 
 - **a classroom** (since 2.0.0), beside the mine: a [Teacher](School-and-Masters.md) at the board and a class on its chairs. They hold still.
+- **the front desk of an Inn** (since 2.0.0), beside the classroom: an Innkeeper and four [visitors](Visitors-and-the-Inn.md), one of each kind. They hold still.
 
 - **the Deep Mine** (since 2.0.0), south of the work sites: the [headframe](Deep-Mine.md) with its cage, and a piece of a tunnel with
   supports, lamps, track and an ore cart. The cage stands still, and nobody digs.

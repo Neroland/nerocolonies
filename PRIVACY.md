@@ -106,6 +106,10 @@ beside and who is a master. It is keyed by colony id and the Neran's own entity 
 not record who chose what a Neran learns. A row goes with its Neran, and all of it with the colony. The name on an item made by a master is
 one of the mod's own for Nerans; a name a player gave with a name tag is never put on an item. The companion app gets counts only.
 
+`nerocolonies:visitors` (since 2.0.0) holds the guests of a colony's Inn, who are made up by the mod, and sums: the colony's fame, how many
+came and moved in, and how many coins and parcels they left. It is keyed by colony id, contains **no player id**, and does not record who
+decided that somebody moves in. All of it goes with the colony. The companion app gets counts only.
+
 `nerocolonies:walls` (since 2.0.0) holds a colony's walls and alarm bells: the line of each wall, its gates, and the blocks that stand or
 are still to be laid. All of it lies inside the colony's own claim. It is keyed by colony id, contains **no player data**, and does
 not record who drew a wall, rang the bell or went through a gate. Whether an alarm is on is kept in memory only, and a message about an
@@ -384,9 +388,9 @@ to a UUID arriving over a bridge. The module can be switched off entirely with `
 
 Concretely, for **schema version 5** (this release):
 
-- **Twenty read sections** — `colonies`, `colonists`, `jobs`, `research` and `exports` from version
+- **Twenty-one read sections** — `colonies`, `colonists`, `jobs`, `research` and `exports` from version
   1, unchanged, `summary`, `needs`, `buildings`, `professions`, `roles` and `cache` from version 2, `trade` and
-  `expeditions` from version 4, and `orders`, `machines`, `building_jobs`, `streets`, `walls`, `mine` and `school` from version 5 — all
+  `expeditions` from version 4, and `orders`, `machines`, `building_jobs`, `streets`, `walls`, `mine`, `school` and `visitors` from version 5 — all
   filtered to the requester's own colonies. People are **counts**: the `roles` section carries the
   requester's **own** role and how many Allies, Chiefs and Enemies the colony has, and there is no
   roster field. The only coordinates in any payload are the requester's own colony beacons;

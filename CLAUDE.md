@@ -18,6 +18,12 @@
 - Mod id: **`nerocolonies`** (matches the registry namespace + every loader manifest). Package root:
   `za.co.neroland.nerocolonies`. Author: **Neroland**.
 - Version: **2.0.0** (`mod_version`), the release of the ten big features. New state of a feature goes in its own package and side store.
+- **Visitors and the Inn (2.0.0)**, in `colony/visitors/`. The side store `ColonyVisitors` is the truth: each `Guest` has an id, a kind and
+  joy, and `entity/VisitorEntity` is only its body (same id, never saved, can't be hurt, never a Neran: nothing that counts people may count it).
+  `VisitorCycle` is the one place a visit counts, by the body (`VisitorGoal`) or by the colony cycle after a grace time, never both; numbers are in
+  the pure `VisitorRules`. What guests leave goes to `till` and is settled by `VisitorTakings`: coins on the path of `ExportBuffer.sell`, or a
+  parcel of goods, within `visitorDailyCoins`. `InnDesk` checks and changes everything for a player. What they visit is data
+  (`data/<ns>/nerocolonies/attractions/`, `AttractionDefinition`): a building's id, never a class or a dependency. An Inn is the blueprint role `inn`.
 - **School and masters (2.0.0)**, in `colony/school/`. `SchoolCycle` is the one place a day's lesson or visit counts (in class through
   `LearnGoal` and `TeachWork`, else by the colony cycle at noon and evening, never twice), pairs apprentices and makes masters; numbers are in the
   pure `SchoolRules`. A classroom is a School Board and the stairs that face it (`SchoolSites`, blueprint role `school`). `SchoolDesk` checks and
@@ -249,7 +255,7 @@
   positions; never who ordered), `machines/MachineTags` (`nerocolonies:machines`: tagged machines) and `duty/ColonyJobs`
   (`nerocolonies:jobs`: faction, today's deliveries and notices, switches; never who), `streets/ColonyStreets` (`nerocolonies:streets`: streets,
   bridges, tram line), `walls/ColonyWalls` (`nerocolonies:walls`: walls, gates, bells), `designs/ColonyDesigns`
-  (`nerocolonies:designs`: players' building plans; never who drew one or where), `mine/ColonyMines` (`nerocolonies:mines`: Deep Mines) and `school/ColonySchool` (`nerocolonies:school`: what Nerans learned). Machine tending, colony power, colony crops, export sales and building morale add no store: `MachineTending`, `ColonyPower`, `ColonyCrops`, `ExportAutoSale` and `ColonyMoraleBonus` are session memory. Every dissolve
+  (`nerocolonies:designs`: players' building plans; never who drew one or where), `mine/ColonyMines` (`nerocolonies:mines`: Deep Mines) `school/ColonySchool` (`nerocolonies:school`: what Nerans learned) and `visitors/ColonyVisitors` (`nerocolonies:visitors`: fame, guests and sums of an Inn). Machine tending, colony power, colony crops, export sales and building morale add no store: `MachineTending`, `ColonyPower`, `ColonyCrops`, `ExportAutoSale` and `ColonyMoraleBonus` are session memory. Every dissolve
   path, erasure under the `dissolve` policy included, must forget all of them at once:
   `Construction.forget` drops the build record, the role lists, the life record, the path
   network, the work sites, the wonders (rolling their overlays back) trade (`TradeCycle.forget`) and orders (`OrderCycle.forget`), and the goods
@@ -302,7 +308,7 @@
 - **No Core gate is ever required.** `progression/ColonyGates` *writes* gates for other mods to
   read and never reads one for access. The two soft gates (`established`, `self_sufficient`) honour
   their `requires` (`tryOpen`, or the offline UUID path that checks `GateDefinitions` first); the
-  **record gates** (`stage_*`, `life_support_online`, `food_secure`, `first_trade`, `first_expedition`, `first_order`, `first_master`, `first_research`,
+  **record gates** (`stage_*`, `life_support_online`, `food_secure`, `first_trade`, `first_expedition`, `first_order`, `first_master`, `first_guest`, `first_research`,
   `first_export`, `first_outpost`) have no `requires` and go through `ColonyGates.record`. Only
   gates that ship a file under `data/nerocolonies/neroland_gates/` may ever be written: Core resolves
   an undefined gate to server scope. Colony stages are the mod's own progression: they live in
@@ -340,7 +346,7 @@
 - Static analysis: `./gradlew :fabric:26.4:ecjCheck` (the VS Code Problems panel, via `tools/ecj.prefs`).
   The task only FAILS on errors.
 - Tests: `./gradlew :neoforge:26.2:test` runs the pure-JVM JUnit suite in `common/src/test/java`
-  (738 tests in 139 classes; also part of every `:neoforge:<mc>:build`). `common` is source-only, so
+  (759 tests in 146 classes; also part of every `:neoforge:<mc>:build`). `common` is source-only, so
   the NeoForge nodes own test execution. Model tests only: no server or client is started. Put the
   pure half of new logic where a test can reach it.
 - Trade check: `./gradlew :fabric:26.4.1:checkTrade` opens the game, founds two colonies, runs one lane and one
@@ -368,6 +374,8 @@
 - Mine check: `./gradlew :fabric:26.4.1:checkMine` has a colony dig a shaft and a whole level in a real game, rides the lift, opens the finds,
   stops and closes the mine (`MineClientGameTest`), counting every block. Run it after a change in `colony/mine/` or to the lift; its pictures
   are the source of `art/mine/`.
+- Inn check: `./gradlew :fabric:26.4.1:checkInn` has Nerans build an Inn and visitors come, look round, shelter, sleep, move in and go home, and
+  the same by the colony cycle alone (`InnClientGameTest`). Run it after a change in `colony/visitors/`; its pictures are the source of `art/inn/`.
 - School check: `./gradlew :fabric:26.4.1:checkSchool` plays a school day in a real game: a class, visits, a new trade, talents, a master, signed
   tools, and the same by the colony cycle alone (`SchoolClientGameTest`). Run it after a change in `colony/school/`, `Professions` or
   `OrderCycle.stepFinished`; its pictures are the source of `art/school/`.
@@ -447,6 +455,8 @@ za.co.neroland.nerocolonies
 │                                 Gates, Alarm, Shelter, WallDesk (every player change), WallPlanner, WallExhibit
 │   ├── mine/                     MineLayout + MineRules + LiftRules (pure), MineWorld, Mine, ColonyMines (side store),
 │                                 ServerMineWorld, MineSites, MineCycle, MineDesk (every player change), MineView, MineTraffic
+│   ├── visitors/                 VisitorRules (pure), Guest + ColonyVisitors (side store), Inn, VisitorCycle, VisitorTakings,
+│                                 InnDesk (every player change), InnView, InnExhibit
 │   ├── school/                   SchoolRules (pure), Pupil + ColonySchool (side store), SchoolSites, SchoolCycle, SchoolDesk
 │                                 (every player change), SchoolView, Signature, SchoolExhibit
 │   └── duty/                     Duty (the ten kinds), Duties (when and by whom), ColonyJobs (side store), JobRules (pure),
@@ -468,7 +478,7 @@ za.co.neroland.nerocolonies
 │   └── ai/                       DayCycle, WalkToGoal + the walk goals, WorkGoal, GuardTargetGoal,
 │                                 nav/ (NeranNavigation, TargetResolver, StuckDetector,
 │                                 NeranNodeEvaluator: plans through nerocolonies:neran_doors),
-│                                 profession/ProfessionBehaviours (the twenty-one behaviours),
+│                                 profession/ProfessionBehaviours (the twenty-two behaviours),
 │                                 profession/SiteDressing (work-site fences, gates and lights),
 │                                 profession/PenWork (the Beastkeeper's pen), profession/GoodsWork
 │                                 + CarryRules (pure) (goods on foot to a box), profession/
@@ -480,8 +490,8 @@ za.co.neroland.nerocolonies
 ├── client/                       client caches, screens, renderers
 ├── command/                      NeroColoniesCommands (the /nerocolonies tree, built once in
 │                                 common) + GalleryCommand, TradeCommands, OrderCommands, MachineCommands,
-│                                 DesignCommands, SchoolCommands
-├── link/                         ColonyLinkModule/Snapshots/Sections/Trade/Orders/Machines/School/Actions/Events/Access
+│                                 DesignCommands, SchoolCommands, InnCommands
+├── link/                         ColonyLinkModule/Snapshots/Sections/Trade/Orders/Machines/School/Visitors/Actions/Events/Access
 ├── progression/                  ColonyGates (soft + record gates, written and never read),
 │                                 QuestHooks (the two mod_hook reward gates)
 └── compat/                       CompatRegistry, the NerospaceCompat façade, the compile-time

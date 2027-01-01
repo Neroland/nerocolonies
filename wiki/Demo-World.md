@@ -28,6 +28,7 @@ make a new one whenever you want a fresh copy.
 | The fishing pond | A Fishing Hut and a pond, behind the cottages | Take the lane beside the forge and watch the Fisher at the water |
 | The Deep Mine | The headframe over a mine shaft, and a Mine Desk | Right-click the desk to see what it runs |
 | The School | A classroom with a Teacher, children and a School Board, beside the pond | Right-click the board to see who is learning |
+| The Inn | The front desk of an Inn with an Innkeeper and visitors, one of them with a cart | Right-click the Reception Desk to see who is staying |
 | Your own machines | A tagged furnace at work and a smoker that waits for food | See the tags turn above them and read the sign |
 
 A Guard walks between the two watchtowers.
@@ -45,6 +46,8 @@ A Guard walks between the two watchtowers.
 ![The Deep Mine with its lift, a cart and the Mine Desk](https://raw.githubusercontent.com/Neroland/nerocolonies/main/art/demo/nerocolonies_demo_mine.png)
 
 ![The class and the School Board](https://raw.githubusercontent.com/Neroland/nerocolonies/main/art/demo/nerocolonies_demo_school.png)
+
+![Visitors at the Reception Desk](https://raw.githubusercontent.com/Neroland/nerocolonies/main/art/demo/nerocolonies_demo_inn.png)
 
 ![The colony beacon's screen](https://raw.githubusercontent.com/Neroland/nerocolonies/main/art/demo/nerocolonies_demo_beacon_screen.png)
 
