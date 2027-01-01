@@ -6,6 +6,7 @@
   "max": 1,
   "level": 3,
   "unlocks": ["nerocolonies:miner"],
+  "roles": ["deep_mine"],
   "capacity": {"housing": 0, "storage": 0, "jobs": 2},
   "palette": {
     "*": "minecraft:lantern[hanging=false]",

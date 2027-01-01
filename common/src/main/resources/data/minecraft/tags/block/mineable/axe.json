@@ -3,6 +3,8 @@
   "values": [
     "nerocolonies:storage_crate",
     "nerocolonies:order_board",
-    "nerocolonies:pickup_counter"
+    "nerocolonies:pickup_counter",
+    "nerocolonies:mine_desk",
+    "nerocolonies:mine_support"
   ]
 }

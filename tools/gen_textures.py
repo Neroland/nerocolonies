@@ -70,7 +70,8 @@ ENTITY_DIR = os.path.join(_TEXTURES, "entity")
 RENDERERS_JAVA = [os.path.join(
     REPO_ROOT, "common", "src", "main", "java", "za", "co", "neroland", "nerocolonies",
     "client", "renderer", name) for name in ("ColonistRenderer.java", "TradeCartRenderer.java",
-                                                "MachineTagRenderer.java")]
+                                                "MachineTagRenderer.java", "MineLiftRenderer.java",
+                                                "OreCartRenderer.java")]
 
 DIRS = {"block": BLOCK_DIR, "item": ITEM_DIR, "entity": ENTITY_DIR}
 
@@ -131,14 +132,15 @@ def rng_for(name: str) -> random.Random:
 class Canvas:
     """A tiny RGBA raster with just enough primitives for pixel motifs."""
 
-    def __init__(self, size: int = SIZE) -> None:
+    def __init__(self, size: int = SIZE, height: int = 0) -> None:
         self.size = size
-        self.px = [[CLEAR for _ in range(size)] for _ in range(size)]
+        self.height = height or size
+        self.px = [[CLEAR for _ in range(size)] for _ in range(self.height)]
 
     # --- primitives ---
 
     def set(self, x: int, y: int, colour: Colour) -> None:
-        if 0 <= x < self.size and 0 <= y < self.size:
+        if 0 <= x < self.size and 0 <= y < self.height:
             self.px[y][x] = colour
 
     def get(self, x: int, y: int) -> Colour:
@@ -232,7 +234,7 @@ class Canvas:
             return (struct.pack(">I", len(data)) + tag + data
                     + struct.pack(">I", zlib.crc32(tag + data) & 0xFFFFFFFF))
 
-        header = struct.pack(">2I5B", self.size, self.size, 8, 6, 0, 0, 0)
+        header = struct.pack(">2I5B", self.size, self.height, 8, 6, 0, 0, 0)
         return (b"\x89PNG\r\n\x1a\n"
                 + chunk(b"IHDR", header)
                 + chunk(b"IDAT", zlib.compress(bytes(raw), 9))
@@ -554,6 +556,135 @@ def gen_pickup_counter_back() -> Canvas:
         c.rect((x0 + x1) // 2, y0, (x0 + x1) // 2, y1, tape)
     c.rect(0, 14, 15, 15, HULL[1])
     c.rect(0, 14, 15, 14, H_MID)
+    return c
+
+
+# ---- deep mine (blocks) ----
+PIT_WOOD = [(112, 82, 50, 255), (120, 88, 55, 255), (104, 75, 45, 255), (116, 85, 52, 255)]
+PIT_SEAM: Colour = (66, 45, 26, 255)
+PIT_LIGHT: Colour = (152, 114, 74, 255)
+ROCK = [(92, 90, 92, 255), (84, 82, 85, 255), (100, 98, 99, 255)]
+
+
+def _timber(name: str, upright: bool) -> Canvas:
+    """Rough pit timber: long grain, a few knots, light on one edge and dark on the other."""
+    c = Canvas(SIZE)
+    rng = rng_for(name)
+    for b in range(SIZE):
+        tone = PIT_WOOD[rng.randrange(4)]
+        for a in range(SIZE):
+            if rng.random() < 0.18:
+                tone = PIT_WOOD[rng.randrange(4)]
+            x, y = (b, a) if upright else (a, b)
+            c.set(x, y, tone)
+    for b in (3, 7, 12):                             # checks along the grain
+        start = rng.randrange(0, 7)
+        for a in range(start, min(16, start + rng.randrange(5, 10))):
+            x, y = (b, a) if upright else (a, b)
+            c.set(x, y, PIT_SEAM)
+    for (a, b) in ((4, 9), (11, 5)):                 # knots
+        x, y = (b, a) if upright else (a, b)
+        c.set(x, y, PIT_SEAM)
+        c.set(x + (0 if upright else 1), y + (1 if upright else 0), _mix(PIT_SEAM, PIT_WOOD[0], 0.5))
+    for a in range(SIZE):
+        for b, tone in ((0, PIT_LIGHT), (5, PIT_LIGHT), (10, PIT_SEAM), (15, PIT_SEAM)):
+            if b in (5, 10) and not upright:
+                continue
+            x, y = (b, a) if upright else (a, b)
+            c.set(x, y, _mix(c.get(x, y), tone, 0.7))
+    return c
+
+
+def gen_mine_timber() -> Canvas:
+    return _timber("mine_timber", False)
+
+
+def gen_mine_post() -> Canvas:
+    return _timber("mine_post", True)
+
+
+def gen_mine_iron() -> Canvas:
+    """Forged iron for straps, rails and lantern frames."""
+    c = Canvas(SIZE)
+    rng = rng_for("mine_iron")
+    for y in range(SIZE):
+        for x in range(SIZE):
+            c.set(x, y, _mix(H_MID, HAB[1], rng.choice((0.35, 0.5, 0.65))))
+    for y in range(0, SIZE, 4):
+        c.rect(0, y, 15, y, HAB_LIGHT)
+        c.rect(0, y + 3, 15, y + 3, _mix(H_MID, INK, 0.35))
+    for (x, y) in ((3, 2), (12, 2), (7, 6), (3, 10), (12, 10), (7, 14)):
+        c.set(x, y, INK)
+    return c
+
+
+def gen_mine_lamp() -> Canvas:
+    """The glass of a pit lantern, brightest in the middle; only the centre of the sheet is seen."""
+    c = Canvas(SIZE)
+    warm = (255, 214, 120, 255)
+    for y in range(SIZE):
+        for x in range(SIZE):
+            r = (((x - 7.5) / 3.0) ** 2 + ((y - 9.5) / 4.0) ** 2) ** 0.5
+            c.set(x, y, _mix((255, 244, 200, 255), _mix(warm, AMBER, 0.55), min(1.0, r)))
+    for x in (6, 9):
+        c.rect(x, 0, x, 15, _mix(AMBER, PIT_SEAM, 0.35))
+    return c
+
+
+def gen_mine_desk_top() -> Canvas:
+    c = shop_boards("mine_desk_top", (5, 10))
+    c.outline(0, 0, 15, 15, SHOP_LIGHT)
+    c.rect(0, 15, 15, 15, SHOP_SEAM)
+    for (x, y) in ((1, 1), (14, 1), (1, 14), (14, 14)):
+        c.set(x, y, H_LIGHT)
+    return c
+
+
+def gen_mine_desk_map() -> Canvas:
+    """A cut through the ground: grass, the shaft, three levels and what was found in them."""
+    c = Canvas(SIZE)
+    c.rect(0, 0, 15, 15, PAPER)
+    c.outline(0, 0, 15, 15, PAPER_SHADE)
+    c.rect(1, 3, 14, 3, GREEN)
+    c.rect(1, 4, 14, 4, _mix(GREEN, PIT_SEAM, 0.55))
+    rng = rng_for("mine_desk_map")
+    for y in range(5, 15):
+        for x in range(1, 15):
+            c.set(x, y, _mix(PAPER_SHADE, ROCK[rng.randrange(3)], 0.25 + 0.04 * (y - 5)))
+    c.rect(7, 1, 8, 13, INK)                         # shaft and headframe
+    c.set(6, 2, INK)
+    c.set(9, 2, INK)
+    for y, x0, x1 in ((6, 4, 11), (9, 2, 12), (13, 3, 13)):
+        c.rect(x0, y, x1, y, INK)
+    c.rect(7, 1, 8, 1, AMBER)
+    for (x, y, colour) in ((3, 8, CYAN), (2, 8, CYAN), (12, 8, AMBER), (13, 9, AMBER), (4, 12, VIOLET),
+                           (13, 12, CYAN), (11, 12, GREEN)):
+        c.set(x, y, colour)
+    return c
+
+
+def gen_mine_desk_front() -> Canvas:
+    """Drawers with brass pulls; the strip at the right edge holds the ore samples' colours."""
+    c = shop_boards("mine_desk_front", ())
+    c.outline(0, 0, 15, 15, SHOP_SEAM)
+    for y0 in (5, 8, 11):
+        c.rect(1, y0, 13, y0 + 2, SHOP_WOOD[1])
+        c.rect(1, y0, 13, y0, SHOP_LIGHT)
+        c.rect(1, y0 + 2, 13, y0 + 2, SHOP_SEAM)
+        c.rect(6, y0 + 1, 8, y0 + 1, AMBER)
+        c.rect(2, y0 + 1, 3, y0 + 1, PAPER)
+    c.rect(14, 0, 15, 1, CYAN)
+    c.set(14, 0, glow(CYAN))
+    c.rect(14, 14, 15, 15, AMBER)
+    c.set(15, 14, glow(AMBER))
+    return c
+
+
+def gen_mine_desk_side() -> Canvas:
+    c = shop_boards("mine_desk_side", (8, 12))
+    for x in (1, 14):
+        c.rect(x, 0, x, 15, _mix(SHOP_SEAM, SHOP_WOOD[2], 0.3))
+    c.rect(0, 5, 15, 5, SHOP_LIGHT)
     return c
 
 
@@ -1279,6 +1410,126 @@ def gen_trade_cart() -> Canvas:
     return c
 
 
+# ---- deep mine (256x128 and 128x64, client/renderer/MineLiftModel.java and OreCartModel.java) ----
+def _strake(c: Canvas, face, every: int, across: bool, tone: Colour) -> None:
+    """Dark joints between the boards of a face."""
+    _, _, w, h = face
+    for i in range(every - 1, (w if across else h) - 1, every):
+        if across:
+            _face_rect(c, face, i, 0, i, h - 1, tone)
+        else:
+            _face_rect(c, face, 0, i, w - 1, i, tone)
+
+
+def gen_mine_lift() -> Canvas:
+    """The cage: pit timber, iron at the corners, a lantern under the roof."""
+    c = Canvas(256, 128)
+    rng = rng_for("mine_lift")
+    iron = [_mix(H_MID, HAB[1], 0.4), _mix(H_MID, HAB[1], 0.6), _mix(H_MID, HAB[2], 0.5)]
+    for v in (0, 40):
+        slab = _cube(c, 0, v, 36, 2, 36, PIT_WOOD, rng)
+        for key in ("top", "bottom"):
+            _strake(c, slab[key], 6, True, PIT_SEAM)
+            for y in (4, 31):                        # cross battens, nailed to every board
+                _face_rect(c, slab[key], 0, y, 35, y, _mix(PIT_WOOD[2], PIT_SEAM, 0.5))
+                for x in range(2, 36, 6):
+                    _face_rect(c, slab[key], x, y, x, y, HAB_LIGHT)
+            c.outline(slab[key][0], slab[key][1], slab[key][0] + 35, slab[key][1] + 35, iron[0])
+        for key in ("front", "back", "left", "right"):
+            _edges(c, slab[key], HAB_LIGHT, iron[2])
+            for x in range(0, 36):
+                _face_rect(c, slab[key], x, 1, x, 1, AMBER if (x // 3) % 2 else INK)
+    post = _cube(c, 240, 0, 2, 36, 2, iron, rng)
+    for key in ("front", "back", "left", "right"):
+        _face_rect(c, post[key], 0, 0, 0, 35, HAB_LIGHT)
+        for y in range(3, 36, 8):
+            _face_rect(c, post[key], 1, y, 1, y, INK)
+    for (u, v, w, h, d) in ((146, 22, 32, 2, 2), (68, 80, 2, 2, 32), (138, 80, 1, 2, 32)):
+        rail = _cube(c, u, v, w, h, d, iron, rng)
+        for key in ("front", "back", "left", "right"):
+            _edges(c, rail[key], HAB_LIGHT, iron[2])
+    wall = _cube(c, 0, 80, 1, 8, 32, PIT_WOOD, rng)
+    for key in ("left", "right"):
+        _strake(c, wall[key], 4, False, PIT_SEAM)
+        for x in (0, 15, 16, 31):
+            _face_rect(c, wall[key], x, 0, x, 7, iron[1])
+        _face_rect(c, wall[key], 7, 2, 8, 5, deep(CYAN))
+        _face_rect(c, wall[key], 7, 2, 8, 2, CYAN)
+        _face_rect(c, wall[key], 23, 2, 24, 5, deep(CYAN))
+        _face_rect(c, wall[key], 23, 2, 24, 2, CYAN)
+    bench = _cube(c, 146, 28, 7, 2, 28, [_lighten(shade, 14) for shade in PIT_WOOD], rng)
+    _face_rect(c, bench["top"], 3, 0, 3, 27, PIT_SEAM)
+    for key in ("front", "back", "left", "right"):
+        _edges(c, bench[key], PIT_LIGHT, PIT_SEAM)
+    shoe = _cube(c, 206, 8, 2, 6, 4, iron, rng)
+    for key in ("left", "right"):
+        _face_rect(c, shoe[key], 1, 1, 2, 4, AMBER)
+    yoke = _cube(c, 146, 0, 36, 3, 3, iron, rng)
+    for key in ("front", "back"):
+        _edges(c, yoke[key], HAB_LIGHT, iron[2])
+        for x in range(2, 35, 4):
+            _face_rect(c, yoke[key], x, 1, x, 1, INK)
+    drum = _cube(c, 146, 8, 2, 6, 6, iron, rng)
+    for key in ("left", "right"):
+        _face_rect(c, drum[key], 1, 1, 4, 4, AMBER)
+        _face_rect(c, drum[key], 2, 2, 3, 3, INK)
+    lamp = _cube(c, 164, 8, 4, 5, 4, [(255, 224, 140, 255), (255, 214, 120, 255)], rng)
+    for key in ("front", "back", "left", "right"):
+        _face_rect(c, lamp[key], 0, 0, 3, 0, iron[0])
+        _face_rect(c, lamp[key], 0, 4, 3, 4, iron[2])
+        _face_rect(c, lamp[key], 1, 2, 2, 2, (255, 246, 210, 255))
+    _fill_face(c, lamp["top"], iron, rng)
+    _cube(c, 182, 8, 2, 2, 2, iron, rng)
+    rope = _cube(c, 192, 8, 1, 16, 1, [(66, 70, 78, 255), (74, 79, 88, 255)], rng)
+    for key in ("front", "left"):
+        _face_rect(c, rope[key], 0, 0, 0, 15, (92, 98, 108, 255))
+    return c
+
+
+def gen_ore_cart() -> Canvas:
+    """A riveted tub, its wheels and a heap of stone with ore in it."""
+    c = Canvas(128, 64)
+    rng = rng_for("ore_cart")
+    iron = [_mix(H_MID, HAB[1], 0.25), _mix(H_MID, HAB[1], 0.4), HULL[3]]
+    bed = _cube(c, 0, 0, 10, 2, 14, [PIT_WOOD[2], PIT_WOOD[0]], rng)
+    for key in ("front", "back", "left", "right"):
+        _edges(c, bed[key], PIT_LIGHT, PIT_SEAM)
+    for (u, v, w, h, d) in ((0, 16, 1, 9, 16), (34, 16, 12, 9, 1)):
+        wall = _cube(c, u, v, w, h, d, iron, rng)
+        for key in ("front", "back", "left", "right"):
+            _, _, fw, fh = wall[key]
+            _edges(c, wall[key], HAB_LIGHT, INK)
+            if fw > 4:
+                _face_rect(c, wall[key], 0, 1, fw - 1, 1, AMBER)
+                for x in (0, fw // 2, fw - 1):
+                    _face_rect(c, wall[key], x, 2, x, fh - 2, HULL[1])
+                for x in range(2, fw, 4):
+                    _face_rect(c, wall[key], x, fh - 3, x, fh - 3, H_LIGHT)
+        _fill_face(c, wall["top"], [HAB_LIGHT], rng)
+    _cube(c, 74, 0, 10, 1, 2, [HAB_LIGHT, HAB[3]], rng)
+    _cube(c, 74, 4, 4, 2, 2, [PIT_WOOD[1], PIT_WOOD[3]], rng)
+    for (u, v, w, h, d) in ((0, 42, 12, 4, 14), (52, 42, 8, 2, 9)):
+        heap = _cube(c, u, v, w, h, d, ROCK, rng)
+        for face in heap.values():
+            _, _, fw, fh = face
+            for _ in range(max(1, fw * fh // 12)):
+                x, y = rng.randrange(fw), rng.randrange(fh)
+                colour = rng.choice((AMBER, CYAN, CYAN, (196, 130, 96, 255)))
+                _face_rect(c, face, x, y, x, y, colour)
+                if x + 1 < fw:
+                    _face_rect(c, face, x + 1, y, x + 1, y, glow(colour))
+                if y + 1 < fh:
+                    _face_rect(c, face, x, y + 1, x, y + 1, INK)
+    _cube(c, 48, 0, 10, 1, 1, iron, rng)
+    wheel = _cube(c, 48, 4, 1, 4, 4, [HAB[1], HAB[2]], rng)
+    for key in ("left", "right"):
+        _face_rect(c, wheel[key], 0, 0, 3, 3, H_MID)
+        for (x, y) in ((1, 0), (2, 0), (0, 1), (0, 2), (3, 1), (3, 2), (1, 3), (2, 3)):
+            _face_rect(c, wheel[key], x, y, x, y, HAB_LIGHT)
+        _face_rect(c, wheel[key], 1, 1, 1, 1, AMBER)
+    return c
+
+
 # --- registry of painters -------------------------------------------------
 
 BLOCK_MOTIFS = {
@@ -1312,6 +1563,14 @@ BLOCK_MOTIFS = {
     "trade_dock_frame": gen_trade_dock_frame,
     "trade_dock_scale": gen_trade_dock_scale,
     "trade_dock_cargo": gen_trade_dock_cargo,
+    "mine_timber": gen_mine_timber,
+    "mine_post": gen_mine_post,
+    "mine_iron": gen_mine_iron,
+    "mine_lamp": gen_mine_lamp,
+    "mine_desk_top": gen_mine_desk_top,
+    "mine_desk_map": gen_mine_desk_map,
+    "mine_desk_front": gen_mine_desk_front,
+    "mine_desk_side": gen_mine_desk_side,
 }
 
 ITEM_MOTIFS = {
@@ -1324,6 +1583,8 @@ ITEM_MOTIFS = {
 ENTITY_MOTIFS = {
     "colonist": gen_colonist,
     "trade_cart": gen_trade_cart,
+    "mine_lift": gen_mine_lift,
+    "ore_cart": gen_ore_cart,
     "machine_tag": gen_machine_tag_sheet,
 }
 

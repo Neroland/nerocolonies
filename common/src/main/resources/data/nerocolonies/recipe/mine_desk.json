@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": "minecraft:paper",
+    "L": "#minecraft:planks",
+    "I": "minecraft:iron_pickaxe",
+    "C": "#minecraft:coals"
+  },
+  "pattern": [
+    "PPC",
+    "LIL",
+    "L L"
+  ],
+  "result": {
+    "id": "nerocolonies:mine_desk",
+    "count": 1
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "variants": {
+    "axis=x,part=post": {
+      "model": "nerocolonies:block/mine_support_post"
+    },
+    "axis=z,part=post": {
+      "model": "nerocolonies:block/mine_support_post",
+      "y": 90
+    },
+    "axis=x,part=beam": {
+      "model": "nerocolonies:block/mine_support_beam"
+    },
+    "axis=z,part=beam": {
+      "model": "nerocolonies:block/mine_support_beam",
+      "y": 90
+    },
+    "axis=x,part=railing": {
+      "model": "nerocolonies:block/mine_support_railing"
+    },
+    "axis=z,part=railing": {
+      "model": "nerocolonies:block/mine_support_railing",
+      "y": 90
+    },
+    "axis=x,part=lamp": {
+      "model": "nerocolonies:block/mine_support_lamp"
+    },
+    "axis=z,part=lamp": {
+      "model": "nerocolonies:block/mine_support_lamp",
+      "y": 90
+    },
+    "axis=x,part=track": {
+      "model": "nerocolonies:block/mine_support_track"
+    },
+    "axis=z,part=track": {
+      "model": "nerocolonies:block/mine_support_track",
+      "y": 90
+    }
+  }
+}
