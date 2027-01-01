@@ -294,6 +294,9 @@ public class WorkGoal extends Goal {
                     WorkLedger.Result.NONE, false);
         }
         Boolean order = OrderWork.carryOn(level, this.colonist, colony, profession, anchor);
+        if (order != null) {
+            WorkLedger.note(this.colonist, WorkLedger.Task.ORDER, WorkLedger.Result.NONE, false);
+        }
         boolean worked = order != null ? order : ProfessionBehaviours.get(profession.behaviour())
                 .work(level, this.colonist, colony, profession, anchor);
         if (worked && this.colonist.professionId() != null) {

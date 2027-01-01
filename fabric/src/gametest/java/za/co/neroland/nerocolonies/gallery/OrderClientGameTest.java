@@ -72,6 +72,7 @@ public final class OrderClientGameTest implements FabricClientGameTest {
             settings.setAllowCommands(true);
         }).create()) {
             world.getConnection().waitForChunksRender();
+            context.getInput().resizeWindow(1920, 1080);
             context.runOnClient(mc -> {
                 mc.options.renderDistance().set(8);
                 mc.options.broadcastOptions();
@@ -116,13 +117,18 @@ public final class OrderClientGameTest implements FabricClientGameTest {
         shot(context, "order_amount");
         context.runOnClient(mc -> mc.player.closeContainer());
 
-        await(context, world, id, "a Neran at work on an order", 4000, server -> worker(server, id) != null);
+        // A small window again: the game draws much faster, and every picture sets its own size.
+        context.getInput().resizeWindow(854, 480);
+        await(context, world, id, "a Toolsmith at work on an order", 8000, server -> worker(server, id) != null);
         Vec3[] at = world.getServer().computeOnServer(server -> {
             ColonistEntity neran = worker(server, id);
             return neran == null ? null : new Vec3[] {neran.position(), neran.getLookAngle()};
         });
         if (at != null) {
-            look(context, world, at[0].add(2.2D, 0.1D, 2.6D), at[0].add(0, 1.0D, 0));
+            Vec3 ahead = new Vec3(at[1].x, 0, at[1].z).normalize();
+            Vec3 aside = new Vec3(-ahead.z, 0, ahead.x);
+            look(context, world, at[0].add(aside.scale(2.6D)).add(ahead.scale(0.4D)).add(0, 0.1D, 0),
+                    at[0].add(ahead.scale(0.4D)).add(0, 1.1D, 0));
             shot(context, "order_work");
         }
         await(context, world, id, "three pickaxes at the counter", 12_000,
@@ -130,8 +136,10 @@ public final class OrderClientGameTest implements FabricClientGameTest {
         check(world.getServer().computeOnServer(server -> account(server, id).goods().stream()
                 .allMatch(stack -> stack.is(Items.IRON_PICKAXE))), "only pickaxes wait at the counter");
         await(context, world, id, "64 planks kept", 6000, server -> stored(server, id, Items.OAK_PLANKS) >= 64);
+        world.getServer().runOnServer(server -> Population.colonistsOf(level(server), colony(server, id)).stream()
+                .filter(neran -> neran.professionId() == null).toList()
+                .forEach(neran -> neran.remove(Entity.RemovalReason.DISCARDED))); // nobody idle in the picture
         look(context, world, front, middle);
-        context.waitTicks(20);
         shot(context, "order_corner");
         look(context, world, new Vec3(8.9D, this.y, 8.3D), Vec3.atCenterOf(this.counter));
         shot(context, "pickup_counter");
@@ -143,7 +151,7 @@ public final class OrderClientGameTest implements FabricClientGameTest {
         check(world.getServer().computeOnServer(server -> held(server, Items.IRON_PICKAXE)) == 3, "three pickaxes in hand");
         check(world.getServer().computeOnServer(server -> account(server, id).waiting()) == 0, "the counter is empty");
 
-        // With no Neran there at all the colony still works.
+        // With none of its Toolsmiths left the colony still works.
         world.getServer().runOnServer(server -> {
             Population.invalidate(id);
             Population.colonistsOf(level(server), colony(server, id)).forEach(neran -> {
@@ -157,7 +165,7 @@ public final class OrderClientGameTest implements FabricClientGameTest {
         });
         int filled = world.getServer().computeOnServer(server -> account(server, id).filled());
         command(context, "nerocolonies orders make minecraft:iron_sword 1");
-        await(context, world, id, "a sword with nobody at a workplace", 12_000,
+        await(context, world, id, "a sword without a Toolsmith", 12_000,
                 server -> account(server, id).filled() > filled);
 
         // The last counter goes: what waited is in storage.
@@ -252,7 +260,8 @@ public final class OrderClientGameTest implements FabricClientGameTest {
     /** A Neran that stands at its work with an order in hand. */
     private static ColonistEntity worker(MinecraftServer server, UUID id) {
         return Population.colonistsOf(level(server), colony(server, id)).stream()
-                .filter(neran -> neran.workMemory().makingOrder())
+                .filter(neran -> neran.workMemory().makingOrder()
+                        && neran.professionId() != null && neran.professionId().getPath().equals("toolsmith"))
                 .findFirst().orElse(null);
     }
 
@@ -316,7 +325,7 @@ public final class OrderClientGameTest implements FabricClientGameTest {
                 System.out.println(LOG + what + " after " + i + " ticks");
                 return;
             }
-            if (i % 250 == 0) {
+            if (i % 200 == 0) {
                 System.out.println(LOG + i + ": " + world.getServer().computeOnServer(server -> told(server, id)));
             }
             context.waitTicks(5);

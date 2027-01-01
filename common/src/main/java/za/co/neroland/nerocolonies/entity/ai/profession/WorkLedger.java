@@ -27,7 +27,8 @@ public final class WorkLedger {
         REPAIRING("repairing"),
         FISHING("fishing"),
         BUILDING("building"),
-        IDLE("idle");
+        IDLE("idle"),
+        ORDER("order");
 
         private final String id;
 

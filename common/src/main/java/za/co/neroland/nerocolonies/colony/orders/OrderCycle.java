@@ -56,6 +56,8 @@ import za.co.neroland.nerocolonies.progression.ColonyGates;
 public final class OrderCycle {
 
     /** How long a plan holds when nothing is known to have changed, in ticks. */
+    /** Ticks the Nerans of a trade have to begin a step before the colony cycle does it: a rest and a walk. */
+    private static final long FIRST_TRY_TICKS = 600L;
     private static final int PLAN_TICKS = 100;
     /** How long a batch in a Neran's hands counts as on its way, in ticks. */
     private static final int BATCH_TICKS = 4_800;
@@ -193,11 +195,11 @@ public final class OrderCycle {
         if (session.powerless.contains(order.id())) {
             return State.NO_POWER;
         }
+        if (!session.plan.missing(order.id()).isEmpty()) {
+            return State.MISSING; // also when some of its parts can be made meanwhile
+        }
         if (session.plan.steps().stream().anyMatch(step -> step.order() == order.id() && step.ready() > 0)) {
             return State.WAITING;
-        }
-        if (!session.plan.missing(order.id()).isEmpty()) {
-            return State.MISSING;
         }
         return order.keep() && owned(level, colony, account, order.item()) >= order.count()
                 ? State.STOCKED : State.WAITING;
@@ -497,17 +499,27 @@ public final class OrderCycle {
             return;
         }
         Map<Identifier, Integer> hands = new HashMap<>();
+        Set<Identifier> busy = new HashSet<>();
         for (ColonistEntity neran : Population.colonistsOf(level, colony)) {
             if (neran.professionId() != null && !neran.isChildNeran()) {
                 hands.merge(neran.professionId(), 1, Integer::sum);
+                if (session.jobs.containsKey(neran.getUUID())) {
+                    busy.add(neran.professionId());
+                }
             }
         }
         long now = level.getGameTime();
-        long window = WorkAccounting.window(NeroColoniesConfig.colonyTickInterval());
-        Set<Identifier> trades = plan(level, colony, account).plan.steps().stream()
-                .map(step -> step.recipe().trade()).collect(Collectors.toSet());
+        long window = Math.max(FIRST_TRY_TICKS,
+                WorkAccounting.window(NeroColoniesConfig.colonyTickInterval()));
+        List<OrderPlanner.Step> steps = plan(level, colony, account).plan.steps();
+        Set<Identifier> trades = steps.stream().map(step -> step.recipe().trade()).collect(Collectors.toSet());
+        Set<Identifier> ready = steps.stream().filter(step -> step.ready() > 0).map(step -> step.recipe().trade())
+                .collect(Collectors.toSet());
         for (Identifier trade : trades) {
             if (hands.containsKey(trade)) {
+                if (!ready.contains(trade) || busy.contains(trade)) {
+                    session.worked.put(trade, now); // nothing to do yet, or still at it: that is not idleness
+                }
                 session.worked.putIfAbsent(trade, now); // its Nerans get the first try
             }
             Long worked = session.worked.get(trade);

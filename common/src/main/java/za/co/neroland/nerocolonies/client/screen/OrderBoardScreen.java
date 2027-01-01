@@ -60,7 +60,7 @@ public class OrderBoardScreen extends NeroColoniesScreen<OrderBoardMenu> {
     private static final int FIELD_Y = CARD_Y + 30;
     private static final int GRID_Y = FIELD_Y + 22;
     private static final int GRID_COLUMNS = 14;
-    private static final int GRID_ROWS = 6;
+    private static final int GRID_ROWS = 5;
     private static final int[] STEPS = {1, 16, 64};
 
     /** What fills the card: the orders, or one of the pages that ask for something. */
