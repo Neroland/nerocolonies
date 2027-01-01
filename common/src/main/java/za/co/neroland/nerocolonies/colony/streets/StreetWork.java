@@ -212,6 +212,24 @@ public final class StreetWork {
         };
     }
 
+    /** Whether a piece stands as it was laid; a lamp post only with its post and its light. */
+    static boolean stands(ServerLevel level, Piece piece) {
+        BlockPos pos = piece.at();
+        return matches(level.getBlockState(pos), piece) && (piece.part() != StreetPart.LAMP
+                || !level.getBlockState(pos.above()).isAir() && !level.getBlockState(pos.above(2)).isAir());
+    }
+
+    /** Whether what stands over a piece is a lamp post: its own upper part, or the whole post on a kerb. */
+    private static boolean postAbove(ServerLevel level, ColonyStreets.Account account, Piece piece, int dy) {
+        if (piece.part() != StreetPart.LAMP) {
+            Piece on = account.at(piece.at().above().asLong());
+            return on != null && on.part() == StreetPart.LAMP;
+        }
+        BlockState state = level.getBlockState(piece.at().above(dy));
+        return dy == 1 ? state.getBlock() instanceof net.minecraft.world.level.block.FenceBlock
+                : state.is(Blocks.LANTERN);
+    }
+
     private static boolean solid(BlockState state) {
         return !state.canBeReplaced() && !state.is(PathWork.PATH_GROUND);
     }
@@ -234,7 +252,7 @@ public final class StreetWork {
             return Outcome.DROP;
         }
         BlockState now = level.getBlockState(pos);
-        if (matches(now, piece) && (account.built.containsKey(piece.pos()) || piece.part() != StreetPart.DECK)) {
+        if (stands(level, piece) && (account.built.containsKey(piece.pos()) || piece.part() != StreetPart.DECK)) {
             return Outcome.DONE;
         }
         if (Construction.offLimits(now) || now.hasBlockEntity()) {
@@ -250,7 +268,7 @@ public final class StreetWork {
             if (piece.part() == StreetPart.KERB && now.is(PathWork.PATHS)) {
                 return Outcome.DROP; // somebody made a path of it since
             }
-        } else if (!ours && !free && !water) {
+        } else if (!ours && !free && !water && !(piece.part() == StreetPart.LAMP && matches(now, piece))) {
             return Outcome.DROP;
         }
         int room = switch (piece.part()) {
@@ -260,7 +278,7 @@ public final class StreetWork {
         };
         for (int dy = 1; dy <= room; dy++) {
             BlockPos over = pos.above(dy);
-            if (!WorkSiteWork.mayTake(level, over)) {
+            if (!WorkSiteWork.mayTake(level, over) && !postAbove(level, account, piece, dy)) {
                 Piece there = account.at(over.asLong());
                 if (there == null || !there.part().blocks() && !there.climbs()) {
                     return Outcome.DROP;
@@ -277,6 +295,9 @@ public final class StreetWork {
         if (piece.part() == StreetPart.LAMP || piece.part() == StreetPart.SIGN || piece.part() == StreetPart.STOP) {
             BlockState below = level.getBlockState(pos.below());
             if (below.canBeReplaced() || below.is(PathWork.PATHS)) {
+                if (account.at(pos.below().asLong()) != null) {
+                    return Outcome.WAIT; // the kerb under it was dug up and comes first
+                }
                 return Outcome.DROP;
             }
         }
@@ -286,7 +307,7 @@ public final class StreetWork {
         }
         for (int dy = room; dy >= 1; dy--) {
             BlockPos over = pos.above(dy);
-            if (WorkSiteWork.mayTake(level, over)) {
+            if (WorkSiteWork.mayTake(level, over) || piece.part() == StreetPart.LAMP) {
                 clear(level, colony, over);
             }
         }
@@ -505,8 +526,9 @@ public final class StreetWork {
     /** Whether a standing block has gone, and nothing but air, water or plain ground is left in its place. */
     static boolean gone(ServerLevel level, Piece piece) {
         BlockState state = level.getBlockState(piece.at());
-        return !matches(state, piece)
-                && (state.canBeReplaced() || state.is(PathWork.PATH_GROUND) || state.is(PathWork.PATHS)
+        return !stands(level, piece)
+                && (piece.part() == StreetPart.LAMP && matches(state, piece)
+                        || state.canBeReplaced() || state.is(PathWork.PATH_GROUND) || state.is(PathWork.PATHS)
                         || piece.part() == StreetPart.TRACK);
     }
 }

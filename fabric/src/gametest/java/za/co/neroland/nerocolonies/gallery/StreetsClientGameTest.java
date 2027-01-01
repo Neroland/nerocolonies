@@ -159,10 +159,14 @@ public final class StreetsClientGameTest implements FabricClientGameTest {
         }
 
         // A kerb that is dug up is laid again.
-        BlockPos kerb = places(world, id, StreetPart.KERB).get(0);
-        System.out.println(LOG + "kerb " + kerb);
-        world.getServer().runOnServer(server -> level(server).destroyBlock(kerb, false));
+        BlockPos kerb = lamp.below(); // the hardest one: a lamp post stands on it
+        world.getServer().runOnServer(server -> {
+            level(server).destroyBlock(kerb, false);
+            level(server).destroyBlock(lamp.above(2), false);
+        });
         await(context, world, "a dug-up kerb is laid again", 1200, server -> !level(server).getBlockState(kerb).isAir(), id);
+        await(context, world, "a broken street lamp is mended", 1200,
+                server -> level(server).getBlockState(lamp.above(2)).is(net.minecraft.world.level.block.Blocks.LANTERN), id);
 
         // The tram.
         await(context, world, "a tram line of the colony's own", 9000, server -> Trams.running(id), id);
@@ -239,7 +243,7 @@ public final class StreetsClientGameTest implements FabricClientGameTest {
         check(world.getServer().computeOnServer(server -> nerans(server, id)) >= nerans, "and no Neran went with it");
         await(context, world, "the track is taken up", 6000, server -> places(server, id, StreetPart.TRACK).isEmpty(), id);
 
-        // A handcart. The player only watches, and picks nothing up.
+        // A handcart. The goods lie within a Porter's round (24 blocks). The player only watches, and picks nothing up.
         world.getServer().runCommand("gamemode spectator @a");
         this.commute = false;
         world.getServer().runCommand("time set 1000");
@@ -251,7 +255,7 @@ public final class StreetsClientGameTest implements FabricClientGameTest {
         int before = world.getServer().computeOnServer(server -> total(server, id, Items.COPPER_INGOT));
         world.getServer().runOnServer(server -> {
             for (int i = 0; i < 8; i++) {
-                ItemEntity loose = new ItemEntity(level(server), -8 + i * 0.5D, this.y + 1, 8.5D, new ItemStack(Items.COPPER_INGOT, 64));
+                ItemEntity loose = new ItemEntity(level(server), -14 + i * 0.5D, this.y + 1, 8.5D, new ItemStack(Items.COPPER_INGOT, 64));
                 loose.setUnlimitedLifetime();
                 level(server).addFreshEntity(loose);
             }
@@ -517,9 +521,13 @@ public final class StreetsClientGameTest implements FabricClientGameTest {
         world.getServer().runOnServer(server -> {
             for (ColonistEntity neran : Population.colonistsOf(level(server), colony(server, id))) {
                 System.out.println(LOG + neran.professionId() + " " + neran.status() + " " + neran.blockPosition() + " "
-                        + za.co.neroland.nerocolonies.entity.ai.WorkGoal.whyNot(neran, true));
+                        + za.co.neroland.nerocolonies.entity.ai.WorkGoal.whyNot(neran, true) + " at work for " + neran.jobStationPos() + " target "
+                        + neran.workMemory().activeTarget(level(server).getGameTime()) + " way " + neran.getNavigation().getPath()
+                        + " holds " + neran.inventory().getItems() + " goals " + goals(neran));
             }
         });
+        world.getServer().runOnServer(server -> level(server).getEntitiesOfClass(ItemEntity.class, everywhere())
+                .forEach(item -> System.out.println(LOG + item.getItem() + " lies at " + item.position())));
         throw new AssertionError(LOG + "timed out: " + what);
     }
 

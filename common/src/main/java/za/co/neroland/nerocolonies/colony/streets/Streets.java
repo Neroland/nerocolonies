@@ -563,7 +563,7 @@ public final class Streets {
         for (int n = 0; n < Math.min(CHECKS_PER_CYCLE, all.size()); n++) {
             Piece piece = all.get(Math.floorMod(memory.cursor++, all.size()));
             BlockPos pos = piece.at();
-            if (!level.isLoaded(pos) || StreetWork.matches(level.getBlockState(pos), piece)) {
+            if (!level.isLoaded(pos) || StreetWork.stands(level, piece)) {
                 continue;
             }
             account.built.remove(piece.pos());
