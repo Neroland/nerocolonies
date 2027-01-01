@@ -623,6 +623,21 @@ public final class NeroColoniesConfig {
             "neranNamesEnabled", true, true,
             "Whether new Nerans get a generated display name from the language file's name pool.");
 
+    // --- colony orders (1.13.0) ------------------------------------------------
+
+    public static final ConfigValue<Boolean> COLONY_ORDERS = SCHEMA.bool(
+            "colonyOrders", true, true,
+            "Whether colonies make things to order. false stops all work on orders; goods waiting at a Pickup Counter "
+                    + "can still be collected.");
+
+    public static final ConfigValue<Integer> ORDERS_PER_COLONY = SCHEMA.intRange(
+            "ordersPerColony", 16, 1, 64, true,
+            "The most orders one colony may have at a time.");
+
+    public static final ConfigValue<Integer> ORDER_MAX_COUNT = SCHEMA.intRange(
+            "orderMaxCount", 1024, 1, 100000, true,
+            "The most items one order may ask for or keep in stock.");
+
     // --- trade lanes and expeditions (1.10.0) ---------------------------------
 
     public static final ConfigValue<Boolean> TRADE_LANES = SCHEMA.bool(
