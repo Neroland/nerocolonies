@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "L": "#minecraft:planks",
+    "D": "minecraft:polished_deepslate",
+    "P": "minecraft:paper",
+    "B": "minecraft:bone_meal"
+  },
+  "pattern": [
+    "LLL",
+    "DDD",
+    "PBP"
+  ],
+  "result": {
+    "id": "nerocolonies:school_board",
+    "count": 1
+  }
+}

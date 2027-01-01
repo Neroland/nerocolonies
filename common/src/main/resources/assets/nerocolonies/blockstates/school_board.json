@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "nerocolonies:block/school_board"
+    },
+    "facing=east": {
+      "model": "nerocolonies:block/school_board",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "nerocolonies:block/school_board",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "nerocolonies:block/school_board",
+      "y": 270
+    }
+  }
+}

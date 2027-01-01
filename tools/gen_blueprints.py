@@ -2180,6 +2180,90 @@ def trade_dock_3():
     return trade_dock_level(3)
 
 
+# ---- The School -------------------------------------------------------------------------------------
+#
+# One plot for all three levels, so the School Board and every chair stay where they are. A chair is a stair
+# that looks at the board (north); the cell before it stays free, because a Neran walks in there. The Teacher
+# stands in front of the middle board, at (6, 1, 2).
+
+def school_level(level):
+    wall = {1: "oak_planks", 2: "white_terracotta", 3: "bricks"}[level]
+    base = {1: "cobblestone", 2: "stone_bricks", 3: "stone_bricks"}[level]
+    roof = {1: "spruce", 2: "spruce", 3: "dark_oak"}[level]
+    post = log({1: "oak", 2: "spruce", 3: "dark_oak"}[level])
+    b = B(base)
+    _, _, top = cottage(b, 1, 0, 11, 11, 4, wall=wall, base=base, roof=roof, post=post, floor="oak_planks")
+    b.fill(2, 2, 0, 10, 2, 0, wall)                      # no windows behind the board
+    # the front of the class
+    b.fill(2, 1, 1, 10, 1, 1, "bookshelf")
+    for x in (2, 3, 9, 10):
+        b.set(x, 2, 1, "bookshelf")
+    for x in (rng(5, 7) if level > 1 else (6,)):
+        b.set(x, 2, 1, nc("school_board[facing=south]"))
+    b.set(8, 1, 2, "lectern[facing=west,has_book=false,powered=false]")
+    # the chairs: four, eight, twelve
+    rows = (4, 6, 8) if level == 3 else (4, 6)
+    for z in rows:
+        for x in ((5, 7) if level == 1 else (3, 5, 7, 9)):
+            b.set(x, 1, z, stairs("spruce", "south"))
+    for z in rng(3, 9):
+        b.set(6, 1, z, "%s_carpet" % {1: "green", 2: "cyan", 3: "red"}[level])
+    # two beams with lanterns
+    for z in (3, 7):
+        for x in rng(2, 10):
+            b.set(x, 4, z, log("spruce", "x"))
+        b.set(4, 3, z, HANG)
+        b.set(8, 3, z, HANG)
+    b.set(2, 1, 9, "flower_pot" if level == 1 else "potted_azure_bluet")
+    b.set(10, 1, 9, "crafting_table" if level == 1 else "cartography_table")
+    # the yard before the door
+    b.floor(1, 11, 11, 12, "cobblestone" if level == 1 else "stone_bricks")
+    b.clear(1, 1, 11, 11, 4, 12)
+    if level == 1:
+        for x in (4, 8):
+            b.set(x, 1, 11, "oak_fence")
+            b.set(x, 2, 11, LANTERN)
+    else:
+        for x in (4, 8):
+            b.fill(x, 1, 12, x, 3, 12, post)
+            b.set(x, 3, 11, log("spruce" if level == 2 else "dark_oak", "z"))
+        b.fill(4, 4, 11, 8, 4, 12, slab(roof))
+        b.set(6, 3, 11, None)
+        b.set(6, 3, 11, AIR)
+        for x in (2, 10):
+            b.set(x, 1, 11, "spruce_leaves[persistent=true]" if level == 2 else "flowering_azalea")
+    # the bell on the ridge
+    if level >= 2:
+        h = 2 if level == 2 else 3
+        for x in (5, 7):
+            b.fill(x, top + 1, 5, x, top + h, 5, post)
+        b.fill(5, top + h + 1, 5, 7, top + h + 1, 5, full(roof))
+        b.set(6, top + 1, 5, AIR)
+        if h == 3:
+            b.set(6, top + 2, 5, AIR)
+            b.set(6, top + h + 2, 5, "lightning_rod")
+        b.set(6, top + h, 5, "bell[attachment=ceiling,facing=south,powered=false]")
+    return b
+
+
+@bp("school", category="civic", stage="growing", priority=64, max=1, level=1,
+    upgrade_to="school_2", roles=["school"], unlocks=["teacher"], capacity={"jobs": 1})
+def school():
+    return school_level(1)
+
+
+@bp("school_2", category="civic", stage="growing", priority=73, max=1, level=2,
+    upgrade_to="school_3", roles=["school"], unlocks=["teacher"], capacity={"jobs": 1})
+def school_2():
+    return school_level(2)
+
+
+@bp("school_3", category="civic", stage="thriving", priority=87, max=1, level=3,
+    roles=["school"], unlocks=["teacher"], capacity={"jobs": 2})
+def school_3():
+    return school_level(3)
+
+
 # --------------------------------------------------------------------------- emit
 
 PREF = {
@@ -2263,9 +2347,10 @@ def materials_for(states):
 
 PROFESSIONS = ["farmer", "forester", "miner", "builder", "hauler", "cook", "toolsmith", "guard",
                "beastkeeper", "researcher", "quartermaster", "medic", "fisher", "rancher", "miller",
-               "mason", "lamplighter", "porter", "engineer"]
+               "mason", "lamplighter", "porter", "engineer", "teacher"]
 
 NAME_OVERRIDES = {
+    "school_2": "School II", "school_3": "School III",
     "toolsmiths_forge": "Toolsmith's Forge", "haulers_depot": "Hauler's Depot",
     "founders_lodge": "Founder's Lodge", "neran_cottage_2": "Neran Cottage II",
     "neran_cottage_3": "Neran Cottage III", "watchtower_2": "Watchtower II",

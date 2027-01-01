@@ -71,10 +71,10 @@ STAGES = {"founding", "settled", "growing", "thriving", "metropolis"}
 PROFESSIONS = {"nerocolonies:" + p for p in (
     "farmer", "forester", "miner", "builder", "hauler", "cook", "toolsmith", "guard",
     "beastkeeper", "researcher", "quartermaster", "medic", "fisher", "rancher", "miller", "mason",
-    "lamplighter", "porter", "engineer",
+    "lamplighter", "porter", "engineer", "teacher",
     "scout", "lookout", "clerk", "cartographer", "musician", "envoy", "curator", "host", "mechanic")}
 ROLES = {"sleep", "eat", "social", "guard_post", "kennel", "golem_forge", "gratitude_cache",
-         "planning", "needs_board", "trade_dock", "deep_mine"}
+         "planning", "needs_board", "trade_dock", "deep_mine", "school"}
 FORBIDDEN = ("tnt", "fire", "lava", "command_block", "chest", "barrel", "furnace[")
 
 

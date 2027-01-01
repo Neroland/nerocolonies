@@ -801,6 +801,58 @@ def gen_mine_desk_side() -> Canvas:
     return c
 
 
+# The School Board: writing on slate, its back and the strip its frame, chalk and sponge are cut from.
+
+def gen_school_board_front() -> Canvas:
+    """Slate with chalk on it: letters, a sum, a little house and a line of ticks. Row 15 is behind the tray."""
+    c = Canvas(SIZE)
+    rng = rng_for("school_board_front")
+    slate = ((34, 52, 48, 255), (37, 56, 52, 255), (40, 60, 55, 255))
+    for y in range(SIZE):
+        for x in range(SIZE):
+            c.set(x, y, rng.choice(slate))
+    for (x, y, n) in ((9, 11, 5), (2, 8, 4)):        # where something was wiped off
+        for i in range(n):
+            c.set(x + i, y, (55, 77, 72, 255))
+    chalk: Colour = (226, 232, 224, 255)
+    soft: Colour = (168, 184, 176, 255)
+    for (x, y) in ((1, 4), (1, 3), (2, 2), (3, 3), (3, 4), (2, 4),             # A
+                   (5, 2), (5, 3), (5, 4), (6, 2), (6, 4), (7, 3)):             # B
+        c.set(x, y, chalk)
+    for (x, y) in ((11, 5), (12, 4), (13, 5), (11, 6), (13, 6), (11, 7), (12, 7), (13, 7)):
+        c.set(x, y, AMBER)                           # a house
+    c.set(12, 3, soft)
+    for x in (1, 2, 4, 5, 7, 8):                     # lines of writing
+        c.set(x, 7, soft)
+    for x in (1, 2, 3, 5, 6, 7, 8):
+        c.set(x, 9, soft)
+    for x in (2, 4, 6):                              # ticks
+        c.set(x, 12, GREEN)
+        c.set(x + 1, 11, GREEN)
+    for x in (10, 11, 13):
+        c.set(x, 12, chalk)
+    c.rect(0, 0, 0, 15, SHOP_LIGHT)
+    c.rect(15, 0, 15, 15, SHOP_SEAM)
+    return c
+
+
+def gen_school_board_side() -> Canvas:
+    c = shop_boards("school_board_side", (5, 10))
+    c.outline(0, 0, 15, 15, SHOP_SEAM)
+    return c
+
+
+def gen_school_board_frame() -> Canvas:
+    c = shop_boards("school_board_frame", ())
+    c.rect(0, 0, 15, 0, SHOP_LIGHT)
+    c.rect(0, 3, 15, 3, SHOP_SEAM)
+    c.rect(0, 8, 3, 9, (232, 236, 228, 255))         # white chalk
+    c.rect(4, 8, 7, 9, AMBER)                        # yellow chalk
+    c.rect(8, 8, 12, 8, (212, 178, 96, 255))         # the sponge
+    c.rect(8, 9, 12, 10, (92, 104, 116, 255))
+    return c
+
+
 def gen_gratitude_cache() -> Canvas:
     """A gift chest: amber plate, violet ribbon cross, glowing clasp."""
     c = hull_base("gratitude_cache")
@@ -1827,6 +1879,9 @@ BLOCK_MOTIFS = {
     "mine_desk_map": gen_mine_desk_map,
     "mine_desk_front": gen_mine_desk_front,
     "mine_desk_side": gen_mine_desk_side,
+    "school_board_front": gen_school_board_front,
+    "school_board_side": gen_school_board_side,
+    "school_board_frame": gen_school_board_frame,
 }
 
 ITEM_MOTIFS = {

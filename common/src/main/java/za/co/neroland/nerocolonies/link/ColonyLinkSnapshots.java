@@ -59,7 +59,8 @@ import za.co.neroland.nerocolonies.content.ResearchNode;
  *
  * <p>Schema version 5 added {@code orders}, built by {@link ColonyLinkOrders}, {@code machines}, built by
  * {@link ColonyLinkMachines}, {@code building_jobs}, built by {@link ColonyLinkBuildingJobs}, {@code streets}, built
- * by {@link ColonyLinkStreets}, and {@code mine}, built by {@link ColonyLinkMine}.
+ * by {@link ColonyLinkStreets}, {@code mine}, built by {@link ColonyLinkMine}, and {@code school}, built by
+ * {@link ColonyLinkSchool}.
  *
  * <p>Any other section name yields an empty object, as Core's contract prescribes. Every section
  * accepts an optional {@code colony} parameter to narrow to one of them.
@@ -100,7 +101,7 @@ public final class ColonyLinkSnapshots implements LinkSnapshotProvider {
             ColonyLinkModule.SECTION_ORDERS, ColonyLinkModule.SECTION_MACHINES,
             ColonyLinkModule.SECTION_BUILDING_JOBS,
             ColonyLinkModule.SECTION_STREETS,
-            ColonyLinkModule.SECTION_MINE);
+            ColonyLinkModule.SECTION_MINE, ColonyLinkModule.SECTION_SCHOOL);
 
     @Override
     public String moduleId() {
@@ -153,6 +154,7 @@ public final class ColonyLinkSnapshots implements LinkSnapshotProvider {
                         ColonyLinkBuildingJobs.jobs(server, playerId, colonies);
                 case ColonyLinkModule.SECTION_STREETS -> ColonyLinkStreets.streets(server, playerId, colonies);
                 case ColonyLinkModule.SECTION_MINE -> ColonyLinkMine.mine(server, playerId, colonies);
+                case ColonyLinkModule.SECTION_SCHOOL -> ColonyLinkSchool.school(server, playerId, colonies);
                 // Unknown section: nothing to say.
                 default -> new JsonObject();
             };

@@ -25,7 +25,7 @@ import za.co.neroland.nerocolonies.platform.Services;
  *       {@code jobs}, {@code research} and {@code exports} sections, and — since schema version 2 —
  *       {@code summary}, {@code needs}, {@code buildings}, {@code professions}, {@code roles} and
  *       {@code cache}, since version 4 {@code trade} and {@code expeditions}, and since version 5
- *       {@code orders}, {@code machines}, {@code building_jobs} and {@code mine};</li>
+ *       {@code orders}, {@code machines}, {@code building_jobs}, {@code mine} and {@code school};</li>
  *   <li><b>Write</b> — {@link ColonyLinkActions}, accepting {@code toggle_export},
  *       {@code acknowledge_alert}, {@code prioritise_need}, {@code toggle_cache_sharing} and,
  *       since version 4, {@code lane_pause}, {@code order_set} and {@code expedition_send}, and since
@@ -65,7 +65,7 @@ import za.co.neroland.nerocolonies.platform.Services;
  * Version 4 (1.10.0) added the {@code trade} and {@code expeditions} sections, three actions and the
  * {@code load_arrived} and {@code expedition_home} topics; nothing older changed.
  * Version 5 (2.0.0) added the {@code orders}, {@code machines}, {@code building_jobs}, {@code streets} and
- * {@code mine} sections, the two order actions and the two mine actions; nothing older changed.
+ * {@code mine} and {@code school} sections, the two order actions and the two mine actions; nothing older changed.
  */
 public final class ColonyLinkModule {
 
@@ -127,6 +127,9 @@ public final class ColonyLinkModule {
 
     /** Section (schema 5): the colony's Deep Mine, its levels and what was found in it. No position. */
     public static final String SECTION_MINE = "mine";
+
+    /** Section (schema 5): the colony's School as counts: seats, children, learners and masters. Nobody by name. */
+    public static final String SECTION_SCHOOL = "school";
 
     /** Action: route a job's output to the export buffer, or back to colony storage. */
     public static final String ACTION_TOGGLE_EXPORT = "toggle_export";
@@ -243,7 +246,8 @@ public final class ColonyLinkModule {
                             SECTION_EXPORTS, SECTION_SUMMARY, SECTION_NEEDS, SECTION_BUILDINGS,
                             SECTION_PROFESSIONS, SECTION_ROLES, SECTION_CACHE, SECTION_TRADE,
                             SECTION_EXPEDITIONS, SECTION_ORDERS, SECTION_MACHINES,
-                            SECTION_BUILDING_JOBS, SECTION_STREETS, SECTION_MINE),
+                            SECTION_BUILDING_JOBS, SECTION_STREETS, SECTION_MINE,
+                            SECTION_SCHOOL),
                     List.of(ACTION_TOGGLE_EXPORT, ACTION_ACKNOWLEDGE_ALERT, ACTION_PRIORITISE_NEED,
                             ACTION_TOGGLE_CACHE_SHARING, ACTION_LANE_PAUSE, ACTION_ORDER_SET,
                             ACTION_EXPEDITION_SEND, ACTION_ORDER_PLACE, ACTION_ORDER_CANCEL,

@@ -130,6 +130,10 @@
     {
       "id": "nerocolonies:mine_desk",
       "required": false
+    },
+    {
+      "id": "nerocolonies:school_board",
+      "required": false
     }
   ]
 }
