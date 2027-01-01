@@ -1,0 +1,41 @@
+{
+  "variants": {
+    "shape=north_south": {
+      "model": "nerocolonies:block/tram_track"
+    },
+    "shape=east_west": {
+      "model": "nerocolonies:block/tram_track",
+      "y": 90
+    },
+    "shape=south_east": {
+      "model": "nerocolonies:block/tram_track_curve"
+    },
+    "shape=south_west": {
+      "model": "nerocolonies:block/tram_track_curve",
+      "y": 90
+    },
+    "shape=north_west": {
+      "model": "nerocolonies:block/tram_track_curve",
+      "y": 180
+    },
+    "shape=north_east": {
+      "model": "nerocolonies:block/tram_track_curve",
+      "y": 270
+    },
+    "shape=up_north": {
+      "model": "nerocolonies:block/tram_track_ramp"
+    },
+    "shape=up_east": {
+      "model": "nerocolonies:block/tram_track_ramp",
+      "y": 90
+    },
+    "shape=up_south": {
+      "model": "nerocolonies:block/tram_track_ramp",
+      "y": 180
+    },
+    "shape=up_west": {
+      "model": "nerocolonies:block/tram_track_ramp",
+      "y": 270
+    }
+  }
+}

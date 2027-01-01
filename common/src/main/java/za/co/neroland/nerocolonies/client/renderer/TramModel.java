@@ -64,14 +64,14 @@ public class TramModel extends EntityModel<TramState> {
                 .texOffs(64, 120).addBox(-10.5F, -9F, 7F, 1F, 18F, 1F)
                 // The roof, its raised middle and the lamps under it.
                 .texOffs(0, 148).addBox(-12F, -11F, -32F, 24F, 2F, 64F)
-                .texOffs(104, 64).addBox(-7F, -13F, -25F, 14F, 2F, 50F)
+                .texOffs(120, 64).addBox(-7F, -13F, -25F, 14F, 2F, 50F)
                 .texOffs(72, 120).addBox(-1F, -9F, -21F, 2F, 1F, 12F)
                 .texOffs(72, 120).addBox(-1F, -9F, 9F, 2F, 1F, 12F)
                 // The benches: back to back in the middle, one at either end.
                 .texOffs(100, 120).addBox(-10F, 13F, -8F, 20F, 4F, 16F)
                 .texOffs(172, 120).addBox(-10F, 3F, -1F, 20F, 10F, 2F)
-                .texOffs(100, 140).addBox(-10F, 13F, 22F, 20F, 4F, 8F)
-                .texOffs(100, 140).addBox(-10F, 13F, -30F, 20F, 4F, 8F),
+                .texOffs(172, 134).addBox(-10F, 13F, 22F, 20F, 4F, 8F)
+                .texOffs(172, 134).addBox(-10F, 13F, -30F, 20F, 4F, 8F),
                 PartPose.ZERO);
         root.addOrReplaceChild("front", end(), PartPose.ZERO);
         root.addOrReplaceChild("back", end(), PartPose.rotation(0F, (float) Math.PI, 0F));

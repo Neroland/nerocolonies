@@ -70,7 +70,7 @@ ENTITY_DIR = os.path.join(_TEXTURES, "entity")
 RENDERERS_JAVA = [os.path.join(
     REPO_ROOT, "common", "src", "main", "java", "za", "co", "neroland", "nerocolonies",
     "client", "renderer", name) for name in ("ColonistRenderer.java", "TradeCartRenderer.java",
-                                                "MachineTagRenderer.java")]
+                                                "MachineTagRenderer.java", "TramRenderer.java")]
 
 DIRS = {"block": BLOCK_DIR, "item": ITEM_DIR, "entity": ENTITY_DIR}
 
@@ -554,6 +554,120 @@ def gen_pickup_counter_back() -> Canvas:
         c.rect((x0 + x1) // 2, y0, (x0 + x1) // 2, y1, tape)
     c.rect(0, 14, 15, 15, HULL[1])
     c.rect(0, 14, 15, 14, H_MID)
+    return c
+
+
+# ---- tram track and tram stop ----
+SETT = [(104, 106, 112, 255), (112, 114, 120, 255), (96, 98, 105, 255), (118, 119, 124, 255)]
+SETT_SEAM: Colour = (66, 69, 76, 255)
+RAIL_TOP: Colour = (196, 204, 214, 255)
+RAIL_SIDE: Colour = (118, 126, 138, 255)
+GROOVE: Colour = (34, 37, 43, 255)
+
+
+def _setts(name: str) -> Canvas:
+    """Street paving: short stones in staggered rows, each lit from above."""
+    c = Canvas(SIZE)
+    rng = rng_for(name)
+    for row in range(4):
+        y0 = row * 4
+        offset = 0 if row % 2 else 2
+        for col in range(-1, 5):
+            x0 = col * 4 + offset
+            shade = rng.choice(SETT)
+            for y in range(y0, y0 + 3):
+                for x in range(x0, x0 + 3):
+                    if 0 <= x < SIZE:
+                        tone = _lighten(shade, 10) if y == y0 else shade
+                        c.set(x, y, _mix(tone, rng.choice(SETT), 0.3))
+            if 0 <= x0 + 3 < SIZE:
+                c.rect(x0 + 3, y0, x0 + 3, y0 + 2, SETT_SEAM)
+        c.rect(0, y0 + 3, 15, y0 + 3, SETT_SEAM)
+    return c
+
+
+def gen_tram_track() -> Canvas:
+    """Paving with two grooved steel rails running north to south."""
+    c = _setts("tram_track")
+    for outer, inner, groove in ((2, 3, 4), (13, 12, 11)):
+        c.rect(outer, 0, outer, 15, RAIL_SIDE)
+        c.rect(inner, 0, inner, 15, RAIL_TOP)
+        c.rect(groove, 0, groove, 15, GROOVE)
+        c.rect(outer - 1 if outer < 8 else outer + 1, 0, outer - 1 if outer < 8 else outer + 1, 15, SETT_SEAM)
+    for y in (3, 11):                                # a tie bar between the rails
+        c.rect(5, y, 10, y, _mix(RAIL_SIDE, SETT_SEAM, 0.45))
+    return c
+
+
+def gen_tram_track_curve() -> Canvas:
+    """The same rails round a corner, from the south side to the east side."""
+    c = _setts("tram_track_curve")
+    for y in range(SIZE):
+        for x in range(SIZE):
+            r = ((15.5 - x) ** 2 + (15.5 - y) ** 2) ** 0.5
+            for radius, flip in ((13.0, 1), (3.0, -1)):
+                off = (r - radius) * flip
+                if 0.0 <= off < 1.0:
+                    c.set(x, y, RAIL_SIDE)
+                elif -1.0 <= off < 0.0:
+                    c.set(x, y, RAIL_TOP)
+                elif -2.0 <= off < -1.0:
+                    c.set(x, y, GROOVE)
+    return c
+
+
+def gen_tram_track_side() -> Canvas:
+    """The bed under the track: a course of setts over dressed stone."""
+    c = Canvas(SIZE)
+    rng = rng_for("tram_track_side")
+    c.noise_fill(SETT, rng)
+    for y in (3, 9, 15):
+        c.rect(0, y, 15, y, SETT_SEAM)
+    c.rect(0, 0, 15, 0, _lighten(SETT[3], 16))
+    for x in (3, 7, 11, 15):
+        c.rect(x, 0, x, 2, SETT_SEAM)
+    for x in (5, 13):
+        c.rect(x, 4, x, 8, SETT_SEAM)
+    for x in (1, 9):
+        c.rect(x, 10, x, 14, SETT_SEAM)
+    for y in (4, 10):
+        for x in range(SIZE):
+            if c.get(x, y) != SETT_SEAM:
+                c.set(x, y, _lighten(c.get(x, y), 10))
+    return c
+
+
+def gen_tram_stop_sign() -> Canvas:
+    """The board of a tram stop, 12 by 11 from the top left corner: a tram seen from the front over a lit line."""
+    c = Canvas(SIZE)
+    c.rect(0, 0, 15, 15, HULL[0])
+    c.outline(0, 0, 11, 10, AMBER)
+    c.rect(1, 1, 10, 9, deep(CYAN))
+    c.rect(1, 1, 10, 1, _mix(deep(CYAN), CYAN, 0.35))
+    c.rect(3, 2, 8, 7, HAB_LIGHT)                    # the car
+    c.rect(4, 2, 7, 2, AMBER)
+    c.rect(4, 3, 7, 4, HULL[0])                      # its window
+    c.set(4, 3, glow(CYAN))
+    c.set(3, 6, glow(AMBER))
+    c.set(8, 6, glow(AMBER))
+    c.rect(3, 7, 8, 7, H_MID)
+    c.rect(4, 8, 4, 8, INK)
+    c.rect(7, 8, 7, 8, INK)
+    c.rect(2, 9, 9, 9, RAIL_TOP)
+    return c
+
+
+def gen_tram_stop_post() -> Canvas:
+    """Brushed steel for the post; the foot plate's tread and the lamp glass sit in the corners."""
+    c = gen_order_board_post()
+    for y in range(0, 12, 4):                        # the foot plate's edge, rows 0 to 1 and the tread below
+        for x in range(0, 12, 4):
+            c.rect(x + 1, y + 1, x + 2, y + 1, H_LIGHT)
+            c.rect(x + 3, y + 3, x + 3, y + 3, H_DARK)
+    for x in range(0, 16):
+        c.rect(x, 12, x, 13, AMBER if (x // 2) % 2 else INK)
+    c.rect(0, 14, 15, 14, glow(CYAN))
+    c.rect(0, 15, 15, 15, CYAN)
     return c
 
 
@@ -1279,6 +1393,145 @@ def gen_trade_cart() -> Canvas:
     return c
 
 
+# ---- tram (256x256, client/renderer/TramModel.java) ----
+TRAM_SIZE = 256
+TRAM_BODY = [(206, 212, 214, 255), (212, 218, 220, 255), (199, 206, 209, 255)]
+TRAM_SHADE: Colour = (150, 161, 170, 255)
+LAMP_WARM: Colour = (255, 232, 170, 255)
+
+
+def _boards(c: Canvas, face, across: bool, rng: random.Random, width: int = 4) -> None:
+    """Planks on a face, lying across it or along it."""
+    fx, fy, fw, fh = face
+    for a in range(fh if across else fw):
+        if a % width == 0:
+            shade = rng.choice(SHOP_WOOD)
+        for b in range(fw if across else fh):
+            tone = SHOP_SEAM if a % width == width - 1 else _mix(shade, rng.choice(SHOP_WOOD), 0.35)
+            c.set(fx + (b if across else a), fy + (a if across else b), tone)
+
+
+def _tram_panel(c: Canvas, face) -> None:
+    """A side of the body: pale enamel, the cyan line with its amber pinstripe, a dark foot."""
+    _, _, w, h = face
+    _face_rect(c, face, 0, 0, w - 1, 0, AMBER)
+    _face_rect(c, face, 0, 1, w - 1, 1, _lighten(TRAM_BODY[1], 16))
+    _face_rect(c, face, 0, h - 5, w - 1, h - 4, deep(CYAN))
+    _face_rect(c, face, 0, h - 5, w - 1, h - 5, CYAN)
+    _face_rect(c, face, 0, h - 2, w - 1, h - 1, HULL[3])
+    _face_rect(c, face, 0, h - 2, w - 1, h - 2, H_MID)
+    for x in (0, w - 1):
+        _face_rect(c, face, x, 1, x, h - 3, TRAM_SHADE)
+
+
+def gen_tram() -> Canvas:
+    """The colony's tram car, the same at both ends."""
+    c = Canvas(TRAM_SIZE)
+    rng = rng_for("tram")
+    steel = [HULL[3], H_MID, HULL[1]]
+
+    floor = _cube(c, 0, 0, 22, 2, 60, steel, rng)
+    _boards(c, floor["top"], False, rng)
+    for key in ("left", "right", "front", "back"):
+        _edges(c, floor[key], AMBER if key in ("left", "right") else H_LIGHT, H_DARK)
+    for start in (10, 39):                           # worn steps in the doorways
+        _face_rect(c, floor["top"], 0, start, 1, start + 10, H_LIGHT)
+        _face_rect(c, floor["top"], 20, start, 21, start + 10, H_LIGHT)
+    frame = _cube(c, 0, 64, 6, 2, 50, [HULL[0], HULL[2]], rng)
+    for key in ("left", "right"):
+        for x in range(2, 50, 6):
+            _face_rect(c, frame[key], x, 0, x, 0, H_MID)
+    for (u, d) in ((0, 18), (40, 10)):
+        side = _cube(c, u, 120, 1, 8, d, TRAM_BODY, rng)
+        for key in ("left", "right"):
+            _tram_panel(c, side[key])
+        for key in ("front", "back"):
+            _fill_face(c, side[key], [TRAM_SHADE], rng)
+        _fill_face(c, side["top"], [AMBER], rng)
+    _cube(c, 64, 120, 1, 18, 1, [AMBER, _mix(AMBER, H_DARK, 0.15)], rng)
+
+    roof = _cube(c, 0, 148, 24, 2, 64, [HULL[1], HULL[3]], rng)
+    for key in ("left", "right", "front", "back"):
+        w = roof[key][2]
+        _face_rect(c, roof[key], 0, 0, w - 1, 0, AMBER)
+        _face_rect(c, roof[key], 0, 1, w - 1, 1, deep(CYAN))
+        for x in range(2, w, 6):
+            _face_rect(c, roof[key], x, 1, x + 1, 1, glow(CYAN))
+    for y in range(7, 64, 8):
+        _face_rect(c, roof["top"], 0, y, 23, y, H_DARK)
+    _face_rect(c, roof["top"], 0, 0, 0, 63, H_MID)
+    _face_rect(c, roof["top"], 23, 0, 23, 63, H_MID)
+    _boards(c, roof["bottom"], True, rng, 8)
+    upper = _cube(c, 120, 64, 14, 2, 50, [HULL[3], H_MID], rng)
+    for key in ("left", "right", "front", "back"):
+        w = upper[key][2]
+        _face_rect(c, upper[key], 0, 0, w - 1, 0, H_LIGHT)
+        for x in range(1, w - 3, 5):                 # skylights
+            _face_rect(c, upper[key], x, 1, x + 3, 1, _mix(CYAN, HAB_LIGHT, 0.4))
+    for y in (9, 24, 39):                            # roof vents
+        _face_rect(c, upper["top"], 4, y, 9, y + 3, HULL[0])
+        _face_rect(c, upper["top"], 4, y + 1, 9, y + 1, H_LIGHT)
+        _face_rect(c, upper["top"], 4, y + 3, 9, y + 3, H_LIGHT)
+    _cube(c, 72, 120, 2, 1, 12, [LAMP_WARM], rng)
+
+    for (u, v, h, d) in ((100, 120, 4, 16), (172, 134, 4, 8)):
+        bench = _cube(c, u, v, 20, h, d, [SHOP_WOOD[0], SHOP_WOOD[2]], rng)
+        _boards(c, bench["top"], True, rng, 4)
+        for key in ("front", "back", "left", "right"):
+            w = bench[key][2]
+            _face_rect(c, bench[key], 0, 0, w - 1, 0, SHOP_LIGHT)
+            _face_rect(c, bench[key], 0, 1, w - 1, 3, HULL[1])
+            for x in range(1, w, 6):
+                _face_rect(c, bench[key], x, 1, x, 3, H_MID)
+    rest = _cube(c, 172, 120, 20, 10, 2, SHOP_WOOD, rng)
+    for key in ("front", "back"):
+        _boards(c, rest[key], True, rng, 4)
+        _face_rect(c, rest[key], 0, 0, 19, 0, SHOP_LIGHT)
+        for x in (1, 9, 10, 18):
+            _face_rect(c, rest[key], x, 0, x, 9, H_MID)
+    _fill_face(c, rest["top"], [AMBER], rng)
+
+    apron = _cube(c, 0, 216, 22, 12, 1, TRAM_BODY, rng)
+    for key in ("front", "back"):
+        _tram_panel(c, apron[key])
+    _face_rect(c, apron["front"], 8, 1, 13, 7, TRAM_SHADE)     # the lamp's seat
+    for x in (2, 18):                                # tail lights
+        _face_rect(c, apron["front"], x, 3, x + 1, 4, glow(AMBER))
+        _face_rect(c, apron["front"], x, 5, x + 1, 5, AMBER)
+    window = _cube(c, 48, 216, 22, 14, 1, [HULL[3], H_MID], rng)
+    for key in ("front", "back"):
+        face = window[key]
+        _face_rect(c, face, 2, 2, 19, 12, CLEAR)
+        _face_rect(c, face, 10, 2, 11, 12, H_MID)
+        _face_rect(c, face, 0, 0, 21, 0, AMBER)
+        _face_rect(c, face, 0, 13, 21, 13, H_LIGHT)
+        for (x, y) in ((4, 5), (5, 4), (6, 3), (14, 6), (15, 5), (16, 4), (17, 3)):
+            _face_rect(c, face, x, y, x, y, (214, 236, 242, 255))      # a glint of glass
+    for key in ("top", "bottom", "left", "right"):
+        _fill_face(c, window[key], [H_MID], rng)
+    lamp = _cube(c, 96, 216, 5, 5, 1, [H_LIGHT, H_MID], rng)
+    _face_rect(c, lamp["front"], 1, 1, 3, 3, LAMP_WARM)
+    _face_rect(c, lamp["front"], 2, 2, 2, 2, (255, 250, 226, 255))
+    sign = _cube(c, 110, 216, 14, 3, 2, [HULL[0], INK], rng)
+    for key in ("front", "back"):
+        for x in (1, 2, 4, 5, 6, 8, 10, 11, 12):
+            _face_rect(c, sign[key], x, 1, x, 1, glow(AMBER))
+    _fill_face(c, sign["top"], [H_MID], rng)
+    bumper = _cube(c, 144, 216, 16, 2, 2, [H_MID, HULL[3]], rng)
+    for x in range(16):
+        _face_rect(c, bumper["front"], x, 0, x, 1, AMBER if (x // 2) % 2 else INK)
+
+    for (u, h, d) in ((184, 6, 4), (198, 4, 6)):
+        wheel = _cube(c, u, 216, 2, h, d, [TYRE_LIGHT, RAIL_SIDE], rng)
+        for key in ("left", "right"):
+            _fill_face(c, wheel[key], [RAIL_SIDE], rng)
+            _face_rect(c, wheel[key], 1, 1, d - 2, h - 2, HULL[1])
+            _face_rect(c, wheel[key], d // 2 - 1, h // 2 - 1, d // 2, h // 2, AMBER)
+            _face_rect(c, wheel[key], d // 2, 0, d // 2, 0, RAIL_TOP)
+    _cube(c, 184, 228, 8, 1, 1, steel, rng)
+    return c
+
+
 # --- registry of painters -------------------------------------------------
 
 BLOCK_MOTIFS = {
@@ -1307,6 +1560,11 @@ BLOCK_MOTIFS = {
     "pickup_counter_front": gen_pickup_counter_front,
     "pickup_counter_side": gen_pickup_counter_side,
     "pickup_counter_back": gen_pickup_counter_back,
+    "tram_track": gen_tram_track,
+    "tram_track_curve": gen_tram_track_curve,
+    "tram_track_side": gen_tram_track_side,
+    "tram_stop_sign": gen_tram_stop_sign,
+    "tram_stop_post": gen_tram_stop_post,
     "trade_dock_deck": gen_trade_dock_deck,
     "trade_dock_side": gen_trade_dock_side,
     "trade_dock_frame": gen_trade_dock_frame,
@@ -1324,6 +1582,7 @@ ITEM_MOTIFS = {
 ENTITY_MOTIFS = {
     "colonist": gen_colonist,
     "trade_cart": gen_trade_cart,
+    "tram": gen_tram,
     "machine_tag": gen_machine_tag_sheet,
 }
 

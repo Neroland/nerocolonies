@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "nerocolonies:block/tram_stop"
+    },
+    "facing=east": {
+      "model": "nerocolonies:block/tram_stop",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "nerocolonies:block/tram_stop",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "nerocolonies:block/tram_stop",
+      "y": 270
+    }
+  }
+}
