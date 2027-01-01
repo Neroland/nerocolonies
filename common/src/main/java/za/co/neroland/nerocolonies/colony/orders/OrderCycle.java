@@ -168,8 +168,9 @@ public final class OrderCycle {
             }
         }
         List<Order> open = account.orders().stream().filter(order -> order.keep() || !account.full()).toList();
+        Map<Identifier, List<MakingRecipe>> book = book(level, colony);
         session.plan = open.isEmpty() ? OrderPlanner.Plan.EMPTY
-                : OrderPlanner.plan(open, book(level, colony)::get,
+                : OrderPlanner.plan(open, item -> book.getOrDefault(item, List.of()),
                         new OrderPlanner.Stock(stock.owned(), stock.spare(), coming, finished));
         return session;
     }

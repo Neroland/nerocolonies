@@ -162,6 +162,24 @@ if (nerolandNode.mc == "26.4.1") {
         }
     }
 
+    // Orders in a real colony, from the board to the counter; same rules as captureGallery.
+    //   ./gradlew :fabric:26.4.1:checkOrders          (pictures go to build/order-check/)
+    val orderOutDir = layout.buildDirectory.dir("order-check")
+    tasks.register("checkOrders") {
+        group = "verification"
+        description = "Opens the game (Fabric 26.4.1) and lets a colony work through orders. Local only."
+        dependsOn(prepareGalleryRun, "runClientGameTest")
+    }
+    val checkOrdersPath = "${project.path}:checkOrders"
+    gradle.taskGraph.whenReady {
+        if (hasTask(checkOrdersPath)) {
+            tasks.named<JavaExec>("runClientGameTest").configure {
+                systemProperty("neroland.order.check", "true")
+                systemProperty("neroland.order.outDir", orderOutDir.get().asFile.absolutePath)
+            }
+        }
+    }
+
     // Trade by caravan, train, ship and rocket with NeroLogistics, NeroShips and Nerospace in one game.
     //   ./gradlew :fabric:26.4.1:checkCarriers -PwithCarriers   (-PcarrierTrips=ship,luna runs only those)
     tasks.register("checkCarriers") {

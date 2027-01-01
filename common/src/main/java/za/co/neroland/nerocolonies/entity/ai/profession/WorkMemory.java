@@ -161,6 +161,11 @@ public final class WorkMemory {
     BlockPos breakPos;
     int breakStage;
 
+    /** Whether this Neran stands at its workplace right now with the parts of an order in hand. */
+    public boolean makingOrder() {
+        return this.carry == Carry.ORDER && this.orderStrokes > 0 && !this.orderDone;
+    }
+
     /** Last worker-debug line logged for this Neran, so a steady state is not printed every tick. */
     @Nullable
     public String debugLogged;

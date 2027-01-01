@@ -299,7 +299,7 @@ public class WorkGoal extends Goal {
         if (worked && this.colonist.professionId() != null) {
             this.colonist.addProfessionXp(1);
         }
-        if (!ToolSupply.carries(this.colonist, profession)
+        if (order == null && !ToolSupply.carries(this.colonist, profession)
                 && this.colonist.status() != NeranStatus.HAULING
                 && this.colonist.status() != NeranStatus.HERDING
                 && this.colonist.status() != NeranStatus.FISHING) {
