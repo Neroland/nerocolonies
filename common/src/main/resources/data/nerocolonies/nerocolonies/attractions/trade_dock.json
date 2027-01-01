@@ -1,0 +1,13 @@
+{
+  "does": "shop",
+  "buildings": [
+    "nerocolonies:trade_dock",
+    "nerocolonies:trade_dock_2",
+    "nerocolonies:trade_dock_3"
+  ],
+  "joy": 4,
+  "coins": 4,
+  "likes": [
+    "merchant"
+  ]
+}

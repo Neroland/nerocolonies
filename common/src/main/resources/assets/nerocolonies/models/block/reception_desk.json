@@ -1,0 +1,446 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "front": "nerocolonies:block/reception_desk_front",
+    "side": "nerocolonies:block/reception_desk_side",
+    "back": "nerocolonies:block/reception_desk_back",
+    "top": "nerocolonies:block/reception_desk_top",
+    "book": "nerocolonies:block/reception_desk_book",
+    "particle": "nerocolonies:block/reception_desk_side"
+  },
+  "elements": [
+    {
+      "name": "body",
+      "from": [
+        0,
+        0,
+        1
+      ],
+      "to": [
+        16,
+        12,
+        15
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            4,
+            16,
+            16
+          ],
+          "texture": "#front"
+        },
+        "south": {
+          "uv": [
+            0,
+            4,
+            16,
+            16
+          ],
+          "texture": "#back"
+        },
+        "west": {
+          "uv": [
+            1,
+            4,
+            15,
+            16
+          ],
+          "texture": "#side",
+          "cullface": "west"
+        },
+        "east": {
+          "uv": [
+            1,
+            4,
+            15,
+            16
+          ],
+          "texture": "#side",
+          "cullface": "east"
+        },
+        "down": {
+          "uv": [
+            0,
+            1,
+            16,
+            15
+          ],
+          "texture": "#side",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "name": "counter",
+      "from": [
+        0,
+        12,
+        0
+      ],
+      "to": [
+        16,
+        14,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            2
+          ],
+          "texture": "#top"
+        },
+        "south": {
+          "uv": [
+            0,
+            14,
+            16,
+            16
+          ],
+          "texture": "#top"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            2
+          ],
+          "texture": "#top"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            2
+          ],
+          "texture": "#top"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#top"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#top"
+        }
+      }
+    },
+    {
+      "name": "cover",
+      "from": [
+        4.5,
+        14,
+        5
+      ],
+      "to": [
+        10.5,
+        14.2,
+        11
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            8,
+            6,
+            9
+          ],
+          "texture": "#book"
+        },
+        "south": {
+          "uv": [
+            0,
+            8,
+            6,
+            9
+          ],
+          "texture": "#book"
+        },
+        "east": {
+          "uv": [
+            0,
+            8,
+            6,
+            9
+          ],
+          "texture": "#book"
+        },
+        "west": {
+          "uv": [
+            0,
+            8,
+            6,
+            9
+          ],
+          "texture": "#book"
+        },
+        "up": {
+          "uv": [
+            0,
+            8,
+            6,
+            10
+          ],
+          "texture": "#book"
+        }
+      }
+    },
+    {
+      "name": "pages",
+      "from": [
+        5,
+        14.2,
+        5.5
+      ],
+      "to": [
+        10,
+        14.8,
+        10.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7,
+            0,
+            9,
+            1
+          ],
+          "texture": "#book"
+        },
+        "south": {
+          "uv": [
+            7,
+            0,
+            9,
+            1
+          ],
+          "texture": "#book"
+        },
+        "east": {
+          "uv": [
+            7,
+            0,
+            9,
+            1
+          ],
+          "texture": "#book"
+        },
+        "west": {
+          "uv": [
+            7,
+            0,
+            9,
+            1
+          ],
+          "texture": "#book"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            8
+          ],
+          "texture": "#book",
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "name": "bell_foot",
+      "from": [
+        12,
+        14,
+        6
+      ],
+      "to": [
+        15,
+        14.5,
+        9
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            15,
+            3,
+            16
+          ],
+          "texture": "#book"
+        },
+        "south": {
+          "uv": [
+            0,
+            15,
+            3,
+            16
+          ],
+          "texture": "#book"
+        },
+        "east": {
+          "uv": [
+            0,
+            15,
+            3,
+            16
+          ],
+          "texture": "#book"
+        },
+        "west": {
+          "uv": [
+            0,
+            15,
+            3,
+            16
+          ],
+          "texture": "#book"
+        },
+        "up": {
+          "uv": [
+            0,
+            15,
+            3,
+            16
+          ],
+          "texture": "#book"
+        }
+      }
+    },
+    {
+      "name": "bell",
+      "from": [
+        12.5,
+        14.5,
+        6.5
+      ],
+      "to": [
+        14.5,
+        15.75,
+        8.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            11,
+            2,
+            13
+          ],
+          "texture": "#book"
+        },
+        "south": {
+          "uv": [
+            0,
+            11,
+            2,
+            13
+          ],
+          "texture": "#book"
+        },
+        "east": {
+          "uv": [
+            0,
+            11,
+            2,
+            13
+          ],
+          "texture": "#book"
+        },
+        "west": {
+          "uv": [
+            0,
+            11,
+            2,
+            13
+          ],
+          "texture": "#book"
+        },
+        "up": {
+          "uv": [
+            0,
+            10,
+            2,
+            12
+          ],
+          "texture": "#book"
+        }
+      }
+    },
+    {
+      "name": "bell_knob",
+      "from": [
+        13.2,
+        15.75,
+        7.2
+      ],
+      "to": [
+        13.8,
+        16.2,
+        7.8
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4,
+            10,
+            5,
+            11
+          ],
+          "texture": "#book"
+        },
+        "south": {
+          "uv": [
+            4,
+            10,
+            5,
+            11
+          ],
+          "texture": "#book"
+        },
+        "east": {
+          "uv": [
+            4,
+            10,
+            5,
+            11
+          ],
+          "texture": "#book"
+        },
+        "west": {
+          "uv": [
+            4,
+            10,
+            5,
+            11
+          ],
+          "texture": "#book"
+        },
+        "up": {
+          "uv": [
+            4,
+            10,
+            5,
+            11
+          ],
+          "texture": "#book"
+        }
+      }
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 # Nerans and professions
 
 The people of a colony are called **Nerans**. This page covers who they are, how they spend a day,
-what the symbols over their heads mean, and the twenty-nine trades a colony hands out.
+what the symbols over their heads mean, and the thirty trades a colony hands out.
 
 In commands and datapacks the entity id is still `nerocolonies:colonist`, and a few configuration
 keys keep the old word (`colonistsPerColony`, `founderColonistCount`). Everywhere else they are
@@ -138,7 +138,7 @@ a member is near. Setting `aiActiveRadius` to `0` makes every Neran quiet all th
 
 ## Trades
 
-A colony has twenty-nine trades. A trade is opened by buildings: each finished building opens a number of
+A colony has thirty trades. A trade is opened by buildings: each finished building opens a number of
 places in every trade it unlocks, up to the trade's maximum for one colony.
 
 | Trade | Opened by | Tool | Gathers each cycle | Places per building | Colony maximum |
@@ -172,6 +172,7 @@ places in every trade it unlocks, up to the trade's maximum for one colony.
 | Host | A building with the job [tournaments](Building-Jobs.md) (since 2.0.0) | — | — | 1 | 2 |
 | Mechanic | A building with the job [robots](Building-Jobs.md) (since 2.0.0) | — | — | 1 | 2 |
 | Teacher | [School](School-and-Masters.md), School II, School III (since 2.0.0) | — | — | 1 (2 in School III) | 2 |
+| Innkeeper | [Inn](Visitors-and-the-Inn.md), Inn II, Inn III (since 2.0.0) | — | — | 1 | 1 |
 
 The table is in the order places are filled. Every colony cycle:
 
@@ -326,6 +327,7 @@ full), and every block it changes follows the colony's land rules:
 | Host | Runs the tournaments that other Nerans play in |
 | Mechanic | Mends golems and companions near its workshop |
 | Teacher | Teaches the morning class in the [School](School-and-Masters.md) |
+| Innkeeper | Looks after the [visitors](Visitors-and-the-Inn.md) at the Reception Desk |
 | Porter | Carries goods from storage to the [Trade Dock](Trade-Lanes.md) when a lane is loading (since 1.10.0). Picks up loose items lying in the claim near its depot (at least five seconds old, not in an animal pen, and not within four blocks of a player), and takes over the load of a Miner, Farmer or Forester carrying 16 or more items so they can keep working. It never takes their tool. All of it counts as productive work |
 
 Details that matter:

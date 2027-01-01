@@ -1,0 +1,13 @@
+{
+  "does": "see",
+  "buildings": [
+    "neromaps:survey_office_1",
+    "neromaps:survey_office_2",
+    "neromaps:survey_office_3"
+  ],
+  "joy": 6,
+  "coins": 3,
+  "likes": [
+    "scholar"
+  ]
+}

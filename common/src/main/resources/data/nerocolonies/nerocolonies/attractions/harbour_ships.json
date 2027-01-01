@@ -1,0 +1,14 @@
+{
+  "does": "see",
+  "buildings": [
+    "neroships:harbour_1",
+    "neroships:harbour_2",
+    "neroships:harbour_3"
+  ],
+  "joy": 8,
+  "coins": 3,
+  "likes": [
+    "traveller",
+    "merchant"
+  ]
+}

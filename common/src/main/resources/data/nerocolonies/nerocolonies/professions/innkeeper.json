@@ -1,0 +1,12 @@
+{
+  "name": "profession.nerocolonies.innkeeper",
+  "behaviour": "nerocolonies:innkeeper",
+  "stations": [],
+  "priority": 56,
+  "per_building": 1,
+  "max_per_colony": 1,
+  "xp_per_level": 100,
+  "max_level": 5,
+  "work_radius": 10,
+  "outputs": []
+}

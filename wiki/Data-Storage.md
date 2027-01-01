@@ -4,9 +4,9 @@ Everything NeroColonies saves about a player, where it lives, how long it stays,
 of it. The formal statement is [`PRIVACY.md`](https://github.com/Neroland/nerocolonies/blob/main/PRIVACY.md); this page is the practical version.
 
 > **The short version:** two stores hold player-shaped data — a colony's owner UUID and its access
-> list in one, its Chief and Enemy lists in the other — and neither leaves the server as an id. Fifteen
-> more stores hold items, buildings, counters, paths, work sites, wonders, trade, orders, streets, mines, walls and what Nerans
-> learned, and no player data. An optional access log is off by
+> list in one, its Chief and Enemy lists in the other — and neither leaves the server as an id. Sixteen
+> more stores hold items, buildings, counters, paths, work sites, wonders, trade, orders, streets, mines, walls, what Nerans
+> learned and the guests of an Inn, and no player data. An optional access log is off by
 > default. One erase request clears the lot, and every other Nero mod with it.
 
 ## The stores
@@ -315,7 +315,23 @@ Positions inside the colony's own claim only. **No player id anywhere.** It does
 went through a gate. Whether an alarm is on, and why, is memory only. The store entry is forgotten with the colony, and the
 retention sweep drops an entry whose colony has gone.
 
-### 18. The access log — optional, off by default
+### 18. Visitors: `nerocolonies:visitors`
+
+Since 2.0.0, the [Inn](Visitors-and-the-Inn.md) of each colony, keyed by colony id:
+
+| Field | What it is |
+| --- | --- |
+| fame | 0 to 100 |
+| policy | whether visitors who want to move in ask, just do, or never do |
+| next, day, today, payments | when the next visitor comes, and what was left today |
+| till | coins that are not paid out yet |
+| coins, parcels, came, stayed | sums since the colony was founded |
+| guests | for each visitor: its own id, one of the mod's names, its kind, how it came, when it leaves, how happy it is, which buildings it saw, and the trade it offers |
+
+**No player id anywhere.** Visitors are made up by the mod. It does not record who let somebody move in. The entry goes with the colony, and
+the retention sweep drops an entry whose colony has gone.
+
+### 19. The access log — optional, off by default
 
 When `accessLogEnabled` is switched on (it is `false` out of the box), a colony records rows of
 exactly three things:

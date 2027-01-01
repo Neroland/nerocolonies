@@ -243,6 +243,24 @@ if (nerolandNode.mc == "26.4.1") {
         }
     }
 
+    // An Inn with real visitors, from their arrival to one who moves in; same rules as captureGallery.
+    //   ./gradlew :fabric:26.4.1:checkInn            (pictures go to build/inn-check/)
+    val innOutDir = layout.buildDirectory.dir("inn-check")
+    tasks.register("checkInn") {
+        group = "verification"
+        description = "Opens the game (Fabric 26.4.1) and has a colony take visitors in. Local only."
+        dependsOn(prepareGalleryRun, "runClientGameTest")
+    }
+    val checkInnPath = "${project.path}:checkInn"
+    gradle.taskGraph.whenReady {
+        if (hasTask(checkInnPath)) {
+            tasks.named<JavaExec>("runClientGameTest").configure {
+                systemProperty("neroland.inn.check", "true")
+                systemProperty("neroland.inn.outDir", innOutDir.get().asFile.absolutePath)
+            }
+        }
+    }
+
     // A player's own machines under the Machine Tag; same rules as captureGallery.
     //   ./gradlew :fabric:26.4.1:checkMachines        (pictures go to build/machines-check/)
     val machinesOutDir = layout.buildDirectory.dir("machines-check")

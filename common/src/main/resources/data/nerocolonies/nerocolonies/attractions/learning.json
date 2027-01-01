@@ -1,0 +1,16 @@
+{
+  "does": "see",
+  "buildings": [
+    "nerocolonies:school",
+    "nerocolonies:school_2",
+    "nerocolonies:school_3",
+    "nerocolonies:research_cabin",
+    "nerocolonies:observatory",
+    "nerocolonies:grand_archive"
+  ],
+  "joy": 6,
+  "coins": 2,
+  "likes": [
+    "scholar"
+  ]
+}

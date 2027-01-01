@@ -56,6 +56,9 @@ Since 1.0.0 an export sales file names a mod's buildings that sell a colony's ex
 Since 1.0.0 a building morale file names a mod's buildings that raise a colony's morale:
 [Building morale](Building-Morale.md#the-building-morale-file).
 
+Since 2.0.0 an attraction file says what visitors do in a building and how much they like it:
+[Attraction files](Visitors-and-the-Inn.md#attraction-files).
+
 Three more things a pack can change live in vanilla locations rather than here: the block tags that
 govern land clearing ([Buildings](Buildings.md#land-clearing)), the item tags that define colony
 food ([Colony basics](Colony-Basics.md#feeding-a-colony)) and the Gratitude Cache's loot tables
@@ -502,10 +505,10 @@ A profession is a Neran trade. The shipped `nerocolonies:farmer`:
 | `outputs` | list of item amounts | `[]` | — | what one Neran gathers on a successful roll; a Neran that gathered for real in the last two colony cycles does not roll |
 | `output_chance` | double | `1.0` | 0–64 | chance of that per daytime colony cycle; above 1 means whole extra batches |
 
-**Numbers and bindings are data; behaviours are code.** `behaviour` names one of the twenty-one
+**Numbers and bindings are data; behaviours are code.** `behaviour` names one of the twenty-two
 behaviours compiled into the mod: `nerocolonies:farmer`, `forester`, `miner`, `builder`, `hauler`,
 `cook`, `toolsmith`, `guard`, `beastkeeper`, `researcher`, `quartermaster`, `medic`, `fisher`,
-`rancher`, `miller`, `mason`, `lamplighter`, `porter`, `engineer`, `teacher` and `duty` (the [job of a building](Building-Jobs.md)). An unknown id
+`rancher`, `miller`, `mason`, `lamplighter`, `porter`, `engineer`, `teacher`, `innkeeper` and `duty` (the [job of a building](Building-Jobs.md)). An unknown id
 falls back to standing at the workplace.
 
 A profession is opened by any blueprint that lists it in `unlocks`. One that no blueprint unlocks

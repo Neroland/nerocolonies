@@ -25,6 +25,7 @@ import za.co.neroland.nerocolonies.NeroColoniesCommon;
 import za.co.neroland.nerocolonies.block.MineDeskBlock;
 import za.co.neroland.nerocolonies.block.OrderBoardBlock;
 import za.co.neroland.nerocolonies.block.PickupCounterBlock;
+import za.co.neroland.nerocolonies.block.ReceptionDeskBlock;
 import za.co.neroland.nerocolonies.block.SchoolBoardBlock;
 import za.co.neroland.nerocolonies.block.TradeDockBlock;
 import za.co.neroland.nerocolonies.block.TramStopBlock;
@@ -39,6 +40,7 @@ import za.co.neroland.nerocolonies.colony.streets.TrackShape;
 import za.co.neroland.nerocolonies.colony.streets.TramRules;
 import za.co.neroland.nerocolonies.colony.mine.MineExhibit;
 import za.co.neroland.nerocolonies.colony.school.SchoolExhibit;
+import za.co.neroland.nerocolonies.colony.visitors.InnExhibit;
 import za.co.neroland.nerocolonies.colony.walls.WallExhibit;
 import za.co.neroland.nerocolonies.colony.walls.WallGrade;
 import za.co.neroland.nerocolonies.content.Blueprint;
@@ -334,6 +336,8 @@ final class GalleryCourt {
                 .setValue(MineDeskBlock.FACING, Direction.SOUTH), "gallery.nerocolonies.demo.mine_desk");
         block(site, tally, 17, NeroColoniesBlocks.SCHOOL_BOARD.get().defaultBlockState()
                 .setValue(SchoolBoardBlock.FACING, Direction.SOUTH), "gallery.nerocolonies.demo.school_board");
+        block(site, tally, 19, NeroColoniesBlocks.RECEPTION_DESK.get().defaultBlockState()
+                .setValue(ReceptionDeskBlock.FACING, Direction.SOUTH), "gallery.nerocolonies.demo.reception_desk");
     }
 
     /**
@@ -769,6 +773,7 @@ final class GalleryCourt {
         streetExhibit(site, tally, GalleryWorks.streetX(), GalleryWorks.designZ(z0) + 1);
         mineExhibit(site, tally, GalleryWorks.lastRowZ(z0));
         schoolExhibit(site, tally, GalleryWorks.lastRowZ(z0));
+        innExhibit(site, tally, GalleryWorks.lastRowZ(z0));
         wallExhibit(site, tally, GalleryWorks.wallZ(z0));
     }
 
@@ -829,6 +834,7 @@ final class GalleryCourt {
                 site.level().getServer()).get(Identifier.fromNamespaceAndPath(NeroColoniesCommon.MOD_ID, "porter")));
         if (porter != null) {
             porter.setHandcart(true);
+            porter.setNoAi(true);
         }
         GalleryKit.label(site, tally, x0 + 6, 3.4D, z0 + 2, titled("gallery.nerocolonies.demo.street"), 0.8F);
         GalleryKit.label(site, tally, stop, 4.4D, z0 + 2, titled("gallery.nerocolonies.demo.tram"), 0.8F);
@@ -877,6 +883,27 @@ final class GalleryCourt {
         }
         GalleryKit.label(site, tally, x + SchoolExhibit.WIDTH / 2, 4.6D, z0 + 1,
                 titled("gallery.nerocolonies.demo.school"), 0.8F);
+    }
+
+    /** An Inn's hall (2.0.0): an Innkeeper behind the desk and one visitor of each kind, standing still. */
+    private static void innExhibit(Site site, Tally tally, int z0) {
+        int x = GalleryWorks.innX();
+        InnExhibit.Place place = new InnExhibit.Place(site.at(x, -1, z0), Direction.NORTH);
+        BlockPos middle = site.at(0, 0, 0);
+        InnExhibit.room(place, (pos, state) -> GalleryKit.put(site, tally, pos.getX() - middle.getX(),
+                pos.getY() - middle.getY(), pos.getZ() - middle.getZ(), state));
+        ColonistEntity innkeeper = GalleryKit.neran(site, tally, x + 3, z0 + 1, ColonyDefinitions.professionsForServer(
+                site.level().getServer()).get(Identifier.fromNamespaceAndPath(NeroColoniesCommon.MOD_ID,
+                        "innkeeper")));
+        if (innkeeper != null) {
+            InnExhibit.host(innkeeper, place);
+        }
+        for (net.minecraft.world.entity.Entity guest : InnExhibit.guests(site.level(), place)) {
+            guest.addTag(GalleryKit.TAG);
+            site.level().addFreshEntity(guest);
+        }
+        GalleryKit.label(site, tally, x + InnExhibit.WIDTH / 2, 4.6D, z0 + 1,
+                titled("gallery.nerocolonies.demo.inn"), 0.8F);
     }
 
     /** Walls of wood, stone and alloy (2.0.0), each with two towers and a gate, a Guard on watch and an alarm bell. */

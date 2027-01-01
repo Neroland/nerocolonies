@@ -61,7 +61,7 @@ public final class NeroEconomyBridge implements EconomyCompat {
         }
         try {
             EconomyCaller caller = SiblingEconomy.claim(NeroColoniesCommon.MOD_ID,
-                    Set.of(REASON_EXPORT_SALE, REASON_STAGE_REWARD));
+                    Set.of(REASON_EXPORT_SALE, REASON_STAGE_REWARD, REASON_VISITORS));
             NeroColoniesCommon.LOGGER.info(
                     "[NeroColonies] Export sales are paid through NeroEconomy's budgeted API (version {}).",
                     apiVersion);

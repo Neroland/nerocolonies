@@ -71,10 +71,10 @@ STAGES = {"founding", "settled", "growing", "thriving", "metropolis"}
 PROFESSIONS = {"nerocolonies:" + p for p in (
     "farmer", "forester", "miner", "builder", "hauler", "cook", "toolsmith", "guard",
     "beastkeeper", "researcher", "quartermaster", "medic", "fisher", "rancher", "miller", "mason",
-    "lamplighter", "porter", "engineer", "teacher",
+    "lamplighter", "porter", "engineer", "teacher", "innkeeper",
     "scout", "lookout", "clerk", "cartographer", "musician", "envoy", "curator", "host", "mechanic")}
 ROLES = {"sleep", "eat", "social", "guard_post", "kennel", "golem_forge", "gratitude_cache",
-         "planning", "needs_board", "trade_dock", "deep_mine", "school"}
+         "planning", "needs_board", "trade_dock", "deep_mine", "school", "inn"}
 FORBIDDEN = ("tnt", "fire", "lava", "command_block", "chest", "barrel", "furnace[")
 
 
@@ -94,6 +94,9 @@ def check(path, research_ids):
             errors.append("palette key %r is not one character" % k)
         if any(bad in v for bad in FORBIDDEN) and "blast_furnace" not in v:
             errors.append("forbidden block %s" % v)
+    for m in doc.get("materials", []):
+        if ":potted_" in m.get("item", ""):
+            errors.append("material %s is a block without an item" % m["item"])
     if doc.get("name") != "blueprint.nerocolonies." + bid:
         errors.append("name should be blueprint.nerocolonies.%s" % bid)
     if doc.get("category") not in CATEGORIES:

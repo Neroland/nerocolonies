@@ -1,0 +1,10 @@
+{
+  "does": "play",
+  "buildings": [
+    "neroarcade:arcade_hall_1",
+    "neroarcade:arcade_hall_2",
+    "neroarcade:arcade_hall_3"
+  ],
+  "joy": 10,
+  "coins": 6
+}

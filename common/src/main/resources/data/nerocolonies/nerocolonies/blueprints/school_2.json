@@ -258,9 +258,9 @@
     {"item": "nerocolonies:school_board", "count": 3},
     {"item": "minecraft:bell", "count": 1},
     {"item": "minecraft:cartography_table", "count": 1},
+    {"item": "minecraft:flower_pot", "count": 1},
     {"item": "minecraft:lectern", "count": 1},
-    {"item": "minecraft:oak_door", "count": 1},
-    {"item": "minecraft:potted_azure_bluet", "count": 1}
+    {"item": "minecraft:oak_door", "count": 1}
   ],
   "rotate": true
 }

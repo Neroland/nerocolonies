@@ -23,6 +23,8 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 
+import org.jetbrains.annotations.Nullable;
+
 import za.co.neroland.nerocolonies.NeroColoniesCommon;
 import za.co.neroland.nerocolonies.colony.ColonyType;
 import za.co.neroland.nerocolonies.content.effect.ResearchEffect;
@@ -68,6 +70,7 @@ public final class ColonyDefinitions {
     private static final String TENDING_DIRECTORY = "nerocolonies/tending";
     private static final String MAKING_DIRECTORY = "nerocolonies/making";
     private static final String DUTIES_DIRECTORY = "nerocolonies/duties";
+    private static final String ATTRACTIONS_DIRECTORY = "nerocolonies/attractions";
     private static final String MINE_ORES_DIRECTORY = "nerocolonies/mine_ores";
     private static final String PRESET_DIRECTORY = "nerocolonies/machine_presets";
     private static final String CROPS_DIRECTORY = "nerocolonies/crops";
@@ -116,6 +119,8 @@ public final class ColonyDefinitions {
     private static Map<Identifier, DutyDefinition> duties = Map.of();
     private static Map<Identifier, MineOre> mineOres = Map.of();
     private static Map<Identifier, List<DutyDefinition>> dutiesByBuilding = Map.of();
+    /** Building id to what visitors do there (since 2.0.0). */
+    private static Map<Identifier, AttractionDefinition> attractionByBuilding = Map.of();
 
     /** Each tended building's tending file (since 1.0.0), rebuilt with the definitions. */
     private static Map<Identifier, TendingDefinition> tendingByBuilding = Map.of();
@@ -396,6 +401,17 @@ public final class ColonyDefinitions {
         return mineOres;
     }
 
+    /** What visitors do in a building (since 2.0.0), or null when it is not worth a visit. */
+    @Nullable
+    public static AttractionDefinition attraction(Identifier building) {
+        return attractionByBuilding.get(building);
+    }
+
+    /** Every building visitors go to (since 2.0.0). */
+    public static Map<Identifier, AttractionDefinition> attractions() {
+        return attractionByBuilding;
+    }
+
     /** The loaded duties files, keyed by id (since 2.0.0). */
     public static Map<Identifier, DutyDefinition> duties() {
         return duties;
@@ -525,6 +541,7 @@ public final class ColonyDefinitions {
         Map<Identifier, TendingDefinition> loadedTending = Map.of();
         Map<Identifier, MakingDefinition> loadedMaking = Map.of();
         Map<Identifier, DutyDefinition> loadedDuties = Map.of();
+        Map<Identifier, AttractionDefinition> loadedAttractions = Map.of();
         Map<Identifier, MineOre> loadedOres = Map.of();
         Map<Identifier, MachinePreset.Machine> loadedPresets = Map.of();
         Map<Identifier, CropDefinition> loadedCrops = Map.of();
@@ -578,6 +595,9 @@ public final class ColonyDefinitions {
                     DutyDefinition::withId, "duties file", collected), loadedBlueprints, collected,
                     ColonyDefinitions::modLoaded);
             loadedBlueprints = DutyRules.withWorkers(loadedBlueprints, loadedDuties.values());
+            loadedAttractions = validateAttractions(read(resources, ATTRACTIONS_DIRECTORY, AttractionDefinition.CODEC,
+                    AttractionDefinition::withId, "attraction file", collected), loadedBlueprints, collected,
+                    ColonyDefinitions::modLoaded);
             loadedOres = sortOres(read(resources, MINE_ORES_DIRECTORY, MineOre.CODEC, MineOre::withId,
                     "mine ore file", collected));
             loadedPresets = MachinePresetRules.index(read(resources, PRESET_DIRECTORY, MachinePreset.CODEC,
@@ -624,6 +644,7 @@ public final class ColonyDefinitions {
             loadedTending = Map.of();
             loadedMaking = Map.of();
             loadedDuties = Map.of();
+            loadedAttractions = Map.of();
             loadedOres = Map.of();
             loadedPresets = Map.of();
             loadedCrops = Map.of();
@@ -654,6 +675,7 @@ public final class ColonyDefinitions {
         tending = loadedTending;
         making = loadedMaking;
         duties = loadedDuties;
+        attractionByBuilding = loadedAttractions;
         mineOres = loadedOres;
         dutiesByBuilding = loadedDuties.values().stream()
                 .flatMap(file -> file.buildings().stream().map(building -> Map.entry(building, file)))
@@ -674,11 +696,11 @@ public final class ColonyDefinitions {
         NeroColoniesCommon.LOGGER.info(
                 "[NeroColonies] Loaded {} job(s), {} research node(s), {} housing tier(s), "
                         + "{} export entr(ies), {} blueprint(s) ({} from other mods), {} profession(s), "
-                        + "{} style(s), {} wonder(s), {} tending file(s), {} making file(s), {} duties file(s), {} crops file(s), {} export sales file(s), "
+                        + "{} style(s), {} wonder(s), {} tending file(s), {} making file(s), {} duties file(s), {} attraction(s), {} crops file(s), {} export sales file(s), "
                         + "{} building morale file(s), {} machine preset(s){}.",
                 jobs.size(), research.size(), housing.size(), exports.size(), blueprints.size(),
                 modBuildings.size(), professions.size(), styles.size(), wonders.size(), tending.size(), making.size(), duties.size(),
-                crops.size(), exportSales.size(), moraleBonuses.size(), machinePresets.size(),
+                attractionByBuilding.size(), crops.size(), exportSales.size(), moraleBonuses.size(), machinePresets.size(),
                 issues.isEmpty() ? "" : " with " + issues.size() + " validation issue(s)");
     }
 
@@ -1242,6 +1264,41 @@ public final class ColonyDefinitions {
             }
         }
         return Collections.unmodifiableMap(accepted);
+    }
+
+    /**
+     * Checks every attraction file (since 2.0.0) and files it under each of its buildings. The first file in the order
+     * of their ids wins a building. NeroColonies' own files name other mods' buildings, and nothing is said about one
+     * that is not there.
+     */
+    static Map<Identifier, AttractionDefinition> validateAttractions(Map<Identifier, AttractionDefinition> parsed,
+            Map<Identifier, Blueprint> validBlueprints, List<ValidationIssue> collected,
+            java.util.function.Predicate<String> modLoaded) {
+        List<Identifier> ids = new ArrayList<>(parsed.keySet());
+        // A mod's own file about its building goes before ours.
+        ids.sort(java.util.Comparator.comparing((Identifier id) -> NeroColoniesCommon.MOD_ID.equals(id.getNamespace()))
+                .thenComparing(Identifier::toString));
+        Map<Identifier, AttractionDefinition> out = new LinkedHashMap<>();
+        for (Identifier id : ids) {
+            AttractionDefinition file = parsed.get(id);
+            if (!TendingRules.namespaceLoads(id.getNamespace(), modLoaded)) {
+                continue;
+            }
+            String reason = AttractionDefinition.violation(file);
+            if (reason != null) {
+                warn(collected, id, reason, true);
+                continue;
+            }
+            boolean own = NeroColoniesCommon.MOD_ID.equals(id.getNamespace());
+            for (Identifier building : file.buildings()) {
+                if (validBlueprints.containsKey(building)) {
+                    out.putIfAbsent(building, file);
+                } else if (!own || NeroColoniesCommon.MOD_ID.equals(building.getNamespace())) {
+                    warn(collected, id, "names building " + building + ", which is not loaded (left out)", false);
+                }
+            }
+        }
+        return Collections.unmodifiableMap(out);
     }
 
     /** Tended building id to its tending file. */

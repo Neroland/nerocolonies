@@ -399,6 +399,22 @@ public final class TradeCycle {
         return onFoot;
     }
 
+    /** Whether a carrier other than the caravan serves one of a colony's lanes (since 2.0.0). */
+    public static boolean carrierCalls(ServerLevel level, Colony colony) {
+        ColonyTrade.Account account = ColonyTrade.get(level.getServer()).peek(colony.colonyId());
+        if (account == null || account.dock == null) {
+            return false;
+        }
+        for (TradeLane lane : account.lanes) {
+            Colony to = ColonyState.get(level.getServer()).colony(lane.to());
+            FreightQuote quote = to == null ? null : route(level.getServer(), lane, place(colony), place(to));
+            if (quote != null && !quote.provider().equals(CaravanFreight.ID)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     // --- Porters --------------------------------------------------------------
 
     /** What a Porter of this colony should fetch for the dock now, or null. */

@@ -290,10 +290,10 @@
     {"item": "minecraft:flowering_azalea", "count": 2},
     {"item": "minecraft:bell", "count": 1},
     {"item": "minecraft:cartography_table", "count": 1},
+    {"item": "minecraft:flower_pot", "count": 1},
     {"item": "minecraft:lectern", "count": 1},
     {"item": "minecraft:lightning_rod", "count": 1},
-    {"item": "minecraft:oak_door", "count": 1},
-    {"item": "minecraft:potted_azure_bluet", "count": 1}
+    {"item": "minecraft:oak_door", "count": 1}
   ],
   "rotate": true
 }

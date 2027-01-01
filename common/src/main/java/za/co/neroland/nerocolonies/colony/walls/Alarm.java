@@ -120,6 +120,12 @@ public final class Alarm {
         return RINGING.containsKey(colony);
     }
 
+    /** How long the bell has been ringing, in ticks; 0 when all is calm. */
+    public static long rungFor(ServerLevel level, UUID colony) {
+        State state = RINGING.get(colony);
+        return state == null ? 0L : Math.max(1L, level.getGameTime() - state.since);
+    }
+
     /** Why the bell rings now, or null when all is calm. */
     @Nullable
     public static Cause cause(UUID colony) {

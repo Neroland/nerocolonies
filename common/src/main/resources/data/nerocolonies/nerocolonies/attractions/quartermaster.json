@@ -1,0 +1,13 @@
+{
+  "does": "shop",
+  "buildings": [
+    "nerostorage:quartermasters_store_1",
+    "nerostorage:quartermasters_store_2",
+    "nerostorage:quartermasters_store_3"
+  ],
+  "joy": 5,
+  "coins": 5,
+  "likes": [
+    "merchant"
+  ]
+}

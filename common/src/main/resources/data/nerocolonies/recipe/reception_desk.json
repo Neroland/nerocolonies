@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "K": "minecraft:book",
+    "G": "minecraft:gold_ingot",
+    "L": "#minecraft:planks"
+  },
+  "pattern": [
+    "KG ",
+    "LLL",
+    "L L"
+  ],
+  "result": {
+    "id": "nerocolonies:reception_desk",
+    "count": 1
+  }
+}

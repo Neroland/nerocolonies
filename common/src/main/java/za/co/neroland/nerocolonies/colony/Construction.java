@@ -1191,6 +1191,7 @@ public final class Construction {
         za.co.neroland.nerocolonies.colony.duty.Duties.forget(server, colonyId);
         za.co.neroland.nerocolonies.colony.mine.MineCycle.forget(server, colonyId);
         za.co.neroland.nerocolonies.colony.school.SchoolCycle.forget(server, colonyId);
+        za.co.neroland.nerocolonies.colony.visitors.VisitorCycle.forget(server, colonyId);
         za.co.neroland.nerocolonies.colony.designs.DesignDesk.forget(server, colonyId);
         za.co.neroland.nerocolonies.colony.streets.Streets.forget(server, colonyId);
         za.co.neroland.nerocolonies.colony.walls.Walls.forget(server, colonyId);

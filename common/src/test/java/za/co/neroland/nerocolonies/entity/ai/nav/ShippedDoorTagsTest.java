@@ -57,10 +57,10 @@ class ShippedDoorTagsTest {
     }
 
     @Test
-    @DisplayName("Nerans are residents of NeroSecurity's doors, and only Nerans")
+    @DisplayName("Nerans and their visitors are residents of NeroSecurity's doors, and nobody else")
     void neransAreDoorResidents() throws IOException {
         JsonObject json = read(data().resolve("nerosecurity/tags/entity_type/door_residents.json"));
         assertFalse(json.has("replace") && json.get("replace").getAsBoolean(), "never replace another mod's tag");
-        assertTrue(values(json).equals(Set.of("nerocolonies:colonist")), "door_residents lists " + values(json));
+        assertTrue(values(json).equals(Set.of("nerocolonies:colonist", "nerocolonies:visitor")), "door_residents lists " + values(json));
     }
 }

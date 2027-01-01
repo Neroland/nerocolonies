@@ -170,6 +170,17 @@ See [The Deep Mine](Deep-Mine.md).
 | `deepMineBlocksPerCycle` | integer | `48` | 1–256 | yes | The most blocks a colony digs in its mine in one colony cycle. |
 | `deepMineMaxDepth` | integer | `160` | 16–320 | yes | The deepest level, in blocks below the ground. The level of the Mine Head counts as well. |
 
+### Visitors and the Inn
+
+See [Visitors and the Inn](Visitors-and-the-Inn.md).
+
+| Key | Type | Default | Range | Server-authoritative | Purpose |
+| --- | --- | --- | --- | --- | --- |
+| `visitors` | boolean | `true` | — | yes | Whether visitors come to a colony with an Inn. `false` sends the guests home and keeps the fame. |
+| `visitorInterval` | integer | `12000` | 600–240000 | yes | Ticks between two visitors for a colony nobody has heard of. The most famous one gets them three times as often. |
+| `visitorDailyCoins` | integer | `200` | 0–100000 | yes | The most coins all visitors of one colony leave in one day, as money or as goods. `0` means they pay nothing. |
+| `visitorsMoveIn` | boolean | `true` | — | yes | Whether a happy visitor may ask to stay for good. Each Inn also has its own switch. |
+
 ### School and masters
 
 See [School and master crafters](School-and-Masters.md).

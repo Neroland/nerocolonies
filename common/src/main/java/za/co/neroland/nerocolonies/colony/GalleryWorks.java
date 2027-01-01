@@ -99,6 +99,11 @@ final class GalleryWorks {
         return mineX() + MineExhibit.TUNNEL + GAP;
     }
 
+    /** West edge of the Inn exhibit (2.0.0), in the last row east of the School. */
+    static int innX() {
+        return schoolX() + za.co.neroland.nerocolonies.colony.school.SchoolExhibit.WIDTH + GAP;
+    }
+
     /** North edge of the mine's row, south of the designs and as deep as theirs. */
     static int lastRowZ(int northOfRow) {
         return designZ(northOfRow) + DESIGN_SIZE + GAP;

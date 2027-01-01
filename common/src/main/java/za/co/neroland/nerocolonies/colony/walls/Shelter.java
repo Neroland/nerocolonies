@@ -16,7 +16,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import za.co.neroland.nerocolonies.colony.ColonyBuildings;
 
 /** Finds the cells of a building where Nerans can wait out an alarm (since 2.0.0). */
-final class Shelter {
+public final class Shelter {
 
     private static final int MOST = 48;
     private static final int ROOF = 16;
@@ -25,7 +25,7 @@ final class Shelter {
     }
 
     /** The cells under a roof that can be walked to from the building's door, those farthest inside first. */
-    static List<Long> inside(ServerLevel level, ColonyBuildings.Placed placed) {
+    public static List<Long> inside(ServerLevel level, ColonyBuildings.Placed placed) {
         BlockPos from = placed.structure().origin();
         int width = placed.blueprint().width(placed.structure().rotation());
         int depth = placed.blueprint().depth(placed.structure().rotation());

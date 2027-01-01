@@ -537,6 +537,7 @@ public final class ColonyState extends SavedData {
                 za.co.neroland.nerocolonies.colony.walls.Walls.forget(server, colony.colonyId());
                 za.co.neroland.nerocolonies.colony.mine.MineCycle.forget(server, colony.colonyId());
                 za.co.neroland.nerocolonies.colony.school.SchoolCycle.forget(server, colony.colonyId());
+                za.co.neroland.nerocolonies.colony.visitors.VisitorCycle.forget(server, colony.colonyId());
                 orphans++;
             }
         }
