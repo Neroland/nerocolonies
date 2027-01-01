@@ -458,6 +458,40 @@ public final class NeroColoniesConfig {
             "How much faster (percent) a Neran walks on a colony path inside its own claim. Never "
                     + "applies to players. 0 turns the bonus off.");
 
+    // --- Streets, bridges and trams (since 2.0.0, server-authoritative) -------------
+
+    public static final ConfigValue<Boolean> STREETS_ENABLED = SCHEMA.bool(
+            "streetsEnabled", true, true,
+            "Whether busy colony paths become wide streets with kerbs, lamps and signs. false stops new "
+                    + "street work; streets that stand stay, and players may still draw their own.");
+
+    public static final ConfigValue<Integer> BUSY_PATH_STEPS = SCHEMA.intRange(
+            "busyPathSteps", 24, 4, 1000, true,
+            "How many steps Nerans must take on a path cell (counted about a day back) before it is widened. "
+                    + "Three times as many make it a full street.");
+
+    public static final ConfigValue<Integer> STREET_BLOCKS_PER_CYCLE = SCHEMA.intRange(
+            "streetBlocksPerCycle", 12, 0, 64, true,
+            "Blocks of streets, bridges and tram lines the colony lays per colony tick when no Builder laid "
+                    + "one during that tick. 0 leaves them all to the Builders.");
+
+    public static final ConfigValue<Boolean> BRIDGES_ENABLED = SCHEMA.bool(
+            "bridgesEnabled", true, true,
+            "Whether colonies build bridges over water and gaps, and stairs up slopes, where a path needs them.");
+
+    public static final ConfigValue<Integer> MAX_BRIDGE_LENGTH = SCHEMA.intRange(
+            "maxBridgeLength", 24, 2, 48, true,
+            "The longest bridge or stairway a colony builds, in blocks.");
+
+    public static final ConfigValue<Boolean> HANDCARTS_ENABLED = SCHEMA.bool(
+            "handcartsEnabled", true, true,
+            "Whether Porters push a handcart and carry more per trip once the colony has streets.");
+
+    public static final ConfigValue<Boolean> TRAMS_ENABLED = SCHEMA.bool(
+            "tramsEnabled", true, true,
+            "Whether colonies build tram lines and run a tram. false stops the cars and lets everybody off; "
+                    + "track and stops stay.");
+
     // --- Living colony: work sites (server-authoritative) ---------------------------
 
     public static final ConfigValue<Boolean> WORK_SITES_ENABLED = SCHEMA.bool(

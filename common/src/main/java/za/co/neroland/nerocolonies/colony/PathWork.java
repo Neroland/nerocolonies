@@ -141,7 +141,7 @@ public final class PathWork {
      * Whether this colony does path work now: paths on, not the gallery sandbox, Settled or later, work
      * not stopped, and nothing under construction.
      */
-    static boolean active(ServerLevel level, Colony colony) {
+    public static boolean active(ServerLevel level, Colony colony) {
         MinecraftServer server = level.getServer();
         if (server == null || !NeroColoniesConfig.PATHS_ENABLED.get()
                 || !level.dimension().equals(colony.dimension())
@@ -214,6 +214,10 @@ public final class PathWork {
         List<Paths.Column> route = Paths.route(ground, start.getX(), start.getZ(), beacon.getX(), beacon.getZ(),
                 beacon.getX() - radius, beacon.getZ() - radius, beacon.getX() + radius, beacon.getZ() + radius,
                 Paths.DEFAULT_NODE_CAP);
+        if (za.co.neroland.nerocolonies.colony.streets.Streets.planCrossing(level, colony, network, ground, route, start)) {
+            network.markRouted(origin); // over a bridge or up a stairway (2.0.0)
+            return true;
+        }
         if (route.isEmpty()) {
             if (ground.missingChunk) {
                 return changed; // part of the claim is away: plan again on a later cycle
@@ -238,6 +242,7 @@ public final class PathWork {
             network.addPending(cell);
         }
         network.markRouted(origin);
+        za.co.neroland.nerocolonies.colony.streets.Streets.planSteps(level, colony, ground, route);
         return true;
     }
 
@@ -245,7 +250,7 @@ public final class PathWork {
      * Where a building's route starts: the cell just outside the middle of its front face, or, for a
      * building on a reserved plot, of the plot's front edge (the plot is kept clear of paths).
      */
-    static BlockPos startOf(ColonyConstruction.Structure structure, Blueprint look) {
+    public static BlockPos startOf(ColonyConstruction.Structure structure, Blueprint look) {
         ColonyConstruction.PlotRect plot = structure.plotOrNull();
         if (plot != null) {
             BlockPos corner = new BlockPos(plot.origin().getX(), structure.origin().getY(), plot.origin().getZ());
@@ -256,7 +261,7 @@ public final class PathWork {
     }
 
     /** The world as {@link Paths.Ground}: every rule a path cell must pass, cached per column. */
-    private static final class LevelGround implements Paths.Ground {
+    public static final class LevelGround implements Paths.Ground {
 
         private final ServerLevel level;
         private final Colony colony;
@@ -265,15 +270,28 @@ public final class PathWork {
         private final long startColumn;
         private final Map<Long, Integer> heights = new HashMap<>();
         private final Set<Long> laidColumns = new HashSet<>();
-        boolean missingChunk;
+        private final Map<Long, Integer> streets;
+        private final Set<Long> streetWays;
+        private boolean missingChunk;
 
-        LevelGround(ServerLevel level, Colony colony, List<ColonyConstruction.PlotRect> areas,
+        public LevelGround(ServerLevel level, Colony colony, List<ColonyConstruction.PlotRect> areas,
                 Set<Long> pendingColumns, int startX, int startZ) {
             this.level = level;
             this.colony = colony;
             this.areas = areas;
             this.pendingColumns = pendingColumns;
             this.startColumn = Paths.pack(startX, startZ);
+            // Kerbs, stairs, bridges and track (2.0.0) are walked on at a height of their own.
+            za.co.neroland.nerocolonies.colony.streets.ColonyStreets.Account street =
+                    za.co.neroland.nerocolonies.colony.streets.ColonyStreets.get(level.getServer())
+                            .peek(colony.colonyId());
+            this.streets = street == null ? Map.of() : street.walk();
+            this.streetWays = street == null ? Set.of() : street.ways();
+        }
+
+        /** Whether some of the ground asked for lay in a chunk that is not loaded. */
+        public boolean missingChunk() {
+            return this.missingChunk;
         }
 
         @Override
@@ -299,6 +317,13 @@ public final class PathWork {
             }
             if (key != this.startColumn && insideAreas(this.areas, x, z)) {
                 return Paths.UNUSABLE;
+            }
+            Integer street = this.streets.get(key);
+            if (street != null) {
+                if (this.streetWays.contains(key)) {
+                    this.laidColumns.add(key);
+                }
+                return street;
             }
             int ground = Construction.groundAt(this.level, x, z);
             BlockPos cell = new BlockPos(x, ground - 1, z);

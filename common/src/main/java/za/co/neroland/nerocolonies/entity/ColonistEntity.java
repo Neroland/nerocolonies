@@ -154,6 +154,8 @@ public class ColonistEntity extends PathfinderMob {
     private int pathCheckCountdown;
     /** The path bonus applied now (a fraction), 0 when none. */
     private double pathBonus;
+    /** The path column this Neran stood on last, so that standing still is not footfall. Session only. */
+    private long lastPathColumn = Long.MIN_VALUE;
 
     /** Session-only work state: field, quarry, tree, load, last productive time. Never saved. */
     private final za.co.neroland.nerocolonies.entity.ai.profession.WorkMemory workMemory =
@@ -706,7 +708,13 @@ public class ColonistEntity extends PathfinderMob {
             return false;
         }
         // A dirt path is lower than a full block, so a Neran on one has its feet in the path block.
-        return level.getBlockState(feet).is(PathWork.PATHS) || level.getBlockState(feet.below()).is(PathWork.PATHS);
+        boolean path = level.getBlockState(feet).is(PathWork.PATHS) || level.getBlockState(feet.below()).is(PathWork.PATHS);
+        long column = BlockPos.asLong(feet.getX(), 0, feet.getZ());
+        if (path && column != this.lastPathColumn) {
+            this.lastPathColumn = column;
+            za.co.neroland.nerocolonies.colony.streets.Streets.step(colony.colonyId(), feet.getX(), feet.getZ());
+        }
+        return path;
     }
 
     private void growUpIfDue(ServerLevel level) {

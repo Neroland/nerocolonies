@@ -243,13 +243,39 @@ public final class NeroColoniesBlocks {
                     /*.sound(SoundType.WOOD)));
                     *///?}
 
+    /** Paving with two rails in it, laid by the colony for its tram (since 2.0.0). */
+    public static final RegistryEntry<Block> TRAM_TRACK = BLOCKS.register("tram_track",
+            key -> new za.co.neroland.nerocolonies.block.TramTrackBlock(BlockBehaviour.Properties.of()
+                    .setId(key)
+                    .mapColor(MapColor.STONE)
+                    .strength(1.5F, 6.0F)
+                    //? if >=26.4 {
+                    .sound(BlockSoundSets.STONE)));
+                    //?} else {
+                    /*.sound(SoundType.STONE)));
+                    *///?}
+
+    /** Where the tram stops (since 2.0.0). */
+    public static final RegistryEntry<Block> TRAM_STOP = BLOCKS.register("tram_stop",
+            key -> new za.co.neroland.nerocolonies.block.TramStopBlock(BlockBehaviour.Properties.of()
+                    .setId(key)
+                    .mapColor(MapColor.METAL)
+                    .strength(2.0F, 6.0F)
+                    .lightLevel(state -> 12)
+                    .noOcclusion()
+                    //? if >=26.4 {
+                    .sound(BlockSoundSets.METAL)));
+                    //?} else {
+                    /*.sound(SoundType.METAL)));
+                    *///?}
+
     /** Every block that gets a plain {@code BlockItem} and a creative-tab entry. */
     public static final List<RegistryEntry<? extends Block>> ALL = List.of(
             COLONY_BEACON, OUTPOST_BEACON, OXYGEN_GENERATOR, COLONY_DEPOT, STORAGE_CRATE, RESEARCH_STATION,
             HABITAT_POD, HABITAT_MODULE, HABITAT_BLOCK,
             FARM_STATION, HYDROPONICS_STATION, REFINERY_STATION, FABRICATOR_STATION,
             NEEDS_BOARD, GRATITUDE_CACHE, PLANNING_TABLE, TRADE_DOCK, ORDER_BOARD,
-            PICKUP_COUNTER);
+            PICKUP_COUNTER, TRAM_STOP, TRAM_TRACK);
 
     /** Every housing block, in tier order — the shipped {@code HousingTier} content names these. */
     public static final List<RegistryEntry<? extends Block>> HOUSING =

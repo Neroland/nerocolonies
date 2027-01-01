@@ -63,6 +63,17 @@ public final class NeroColoniesEntityTypes {
                     /*.build(key.location().toString()));
                     *///?}
 
+    /** The tram car (since 2.0.0). It carries riders, never goods, and is made anew for its line. */
+    public static final RegistryEntry<EntityType<za.co.neroland.nerocolonies.entity.TramEntity>> TRAM = ENTITY_TYPES.register(
+            "tram",
+            key -> EntityType.Builder.<za.co.neroland.nerocolonies.entity.TramEntity>of(za.co.neroland.nerocolonies.entity.TramEntity::new, MobCategory.MISC)
+                    .sized(2.4F, 2.3F).clientTrackingRange(8).updateInterval(1).noSummon().fireImmune()
+                    //? if >=1.21.2 {
+                    .build(key));
+                    //?} else {
+                    /*.build(key.location().toString()));
+                    *///?}
+
     /** The tag over a tagged machine (since 2.0.0): a picture, only saved when it stands on show. */
     public static final RegistryEntry<EntityType<za.co.neroland.nerocolonies.entity.MachineTagEntity>> MACHINE_TAG = ENTITY_TYPES.register(
             "machine_tag",

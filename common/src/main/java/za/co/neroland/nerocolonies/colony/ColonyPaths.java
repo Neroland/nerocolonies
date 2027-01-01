@@ -162,6 +162,13 @@ public final class ColonyPaths extends SavedData {
             return true;
         }
 
+        /** Tries every unreachable building again; returns whether there was one. */
+        public boolean retryUnreachable() {
+            boolean any = !this.unreachable.isEmpty();
+            this.unreachable.clear();
+            return any;
+        }
+
         /** The cells waiting to be laid (live list; mutate through {@link PathWork} only). */
         public List<Long> pending() {
             return this.pending;

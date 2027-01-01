@@ -1170,6 +1170,7 @@ public final class Construction {
         za.co.neroland.nerocolonies.colony.orders.OrderCycle.forget(server, colonyId);
         za.co.neroland.nerocolonies.colony.duty.Duties.forget(server, colonyId);
         za.co.neroland.nerocolonies.colony.designs.DesignDesk.forget(server, colonyId);
+        za.co.neroland.nerocolonies.colony.streets.Streets.forget(server, colonyId);
         Wonders.forget(server, colonyId); // and rolls back their overlays
         HAND_WORK.keySet().removeIf(key -> key.colony().equals(colonyId));
         WAITING.removeIf(key -> key.colony().equals(colonyId));
@@ -1180,7 +1181,7 @@ public final class Construction {
      * footprint), plus the active site's (its plot, else its footprint), plus every work-site reserve, in
      * world axes. Paths keep off all of it.
      */
-    static List<ColonyConstruction.PlotRect> groundAreas(MinecraftServer server, UUID colonyId) {
+    public static List<ColonyConstruction.PlotRect> groundAreas(MinecraftServer server, UUID colonyId) {
         List<ColonyConstruction.PlotRect> reserves = WorkSiteWork.reserves(server, colonyId);
         List<ColonyConstruction.PlotRect> buildings = buildingAreas(server, colonyId);
         if (reserves.isEmpty()) {
@@ -1227,7 +1228,7 @@ public final class Construction {
     // --- gates --------------------------------------------------------------
 
     @Nullable
-    static IdleReason workBlocker(Colony colony) {
+    public static IdleReason workBlocker(Colony colony) {
         if (Morale.workStopped(colony)) {
             return IdleReason.WORK_STOPPED;
         }
@@ -1731,7 +1732,7 @@ public final class Construction {
     }
 
     /** The ground surface at a column, ignoring vegetation (trees, plants, snow). */
-    static int groundAt(ServerLevel level, int x, int z) {
+    public static int groundAt(ServerLevel level, int x, int z) {
         int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos(x, y - 1, z);
         int floor = level.getMinY();
@@ -2235,7 +2236,7 @@ public final class Construction {
     }
 
     /** Whether any living entity's box overlaps the cell. */
-    static boolean occupied(ServerLevel level, BlockPos pos) {
+    public static boolean occupied(ServerLevel level, BlockPos pos) {
         return !level.getEntitiesOfClass(LivingEntity.class, new AABB(pos), LivingEntity::isAlive).isEmpty();
     }
 
@@ -2295,7 +2296,7 @@ public final class Construction {
     }
 
     /** The cell just outside the middle of a turned footprint's front face. */
-    static BlockPos frontCentre(BlockPos origin, int width, int depth, Rotation rotation) {
+    public static BlockPos frontCentre(BlockPos origin, int width, int depth, Rotation rotation) {
         Direction front = rotation.rotate(Direction.SOUTH);
         int cx = origin.getX() + width / 2;
         int cz = origin.getZ() + depth / 2;

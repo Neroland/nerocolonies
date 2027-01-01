@@ -69,6 +69,7 @@ public final class ColonyPlanner {
     /** Forgets one player's selection. Called when they leave. */
     public static void forget(UUID player) {
         SESSIONS.remove(player);
+        za.co.neroland.nerocolonies.colony.streets.StreetPlanner.forget(player);
     }
 
     /**

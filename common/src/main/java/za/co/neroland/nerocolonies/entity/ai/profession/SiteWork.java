@@ -13,6 +13,7 @@ import za.co.neroland.nerocolonies.colony.ColonyConstruction;
 import za.co.neroland.nerocolonies.colony.ColonyStyles;
 import za.co.neroland.nerocolonies.colony.Construction;
 import za.co.neroland.nerocolonies.colony.PathWork;
+import za.co.neroland.nerocolonies.colony.streets.StreetWork;
 import za.co.neroland.nerocolonies.content.Blueprint;
 import za.co.neroland.nerocolonies.content.ProfessionDefinition;
 import za.co.neroland.nerocolonies.entity.ColonistEntity;
@@ -40,6 +41,10 @@ final class SiteWork {
     /** How close a Neran must stand to a path cell to lay it. */
     private static final double PATH_REACH_SQR = 9.0D;
 
+    /** How close a Neran must stand to lay a block of a street, and how long it tries to get there (ticks). */
+    private static final double STREET_REACH_SQR = 16.0D;
+    private static final long STREET_PATIENCE = 400L;
+
     private SiteWork() {
     }
 
@@ -53,6 +58,10 @@ final class SiteWork {
             }
             BlockPos path = PathWork.nextCell(level, colony);
             if (path == null) {
+                BlockPos street = StreetWork.next(level, colony);
+                if (street != null) {
+                    return layStreet(level, neran, colony, street);
+                }
                 return WorkSupport.atPost(neran, anchor, profession.workRadius());
             }
             return layPath(level, neran, colony, path);
@@ -84,6 +93,33 @@ final class SiteWork {
             ToolSupply.wear(level, colony, neran);
             WorkLedger.note(neran, WorkLedger.Task.BUILDING, WorkLedger.Result.PLACED, true);
             neran.workMemory().markProductive(level.getGameTime());
+        }
+        return true;
+    }
+
+    /**
+     * Walks to the next block of the colony's streets, bridges or tram line and lays it (since 2.0.0). One a
+     * Neran can't reach is left to the colony cycle.
+     */
+    private static boolean layStreet(ServerLevel level, ColonistEntity neran, Colony colony, BlockPos cell) {
+        WorkMemory memory = neran.workMemory();
+        long now = level.getGameTime();
+        if (!cell.equals(memory.street)) {
+            memory.street = cell;
+            memory.streetSince = now;
+        }
+        if (!WorkSupport.reach(neran, cell.above(), STREET_REACH_SQR)) {
+            if (now - memory.streetSince > STREET_PATIENCE) {
+                memory.street = null;
+                StreetWork.leave(colony, cell);
+            }
+            return false;
+        }
+        WorkSupport.strike(neran, cell);
+        if (StreetWork.layByHand(level, colony, cell)) {
+            ToolSupply.wear(level, colony, neran);
+            WorkLedger.note(neran, WorkLedger.Task.BUILDING, WorkLedger.Result.PLACED, true);
+            memory.markProductive(now);
         }
         return true;
     }

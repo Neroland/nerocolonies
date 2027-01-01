@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    "#nerocolonies:path_ground",
+    "#nerocolonies:paths",
+    "#minecraft:base_stone_overworld",
+    "#minecraft:dirt",
+    "#minecraft:sand",
+    "#minecraft:terracotta",
+    "#minecraft:ice",
+    "minecraft:clay",
+    "minecraft:basalt",
+    "minecraft:blackstone",
+    "minecraft:soul_sand",
+    "minecraft:soul_soil",
+    "minecraft:red_sandstone",
+    "minecraft:dripstone_block",
+    "minecraft:snow",
+    "minecraft:magma_block"
+  ]
+}

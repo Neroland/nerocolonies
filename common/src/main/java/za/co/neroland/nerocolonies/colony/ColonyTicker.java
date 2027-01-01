@@ -336,6 +336,14 @@ public final class ColonyTicker {
                     "[NeroColonies] The colony's jobs failed this cycle; the colony tick continued.", e);
         }
 
+        // 4b-vi. Streets, bridges and trams (2.0.0): what wants widening, and the blocks no Neran laid.
+        try {
+            za.co.neroland.nerocolonies.colony.streets.Streets.tick(level, updated);
+        } catch (RuntimeException e) {
+            NeroColoniesCommon.LOGGER.warn(
+                    "[NeroColonies] Colony streets failed this cycle; the colony tick continued.", e);
+        }
+
         // 4c. The colony tick's half of every trade: gathered goods, tools, meals, the cache, guardians.
         updated = Professions.produce(level, updated);
 

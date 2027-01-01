@@ -204,6 +204,11 @@ public final class WorkMemory {
     /** Builder: the cached build order of the blueprint being built. */
     @Nullable
     Identifier orderOf;
+
+    /** Builder: the street block it is on its way to, and since when (since 2.0.0). */
+    @Nullable
+    BlockPos street;
+    long streetSince;
     @Nullable
     List<BlockPos> order;
 
