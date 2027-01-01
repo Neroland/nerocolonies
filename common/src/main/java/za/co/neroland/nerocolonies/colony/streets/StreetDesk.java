@@ -374,7 +374,8 @@ public final class StreetDesk {
                 bridges++;
             }
         }
-        return new View(account.streets(StreetRules.STREET), account.streets(StreetRules.WIDE),
+        int street = account.streets(StreetRules.STREET);
+        return new View(street, account.streets(StreetRules.WIDE) - street,
                 account.count(StreetPart.LAMP), account.count(StreetPart.SIGN), account.count(StreetPart.STEP), bridges,
                 account.waiting(), StreetWork.lacking(server, colony.colonyId(), account), account.stops.size(),
                 account.count(StreetPart.TRACK), Trams.running(colony.colonyId()), state(account));

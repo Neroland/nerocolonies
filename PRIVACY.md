@@ -366,7 +366,7 @@ Concretely, for **schema version 5** (this release):
 
 - **Sixteen read sections** — `colonies`, `colonists`, `jobs`, `research` and `exports` from version
   1, unchanged, `summary`, `needs`, `buildings`, `professions`, `roles` and `cache` from version 2, `trade` and
-  `expeditions` from version 4, and `orders`, `machines` and `building_jobs` from version 5 — all
+  `expeditions` from version 4, and `orders`, `machines`, `building_jobs` and `streets` from version 5 — all
   filtered to the requester's own colonies. People are **counts**: the `roles` section carries the
   requester's **own** role and how many Allies, Chiefs and Enemies the colony has, and there is no
   roster field. The only coordinates in any payload are the requester's own colony beacons;

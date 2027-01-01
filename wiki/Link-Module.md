@@ -60,9 +60,9 @@ registered and no event is ever published.
 Module id `nerocolonies`, **schema version 5**. The schema version is bumped whenever the shape of a
 section changes, so an app can tell what it is parsing.
 
-Version 5 (2.0.0) **added** three sections: `orders`, with the `order_place` and `order_cancel` actions, for
-[colony orders](Colony-Orders.md); `machines`, for [machines players tagged](Your-Own-Machines.md); and `building_jobs`,
-for [building jobs](Building-Jobs.md). The `needs` section has the new reason `orders`. Nothing else changed.
+Version 5 (2.0.0) **added** four sections: `orders`, with the `order_place` and `order_cancel` actions, for
+[colony orders](Colony-Orders.md); `machines`, for [machines players tagged](Your-Own-Machines.md); `building_jobs`,
+for [building jobs](Building-Jobs.md); and `streets`, for [streets and trams](Streets-and-Trams.md). The `needs` section has the new reason `orders`. Nothing else changed.
 
 Version 4 (1.10.0) **added** the `trade` and `expeditions` sections, the `lane_pause`, `order_set` and
 `expedition_send` actions, and the `load_arrived` and `expedition_home` events, for
@@ -658,6 +658,24 @@ for a state has the translation key `job.nerocolonies.state.<state>`. `starts_at
 
 The section never says who did a notice, which faction the colony delivers to or which trophies its owner has. There
 is no action.
+
+## Section: `streets`
+
+The [streets, bridges and the tram](Streets-and-Trams.md) of each of your colonies, in numbers.
+
+```json
+{
+  "street": 84, "wide_path": 31, "lamps": 9, "signs": 4, "steps": 6, "bridge": 21,
+  "waiting": 12, "lacks": "minecraft:stone_bricks",
+  "tram": { "stops": 3, "track": 62, "running": true, "state": "running" }
+}
+```
+
+`street`, `wide_path` and `track` are lengths in blocks, `bridge` is the blocks of bridge deck. `waiting` is how many blocks
+Nerans still have to lay, and `lacks` what the next one needs, if the colony has none (an item that starts with `#` is a
+tag). The text for `state` has the translation key `message.nerocolonies.tram.<state>`.
+
+**No positions**, and nothing about who rides. There is no action.
 
 ## Action: `toggle_export`
 

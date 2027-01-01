@@ -351,6 +351,8 @@ public final class NeroColoniesCommands {
                 .then(DesignCommands.node())
                 .then(MachineCommands.node())
                 .then(JobCommands.node())
+                .then(StreetCommands.streets())
+                .then(StreetCommands.tram())
                 .then(GalleryCommand.node()));
     }
 

@@ -91,7 +91,6 @@ public final class Streets {
         return MEMORY.computeIfAbsent(colony, id -> new Memory());
     }
 
-    /** Whether blocks already planned may be laid now; unlike new plans, also while something is under construction. */
     /** Whether this colony's Porters push handcarts: it has a wide street and handcarts are on. */
     public static boolean handcarts(MinecraftServer server, UUID colony) {
         ColonyStreets.Account account = NeroColoniesConfig.HANDCARTS_ENABLED.get()
@@ -99,6 +98,7 @@ public final class Streets {
         return account != null && account.streets(StreetRules.WIDE) >= HANDCART_STREET;
     }
 
+    /** Whether blocks already planned may be laid now; unlike new plans, also while something is under construction. */
     static boolean mayWork(ServerLevel level, Colony colony) {
         MinecraftServer server = level.getServer();
         return server != null && level.dimension().equals(colony.dimension())

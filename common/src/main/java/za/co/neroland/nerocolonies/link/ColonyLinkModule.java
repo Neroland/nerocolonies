@@ -64,8 +64,8 @@ import za.co.neroland.nerocolonies.platform.Services;
  * Version 3 (0.7) added the {@code colony_type} field to the {@code colonies} rows, additively.
  * Version 4 (1.10.0) added the {@code trade} and {@code expeditions} sections, three actions and the
  * {@code load_arrived} and {@code expedition_home} topics; nothing older changed.
- * Version 5 (2.0.0) added the {@code orders}, {@code machines} and {@code building_jobs} sections and the two order
- * actions; nothing older changed.
+ * Version 5 (2.0.0) added the {@code orders}, {@code machines}, {@code building_jobs} and {@code streets} sections and
+ * the two order actions; nothing older changed.
  */
 public final class ColonyLinkModule {
 
@@ -121,6 +121,9 @@ public final class ColonyLinkModule {
 
     /** Section (schema 5): the jobs the colony's buildings give, today's notices and the watch's events. */
     public static final String SECTION_BUILDING_JOBS = "building_jobs";
+
+    /** Section (schema 5): streets, bridges and the tram in numbers. No position, and never who rides. */
+    public static final String SECTION_STREETS = "streets";
 
     /** Action: route a job's output to the export buffer, or back to colony storage. */
     public static final String ACTION_TOGGLE_EXPORT = "toggle_export";
@@ -231,7 +234,7 @@ public final class ColonyLinkModule {
                             SECTION_EXPORTS, SECTION_SUMMARY, SECTION_NEEDS, SECTION_BUILDINGS,
                             SECTION_PROFESSIONS, SECTION_ROLES, SECTION_CACHE, SECTION_TRADE,
                             SECTION_EXPEDITIONS, SECTION_ORDERS, SECTION_MACHINES,
-                            SECTION_BUILDING_JOBS),
+                            SECTION_BUILDING_JOBS, SECTION_STREETS),
                     List.of(ACTION_TOGGLE_EXPORT, ACTION_ACKNOWLEDGE_ALERT, ACTION_PRIORITISE_NEED,
                             ACTION_TOGGLE_CACHE_SHARING, ACTION_LANE_PAUSE, ACTION_ORDER_SET,
                             ACTION_EXPEDITION_SEND, ACTION_ORDER_PLACE, ACTION_ORDER_CANCEL));
