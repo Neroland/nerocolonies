@@ -40,6 +40,8 @@ public class MineSupportBlock extends Block {
     private static final VoxelShape POST = Block.box(5.0D, 0.0D, 5.0D, 11.0D, 16.0D, 11.0D);
     private static final VoxelShape BEAM_X = Block.box(0.0D, 10.0D, 5.0D, 16.0D, 16.0D, 11.0D);
     private static final VoxelShape BEAM_Z = Block.box(5.0D, 10.0D, 0.0D, 11.0D, 16.0D, 16.0D);
+    private static final VoxelShape HEAD_X = Shapes.or(BEAM_X, Block.box(5.0D, 0.0D, 5.0D, 11.0D, 10.0D, 11.0D));
+    private static final VoxelShape HEAD_Z = Shapes.or(BEAM_Z, Block.box(5.0D, 0.0D, 5.0D, 11.0D, 10.0D, 11.0D));
     private static final VoxelShape RAILING_X = Block.box(0.0D, 0.0D, 6.0D, 16.0D, 16.0D, 10.0D);
     private static final VoxelShape RAILING_Z = Block.box(6.0D, 0.0D, 0.0D, 10.0D, 16.0D, 16.0D);
     private static final VoxelShape LAMP_X = Shapes.or(BEAM_X, Block.box(5.0D, 2.0D, 5.0D, 11.0D, 10.0D, 11.0D));
@@ -65,7 +67,8 @@ public class MineSupportBlock extends Block {
         Direction face = context.getClickedFace();
         Direction.Axis across = context.getHorizontalDirection().getClockWise().getAxis();
         return switch (face) {
-            case UP -> defaultBlockState().setValue(AXIS, across);
+            case UP -> defaultBlockState().setValue(AXIS, across)
+                    .setValue(PART, context.isSecondaryUseActive() ? Part.HEAD : Part.POST);
             case DOWN -> defaultBlockState().setValue(PART, Part.BEAM).setValue(AXIS, across);
             default -> defaultBlockState().setValue(PART, context.isSecondaryUseActive() ? Part.RAILING : Part.BEAM)
                     .setValue(AXIS, context.isSecondaryUseActive() ? across : face.getAxis());
@@ -83,6 +86,7 @@ public class MineSupportBlock extends Block {
         boolean alongX = state.getValue(AXIS) == Direction.Axis.X;
         return switch (state.getValue(PART)) {
             case POST -> POST;
+            case HEAD -> alongX ? HEAD_X : HEAD_Z;
             case BEAM -> alongX ? BEAM_X : BEAM_Z;
             case RAILING -> alongX ? RAILING_X : RAILING_Z;
             case LAMP -> alongX ? LAMP_X : LAMP_Z;

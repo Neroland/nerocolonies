@@ -252,7 +252,21 @@ entry is forgotten with the colony, and the retention sweep drops an entry whose
 A design somebody **saves** is a file in `nerocolonies/designs` in the world folder, one for each level, with the same
 things in it: blocks, name and use. Such a file stays until somebody deletes it from the folder.
 
-### 14. The access log — optional, off by default
+### 14. The Deep Mine: `nerocolonies:mines`
+
+Since 2.0.0, each colony's [mine](Deep-Mine.md), keyed by colony id:
+
+| Field | What it is |
+| --- | --- |
+| dimension and position | where the shaft is, a block of the colony |
+| choices | how deep the next level lies, which ore to look for, and whether the Miners dig |
+| progress | how far the shaft and every level are dug, and how many blocks are still to dig after the mine was not loaded |
+| finds | caves and crystal pockets that were closed off: where in the mine, which kind, and whether it was opened |
+
+**No player id anywhere.** It does not record who opened the mine, changed it or rode the lift. The store entry is forgotten
+with the colony, and the retention sweep drops an entry whose colony has gone.
+
+### 15. The access log — optional, off by default
 
 When `accessLogEnabled` is switched on (it is `false` out of the box), a colony records rows of
 exactly three things:

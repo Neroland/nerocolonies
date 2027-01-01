@@ -160,6 +160,16 @@ See [Linked crates](Construction.md#linked-crates).
 | --- | --- | --- | --- | --- | --- |
 | `linkedCrates` | boolean | `true` | — | yes | Whether a colony counts and takes from other mods' crates that touch one of its Storage Crates or Colony Depots. `false` makes it use its own storage only. |
 
+### The Deep Mine
+
+See [The Deep Mine](Deep-Mine.md).
+
+| Key | Type | Default | Range | Server-authoritative | Purpose |
+| --- | --- | --- | --- | --- | --- |
+| `deepMine` | boolean | `true` | — | yes | Whether colonies can dig Deep Mines. `false` sends the Miners back to their quarries. Mines that are there stay, and their lifts keep running. |
+| `deepMineBlocksPerCycle` | integer | `48` | 1–256 | yes | The most blocks a colony digs in its mine in one colony cycle. |
+| `deepMineMaxDepth` | integer | `160` | 16–320 | yes | The deepest level, in blocks below the ground. The level of the Mine Head counts as well. |
+
 ### Your own machines
 
 See [Your own machines](Your-Own-Machines.md).

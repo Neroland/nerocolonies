@@ -91,6 +91,11 @@ don't put a person's name in it. It is forgotten with the colony. Share codes an
 hold the same things and nothing more; such a file stays until the server's owner deletes it. The corners a player marks with a
 Design Book live in memory only and are gone when they leave.
 
+`nerocolonies:mines` (since 2.0.0) holds each colony's Deep Mine: where the shaft is, how deep it goes, which ore is looked for, how
+far each level is dug and which caves were closed off. It is keyed by colony id, contains **no player id**, and does not record who
+opened the mine, changed it or rode the lift. It is forgotten with the colony. Nothing that leaves the server says where a mine or a
+find is.
+
 Colony **research** is stored on the colony record as a set of node ids. It is colony-local rather
 than per-player, is shared by everyone with access to the colony, and is discarded when the colony
 is dissolved. It is not personal data.

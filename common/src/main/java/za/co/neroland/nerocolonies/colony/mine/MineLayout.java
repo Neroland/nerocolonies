@@ -33,7 +33,10 @@ public final class MineLayout {
 
     /** What the mine builds. */
     public enum Part {
-        POST, BEAM, LAMP, RAILING, TRACK, WHEEL
+        POST,
+        /** The top of a post, with the piece of beam it carries. */
+        HEAD,
+        BEAM, LAMP, RAILING, TRACK, WHEEL
     }
 
     /** One cell, counted from the middle of the shaft. */
@@ -117,9 +120,10 @@ public final class MineLayout {
         List<Fitting> out = new ArrayList<>();
         for (int x = -STATION; x <= STATION; x += 2 * STATION) {
             for (int z = -STATION; z <= STATION; z += 2 * STATION) {
-                for (int y = 1; y <= 5; y++) {
+                for (int y = 1; y <= 4; y++) {
                     out.add(new Fitting(new Cell(x, y, z), Part.POST, false));
                 }
+                out.add(new Fitting(new Cell(x, 5, z), Part.HEAD, true));
             }
         }
         for (int i = -HALF; i <= HALF; i++) {
@@ -235,7 +239,7 @@ public final class MineLayout {
         for (int side = -HALF; side <= HALF; side += 2 * HALF) {
             out.add(new Fitting(at(dir, along, side, 1 - depth), Part.POST, beamAlongX));
             out.add(new Fitting(at(dir, along, side, 2 - depth), Part.POST, beamAlongX));
-            out.add(new Fitting(at(dir, along, side, 3 - depth), Part.BEAM, beamAlongX));
+            out.add(new Fitting(at(dir, along, side, 3 - depth), Part.HEAD, beamAlongX));
         }
         out.add(new Fitting(at(dir, along, 0, 3 - depth), Part.LAMP, beamAlongX));
     }

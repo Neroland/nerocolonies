@@ -41,6 +41,13 @@
     },
     "axis=z,part=wheel": {
       "model": "nerocolonies:block/mine_support_wheel"
+    },
+    "axis=x,part=head": {
+      "model": "nerocolonies:block/mine_support_head"
+    },
+    "axis=z,part=head": {
+      "model": "nerocolonies:block/mine_support_head",
+      "y": 90
     }
   }
 }

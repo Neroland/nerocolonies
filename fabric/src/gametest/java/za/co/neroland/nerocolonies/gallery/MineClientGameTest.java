@@ -126,7 +126,7 @@ public final class MineClientGameTest implements FabricClientGameTest {
         await(context, world, id, "the headframe and sixteen blocks of shaft", 24_000,
                 server -> mined(server, id).shaftDepth() >= 16);
         Vec3 middle = Vec3.atCenterOf(this.shaft);
-        look(context, world, middle.add(6.5D, 2.0D, 9.0D), middle.add(0, 2.5D, 0));
+        look(context, world, middle.add(2.9D, 1.5D, 8.6D), middle.add(0, 2.9D, 0));
         shot(context, "mine_headframe");
         await(context, world, id, "the whole shaft", 24_000, server -> !mined(server, id).levels().isEmpty());
         conserved(world, id, "after the shaft");
@@ -140,9 +140,6 @@ public final class MineClientGameTest implements FabricClientGameTest {
         shot(context, "mine_cage");
         await(context, world, id, "the lift takes a player down", 6000, server -> lift(server).standsAt(0)
                 && board(server));
-        context.runOnClient(mc -> mc.player.setXRot(25.0F));
-        context.waitTicks(45);
-        shot(context, "mine_lift");
         await(context, world, id, "the player below ground", 1200, server -> player(server).getVehicle() == null
                 && player(server).getY() < this.shaft.getY() - DEPTH + 3);
         check(world.getServer().computeOnServer(server -> level(server).noCollision(player(server))),
@@ -206,7 +203,7 @@ public final class MineClientGameTest implements FabricClientGameTest {
 
         // Stopped: everybody comes up, and the Miners go back to the old quarry.
         command(context, "nerocolonies mine stop");
-        look(context, world, middle.add(6.5D, 2.0D, 9.0D), middle.add(0, 2.5D, 0));
+        look(context, world, middle.add(2.9D, 1.5D, 8.6D), middle.add(0, 2.9D, 0));
         await(context, world, id, "everybody back at the surface", 6000, server -> Population
                 .colonistsOf(level(server), colony(server, id)).stream().noneMatch(n -> n.getY() < Y - 12));
         int cobble = world.getServer().computeOnServer(server -> tally(server, id).get("stock"));
