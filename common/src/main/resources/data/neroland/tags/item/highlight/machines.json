@@ -56,6 +56,14 @@
     {
       "id": "nerocolonies:trade_dock",
       "required": false
+    },
+    {
+      "id": "nerocolonies:order_board",
+      "required": false
+    },
+    {
+      "id": "nerocolonies:pickup_counter",
+      "required": false
     }
   ]
 }
