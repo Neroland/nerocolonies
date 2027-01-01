@@ -72,6 +72,7 @@ public final class NeroColoniesData {
     /** Core's {@code PlayerDataEraser} body: purge one player from the colony store. */
     public static void erasePlayer(MinecraftServer server, UUID player) {
         za.co.neroland.nerocolonies.colony.designs.DesignSessions.forget(player);
+        za.co.neroland.nerocolonies.colony.tour.Tours.forget(player);
         if (server == null || player == null) {
             return;
         }

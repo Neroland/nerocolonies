@@ -20,6 +20,7 @@ public final class ServerTicks {
         za.co.neroland.nerocolonies.colony.streets.Trams.tick(server);
         za.co.neroland.nerocolonies.colony.walls.Alarm.tick(server);
         za.co.neroland.nerocolonies.colony.mine.MineTraffic.tick(server);
+        za.co.neroland.nerocolonies.colony.tour.Tours.tick(server);
         if (server.getTickCount() % SWEEP_TICKS == 0) {
             DesignDesk.sweep(server);
         }

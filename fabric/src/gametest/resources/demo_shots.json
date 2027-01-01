@@ -197,6 +197,22 @@
       "slug": "inn",
       "camera": [13.0, 4.6, 36.0],
       "target": [16.0, 1.4, 42.5]
+    },
+    {
+      "slug": "tour",
+      "camera": [
+        17.5,
+        3.6,
+        22.8
+      ],
+      "target": [
+        22.5,
+        2,
+        17.5
+      ],
+      "commands": [
+        "nerocolonies tour"
+      ]
     }
   ]
 }

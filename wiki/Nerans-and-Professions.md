@@ -68,6 +68,7 @@ you are within 12 blocks.
 | `☾` | Sleeping | It is night for this Neran |
 | `✎` | Learning | On its way to a lesson, in class, or watching a skilled Neran (see [School](School-and-Masters.md)) |
 | `✍` | Teaching | The Teacher at the board |
+| `⚑` | Guiding | Showing somebody around (see [The colony tour](Colony-Tour.md)) |
 | `✕` | No path | It gave up trying to reach where it was going and will try again in half a minute |
 
 No symbol means nothing in particular: walking somewhere, or idle.

@@ -42,7 +42,8 @@ public final class WorkLedger {
         ROBOTS("robots"),
         TEACHING("teaching"),
         HOSTING("hosting"),
-        LEARNING("learning");
+        LEARNING("learning"),
+        GUIDING("guiding");
 
         private final String id;
 

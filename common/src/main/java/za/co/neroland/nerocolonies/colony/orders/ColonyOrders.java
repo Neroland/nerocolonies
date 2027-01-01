@@ -102,6 +102,11 @@ public final class ColonyOrders extends SavedData {
             return this.goods.stream().mapToInt(ItemStack::getCount).sum();
         }
 
+        /** Where the counters are. */
+        public List<GlobalPos> counterPlaces() {
+            return List.copyOf(this.counters);
+        }
+
         public boolean hasCounter() {
             return !this.counters.isEmpty();
         }

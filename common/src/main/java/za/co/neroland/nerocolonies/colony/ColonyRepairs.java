@@ -801,6 +801,23 @@ public final class ColonyRepairs {
         return st == null ? List.of() : st.shortfalls;
     }
 
+    /** Cells queued of the building whose corner this is (since 2.0.0). */
+    public static int queuedAt(UUID colonyId, net.minecraft.core.BlockPos origin) {
+        State st = STATES.get(colonyId);
+        if (st == null) {
+            return 0;
+        }
+        long corner = origin.asLong();
+        int count = 0;
+        for (long cell : st.queue.all()) {
+            Long from = st.queue.originOf(cell);
+            if (from != null && from == corner && !st.fluids.contains(cell)) {
+                count++;
+            }
+        }
+        return count;
+    }
+
     /** Cells queued and cells waiting for materials, for the colony's members. Counts only. */
     public static Counts counts(UUID colonyId) {
         State st = STATES.get(colonyId);

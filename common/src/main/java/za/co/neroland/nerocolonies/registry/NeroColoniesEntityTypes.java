@@ -85,6 +85,17 @@ public final class NeroColoniesEntityTypes {
                     /*.build(key.location().toString()));
                     *///?}
 
+    /** The pin over what a guide shows (since 2.0.0): a picture for one guest, never saved. */
+    public static final RegistryEntry<EntityType<za.co.neroland.nerocolonies.entity.TourMarkerEntity>> TOUR_MARKER = ENTITY_TYPES.register(
+            "tour_marker",
+            key -> EntityType.Builder.<za.co.neroland.nerocolonies.entity.TourMarkerEntity>of(za.co.neroland.nerocolonies.entity.TourMarkerEntity::new, MobCategory.MISC)
+                    .sized(0.8F, 1.6F).clientTrackingRange(10).updateInterval(20).noSummon().fireImmune()
+                    //? if >=1.21.2 {
+                    .build(key));
+                    //?} else {
+                    /*.build(key.location().toString()));
+                    *///?}
+
     /** The lift of a Deep Mine (since 2.0.0). */
     public static final RegistryEntry<EntityType<za.co.neroland.nerocolonies.entity.MineLiftEntity>> MINE_LIFT =
             ENTITY_TYPES.register("mine_lift", key -> EntityType.Builder

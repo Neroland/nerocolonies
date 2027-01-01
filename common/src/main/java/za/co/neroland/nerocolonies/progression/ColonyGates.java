@@ -76,6 +76,8 @@ public final class ColonyGates {
     public static final Identifier LIFE_SUPPORT_ONLINE = id("life_support_online");
     /** Record gate: the owner's colony completed a cycle with food in store and nobody starving. */
     public static final Identifier FOOD_SECURE = id("food_secure");
+    /** Record gate: the player followed a whole colony tour to its end. */
+    public static final Identifier FIRST_TOUR = id("first_tour");
     /** Record gate: the owner's colony unlocked a research node. */
     public static final Identifier FIRST_RESEARCH = id("first_research");
     /** Record gate: the owner's colony sold its export buffer. */

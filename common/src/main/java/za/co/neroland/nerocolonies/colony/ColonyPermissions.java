@@ -53,7 +53,9 @@ public final class ColonyPermissions {
         /** Add or remove Chiefs. */
         MANAGE_CHIEFS,
         /** Share the cache, prioritise a need, rename the colony. */
-        OWNER_SETTINGS
+        OWNER_SETTINGS,
+        /** Be shown around by a guide (since 2.0.0). What needs attention is for members only. */
+        TOUR
     }
 
     private ColonyPermissions() {
@@ -70,6 +72,7 @@ public final class ColonyPermissions {
             case OPEN_CACHE -> role == Role.OWNER || (cacheShared && role.member());
             case PLAN, MANAGE_MEMBERS -> role == Role.OWNER || role == Role.CHIEF;
             case MANAGE_CHIEFS, OWNER_SETTINGS -> role == Role.OWNER;
+            case TOUR -> role != Role.ENEMY;
         };
     }
 

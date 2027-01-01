@@ -24,6 +24,12 @@
   the pure `VisitorRules`. What guests leave goes to `till` and is settled by `VisitorTakings`: coins on the path of `ExportBuffer.sell`, or a
   parcel of goods, within `visitorDailyCoins`. `InnDesk` checks and changes everything for a player. What they visit is data
   (`data/<ns>/nerocolonies/attractions/`, `AttractionDefinition`): a building's id, never a class or a dependency. An Inn is the blueprint role `inn`.
+- **The colony tour (2.0.0)** is in `colony/tour/`. `TourPlaces` reads what a colony has to show, the pure `TourRules` picks and orders the stops, and
+  `Tours` runs them: one guest, one guide, all of it session memory with an erasure hook. `TourDesk` checks everything for a player; what needs
+  attention is for members only. The guide (`entity/ai/TourGoal`) is never taken from a child or a Guard, and the colony cycle does its work.
+  Lines are data (`tour/`, `content/TourDefinition`): a new building, role or trade needs one (`TourFilesTest`), and a feature that is no
+  building gets its stop in `TourPlaces`. Text goes out as keys (`Words`), never a player's name or place. `entity/TourMarkerEntity` is only a
+  picture, seen by its guest alone. The tour also runs in the two sandbox colonies.
 - **School and masters (2.0.0)**, in `colony/school/`. `SchoolCycle` is the one place a day's lesson or visit counts (in class through
   `LearnGoal` and `TeachWork`, else by the colony cycle at noon and evening, never twice), pairs apprentices and makes masters; numbers are in the
   pure `SchoolRules`. A classroom is a School Board and the stairs that face it (`SchoolSites`, blueprint role `school`). `SchoolDesk` checks and
@@ -308,7 +314,8 @@
 - **No Core gate is ever required.** `progression/ColonyGates` *writes* gates for other mods to
   read and never reads one for access. The two soft gates (`established`, `self_sufficient`) honour
   their `requires` (`tryOpen`, or the offline UUID path that checks `GateDefinitions` first); the
-  **record gates** (`stage_*`, `life_support_online`, `food_secure`, `first_trade`, `first_expedition`, `first_order`, `first_master`, `first_guest`, `first_research`,
+  **record gates** (`stage_*`, `life_support_online`, `food_secure`, `first_trade`, `first_expedition`, `first_order`, `first_master`, `first_guest`, `first_tour`,
+  `first_research`,
   `first_export`, `first_outpost`) have no `requires` and go through `ColonyGates.record`. Only
   gates that ship a file under `data/nerocolonies/neroland_gates/` may ever be written: Core resolves
   an undefined gate to server scope. Colony stages are the mod's own progression: they live in
@@ -379,6 +386,8 @@
 - School check: `./gradlew :fabric:26.4.1:checkSchool` plays a school day in a real game: a class, visits, a new trade, talents, a master, signed
   tools, and the same by the colony cycle alone (`SchoolClientGameTest`). Run it after a change in `colony/school/`, `Professions` or
   `OrderCycle.stepFinished`; its pictures are the source of `art/school/`.
+- Tour check: `./gradlew :fabric:26.4.1:checkTour` takes the whole tour, a trade's and a mod's in a real game, with a guide, without one and in the
+  gallery (`TourClientGameTest`). Run it after a change in `colony/tour/` or to Neran walking; its pictures are the source of `art/tour/`.
 - Carrier check: `./gradlew :fabric:26.4.1:checkCarriers -PwithCarriers` trades by caravan, ship, rocket and train, and with a
   colony on Luna, with NeroLogistics, NeroShips and Nerospace in one game (`fabric/src/gametestCarriers`;
   `-PcarrierTrips=ship,luna` runs only those trips). Run it after a change in `colony/trade/` or to Core's freight contract.
@@ -459,6 +468,7 @@ za.co.neroland.nerocolonies
 │                                 InnDesk (every player change), InnView, InnExhibit
 │   ├── school/                   SchoolRules (pure), Pupil + ColonySchool (side store), SchoolSites, SchoolCycle, SchoolDesk
 │                                 (every player change), SchoolView, Signature, SchoolExhibit
+│   ├── tour/                     TourRules (pure), TourPlaces, Tours (session only), TourDesk, Words
 │   └── duty/                     Duty (the ten kinds), Duties (when and by whom), ColonyJobs (side store), JobRules (pure),
 │                                 one *Duty class a kind, JobDesk (every player change), Tune, ForeignData
 ├── content/                      ColonyDefinitions + the six datapack record types + effects;
@@ -490,7 +500,7 @@ za.co.neroland.nerocolonies
 ├── client/                       client caches, screens, renderers
 ├── command/                      NeroColoniesCommands (the /nerocolonies tree, built once in
 │                                 common) + GalleryCommand, TradeCommands, OrderCommands, MachineCommands,
-│                                 DesignCommands, SchoolCommands, InnCommands
+│                                 DesignCommands, SchoolCommands, InnCommands, TourCommands
 ├── link/                         ColonyLinkModule/Snapshots/Sections/Trade/Orders/Machines/School/Visitors/Actions/Events/Access
 ├── progression/                  ColonyGates (soft + record gates, written and never read),
 │                                 QuestHooks (the two mod_hook reward gates)

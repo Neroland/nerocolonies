@@ -216,6 +216,7 @@ public class ColonistEntity extends PathfinderMob {
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
         this.goalSelector.addGoal(0, new za.co.neroland.nerocolonies.entity.ai.LeaveMineGoal(this));
+        this.goalSelector.addGoal(0, new za.co.neroland.nerocolonies.entity.ai.TourGoal(this, 1.0D));
         this.goalSelector.addGoal(1, new OpenDoorGoal(this, true));
         this.goalSelector.addGoal(1, new GuardMeleeGoal(this));
         // Work is 1, travel is 2. On 26.3 a goal takes a flag only from a strictly higher number,
@@ -606,7 +607,8 @@ public class ColonistEntity extends PathfinderMob {
 
     public boolean aiActive() {
         return new za.co.neroland.nerocolonies.entity.ai.AiBudget.State(
-                this.memberNearby, this.presenceCountdown, this.quietCountdown, this.quietPulse).active();
+                this.memberNearby, this.presenceCountdown, this.quietCountdown, this.quietPulse).active()
+                || za.co.neroland.nerocolonies.colony.tour.Tours.guiding(this);
     }
 
     /**
@@ -781,6 +783,9 @@ public class ColonistEntity extends PathfinderMob {
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
         ItemStack held = player.getItemInHand(hand);
         if (!this.level().isClientSide() && player instanceof ServerPlayer serverPlayer) {
+            if (za.co.neroland.nerocolonies.colony.tour.Tours.used(serverPlayer, this)) {
+                return InteractionResult.SUCCESS;
+            }
             boolean member = ColonyPermissions.check(player, colony(), ColonyPermissions.Action.NERAN);
             if (held.is(Items.NAME_TAG)) {
                 // Renaming a Neran is a member's privilege; strangers are told so and nothing happens.

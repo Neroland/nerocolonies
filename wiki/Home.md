@@ -92,6 +92,7 @@ Minecraft 1.20.5 on NeoForge requires loader 20.5.21-beta.
   and crystal pockets, and the ore file format.
 - [School and master crafters](School-and-Masters.md): lessons, talents, apprentices, and masters who sign what they make.
 - [Visitors and the Inn](Visitors-and-the-Inn.md): guests, fame, what they leave behind, and letting somebody move in.
+- [The colony tour](Colony-Tour.md): a Neran shows you around and tells you what needs attention, and the tour file format.
 - [Your own machines](Your-Own-Machines.md) — the Machine Tag: let the colony fill, fuel and empty machines
   you built yourself, and the preset file format.
 - [Colony power](Colony-Power.md) — power houses that share energy with a colony's other buildings and

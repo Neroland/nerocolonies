@@ -28,7 +28,9 @@ public enum NeranStatus {
     /** Going indoors because the alarm bell rings (since 2.0.0). */
     SHELTERING("⌂"),
     /** A Guard going to its place on the wall (since 2.0.0). */
-    ON_WALL("♜");
+    ON_WALL("♜"),
+    /** Shows somebody round the colony (since 2.0.0). */
+    GUIDING("⚑");
 
     private final String symbol;
 

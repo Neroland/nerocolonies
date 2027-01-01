@@ -31,6 +31,9 @@ make a new one whenever you want a fresh copy.
 | The Inn | The front desk of an Inn with an Innkeeper and visitors, one of them with a cart | Right-click the Reception Desk to see who is staying |
 | Your own machines | A tagged furnace at work and a smoker that waits for food | See the tags turn above them and read the sign |
 
+To be shown around, right-click the beacon, go to **People** and press **Take a tour**. A Neran walks [ahead of you](Colony-Tour.md) from
+one building to the next.
+
 A Guard walks between the two watchtowers.
 
 ![Farmers in the field below the windmill](https://raw.githubusercontent.com/Neroland/nerocolonies/main/art/demo/nerocolonies_demo_farm.png)
@@ -48,6 +51,8 @@ A Guard walks between the two watchtowers.
 ![The class and the School Board](https://raw.githubusercontent.com/Neroland/nerocolonies/main/art/demo/nerocolonies_demo_school.png)
 
 ![Visitors at the Reception Desk](https://raw.githubusercontent.com/Neroland/nerocolonies/main/art/demo/nerocolonies_demo_inn.png)
+
+![A Neran shows a visitor around](https://raw.githubusercontent.com/Neroland/nerocolonies/main/art/demo/nerocolonies_demo_tour.png)
 
 ![The colony beacon's screen](https://raw.githubusercontent.com/Neroland/nerocolonies/main/art/demo/nerocolonies_demo_beacon_screen.png)
 

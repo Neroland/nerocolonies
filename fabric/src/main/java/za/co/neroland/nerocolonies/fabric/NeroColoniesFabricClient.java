@@ -89,6 +89,14 @@ public final class NeroColoniesFabricClient implements ClientModInitializer {
         // The "Show colony needs" overlay (since 1.0.0): a HUD element that draws only while it is on.
         // Since 1.0.2 it also keeps its place in Core's notification stack.
         ClientNeedsHud.init();
+        // The key of the colony tour (since 2.0.0).
+        //? if >=26.1 {
+        za.co.neroland.nerocolonies.client.ClientTour.keys().forEach(
+                net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper::registerKeyMapping);
+        //?} else {
+        /*za.co.neroland.nerocolonies.client.ClientTour.keys().forEach(
+                net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper::registerKeyBinding);
+        *///?}
         //? if >=1.21.6 {
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(NeroColoniesCommon.MOD_ID, "colony_needs"),
                 //? if >=26.4 {

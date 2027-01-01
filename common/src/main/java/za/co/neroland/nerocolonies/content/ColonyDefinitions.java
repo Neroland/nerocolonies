@@ -71,6 +71,7 @@ public final class ColonyDefinitions {
     private static final String MAKING_DIRECTORY = "nerocolonies/making";
     private static final String DUTIES_DIRECTORY = "nerocolonies/duties";
     private static final String ATTRACTIONS_DIRECTORY = "nerocolonies/attractions";
+    private static final String TOUR_DIRECTORY = "nerocolonies/tour";
     private static final String MINE_ORES_DIRECTORY = "nerocolonies/mine_ores";
     private static final String PRESET_DIRECTORY = "nerocolonies/machine_presets";
     private static final String CROPS_DIRECTORY = "nerocolonies/crops";
@@ -117,6 +118,7 @@ public final class ColonyDefinitions {
     /** What each trade can make for an order (since 2.0.0), keyed by file id. */
     private static Map<Identifier, MakingDefinition> making = Map.of();
     private static Map<Identifier, DutyDefinition> duties = Map.of();
+    private static TourDefinition.Lines tourLines = TourDefinition.Lines.NONE;
     private static Map<Identifier, MineOre> mineOres = Map.of();
     private static Map<Identifier, List<DutyDefinition>> dutiesByBuilding = Map.of();
     /** Building id to what visitors do there (since 2.0.0). */
@@ -412,6 +414,11 @@ public final class ColonyDefinitions {
         return attractionByBuilding;
     }
 
+    /** What a guide says about buildings, trades and roles, from every tour file (since 2.0.0). */
+    public static TourDefinition.Lines tourLines() {
+        return tourLines;
+    }
+
     /** The loaded duties files, keyed by id (since 2.0.0). */
     public static Map<Identifier, DutyDefinition> duties() {
         return duties;
@@ -542,6 +549,7 @@ public final class ColonyDefinitions {
         Map<Identifier, MakingDefinition> loadedMaking = Map.of();
         Map<Identifier, DutyDefinition> loadedDuties = Map.of();
         Map<Identifier, AttractionDefinition> loadedAttractions = Map.of();
+        TourDefinition.Lines loadedTour = TourDefinition.Lines.NONE;
         Map<Identifier, MineOre> loadedOres = Map.of();
         Map<Identifier, MachinePreset.Machine> loadedPresets = Map.of();
         Map<Identifier, CropDefinition> loadedCrops = Map.of();
@@ -598,6 +606,9 @@ public final class ColonyDefinitions {
             loadedAttractions = validateAttractions(read(resources, ATTRACTIONS_DIRECTORY, AttractionDefinition.CODEC,
                     AttractionDefinition::withId, "attraction file", collected), loadedBlueprints, collected,
                     ColonyDefinitions::modLoaded);
+            // The tour (2.0.0) only puts words to what stands: a line for a building nobody has is left alone.
+            loadedTour = TourDefinition.Lines.of(validateTour(read(resources, TOUR_DIRECTORY, TourDefinition.CODEC,
+                    TourDefinition::withId, "tour file", collected), collected));
             loadedOres = sortOres(read(resources, MINE_ORES_DIRECTORY, MineOre.CODEC, MineOre::withId,
                     "mine ore file", collected));
             loadedPresets = MachinePresetRules.index(read(resources, PRESET_DIRECTORY, MachinePreset.CODEC,
@@ -645,6 +656,7 @@ public final class ColonyDefinitions {
             loadedMaking = Map.of();
             loadedDuties = Map.of();
             loadedAttractions = Map.of();
+            loadedTour = TourDefinition.Lines.NONE;
             loadedOres = Map.of();
             loadedPresets = Map.of();
             loadedCrops = Map.of();
@@ -676,6 +688,7 @@ public final class ColonyDefinitions {
         making = loadedMaking;
         duties = loadedDuties;
         attractionByBuilding = loadedAttractions;
+        tourLines = loadedTour;
         mineOres = loadedOres;
         dutiesByBuilding = loadedDuties.values().stream()
                 .flatMap(file -> file.buildings().stream().map(building -> Map.entry(building, file)))
@@ -1222,6 +1235,21 @@ public final class ColonyDefinitions {
                 .thenComparing(ore -> !"minecraft".equals(ore.icon().getNamespace()))
                 .thenComparing(ore -> ore.id().toString())).forEach(ore -> out.put(ore.id(), ore));
         return Collections.unmodifiableMap(out);
+    }
+
+    /** The tour files that can be used (since 2.0.0). */
+    static List<TourDefinition> validateTour(Map<Identifier, TourDefinition> parsed,
+            List<ValidationIssue> collected) {
+        List<TourDefinition> accepted = new ArrayList<>();
+        parsed.forEach((id, file) -> {
+            String reason = TourDefinition.violation(file);
+            if (reason == null) {
+                accepted.add(file);
+            } else {
+                warn(collected, id, reason, true);
+            }
+        });
+        return accepted;
     }
 
     /**

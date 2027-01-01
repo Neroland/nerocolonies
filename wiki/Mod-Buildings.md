@@ -179,6 +179,11 @@ A duty file (since 2.0.0) gives some of a mod's buildings a real job for Nerans:
 deliveries and more. A Neran of the right trade does it, and the colony does it by itself when there is none. See
 [Building jobs](Building-Jobs.md#the-duty-file).
 
+## The colony tour
+
+Your buildings are part of the [colony tour](Colony-Tour.md#for-mod-and-pack-authors) (since 2.0.0) without any work, and a player can ask for
+a tour of your mod alone. A file under `data/<modid>/nerocolonies/tour/` lets the guide say something of your own at each.
+
 ## See also
 
 - [Buildings](Buildings.md) — how a colony chooses and places buildings

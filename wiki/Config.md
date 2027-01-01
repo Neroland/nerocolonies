@@ -191,6 +191,15 @@ See [School and master crafters](School-and-Masters.md).
 | `masteryPracticePercent` | integer | `300` | 100–2000 | yes | How much experience makes a master, in percent of what the highest level of its trade takes. |
 | `signedBonusPercent` | integer | `25` | 0–200 | yes | How much longer an item signed by a master lasts, in percent. Before Minecraft 1.20.5 anything above 0 is Unbreaking I. `0` leaves only the signature. |
 
+### The colony tour
+
+Since 2.0.0. See [The colony tour](Colony-Tour.md).
+
+| Key | Type | Default | Range | Server-authoritative | Purpose |
+| --- | --- | --- | --- | --- | --- |
+| `tour` | boolean | `true` | — | yes | Whether players can be shown around a colony by a guide. |
+| `tourVisitors` | boolean | `true` | — | yes | Whether players who do not belong to a colony can take its tour too. They never see what needs attention. Enemies of the colony can never take it. |
+
 ### Your own machines
 
 See [Your own machines](Your-Own-Machines.md).

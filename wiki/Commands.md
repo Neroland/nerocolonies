@@ -84,6 +84,10 @@ it is the same on every loader.
 | `/nerocolonies inn info` | member | The Inn of the colony you stand in: its fame, its [visitors](Visitors-and-the-Inn.md) and who wants to move in |
 | `/nerocolonies inn welcome <n>` and `inn decline <n>` | owner or Chief | Lets a visitor move in, or not |
 | `/nerocolonies inn policy ask`, `open` or `closed` | owner or Chief | Whether visitors who want to move in ask first, just move in, or never do |
+| `/nerocolonies tour` and `tour full` | anyone the colony shows around | A Neran shows you the [whole colony](Colony-Tour.md) |
+| `/nerocolonies tour trade <trade>` | as above | A tour of the buildings where that trade works |
+| `/nerocolonies tour mod <mod>` | as above | A tour of what another mod adds to the colony |
+| `/nerocolonies tour next` and `tour stop` | whoever is on a tour | The next stop, or the end of the tour |
 | `/nerocolonies jobs` | any member | Lists the [building jobs](Building-Jobs.md) of the colony you stand in and what each lacks |
 | `/nerocolonies jobs switch <job> <on or off>` | owner or Chief | Switches one job off or on for this colony |
 | `/nerocolonies jobs notices` | any member | Shows today's notices |
@@ -400,6 +404,17 @@ in front of each Neran.
 /nerocolonies school info
 /nerocolonies school learn 3 nerocolonies:toolsmith
 /nerocolonies school learn 3 none
+```
+
+### `tour ...`
+
+Takes you on a [tour](Colony-Tour.md) of the colony you are standing in.
+
+```text
+/nerocolonies tour
+/nerocolonies tour trade nerocolonies:miner
+/nerocolonies tour mod nerospace
+/nerocolonies tour stop
 ```
 
 ### `data export`

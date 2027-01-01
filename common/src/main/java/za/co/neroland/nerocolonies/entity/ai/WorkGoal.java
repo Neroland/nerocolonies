@@ -124,6 +124,9 @@ public class WorkGoal extends Goal {
         if (LearnGoal.called(neran) != null) {
             return "learning";
         }
+        if (za.co.neroland.nerocolonies.colony.tour.Tours.guiding(neran)) {
+            return "guiding";
+        }
         if (neran.professionId() == null && neran.jobStationPos() == null) {
             if (!colony.contains(neran.blockPosition())) {
                 return "outside claim";

@@ -71,7 +71,7 @@ RENDERERS_JAVA = [os.path.join(
     REPO_ROOT, "common", "src", "main", "java", "za", "co", "neroland", "nerocolonies",
     "client", "renderer", name) for name in ("ColonistRenderer.java", "TradeCartRenderer.java",
                                                 "MachineTagRenderer.java", "TramRenderer.java", "MineLiftRenderer.java",
-                                                "OreCartRenderer.java")]
+                                                "OreCartRenderer.java", "TourMarkerRenderer.java")]
 
 DIRS = {"block": BLOCK_DIR, "item": ITEM_DIR, "entity": ENTITY_DIR}
 
@@ -1720,6 +1720,36 @@ def gen_machine_tag_sheet() -> Canvas:
     return c
 
 
+# ---- tour pin and pennant (64x64, client/renderer/TourMarkerModel.java) ----
+def gen_tour_marker_sheet() -> Canvas:
+    """The pin over what a guide shows (amber, a white window on each side) and the guide's pennant."""
+    c = Canvas(ENTITY_SIZE)
+    rng = rng_for("tour_marker_sheet")
+    amber = [AMBER, _lighten(AMBER, 10), _mix(AMBER, INK, 0.08)]
+    light = (255, 244, 214, 255)
+    head = _cube(c, 0, 0, 7, 7, 7, amber, rng)
+    for key in ("front", "back", "left", "right"):
+        _edges(c, head[key], _lighten(AMBER, 40), _mix(AMBER, INK, 0.45))
+        _face_rect(c, head[key], 2, 1, 4, 5, light)                # the window
+        _face_rect(c, head[key], 1, 2, 5, 4, light)
+        _face_rect(c, head[key], 3, 2, 3, 4, H_DARK)               # an "i" in it
+    _cube(c, 28, 0, 5, 2, 5, [H_MID, HULL_TAG], rng)
+    _cube(c, 0, 14, 4, 3, 4, [_mix(AMBER, INK, 0.15), _mix(AMBER, INK, 0.25)], rng)
+    _cube(c, 16, 14, 2, 2, 2, [_mix(AMBER, INK, 0.45)], rng)
+    _cube(c, 60, 0, 1, 28, 1, [H_MID, HULL_TAG], rng)              # pole
+    _cube(c, 0, 22, 2, 2, 2, amber, rng)                           # its knob
+    _cube(c, 0, 26, 4, 2, 2, [H_DARK, H_MID], rng)                 # the strap it sits in
+    cloth = [AMBER, _lighten(AMBER, 8), _mix(AMBER, INK, 0.08)]
+    field = _cube(c, 28, 8, 8, 8, 1, cloth, rng)
+    for key in ("front", "back"):
+        _face_rect(c, field[key], 0, 0, 7, 0, _lighten(AMBER, 30))
+        _face_rect(c, field[key], 0, 7, 7, 7, _mix(AMBER, INK, 0.35))
+        _face_rect(c, field[key], 3, 2, 4, 5, light)               # a white cross of ways
+        _face_rect(c, field[key], 2, 3, 5, 4, light)
+    _cube(c, 46, 8, 4, 3, 1, cloth, rng)
+    return c
+
+
 # ---- trade cart (128x128, client/renderer/TradeCartModel.java) ----
 CART_SIZE = 128
 CANVAS_CLOTH = [(150, 132, 98, 255), (162, 143, 107, 255), (140, 122, 90, 255)]
@@ -2252,6 +2282,7 @@ ENTITY_MOTIFS = {
     "mine_lift": gen_mine_lift,
     "ore_cart": gen_ore_cart,
     "machine_tag": gen_machine_tag_sheet,
+    "tour_marker": gen_tour_marker_sheet,
 }
 
 

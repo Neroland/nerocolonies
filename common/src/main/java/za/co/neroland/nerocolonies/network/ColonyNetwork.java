@@ -141,6 +141,12 @@ public final class ColonyNetwork {
         clientbound(InnViewPayload.TYPE, InnViewPayload.STREAM_CODEC,
                 za.co.neroland.nerocolonies.client.ClientInnView::accept);
         serverbound(InnIntentPayload.TYPE, InnIntentPayload.STREAM_CODEC, InnIntents::handle);
+        // Since 2.0.0: the colony tour.
+        clientbound(TourChoicesPayload.TYPE, TourChoicesPayload.STREAM_CODEC,
+                za.co.neroland.nerocolonies.client.ClientTour::accept);
+        clientbound(TourViewPayload.TYPE, TourViewPayload.STREAM_CODEC,
+                za.co.neroland.nerocolonies.client.ClientTour::accept);
+        serverbound(TourIntentPayload.TYPE, TourIntentPayload.STREAM_CODEC, TourIntents::handle);
     }
 
     /**
@@ -159,5 +165,6 @@ public final class ColonyNetwork {
         za.co.neroland.nerocolonies.client.ClientMineView.clear();
         za.co.neroland.nerocolonies.client.ClientSchoolView.clear();
         za.co.neroland.nerocolonies.client.ClientInnView.clear();
+        za.co.neroland.nerocolonies.client.ClientTour.clear();
     }
 }

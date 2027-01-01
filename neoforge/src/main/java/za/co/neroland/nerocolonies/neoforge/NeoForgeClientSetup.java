@@ -52,6 +52,9 @@ public final class NeoForgeClientSetup {
         // The "Show colony needs" overlay (since 1.0.0): a HUD layer that draws only while it is on.
         // Since 1.0.2 it also keeps its place in Core's notification stack.
         ClientNeedsHud.init();
+        // The key of the colony tour (since 2.0.0).
+        modEventBus.addListener((net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent event) ->
+                za.co.neroland.nerocolonies.client.ClientTour.keys().forEach(event::register));
         //? if >=26.4 {
         modEventBus.addListener((net.neoforged.neoforge.client.event.RegisterHudLayersEvent event) -> event.registerAboveAll(
                 Identifier.fromNamespaceAndPath(NeroColoniesCommon.MOD_ID, "colony_needs"),

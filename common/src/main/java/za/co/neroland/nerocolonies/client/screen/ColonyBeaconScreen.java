@@ -290,6 +290,8 @@ public class ColonyBeaconScreen extends NeroColoniesScreen<ColonyBeaconMenu> {
     private int renameWidth;
     private int hudButtonX = -1;
     private int hudButtonWidth;
+    /** The "Take a tour" button of the People tab (-1 = not drawn). */
+    private int tourButtonY = -1;
 
     /** Which of {@link #ROLE_TOKENS} the editor's Add and Remove apply. */
     private int roleChoice;
@@ -560,6 +562,7 @@ public class ColonyBeaconScreen extends NeroColoniesScreen<ColonyBeaconMenu> {
         this.tip = null;
         this.renameX = -1;
         this.hudButtonX = -1;
+        this.tourButtonY = -1;
         long tick = gaugeTick();
         this.energyWindow.sample(tick, this.menu.energyStored());
         if (this.menu.buildPercent() > 0) {
@@ -1074,6 +1077,12 @@ public class ColonyBeaconScreen extends NeroColoniesScreen<ColonyBeaconMenu> {
         boolean paused = growth == GROWTH_LIFE_SUPPORT || growth == GROWTH_FOOD;
         y = section(g, y + 2, "gui.nerocolonies.section.growth", null);
         paragraph(g, y, Component.translatable(growthKey), paused ? WARN : SUBTLE);
+        this.tourButtonY = HUD_BUTTON_Y + 10;
+        button(g, this.cx, this.tourButtonY, this.cw, HUD_BUTTON_HEIGHT,
+                Component.translatable("gui.nerocolonies.tour.button"), true);
+        if (within(this.hoverX, this.hoverY, this.cx, this.tourButtonY, this.cw, HUD_BUTTON_HEIGHT)) {
+            this.tip = Component.translatable("gui.nerocolonies.tour.button.tip");
+        }
     }
 
     // --- Needs ----------------------------------------------------------------
@@ -1571,6 +1580,12 @@ public class ColonyBeaconScreen extends NeroColoniesScreen<ColonyBeaconMenu> {
                 }
                 return true;
             }
+        }
+        if (this.tab == TAB_PEOPLE && this.tourButtonY >= 0
+                && within(localX, localY, this.cx, this.tourButtonY, this.cw, HUD_BUTTON_HEIGHT)) {
+            Services.NETWORK.sendToServer(new za.co.neroland.nerocolonies.network.TourIntentPayload(
+                    za.co.neroland.nerocolonies.network.TourIntentPayload.OPEN, this.menu.containerId, "", ""));
+            return true;
         }
         ColonySnapshotPayload snapshot = ClientColonySnapshot.get();
         if (snapshot.present() && this.menu.hasColony()) {
