@@ -118,6 +118,9 @@ public class WorkGoal extends Goal {
         if (colony.morale() < NeroColoniesConfig.MORALE_WORK_STOP_THRESHOLD.get()) {
             return "morale " + (int) colony.morale();
         }
+        if (LearnGoal.called(neran) != null) {
+            return "learning";
+        }
         if (neran.professionId() == null && neran.jobStationPos() == null) {
             if (!colony.contains(neran.blockPosition())) {
                 return "outside claim";
@@ -251,7 +254,8 @@ public class WorkGoal extends Goal {
         }
         if (this.colonist.status() == NeranStatus.WORKING || this.colonist.status() == NeranStatus.HAULING
                 || this.colonist.status() == NeranStatus.HERDING || this.colonist.status() == NeranStatus.FISHING
-                || this.colonist.status() == NeranStatus.REPAIRING) {
+                || this.colonist.status() == NeranStatus.REPAIRING
+                || this.colonist.status() == NeranStatus.TEACHING) {
             this.colonist.setStatus(NeranStatus.NONE);
         }
     }
@@ -309,7 +313,7 @@ public class WorkGoal extends Goal {
         boolean worked = order != null ? order : ProfessionBehaviours.get(profession.behaviour())
                 .work(level, this.colonist, colony, profession, anchor);
         if (worked && this.colonist.professionId() != null) {
-            this.colonist.addProfessionXp(1);
+            this.colonist.addProfessionXp(za.co.neroland.nerocolonies.colony.school.SchoolCycle.gain(this.colonist, 1, true));
         }
         if (!worked && this.colonist.isInWater() && this.colonist.getNavigation().isDone()) {
             // Nothing to do here and now: nobody waits for work while treading water.

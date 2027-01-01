@@ -45,6 +45,16 @@ public final class Expeditions {
         return account == null ? 0 : account.away();
     }
 
+    /** The entities the Nerans who are away were before they left (since 2.0.0). */
+    public static java.util.Set<UUID> awayIds(MinecraftServer server, UUID colonyId) {
+        ColonyTrade.Account account = ColonyTrade.get(server).peek(colonyId);
+        java.util.Set<UUID> out = new java.util.HashSet<>();
+        if (account != null) {
+            account.expeditions.forEach(trip -> trip.party().forEach(one -> one.before().ifPresent(out::add)));
+        }
+        return out;
+    }
+
     /** Grown-ups who can go: no children and no Guards. The least practised go first, founders last. */
     private static List<ColonistEntity> candidates(ServerLevel level, Colony colony) {
         List<ColonistEntity> out = new ArrayList<>(Population.colonistsOf(level, colony));
@@ -108,7 +118,7 @@ public final class Expeditions {
         List<Expedition.Traveller> travellers = new ArrayList<>();
         for (ColonistEntity neran : candidates(level, colony).subList(0, party)) {
             travellers.add(new Expedition.Traveller(Optional.ofNullable(neran.professionId()), neran.professionXp(),
-                    neran.isFounder(), neran.arrivedAt(), neran.nameToKeep()));
+                    neran.isFounder(), neran.arrivedAt(), neran.nameToKeep(), Optional.of(neran.getUUID())));
             neran.returnInventoryToStorage();
             neran.discard();
         }
@@ -169,7 +179,7 @@ public final class Expeditions {
         for (Expedition.Traveller traveller : trip.party()) {
             Expedition.Traveller wiser = new Expedition.Traveller(traveller.profession(),
                     traveller.xp() + (traveller.profession().isPresent() ? ExpeditionRules.XP : 0),
-                    traveller.founder(), traveller.arrivedAt(), traveller.name());
+                    traveller.founder(), traveller.arrivedAt(), traveller.name(), traveller.before());
             if (!Population.comeHome(level, colony, wiser, near)) {
                 waiting.add(traveller);
             }

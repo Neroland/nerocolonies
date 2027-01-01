@@ -86,6 +86,8 @@ public final class ColonyGates {
     public static final Identifier FIRST_TRADE = id("first_trade");
     /** The first one-off order the colony finished (2.0.0). */
     public static final Identifier FIRST_ORDER = id("first_order");
+    /** The first Neran that became a master of its trade (2.0.0). */
+    public static final Identifier FIRST_MASTER = id("first_master");
     /** The first expedition that came home (1.10.0). */
     public static final Identifier FIRST_EXPEDITION = id("first_expedition");
     /** Record gate: the owner's colony reached a population of {@link #POPULATION_25_SIZE}. */

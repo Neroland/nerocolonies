@@ -63,6 +63,12 @@ public final class NeroColoniesMenus {
                     key -> new MenuType<>(za.co.neroland.nerocolonies.menu.MineDeskMenu::new,
                             FeatureFlags.VANILLA_SET));
 
+    /** Since 2.0.0. */
+    public static final RegistryEntry<MenuType<za.co.neroland.nerocolonies.menu.SchoolBoardMenu>> SCHOOL_BOARD =
+            MENUS.register("school_board",
+                    key -> new MenuType<>(za.co.neroland.nerocolonies.menu.SchoolBoardMenu::new,
+                            FeatureFlags.VANILLA_SET));
+
     /** Since 1.14.0. */
     public static final RegistryEntry<MenuType<za.co.neroland.nerocolonies.menu.MachineTagMenu>> MACHINE_TAG =
             MENUS.register("machine_tag",

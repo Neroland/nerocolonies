@@ -418,6 +418,8 @@ public final class OrderCycle {
      */
     private static List<ItemStack> stepFinished(ServerLevel level, Colony colony, @Nullable ColonistEntity worker,
             Job job, List<ItemStack> goods) {
+        za.co.neroland.nerocolonies.colony.school.Signature.sign(level, colony, worker, job.recipe().trade(), goods,
+                job.recipe().output());
         return goods;
     }
 

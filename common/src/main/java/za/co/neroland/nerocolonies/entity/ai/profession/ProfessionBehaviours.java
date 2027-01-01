@@ -91,6 +91,7 @@ public final class ProfessionBehaviours {
         register("porter", PorterWork::work);
         register("engineer", TendWork::work);
         register("duty", DutyWork::work);
+        register("teacher", TeachWork::work);
     }
 
     private ProfessionBehaviours() {

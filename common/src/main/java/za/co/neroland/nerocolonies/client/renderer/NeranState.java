@@ -15,17 +15,26 @@ public class NeranState extends net.minecraft.client.renderer.entity.state.Armed
 
     //? if >=1.21.2 {
     boolean sitting;
+    /** On a chair in the School (since 2.0.0). */
+    boolean chair;
     /** The handcart it pulls, or {@code null}. */
     @Nullable
     TradeCartState cart;
 
     static void read(Mob entity, net.minecraft.client.renderer.entity.state.ArmedEntityRenderState state) {
         if (state instanceof NeranState neran) {
-            neran.sitting = entity.isPassenger();
+            neran.chair = onChair(entity);
+            neran.sitting = neran.chair || entity.isPassenger();
             neran.cart = HandcartLayer.pulls(entity) ? cart(state.walkAnimationPos) : null;
         }
     }
     //?}
+
+    /** Whether a Neran sits on a chair, which it does without riding anything. */
+    static boolean onChair(Mob entity) {
+        return entity instanceof za.co.neroland.nerocolonies.entity.ColonistEntity neran
+                && neran.status() == za.co.neroland.nerocolonies.entity.NeranStatus.SEATED;
+    }
 
     /** The caravan's cart with a full load; the wheels follow the walk. */
     static TradeCartState cart(float walked) {

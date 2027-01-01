@@ -328,7 +328,9 @@ public final class RecipeBook {
         //? if >=1.20.5 {
         return stack.getComponentsPatch().isEmpty();
         //?} else {
-        /*return !stack.hasTag();
+        /*// Before 1.20.5 every item that wears out carries its damage, also a new one.
+        return !stack.hasTag() || (stack.getTag().size() == 1 && stack.getTag().contains("Damage")
+                && stack.getDamageValue() == 0);
         *///?}
     }
 

@@ -133,6 +133,10 @@ public final class ColonyNetwork {
         clientbound(MineViewPayload.TYPE, MineViewPayload.STREAM_CODEC,
                 za.co.neroland.nerocolonies.client.ClientMineView::accept);
         serverbound(MineIntentPayload.TYPE, MineIntentPayload.STREAM_CODEC, MineIntents::handle);
+        // Since 2.0.0: the School Board's screen.
+        clientbound(SchoolViewPayload.TYPE, SchoolViewPayload.STREAM_CODEC,
+                za.co.neroland.nerocolonies.client.ClientSchoolView::accept);
+        serverbound(SchoolIntentPayload.TYPE, SchoolIntentPayload.STREAM_CODEC, SchoolIntents::handle);
     }
 
     /**
@@ -149,5 +153,6 @@ public final class ColonyNetwork {
         za.co.neroland.nerocolonies.client.ClientMachineView.clear();
         za.co.neroland.nerocolonies.client.ClientDesignView.clear();
         za.co.neroland.nerocolonies.client.ClientMineView.clear();
+        za.co.neroland.nerocolonies.client.ClientSchoolView.clear();
     }
 }

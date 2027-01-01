@@ -352,6 +352,14 @@ public final class ColonyTicker {
                     "[NeroColonies] The Deep Mine failed this cycle; the colony tick continued.", e);
         }
 
+        // 4b-viii. The School (2.0.0): who is called to class, who learns beside whom, who is a master now.
+        try {
+            za.co.neroland.nerocolonies.colony.school.SchoolCycle.tick(level, updated);
+        } catch (RuntimeException e) {
+            NeroColoniesCommon.LOGGER.warn(
+                    "[NeroColonies] The School failed this cycle; the colony tick continued.", e);
+        }
+
         // 4c. The colony tick's half of every trade: gathered goods, tools, meals, the cache, guardians.
         updated = Professions.produce(level, updated);
 

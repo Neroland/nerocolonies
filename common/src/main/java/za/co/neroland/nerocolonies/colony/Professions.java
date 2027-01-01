@@ -155,6 +155,7 @@ public final class Professions {
         List<ProfessionDefinition> byPriority = new ArrayList<>(trades.values());
         byPriority.sort(Comparator.comparingInt(ProfessionDefinition::priority)
                 .thenComparing(p -> p.id().toString()));
+        learnedTrades(level, colony, adults, unplaced, open, trades);
         for (ColonistEntity neran : unplaced) {
             for (ProfessionDefinition trade : byPriority) {
                 int left = open.getOrDefault(trade.id(), 0);
@@ -184,6 +185,34 @@ public final class Professions {
             if (best != null) {
                 neran.setJobStationPos(best);
                 neran.setJobId(trade);
+            }
+        }
+    }
+
+    /**
+     * What the School is for (2.0.0): whoever has had lessons in the trade it is to learn changes to it, and
+     * somebody without a trade gets the one it was told to learn or has a talent for, before the open places are
+     * filled by priority. Placed Nerans are taken out of {@code unplaced}.
+     */
+    private static void learnedTrades(ServerLevel level, Colony colony, List<ColonistEntity> adults,
+            List<ColonistEntity> unplaced, Map<Identifier, Integer> open,
+            Map<Identifier, ProfessionDefinition> trades) {
+        for (ColonistEntity neran : adults) {
+            Identifier now = neran.professionId();
+            for (Identifier trade : za.co.neroland.nerocolonies.colony.school.SchoolCycle.preferred(level, colony, neran)) {
+                int left = open.getOrDefault(trade, 0);
+                if (left <= 0 || !trades.containsKey(trade) || trade.equals(now)
+                        || (now != null && !za.co.neroland.nerocolonies.colony.school.SchoolCycle.readyFor(level,
+                                neran, trade))) {
+                    continue;
+                }
+                open.put(trade, left - 1);
+                if (now != null) {
+                    open.merge(now, 1, Integer::sum);
+                }
+                neran.setProfession(trade);
+                unplaced.remove(neran);
+                break;
             }
         }
     }
@@ -231,7 +260,7 @@ public final class Professions {
             if (!daylight || Morale.workStopped(colony)) {
                 continue;
             }
-            neran.addProfessionXp(1);
+            neran.addProfessionXp(za.co.neroland.nerocolonies.colony.school.SchoolCycle.gain(neran, 1, false));
             if (physicalGatherer(trade.behaviour())) {
                 // Miner, Farmer and Forester put goods in storage by breaking blocks. A roll as well
                 // is a second copy of the same output, and it is what filled storage while they stood.
@@ -308,9 +337,10 @@ public final class Professions {
         }
         Identifier toolId = BuiltInRegistries.ITEM.getKey(trade.toolItem());
         ItemTarget stored = new ItemTarget(Optional.of(toolId), Optional.empty(), 1);
-        boolean got = (fromStorage && ColonyStorage.consume(server, colony.colonyId(), List.of(stored)))
-                || (toolsmith && ColonyStorage.consume(server, colony.colonyId(), toolCost(trade.toolItem())));
-        if (got) {
+        ItemStack tool = fromStorage ? ColonyStorage.take(server, colony.colonyId(), stored, 1) : ItemStack.EMPTY;
+        if (!tool.isEmpty()) {
+            neran.inventory().addItem(tool); // the very one that lay there, with its wear and its signature
+        } else if (toolsmith && ColonyStorage.consume(server, colony.colonyId(), toolCost(trade.toolItem()))) {
             neran.inventory().addItem(trade.toolStack());
         }
         neran.updateHeldTool();

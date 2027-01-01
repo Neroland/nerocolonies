@@ -297,13 +297,26 @@ public final class NeroColoniesBlocks {
                     /*.sound(SoundType.WOOD)));
                     *///?}
 
+    /** The board of a classroom: who learns what (since 2.0.0). */
+    public static final RegistryEntry<Block> SCHOOL_BOARD = BLOCKS.register("school_board",
+            key -> new za.co.neroland.nerocolonies.block.SchoolBoardBlock(BlockBehaviour.Properties.of()
+                    .setId(key)
+                    .mapColor(MapColor.WOOD)
+                    .strength(2.0F, 3.0F)
+                    .noOcclusion()
+                    //? if >=26.4 {
+                    .sound(BlockSoundSets.WOOD)));
+                    //?} else {
+                    /*.sound(SoundType.WOOD)));
+                    *///?}
+
     /** Every block that gets a plain {@code BlockItem} and a creative-tab entry. */
     public static final List<RegistryEntry<? extends Block>> ALL = List.of(
             COLONY_BEACON, OUTPOST_BEACON, OXYGEN_GENERATOR, COLONY_DEPOT, STORAGE_CRATE, RESEARCH_STATION,
             HABITAT_POD, HABITAT_MODULE, HABITAT_BLOCK,
             FARM_STATION, HYDROPONICS_STATION, REFINERY_STATION, FABRICATOR_STATION,
             NEEDS_BOARD, GRATITUDE_CACHE, PLANNING_TABLE, TRADE_DOCK, ORDER_BOARD,
-            PICKUP_COUNTER, TRAM_STOP, TRAM_TRACK, MINE_DESK, MINE_SUPPORT);
+            PICKUP_COUNTER, TRAM_STOP, TRAM_TRACK, MINE_DESK, MINE_SUPPORT, SCHOOL_BOARD);
 
     /** Every housing block, in tier order — the shipped {@code HousingTier} content names these. */
     public static final List<RegistryEntry<? extends Block>> HOUSING =

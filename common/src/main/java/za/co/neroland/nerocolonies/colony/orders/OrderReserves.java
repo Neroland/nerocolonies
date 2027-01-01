@@ -50,6 +50,12 @@ public final class OrderReserves {
             }
         }
         Map<Identifier, Integer> spare = new HashMap<>(owned);
+        // What a master signed counts as stock, so an order that keeps tools in stock ends; it is never a part.
+        for (ItemStack stack : ColonyStorage.stacks(server, colony.colonyId())) {
+            if (za.co.neroland.nerocolonies.colony.school.Signature.signed(stack) && !stack.isDamaged()) {
+                owned.merge(BuiltInRegistries.ITEM.getKey(stack.getItem()), stack.getCount(), Integer::sum);
+            }
+        }
         for (ItemTarget material : Construction.remainingMaterials(server, colony.colonyId())) {
             hold(spare, samples, material::matches, material.count());
         }

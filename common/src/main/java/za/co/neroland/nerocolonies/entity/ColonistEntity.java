@@ -224,6 +224,8 @@ public class ColonistEntity extends PathfinderMob {
         this.goalSelector.addGoal(za.co.neroland.nerocolonies.entity.ai.WorkArbitration.TRAVEL,
                 new MoveToWorkstationGoal(this, 1.0D));
         this.goalSelector.addGoal(za.co.neroland.nerocolonies.entity.ai.WorkArbitration.WORK,
+                new za.co.neroland.nerocolonies.entity.ai.LearnGoal(this));
+        this.goalSelector.addGoal(za.co.neroland.nerocolonies.entity.ai.WorkArbitration.WORK,
                 new za.co.neroland.nerocolonies.entity.ai.RideTramGoal(this, 1.0D));
         this.goalSelector.addGoal(2, new EatGoal(this, 0.9D));
         this.goalSelector.addGoal(2, new SocialiseGoal(this, 0.8D));
@@ -306,8 +308,11 @@ public class ColonistEntity extends PathfinderMob {
             return;
         }
         returnToolToStorage();
+        // What it knew of the old trade is kept, and what it knows of the new one is where it starts (2.0.0).
+        int known = za.co.neroland.nerocolonies.colony.school.SchoolCycle.tradeChanged(this, this.professionId,
+                this.professionXp, profession);
         this.professionId = profession;
-        this.professionXp = 0;
+        this.professionXp = known;
         this.entityData.set(DATA_PROFESSION, profession == null ? "" : profession.toString());
         updateHeldTool();
         attachWorkGoals();
@@ -745,6 +750,7 @@ public class ColonistEntity extends PathfinderMob {
             this.entityData.set(DATA_CHILD, false);
             this.bornAt = -1L;
             this.refreshDimensions();
+            za.co.neroland.nerocolonies.colony.school.SchoolCycle.grownUp(level, this);
             // A trade is handed out by the colony on its next cycle.
         }
     }
@@ -811,6 +817,9 @@ public class ColonistEntity extends PathfinderMob {
             PenWork.release(serverLevel, this, colony()); // a pen gate it was herding through is shut
         }
         returnToolToStorage(); // a Neran's tools go back to the colony, not onto the ground
+        if (this.level() instanceof ServerLevel serverLevel) {
+            za.co.neroland.nerocolonies.colony.school.SchoolCycle.gone(serverLevel.getServer(), this.colonyId, getUUID());
+        }
         super.die(source);
     }
 

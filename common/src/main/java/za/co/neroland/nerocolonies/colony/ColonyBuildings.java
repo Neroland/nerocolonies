@@ -40,6 +40,8 @@ public final class ColonyBuildings {
     public static final String ROLE_TRADE_DOCK = "trade_dock";
     /** The way into a Deep Mine: a Mine Head (since 2.0.0). */
     public static final String ROLE_DEEP_MINE = "deep_mine";
+    /** Where children and learners have lessons: a School (since 2.0.0). */
+    public static final String ROLE_SCHOOL = "school";
 
     private static final long CACHE_TICKS = 600L;
 

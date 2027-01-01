@@ -88,6 +88,8 @@ public final class NeroColoniesItems {
             describedBlockItem("mine_desk", NeroColoniesBlocks.MINE_DESK);
     public static final RegistryEntry<BlockItem> MINE_SUPPORT =
             describedBlockItem("mine_support", NeroColoniesBlocks.MINE_SUPPORT);
+    public static final RegistryEntry<BlockItem> SCHOOL_BOARD =
+            describedBlockItem("school_board", NeroColoniesBlocks.SCHOOL_BOARD);
 
     /** Places buildings by hand: pick, turn, preview, confirm. */
     public static final RegistryEntry<Item> COLONY_PLANNER = register("colony_planner",

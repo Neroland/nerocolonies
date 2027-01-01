@@ -715,6 +715,22 @@ public final class NeroColoniesConfig {
             "The deepest level any Deep Mine may open, in blocks below the ground. A Mine Head allows 48, 96 or 160 by "
                     + "its level, never more than this.");
 
+    // --- the School and master crafters (2.0.0) --------------------------------
+
+    public static final ConfigValue<Boolean> SCHOOL = SCHEMA.bool(
+            "school", true, true,
+            "Whether Nerans have lessons, learn beside each other and become masters. false stops all of it; what they "
+                    + "have learned is kept.");
+
+    public static final ConfigValue<Integer> MASTERY_PRACTICE = SCHEMA.intRange(
+            "masteryPracticePercent", 300, 100, 2000, true,
+            "How much experience makes a master, in percent of what the highest level of its trade takes.");
+
+    public static final ConfigValue<Integer> SIGNED_BONUS = SCHEMA.intRange(
+            "signedBonusPercent", 25, 0, 200, true,
+            "How much longer an item signed by a master lasts, in percent. Before Minecraft 1.20.5 anything above 0 is "
+                    + "Unbreaking I instead. 0 leaves only the signature.");
+
     // --- trade lanes and expeditions (1.10.0) ---------------------------------
 
     public static final ConfigValue<Boolean> TRADE_LANES = SCHEMA.bool(

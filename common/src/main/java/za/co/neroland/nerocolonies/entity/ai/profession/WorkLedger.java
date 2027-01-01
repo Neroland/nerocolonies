@@ -39,7 +39,8 @@ public final class WorkLedger {
         DELIVERIES("deliveries"),
         TROPHIES("trophies"),
         GAMES("games"),
-        ROBOTS("robots");
+        ROBOTS("robots"),
+        TEACHING("teaching");
 
         private final String id;
 
@@ -133,6 +134,7 @@ public final class WorkLedger {
             case "guard" -> Task.PATROLLING;
             case "fisher" -> Task.FISHING;
             case "mason" -> Task.REPAIRING;
+            case "teacher" -> Task.TEACHING;
             default -> Task.TENDING;
         };
     }
