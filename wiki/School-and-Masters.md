@@ -21,14 +21,14 @@ on the same floor that faces the board is a chair.
 
 ## A school day
 
-![Children and a grown-up in class](https://raw.githubusercontent.com/Neroland/nerocolonies/main/art/school/nerocolonies_school_lesson.png)
+![Children in class with their Teacher](https://raw.githubusercontent.com/Neroland/nerocolonies/main/art/school/nerocolonies_school_lesson.png)
 
 - **In the morning** the Teacher goes to the board. Children take the front chairs, and grown-ups who learn another
   trade sit behind them. A lesson takes about half a minute.
 - **In the afternoon** each child visits somebody at work and watches for a while.
 - For the rest of the day they do what they always did. A lesson or a visit counts once a day.
 
-![A child watches a Neran at work](https://raw.githubusercontent.com/Neroland/nerocolonies/main/art/school/nerocolonies_school_visit.png)
+![Children watch Nerans at work](https://raw.githubusercontent.com/Neroland/nerocolonies/main/art/school/nerocolonies_school_visit.png)
 
 ## Talents
 
