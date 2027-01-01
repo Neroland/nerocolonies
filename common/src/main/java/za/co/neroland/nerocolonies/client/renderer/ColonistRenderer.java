@@ -51,6 +51,7 @@ public class ColonistRenderer extends MobRenderer<Mob, ArmedEntityRenderState, C
         /*this.addLayer(new ItemInHandLayer<>(this, context.getItemInHandRenderer()));
         *///?}
         this.addLayer(new HandcartLayer(this));
+        this.addLayer(new TourPennantLayer(this));
     }
 
     //? if >=1.21.11 {

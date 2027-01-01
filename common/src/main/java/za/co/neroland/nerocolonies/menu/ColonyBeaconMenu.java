@@ -63,6 +63,13 @@ public class ColonyBeaconMenu extends AbstractContainerMenu {
     private final Container container;
     private final ContainerData data;
 
+    /** Where the beacon stands (since 2.0.0), or null on the client. */
+    @org.jetbrains.annotations.Nullable
+    public net.minecraft.core.BlockPos beaconPos() {
+        return this.container instanceof net.minecraft.world.level.block.entity.BlockEntity beacon
+                ? beacon.getBlockPos() : null;
+    }
+
     /** Client-side factory: an empty stand-in container the server's contents are synced into. */
     public ColonyBeaconMenu(int id, Inventory playerInventory) {
         this(id, playerInventory, new SimpleContainer(LOCAL_SLOTS),

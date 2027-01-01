@@ -73,6 +73,7 @@ public final class ClientNeedsHud {
     public static void init() {
         NeroNotifications.reserve(Identifier.fromNamespaceAndPath(NeroColoniesCommon.MOD_ID, "colony_needs"),
                 NeroNotifications.Corner.TOP_LEFT, ClientNeedsHud::bottom);
+        ClientTour.init();
     }
 
     /** The bottom edge of the panel as last drawn, in GUI pixels from the top of the screen; 0 while hidden. */
@@ -165,8 +166,14 @@ public final class ClientNeedsHud {
         Services.NETWORK.sendToServer(new NeedsWatchPayload(colonyId, on));
     }
 
-    /** The HUD layer. Draws nothing unless the overlay is on and a list has arrived. */
+    /** The HUD layer: this overlay and, since 2.0.0, the colony tour's panel below it. */
     public static void render(GuiGraphicsExtractor g) {
+        renderNeeds(g);
+        ClientTour.render(g, bottom, guiHidden(Minecraft.getInstance()));
+    }
+
+    /** Draws nothing unless the overlay is on and a list has arrived. */
+    private static void renderNeeds(GuiGraphicsExtractor g) {
         NeedsHudPayload payload = current;
         if (!payload.present()) {
             bottom = 0;

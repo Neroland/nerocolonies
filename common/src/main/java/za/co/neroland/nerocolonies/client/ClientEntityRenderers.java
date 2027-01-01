@@ -50,5 +50,7 @@ public final class ClientEntityRenderers {
                 za.co.neroland.nerocolonies.client.renderer.OreCartRenderer::new);
         sink.register(NeroColoniesEntityTypes.MACHINE_TAG.get(),
                 za.co.neroland.nerocolonies.client.renderer.MachineTagRenderer::new);
+        sink.register(NeroColoniesEntityTypes.TOUR_MARKER.get(),
+                za.co.neroland.nerocolonies.client.renderer.TourMarkerRenderer::new);
     }
 }

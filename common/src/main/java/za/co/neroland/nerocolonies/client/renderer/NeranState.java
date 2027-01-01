@@ -17,6 +17,9 @@ public class NeranState extends net.minecraft.client.renderer.entity.state.Armed
     boolean sitting;
     /** On a chair in the School (since 2.0.0). */
     boolean chair;
+    /** Whether it shows somebody round, with a pennant on its back. */
+    boolean guide;
+
     /** The handcart it pulls, or {@code null}. */
     @Nullable
     TradeCartState cart;
@@ -25,6 +28,7 @@ public class NeranState extends net.minecraft.client.renderer.entity.state.Armed
         if (state instanceof NeranState neran) {
             neran.chair = onChair(entity);
             neran.sitting = neran.chair || entity.isPassenger();
+            neran.guide = TourPennantLayer.shows(entity);
             neran.cart = HandcartLayer.pulls(entity) ? cart(state.walkAnimationPos) : null;
         }
     }

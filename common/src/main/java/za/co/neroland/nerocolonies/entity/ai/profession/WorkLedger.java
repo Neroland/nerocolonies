@@ -41,7 +41,8 @@ public final class WorkLedger {
         GAMES("games"),
         ROBOTS("robots"),
         TEACHING("teaching"),
-        LEARNING("learning");
+        LEARNING("learning"),
+        GUIDING("guiding");
 
         private final String id;
 

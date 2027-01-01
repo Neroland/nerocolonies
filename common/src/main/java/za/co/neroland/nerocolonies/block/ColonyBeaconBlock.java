@@ -121,6 +121,12 @@ public class ColonyBeaconBlock extends BaseEntityBlock {
             return InteractionResult.SUCCESS;
         }
         Colony colony = beacon.colony();
+        // Since 2.0.0 somebody who does not belong here can still be shown around.
+        if (colony != null && !ColonyPermissions.can(serverPlayer, colony, ColonyPermissions.Action.INTERACT)
+                && za.co.neroland.nerocolonies.menu.TourMenu.offered(serverPlayer, colony)) {
+            za.co.neroland.nerocolonies.menu.TourMenu.open(serverPlayer, pos);
+            return InteractionResult.SUCCESS;
+        }
         if (colony != null && !ColonyPermissions.check(serverPlayer, colony, ColonyPermissions.Action.INTERACT)) {
             return InteractionResult.SUCCESS;
         }

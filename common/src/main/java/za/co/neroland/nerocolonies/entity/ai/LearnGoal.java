@@ -53,7 +53,8 @@ public class LearnGoal extends Goal {
     public static SchoolCycle.Call called(ColonistEntity neran) {
         SchoolCycle.Call call = SchoolCycle.call(neran);
         if (call == null || neran.isNoAi() || !neran.aiActive() || neran.phase() != DayCycle.Phase.WORK
-                || neran.workMemory().carriesLoad()) {
+                || neran.workMemory().carriesLoad()
+                || za.co.neroland.nerocolonies.colony.tour.Tours.guiding(neran)) {
             return null;
         }
         Colony colony = neran.colony();

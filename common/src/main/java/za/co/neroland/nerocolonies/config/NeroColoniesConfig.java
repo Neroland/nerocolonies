@@ -758,6 +758,17 @@ public final class NeroColoniesConfig {
             "How much longer an item signed by a master lasts, in percent. Before Minecraft 1.20.5 anything above 0 is "
                     + "Unbreaking I instead. 0 leaves only the signature.");
 
+    // --- the colony tour (2.0.0) -------------------------------------------------
+
+    public static final ConfigValue<Boolean> TOUR = SCHEMA.bool(
+            "tour", true, true,
+            "Whether players can be shown around a colony by a guide.");
+
+    public static final ConfigValue<Boolean> TOUR_VISITORS = SCHEMA.bool(
+            "tourVisitors", true, true,
+            "Whether players who do not belong to a colony can take its tour too. They never see what needs attention. "
+                    + "Enemies of the colony can never take it.");
+
     // --- trade lanes and expeditions (1.10.0) ---------------------------------
 
     public static final ConfigValue<Boolean> TRADE_LANES = SCHEMA.bool(
