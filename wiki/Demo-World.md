@@ -27,7 +27,7 @@ make a new one whenever you want a fresh copy.
 | The Trade Dock | A dock with a caravan setting off and a party ready for an expedition | Right-click the dock to see lanes and expeditions |
 | The fishing pond | A Fishing Hut and a pond, behind the cottages | Take the lane beside the forge and watch the Fisher at the water |
 | The Deep Mine | The headframe over a mine shaft, and a Mine Desk | Right-click the desk to see what it runs |
-| The School | A classroom with a Teacher, children and a School Board, beside the mine | Right-click the board to see who is learning |
+| The School | A classroom with a Teacher, children and a School Board, beside the pond | Right-click the board to see who is learning |
 | Your own machines | A tagged furnace at work and a smoker that waits for food | See the tags turn above them and read the sign |
 
 A Guard walks between the two watchtowers.

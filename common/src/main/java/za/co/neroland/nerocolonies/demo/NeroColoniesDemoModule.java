@@ -11,7 +11,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CropBlock;
-import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.Rotation;
 
 import za.co.neroland.nerocolonies.block.MineDeskBlock;
@@ -212,8 +211,7 @@ public final class NeroColoniesDemoModule implements DemoModule {
                 ctx.set(ctx.at(cane[0], y, cane[1]), Blocks.SUGAR_CANE.defaultBlockState());
             }
         }
-        tree(ctx, 23, 35);
-        for (int[] flower : new int[][] {{12, 38}, {20, 33}, {21, 38}, {25, 33}}) {
+        for (int[] flower : new int[][] {{12, 38}, {20, 33}}) {
             ctx.set(ctx.at(flower[0], 1, flower[1]), Blocks.DANDELION.defaultBlockState());
         }
         for (int[] flower : new int[][] {{13, 32}, {20, 37}, {26, 37}, {34, 35}}) {
@@ -242,12 +240,12 @@ public final class NeroColoniesDemoModule implements DemoModule {
         sign(ctx, "mine", 40, 4, 32);
     }
 
-    // Between the pond and the mine: a lesson in an open classroom, with the board to read the colony's pupils from.
+    // Between the pond and the guard post: a lesson in an open classroom, with the board to read the colony's pupils from.
     private static void school(DemoBuildContext ctx, GalleryExhibit colony) {
-        SchoolExhibit.Place place = new SchoolExhibit.Place(ctx.at(28, 0, 38), Direction.SOUTH);
+        SchoolExhibit.Place place = new SchoolExhibit.Place(ctx.at(21, 0, 38), Direction.SOUTH);
         SchoolExhibit.room(place, ctx::set);
         BlockPos home = ctx.at(25, 1, SOUTH_FRONT + 2);
-        ColonistEntity teacher = colony.neran(14, "teacher", place.teacher(), ctx.at(30, 1, 36), home);
+        ColonistEntity teacher = colony.neran(14, "teacher", place.teacher(), ctx.at(23, 1, 36), home);
         if (teacher != null) {
             SchoolExhibit.teach(teacher, place);
         }
@@ -260,23 +258,7 @@ public final class NeroColoniesDemoModule implements DemoModule {
                 SchoolExhibit.seat(pupil, place.seats().get(i));
             }
         }
-        sign(ctx, "school", 28, 4, 32);
-    }
-
-    private static void tree(DemoBuildContext ctx, int x, int z) {
-        for (int dx = -2; dx <= 2; dx++) {
-            for (int dz = -2; dz <= 2; dz++) {
-                for (int y = 4; y <= 6; y++) {
-                    if (Math.abs(dx) + Math.abs(dz) <= (y == 6 ? 1 : 3)) {
-                        ctx.set(ctx.at(x + dx, y, z + dz), Blocks.OAK_LEAVES.defaultBlockState()
-                                .setValue(LeavesBlock.PERSISTENT, true));
-                    }
-                }
-            }
-        }
-        for (int y = 1; y <= 5; y++) {
-            ctx.set(ctx.at(x, y, z), Blocks.OAK_LOG.defaultBlockState());
-        }
+        sign(ctx, "school", 23, 4, 32);
     }
 
     private static void fill(DemoBuildContext ctx, int x0, int z0, int x1, int z1, Block block) {
