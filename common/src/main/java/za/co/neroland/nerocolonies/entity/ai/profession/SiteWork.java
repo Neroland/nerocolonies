@@ -5,6 +5,7 @@ import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.phys.AABB;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -114,6 +115,10 @@ final class SiteWork {
                 StreetWork.leave(colony, cell);
             }
             return false;
+        }
+        if (neran.getBoundingBox().intersects(new AABB(cell)) && now - memory.streetSince <= STREET_PATIENCE) {
+            WorkSupport.stepAside(neran, cell); // never from inside the cell
+            return true;
         }
         WorkSupport.strike(neran, cell);
         if (StreetWork.layByHand(level, colony, cell)) {

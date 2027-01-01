@@ -48,7 +48,11 @@ final class RepairWork {
         // Never from inside the cell: a Neran that stood in a gap it had to close would wait for itself.
         boolean inTheWay = neran.getBoundingBox().intersects(new AABB(cell));
         if (inTheWay || neran.blockPosition().distSqr(cell) > REPAIR_REACH_SQR) {
-            WorkSupport.reach(neran, WorkSupport.beside(neran, cell), inTheWay ? 0.0D : 1.0D);
+            if (inTheWay) {
+                WorkSupport.stepAside(neran, cell);
+            } else {
+                WorkSupport.reach(neran, WorkSupport.beside(neran, cell), 1.0D);
+            }
             if (++memory.repairStall > MAX_STALL) {
                 ColonyRepairs.defer(colony, cell); // somebody else may get there, or it waits its turn
                 forget(memory);
