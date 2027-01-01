@@ -20,7 +20,7 @@
 - Version: **2.0.0** (`mod_version`), the release of the ten big features. New state of a feature goes in its own package and side store.
 - **The Deep Mine (2.0.0)** is dug under the Mine Head, in `colony/mine/`. `MineLayout` and `MineRules` are pure and see the world only through
   `MineWorld` (`ServerMineWorld` live, a fake in tests): a cell is opened only once all its sides are closed, so water, lava and caves never
-  get in. `MineCycle.work` is the one place a block is dug, for a Miner (`MineWork`) and for the colony cycle alike, so nothing is paid twice.
+  get in. `MineCycle.dig` is the one place a block is dug, for a Miner (`MineWork`) and for the colony cycle alike, so nothing is paid twice.
   `MineDesk` checks and changes everything for a player; side store `ColonyMines`, no player in it. The lift (`entity/MineLiftEntity`, saved)
   carries players and Nerans; nobody may ever be lost in it: whatever ends it puts riders down at a stop. `OreCartEntity` is only a picture.
   Ores are data (`mine_ores/`), drills are tagged machines in `nerocolonies:mine_drills`. Nothing off the server tells where a mine or find is.

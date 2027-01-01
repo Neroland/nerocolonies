@@ -138,7 +138,7 @@ public final class MineLayout {
         for (int z = -HALF; z <= HALF; z++) {
             out.add(new Fitting(new Cell(0, 5, z), Part.BEAM, false));
         }
-        out.add(new Fitting(new Cell(0, 6, 0), Part.WHEEL, false));
+        out.add(new Fitting(new Cell(0, 6, 0), Part.WHEEL, true));
         return List.copyOf(out);
     }
 
