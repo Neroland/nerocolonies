@@ -41,9 +41,8 @@ cycle makes the same moves itself, straight between storage and the machine. A c
 its machines fed without an Engineer, as long as the beacon's chunk and the machine's chunk are
 loaded. An Engineer just does it on foot, where you can see it.
 
-The two never serve the same machine twice in one window: a machine an Engineer has just tended is
-left alone by the cycle, and a machine the cycle served this cycle waits for the Engineer until the
-next.
+A machine an Engineer has just tended is left alone by the cycle, and an Engineer may take a machine
+over from the cycle at any time. Both only move items, against the same budget, so nothing is made twice.
 
 **A budget per machine.** Each machine has a budget, the most items moved in and out of it in one
 colony cycle (16 unless the tending file says otherwise). The Engineer and the colony cycle share it.
@@ -145,9 +144,8 @@ blueprints.
 
 ## Privacy
 
-Tending stores nothing. What it remembers about a machine (when an Engineer last tended it, when the
-colony cycle last served it and how much moved this cycle) is kept in memory only, holds nothing about
-any player, and is forgotten when the colony goes or the server stops.
+Tending stores nothing. What it remembers about a machine (when an Engineer last tended it and how
+much moved this cycle) is kept in memory only, holds nothing about any player, and is forgotten when the colony goes or the server stops.
 
 ## See also
 

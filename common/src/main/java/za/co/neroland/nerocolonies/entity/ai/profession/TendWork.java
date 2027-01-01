@@ -29,7 +29,7 @@ import za.co.neroland.nerocolonies.entity.NeranStatus;
  * stored directly. Goods only ever move.
  *
  * <p>Tending marks the machine as tended from the moment the Engineer sets off, so the colony cycle's fallback
- * leaves it alone; a machine the fallback served this cycle is left until the next.
+ * leaves it alone.
  *
  * <p><b>Privacy (POPIA/GDPR):</b> nothing player-shaped. Items and block positions in the colony's claim.
  */
@@ -68,9 +68,6 @@ final class TendWork {
      */
     private static boolean setOff(ServerLevel level, ColonistEntity neran, Colony colony,
             MachineTending.Machine machine, long now) {
-        if (!MachineTending.engineerMay(colony.colonyId(), machine, now)) {
-            return false;
-        }
         Container container = MachineTending.resolve(level, colony, machine);
         int budget = MachineTending.budgetLeft(colony.colonyId(), machine, now);
         if (container == null || budget <= 0) {

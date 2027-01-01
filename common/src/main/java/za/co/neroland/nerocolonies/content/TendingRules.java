@@ -49,8 +49,8 @@ import za.co.neroland.nerocolonies.colony.WorkAccounting;
  * <h2>Who moves them</h2>
  *
  * <p>An Engineer that tended a machine within {@link WorkAccounting#WINDOW_CYCLES} colony cycles keeps the colony
- * cycle's hands off it ({@link #fallbackDue}); a machine the fallback served this cycle is left to it until the
- * next ({@link #engineerMay}). So the same machine is never served twice by both in one window.
+ * cycle's hands off it ({@link #fallbackDue}). An Engineer may always take a machine over from the cycle: both
+ * only move items, against one budget, so nothing is made twice.
  *
  * <p><b>Privacy (POPIA/GDPR):</b> nothing player-shaped.
  */
@@ -265,11 +265,6 @@ public final class TendingRules {
     /** Whether the colony cycle should serve a machine: no Engineer tended it within the window. */
     public static boolean fallbackDue(long lastNeran, long now, long window) {
         return !WorkAccounting.recent(lastNeran, now, window);
-    }
-
-    /** Whether an Engineer may serve a machine now: the fallback did not serve it this cycle. */
-    public static boolean engineerMay(long fallbackCycle, long nowCycle) {
-        return fallbackCycle != nowCycle;
     }
 
     // --- the guard ---------------------------------------------------------------------

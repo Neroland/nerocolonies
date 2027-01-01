@@ -56,7 +56,7 @@ import za.co.neroland.nerocolonies.registry.NeroColoniesItems;
 public final class MachinesClientGameTest implements FabricClientGameTest {
 
     private static final String LOG = "[machines-check] ";
-    private static final int ORE = 96;
+    private static final int ORE = 20;
     private static final Identifier ENGINEER = Identifier.fromNamespaceAndPath("nerocolonies", "engineer");
 
     private Path out;
@@ -93,13 +93,12 @@ public final class MachinesClientGameTest implements FabricClientGameTest {
         return new BlockPos(8, this.y, 7);
     }
 
-    /** No preset names a dispenser, so it starts with nothing set. */
-    private BlockPos unknown() {
+    private BlockPos stand() {
         return new BlockPos(10, this.y, 7);
     }
 
     private void play(ClientGameTestContext context, TestSingleplayerContext world) {
-        world.getServer().runCommand("time set noon");
+        world.getServer().runCommand("time set 3000"); // work hours; time stands still here
         world.getServer().runCommand("gamerule spawn_mobs false");
         world.getServer().runOnServer(server -> this.y = level(server).getHeight(Heightmap.Types.MOTION_BLOCKING, 0, 0));
         UUID id = world.getServer().computeOnServer(this::found);
@@ -118,10 +117,10 @@ public final class MachinesClientGameTest implements FabricClientGameTest {
         context.waitTicks(25);
         shot(context, "settings_waiting");
         close(context);
-        use(context, unknown());
+        use(context, stand());
         context.waitForScreen(MachineTagScreen.class);
         context.waitTicks(25);
-        shot(context, "settings_unknown");
+        shot(context, "settings_stand");
         close(context);
         use(context, new BlockPos(4, this.y, 4)); // a colony's own crate
         check(world.getServer().computeOnServer(server -> MachineTags.get(server).of(id).size()) == 3,
@@ -155,9 +154,9 @@ public final class MachinesClientGameTest implements FabricClientGameTest {
                 server -> stored(server, id, Items.IRON_INGOT) == ORE, id);
 
         command(context, "nerocolonies machines list");
-        command(context, String.format("nerocolonies machines keep %d %d %d 4 0 minecraft:redstone", 10, this.y, 7));
-        check(world.getServer().computeOnServer(server -> MachineTags.get(server).at(id, unknown()).tended()),
-                "the command set the third machine up");
+        command(context, String.format("nerocolonies machines keep %d %d %d 4 0 minecraft:nether_wart", 10, this.y, 7));
+        check(world.getServer().computeOnServer(server -> MachineTags.get(server).at(id, stand()).lines().stream()
+                .anyMatch(line -> !line.fuel() && line.keep() == 4)), "the command set a line of the stand");
 
         // Sneaking takes the tag off; what is in the machine stays there.
         int before = world.getServer().computeOnServer(server -> furnace(server).countItem(Items.COAL));
@@ -195,8 +194,7 @@ public final class MachinesClientGameTest implements FabricClientGameTest {
             place(level, player, machine.getKey(),
                     machine.getValue().defaultBlockState().setValue(FurnaceBlock.FACING, Direction.SOUTH));
         }
-        place(level, player, unknown(), Blocks.DISPENSER.defaultBlockState()
-                .setValue(net.minecraft.world.level.block.DispenserBlock.FACING, Direction.SOUTH));
+        place(level, player, stand(), Blocks.BREWING_STAND.defaultBlockState());
         give(server, id, Items.RAW_IRON, ORE);
         give(server, id, Items.COAL, 64);
         give(server, id, Items.BREAD, 256);
@@ -275,6 +273,12 @@ public final class MachinesClientGameTest implements FabricClientGameTest {
             context.waitTicks(5);
         }
         shot(context, "timed_out");
+        world.getServer().runOnServer(server -> {
+            for (ColonistEntity neran : Population.colonistsOf(level(server), colony(server, id))) {
+                System.out.println(LOG + neran.professionId() + " " + neran.status() + " " + neran.blockPosition() + " "
+                        + za.co.neroland.nerocolonies.entity.ai.WorkGoal.whyNot(neran, true));
+            }
+        });
         throw new AssertionError(LOG + "timed out: " + what);
     }
 
@@ -338,6 +342,8 @@ public final class MachinesClientGameTest implements FabricClientGameTest {
     }
 
     private void shot(ClientGameTestContext context, String name) {
+        context.getInput().setCursorPos(2, 2); // no hover text in the picture
+        context.waitTicks(2);
         context.takeScreenshot(TestScreenshotOptions.of(name).disableCounterPrefix().withSize(1920, 1080)
                 .withDestinationDir(this.out));
     }

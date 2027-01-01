@@ -56,8 +56,8 @@ import za.co.neroland.nerocolonies.content.TendingRules;
  *
  * <h2>Memory</h2>
  *
- * <p>The only state is session memory per machine: when an Engineer last tended it, which cycle the fallback last
- * served it, and how many items moved this cycle. It is never saved, holds nothing player-shaped, and is cleared
+ * <p>The only state is session memory per machine: when an Engineer last tended it and
+ * how many items moved this cycle. It is never saved, holds nothing player-shaped, and is cleared
  * when the colony is forgotten and when the server stops.
  */
 public final class MachineTending {
@@ -81,7 +81,6 @@ public final class MachineTending {
 
     private static final class Slot {
         long lastNeran = WorkAccounting.NEVER;
-        long fallbackCycle = Long.MIN_VALUE;
         long movedCycle = Long.MIN_VALUE;
         int moved;
     }
@@ -219,11 +218,6 @@ public final class MachineTending {
     /** Records that an Engineer is tending a machine (from the moment it sets off with the inputs). */
     public static void markNeran(UUID colonyId, Machine machine, long gameTime) {
         slot(colonyId, machine.pos()).lastNeran = gameTime;
-    }
-
-    /** Whether an Engineer may serve the machine now: the fallback has not served it this cycle. */
-    public static boolean engineerMay(UUID colonyId, Machine machine, long gameTime) {
-        return TendingRules.engineerMay(slot(colonyId, machine.pos()).fallbackCycle, cycle(gameTime));
     }
 
     // --- moving items --------------------------------------------------------------------
@@ -524,7 +518,6 @@ public final class MachineTending {
             if (container == null) {
                 continue;
             }
-            int moved = 0;
             for (TendingDefinition.Stock stock : machine.rule().stocked()) {
                 int budget = budgetLeft(colony.colonyId(), machine, now);
                 if (budget <= 0) {
@@ -532,7 +525,6 @@ public final class MachineTending {
                 }
                 int put = stockOne(level, colony, container, machine, stock, budget, usable);
                 spend(colony.colonyId(), machine, now, put);
-                moved += put;
             }
             int budget = budgetLeft(colony.colonyId(), machine, now);
             if (budget > 0) {
@@ -542,10 +534,6 @@ public final class MachineTending {
                             return left <= 0 ? ItemStack.EMPTY : stack.copyWithCount(left);
                         });
                 spend(colony.colonyId(), machine, now, out);
-                moved += out;
-            }
-            if (moved > 0) {
-                slot.fallbackCycle = cycle(now);
             }
         }
     }
