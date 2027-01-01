@@ -211,9 +211,8 @@ public final class OrderPlanner {
             int done = 0;
             if (whole(recipe, runs, path, depth)) {
                 done = runs;
-            } else if (runs > 1 && whole(recipe, 1, path, depth)) {
-                // Not all of it, but some: take away the single run and look for the most that works.
-                done = 1 + most(recipe, runs - 1, path, depth);
+            } else {
+                done = most(recipe, runs - 1, path, depth);
             }
             int got = Math.min(left, done * recipe.count());
             // What a run gives beyond the need is there for the next step that wants it.
@@ -223,15 +222,22 @@ public final class OrderPlanner {
         return made;
     }
 
-    /** Adds as many more runs as work, below {@code limit}, in halving pieces. */
+    /** Plans the most runs that work, up to {@code limit}, as one step: a piece of fuel serves several runs. */
     private int most(MakingRecipe recipe, int limit, Set<Identifier> path, int depth) {
-        int done = 0;
-        for (int piece = Integer.highestOneBit(Math.max(1, limit)); piece > 0; piece /= 2) {
-            if (done + piece <= limit && whole(recipe, piece, path, depth)) {
-                done += piece;
+        int low = 0;
+        int high = limit;
+        while (low < high) {
+            int middle = low == 0 ? 1 : (low + high + 1) / 2; // one run first: often not even that works
+            int mark = this.undo.size();
+            int step = this.steps.size();
+            if (whole(recipe, middle, path, depth)) {
+                rollBack(mark, step);
+                low = middle;
+            } else {
+                high = middle - 1;
             }
         }
-        return done;
+        return low > 0 && whole(recipe, low, path, depth) ? low : 0;
     }
 
     /** Plans a step in full, or changes nothing. */
