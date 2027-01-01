@@ -88,7 +88,7 @@ class ColonyLinkTradeTest {
         ColonyLinkTrade.expeditionFields(view(home()), idle);
         assertTrue(idle.get("under_way").isJsonNull());
         assertEquals(3, idle.get("largest_party_now").getAsInt());
-        assertEquals(ExpeditionKind.values().length, idle.getAsJsonArray("kinds").size());
+        assertEquals(ExpeditionKind.dockKinds().size(), idle.getAsJsonArray("kinds").size());
         assertFalse(idle.getAsJsonArray("kinds").get(1).getAsJsonObject().get("has_tool").getAsBoolean());
 
         JsonObject busy = new JsonObject();

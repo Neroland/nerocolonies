@@ -59,6 +59,7 @@ import za.co.neroland.nerocolonies.content.ResearchNode;
  *
  * <p>Schema version 5 added one section, {@code orders}, built by {@link ColonyLinkOrders}.
  * <p>Schema version 6 added {@code machines}, built by {@link ColonyLinkMachines}.
+ * <p>Schema version 7 added {@code building_jobs}, built by {@link ColonyLinkBuildingJobs}.
  *
  * <p>Any other section name yields an empty object, as Core's contract prescribes. Every section
  * accepts an optional {@code colony} parameter to narrow to one of them.
@@ -96,7 +97,8 @@ public final class ColonyLinkSnapshots implements LinkSnapshotProvider {
             ColonyLinkModule.SECTION_CACHE,
             ColonyLinkModule.SECTION_TRADE,
             ColonyLinkModule.SECTION_EXPEDITIONS,
-            ColonyLinkModule.SECTION_ORDERS, ColonyLinkModule.SECTION_MACHINES);
+            ColonyLinkModule.SECTION_ORDERS, ColonyLinkModule.SECTION_MACHINES,
+            ColonyLinkModule.SECTION_BUILDING_JOBS);
 
     @Override
     public String moduleId() {
@@ -145,6 +147,8 @@ public final class ColonyLinkSnapshots implements LinkSnapshotProvider {
                         params != null && params.containsKey("colony"));
                 case ColonyLinkModule.SECTION_MACHINES ->
                         ColonyLinkMachines.machines(server, playerId, colonies);
+                case ColonyLinkModule.SECTION_BUILDING_JOBS ->
+                        ColonyLinkBuildingJobs.jobs(server, playerId, colonies);
                 // Unknown section: nothing to say.
                 default -> new JsonObject();
             };

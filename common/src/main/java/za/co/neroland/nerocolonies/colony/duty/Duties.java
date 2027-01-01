@@ -162,6 +162,18 @@ public final class Duties {
         return session == null ? null : session.last.get(duty);
     }
 
+    /** How a job stands: {@code off_server}, {@code off}, {@code idle} or how the last try went. */
+    public static String state(ServerLevel level, Colony colony, Duty duty) {
+        if (!duty.allowed()) {
+            return "off_server";
+        }
+        if (!on(level.getServer(), colony, duty)) {
+            return ColonyLife.isSandbox(level.getServer(), colony.colonyId()) ? "idle" : "off";
+        }
+        Outcome last = last(colony.colonyId(), duty);
+        return last == null ? "idle" : last.state();
+    }
+
     // --- doing it -----------------------------------------------------------------
 
     /** Whether a job waits to be done. */

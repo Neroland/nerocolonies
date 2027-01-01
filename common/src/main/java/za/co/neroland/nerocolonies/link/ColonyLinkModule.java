@@ -66,6 +66,7 @@ import za.co.neroland.nerocolonies.platform.Services;
  * {@code load_arrived} and {@code expedition_home} topics; nothing older changed.
  * Version 5 (1.13.0) added the {@code orders} section and two actions; nothing older changed.
  * Version 6 (1.14.0) added the {@code machines} section; nothing older changed.
+ * Version 7 (1.15.0) added the {@code building_jobs} section; nothing older changed.
  */
 public final class ColonyLinkModule {
 
@@ -73,7 +74,7 @@ public final class ColonyLinkModule {
     public static final String MODULE_ID = NeroColoniesCommon.MOD_ID;
 
     /** The snapshot schema revision. Bump on any change to a section's shape. */
-    public static final int SCHEMA_VERSION = 6;
+    public static final int SCHEMA_VERSION = 7;
 
     /** Section: the colonies the requesting player owns or belongs to, with their state. */
     public static final String SECTION_COLONIES = "colonies";
@@ -118,6 +119,9 @@ public final class ColonyLinkModule {
     public static final String SECTION_ORDERS = "orders";
     /** Section (schema 6): the machines tagged for the colony, how they do and what is kept in them. No position. */
     public static final String SECTION_MACHINES = "machines";
+
+    /** Section (schema 7): the jobs the colony's buildings give, today's notices and the watch's events. */
+    public static final String SECTION_BUILDING_JOBS = "building_jobs";
 
     /** Action: route a job's output to the export buffer, or back to colony storage. */
     public static final String ACTION_TOGGLE_EXPORT = "toggle_export";
@@ -227,7 +231,8 @@ public final class ColonyLinkModule {
                     List.of(SECTION_COLONIES, SECTION_COLONISTS, SECTION_JOBS, SECTION_RESEARCH,
                             SECTION_EXPORTS, SECTION_SUMMARY, SECTION_NEEDS, SECTION_BUILDINGS,
                             SECTION_PROFESSIONS, SECTION_ROLES, SECTION_CACHE, SECTION_TRADE,
-                            SECTION_EXPEDITIONS, SECTION_ORDERS, SECTION_MACHINES),
+                            SECTION_EXPEDITIONS, SECTION_ORDERS, SECTION_MACHINES,
+                            SECTION_BUILDING_JOBS),
                     List.of(ACTION_TOGGLE_EXPORT, ACTION_ACKNOWLEDGE_ALERT, ACTION_PRIORITISE_NEED,
                             ACTION_TOGGLE_CACHE_SHARING, ACTION_LANE_PAUSE, ACTION_ORDER_SET,
                             ACTION_EXPEDITION_SEND, ACTION_ORDER_PLACE, ACTION_ORDER_CANCEL));

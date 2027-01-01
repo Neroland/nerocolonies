@@ -80,14 +80,15 @@ final class GalleryCourt {
     private static final int COL_START = -32;
 
     /** A bound on stalls, so a datapack with a hundred trades cannot grow the court without limit. */
-    static final int MAX_TRADES = 24;
+    static final int MAX_TRADES = 36;
 
     private static final int HALF_WIDTH = 34;
 
     /** The behaviours with a stall of their own; anything else gets the plain "stands at its post" one. */
     private static final Set<String> KINDS = Set.of("farmer", "forester", "miner", "builder", "hauler", "cook",
             "toolsmith", "guard", "beastkeeper", "researcher", "quartermaster", "medic", "fisher", "rancher",
-            "miller", "mason", "lamplighter", "porter", "engineer");
+            "miller", "mason", "lamplighter", "porter", "engineer", "scout", "lookout", "clerk",
+            "cartographer", "musician", "envoy", "curator", "host", "mechanic");
 
     // --- trade road ---------------------------------------------------------------
 
@@ -189,7 +190,8 @@ final class GalleryCourt {
 
     /** The stall a trade gets, from its behaviour id. */
     private static String kind(ProfessionDefinition trade) {
-        Identifier behaviour = trade.behaviour();
+        // The trades of 1.15.0 share one behaviour, so their stalls go by the trade's own name.
+        Identifier behaviour = "duty".equals(trade.behaviour().getPath()) ? trade.id() : trade.behaviour();
         return NeroColoniesCommon.MOD_ID.equals(behaviour.getNamespace()) && KINDS.contains(behaviour.getPath())
                 ? behaviour.getPath() : "default";
     }
@@ -448,6 +450,15 @@ final class GalleryCourt {
                 GalleryKit.machineTag(site, x0 + 3, 0, z0 + 1, MachineRules.Light.GREEN);
                 GalleryKit.machineTag(site, x0 + 5, 0, z0 + 1, MachineRules.Light.AMBER);
             }
+            case "scout" -> dress(site, tally, x0, z0, "chest", "lantern[hanging=false]", "barrel");
+            case "lookout" -> dress(site, tally, x0, z0, "lightning_rod", "bell", "campfire");
+            case "clerk" -> dress(site, tally, x0, z0, "bookshelf", "lectern", "barrel");
+            case "cartographer" -> dress(site, tally, x0, z0, "bookshelf", "cartography_table", "barrel");
+            case "musician" -> dress(site, tally, x0, z0, "note_block", "jukebox", "note_block");
+            case "envoy" -> dress(site, tally, x0, z0, "white_banner", "barrel", "light_blue_banner");
+            case "curator" -> dress(site, tally, x0, z0, "quartz_pillar", "gold_block", "quartz_pillar");
+            case "host" -> dress(site, tally, x0, z0, "target", "redstone_lamp[lit=true]", "target");
+            case "mechanic" -> dress(site, tally, x0, z0, "anvil", "iron_block", "blast_furnace[facing=south]");
             default -> GalleryKit.put(site, tally, x0 + 4, 0, z0 + 1, "minecraft:crafting_table");
         }
 

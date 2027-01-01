@@ -17,6 +17,7 @@ import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
 import za.co.neroland.nerocolonies.colony.Colony;
+import za.co.neroland.nerocolonies.colony.ColonyLife;
 import za.co.neroland.nerocolonies.colony.duty.Duties;
 import za.co.neroland.nerocolonies.colony.duty.Duty;
 import za.co.neroland.nerocolonies.content.ProfessionDefinition;
@@ -40,7 +41,16 @@ final class DutyWork {
             BlockPos anchor) {
         List<Duty> jobs = Duties.of(level, colony, neran.professionId());
         if (jobs.isEmpty()) {
-            return WorkSupport.atPost(neran, anchor, profession.workRadius());
+            boolean there = WorkSupport.atPost(neran, anchor, profession.workRadius());
+            if (there && ColonyLife.isSandbox(level.getServer(), colony.colonyId())) {
+                for (Duty duty : Duty.values()) {
+                    if (duty.trade().equals(neran.professionId())) { // the gallery: only the looks of it
+                        show(neran, duty);
+                        stroke(level, neran, duty);
+                    }
+                }
+            }
+            return there;
         }
         WorkMemory memory = neran.workMemory();
         Duty job = jobs.stream().filter(duty -> Duties.due(level, colony, duty)).findFirst()

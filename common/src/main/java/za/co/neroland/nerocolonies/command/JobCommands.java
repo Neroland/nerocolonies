@@ -20,7 +20,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 
 import za.co.neroland.nerocolonies.colony.Colony;
-import za.co.neroland.nerocolonies.colony.ColonyLife;
 import za.co.neroland.nerocolonies.colony.duty.DeliveryDuty;
 import za.co.neroland.nerocolonies.colony.duty.Duties;
 import za.co.neroland.nerocolonies.colony.duty.Duty;
@@ -149,7 +148,7 @@ public final class JobCommands {
         posts.forEach((duty, post) -> {
             out.add(Component.translatable(MESSAGE + "line", Component.translatable(duty.key()),
                     Component.translatable(post.placed().blueprint().name()),
-                    state(level, colony, duty)));
+                    Component.translatable("job.nerocolonies.state." + Duties.state(level, colony, duty))));
             Duties.Outcome last = Duties.last(colony.colonyId(), duty);
             if (last != null && Duties.on(level.getServer(), colony, duty)) {
                 last.lacks().forEach(lack -> out.add(Component.translatable(MESSAGE + "lacks",
@@ -161,23 +160,6 @@ public final class JobCommands {
             out.add(Component.translatable(MESSAGE + "morale", morale));
         }
         return out;
-    }
-
-    /** How a job stands, in words. */
-    public static Component state(ServerLevel level, Colony colony, Duty duty) {
-        return Component.translatable("job.nerocolonies.state." + stateId(level, colony, duty));
-    }
-
-    /** How a job stands: {@code off_server}, {@code off}, {@code idle} or how the last try went. */
-    public static String stateId(ServerLevel level, Colony colony, Duty duty) {
-        if (!duty.allowed()) {
-            return "off_server";
-        }
-        if (!Duties.on(level.getServer(), colony, duty)) {
-            return ColonyLife.isSandbox(level.getServer(), colony.colonyId()) ? "idle" : "off";
-        }
-        Duties.Outcome last = Duties.last(colony.colonyId(), duty);
-        return last == null ? "idle" : last.state();
     }
 
     private static List<Component> notices(ServerPlayer player, ServerLevel level, Colony colony) {

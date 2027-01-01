@@ -75,8 +75,8 @@ class ShippedProfessionsTest {
             }
         }
         List<Path> trades = json(data.resolve("professions"));
-        assertEquals(19, trades.size(), "nineteen shipped trades");
-        assertEquals(19, behaviours.size(), "nineteen compiled behaviours");
+        assertEquals(28, trades.size(), "twenty-eight shipped trades");
+        assertEquals(20, behaviours.size(), "twenty compiled behaviours");
         for (Path file : trades) {
             String id = file.getFileName().toString().replace(".json", "");
             JsonObject trade = JsonParser.parseString(Files.readString(file, StandardCharsets.UTF_8)).getAsJsonObject();
@@ -85,7 +85,10 @@ class ShippedProfessionsTest {
             assertTrue(behaviours.contains(behaviour.substring("nerocolonies:".length())),
                     id + ": behaviour " + behaviour + " is registered");
             // The Engineer too since 1.14.0: the Planning Hall sends them to the machines players tagged.
-            assertTrue(employed.contains("nerocolonies:" + id), id + ": some shipped blueprint unlocks it");
+            // The trades that do a building's job (1.15.0) get their places from the job's file.
+            if (!"nerocolonies:duty".equals(behaviour)) {
+                assertTrue(employed.contains("nerocolonies:" + id), id + ": some shipped blueprint unlocks it");
+            }
             String name = trade.get("name").getAsString();
             assertTrue(lang.contains("\"" + name + "\""), id + ": name in en_us.json");
             assertTrue(lang.contains("\"gallery.nerocolonies.behaviour." + id + "\""), id + ": gallery stall text");
