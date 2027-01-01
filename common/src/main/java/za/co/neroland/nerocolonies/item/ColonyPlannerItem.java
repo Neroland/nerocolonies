@@ -28,8 +28,8 @@ import za.co.neroland.nerocolonies.colony.streets.StreetPlanner;
  *   <li>Use in the air: pick the next building the colony has unlocked. Sneak-use: turn it.</li>
  *   <li>Use on the ground: preview the footprint there (green if it fits, red if not).</li>
  *   <li>Use on the same spot again: confirm. The plan jumps the colony's own queue.</li>
- *   <li>Sneak-use on a block: on to drawing streets, tram stops, removing streets and back (since 2.0.0,
- *       {@link StreetPlanner}).</li>
+ *   <li>Sneak-use on a block: on to drawing streets, tram stops, removing streets, walls, removing walls and
+ *       back (since 2.0.0, {@link StreetPlanner}).</li>
  * </ul>
  *
  * <p>Everything is decided on the server; the preview is an outline of particles around a footprint

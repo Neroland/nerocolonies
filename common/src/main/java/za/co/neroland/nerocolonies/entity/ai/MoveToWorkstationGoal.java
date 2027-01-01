@@ -36,7 +36,8 @@ public class MoveToWorkstationGoal extends WalkToGoal {
     @Override
     protected boolean wanted() {
         if (this.colonist.jobStationPos() == null || this.colonist.isChildNeran()
-                || this.colonist.phase() != DayCycle.Phase.WORK) {
+                || this.colonist.phase() != DayCycle.Phase.WORK
+                || za.co.neroland.nerocolonies.colony.walls.Alarm.calls(this.colonist)) {
             return false;
         }
         if (--this.moraleCountdown <= 0) {

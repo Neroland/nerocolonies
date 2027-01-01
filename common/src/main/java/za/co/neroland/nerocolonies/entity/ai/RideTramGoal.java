@@ -71,6 +71,7 @@ public class RideTramGoal extends Goal {
         this.ask = ASK_EVERY;
         UUID colony = this.colonist.colonyId();
         if (colony == null || !Trams.running(colony) || now() < this.notBefore || !this.colonist.aiActive()
+                || za.co.neroland.nerocolonies.colony.walls.Alarm.calls(this.colonist)
                 || this.colonist.isPassenger() || this.colonist.getTarget() != null
                 || this.colonist.workMemory().carry() != WorkMemory.Carry.NONE) {
             return false;

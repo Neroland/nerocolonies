@@ -352,6 +352,14 @@ public final class ColonyTicker {
                     "[NeroColonies] The Deep Mine failed this cycle; the colony tick continued.", e);
         }
 
+        // 4b-viii. Walls and gates (2.0.0): repairs, gates where a way is cut off, and the blocks no Neran laid.
+        try {
+            za.co.neroland.nerocolonies.colony.walls.Walls.tick(level, updated);
+        } catch (RuntimeException e) {
+            NeroColoniesCommon.LOGGER.warn(
+                    "[NeroColonies] Colony walls failed this cycle; the colony tick continued.", e);
+        }
+
         // 4c. The colony tick's half of every trade: gathered goods, tools, meals, the cache, guardians.
         updated = Professions.produce(level, updated);
 

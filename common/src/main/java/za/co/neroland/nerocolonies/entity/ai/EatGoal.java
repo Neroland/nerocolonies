@@ -35,7 +35,8 @@ public class EatGoal extends WalkToGoal {
 
     @Override
     protected boolean wanted() {
-        return this.colonist.phase() == DayCycle.Phase.EAT;
+        return this.colonist.phase() == DayCycle.Phase.EAT
+                && !za.co.neroland.nerocolonies.colony.walls.Alarm.calls(this.colonist);
     }
 
     @Override

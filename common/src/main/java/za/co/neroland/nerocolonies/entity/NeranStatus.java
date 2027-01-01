@@ -18,7 +18,11 @@ public enum NeranStatus {
     /** A Fisher with a line in the water (since 1.0.0). */
     FISHING("≈"),
     /** A Builder or Mason putting back a damaged block of a colony building (since 1.0.0). */
-    REPAIRING("✚");
+    REPAIRING("✚"),
+    /** Going indoors because the alarm bell rings (since 2.0.0). */
+    SHELTERING("⌂"),
+    /** A Guard going to its place on the wall (since 2.0.0). */
+    ON_WALL("♜");
 
     private final String symbol;
 

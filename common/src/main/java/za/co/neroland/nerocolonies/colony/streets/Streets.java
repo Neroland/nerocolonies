@@ -2,6 +2,7 @@ package za.co.neroland.nerocolonies.colony.streets;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.Deque;
 import java.util.HashMap;
@@ -153,6 +154,89 @@ public final class Streets {
             }
         }
         return false;
+    }
+
+    // --- walls ------------------------------------------------------------------------------
+
+    /** The height somebody walks at, per packed column of a street; a wall may stand on any of them. */
+    public static Map<Long, Integer> heights(MinecraftServer server, UUID colony) {
+        Map<Long, Integer> out = new HashMap<>();
+        ColonyPaths.Network network = ColonyPaths.get(server).peek(colony);
+        if (network != null) {
+            for (Long light : network.lit()) {
+                out.put(Paths.pack(BlockPos.getX(light), BlockPos.getZ(light)), BlockPos.getY(light));
+            }
+        }
+        ColonyStreets.Account account = ColonyStreets.get(server).peek(colony);
+        if (account != null) {
+            out.putAll(account.walk());
+            List<Piece> pieces = new ArrayList<>(account.built.values());
+            pieces.addAll(account.queue);
+            for (Piece piece : pieces) {
+                if (piece.part() == StreetPart.LAMP || piece.part() == StreetPart.SIGN) {
+                    out.put(piece.column(), piece.at().getY());
+                }
+            }
+        }
+        return out;
+    }
+
+    /** Packed columns of a street that no wall may stand on: railings, bridge pillars and tram stops. */
+    public static Set<Long> keepClear(MinecraftServer server, UUID colony) {
+        ColonyStreets.Account account = ColonyStreets.get(server).peek(colony);
+        Set<Long> out = new HashSet<>();
+        if (account != null) {
+            out.addAll(account.taken());
+            out.removeAll(heights(server, colony).keySet());
+        }
+        return out;
+    }
+
+    /** Packed columns of everything Nerans and trams go along. */
+    public static Set<Long> ways(MinecraftServer server, UUID colony) {
+        Set<Long> out = new HashSet<>();
+        ColonyPaths.Network network = ColonyPaths.get(server).peek(colony);
+        if (network != null) {
+            for (Collection<Long> cells : List.of(network.laid(), network.pending())) {
+                for (Long cell : cells) {
+                    out.add(Paths.pack(BlockPos.getX(cell), BlockPos.getZ(cell)));
+                }
+            }
+        }
+        ColonyStreets.Account account = ColonyStreets.get(server).peek(colony);
+        if (account != null) {
+            out.addAll(account.ways());
+        }
+        return out;
+    }
+
+    /** Lamps, signs and path lights on these columns go back into storage, because a wall is to stand there. */
+    public static void makeWay(ServerLevel level, Colony colony, Set<Long> columns) {
+        ColonyPaths.Network network = ColonyPaths.get(level.getServer()).peek(colony.colonyId());
+        if (network != null) {
+            for (Long light : List.copyOf(network.lit())) {
+                int x = BlockPos.getX(light);
+                int z = BlockPos.getZ(light);
+                if (columns.contains(Paths.pack(x, z)) && level.isLoaded(BlockPos.of(light))) {
+                    lightAway(level, colony, network, x, BlockPos.getY(light), z);
+                    ColonyPaths.get(level.getServer()).touch();
+                }
+            }
+        }
+        ColonyStreets store = ColonyStreets.get(level.getServer());
+        ColonyStreets.Account account = store.peek(colony.colonyId());
+        if (account == null) {
+            return;
+        }
+        List<Piece> pieces = new ArrayList<>(account.built.values());
+        pieces.addAll(account.queue);
+        for (Piece piece : pieces) {
+            if ((piece.part() == StreetPart.LAMP || piece.part() == StreetPart.SIGN)
+                    && columns.contains(piece.column())) {
+                StreetWork.takeUp(level, colony, account, piece);
+                store.setDirty();
+            }
+        }
     }
 
     // --- footfall -------------------------------------------------------------------------

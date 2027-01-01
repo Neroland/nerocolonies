@@ -125,6 +125,9 @@ public final class ColonyLinkModule {
     /** Section (schema 5): streets, bridges and the tram in numbers. No position, and never who rides. */
     public static final String SECTION_STREETS = "streets";
 
+    /** Section (schema 5): walls, gates and the alarm bell in numbers. No position, and never who rang. */
+    public static final String SECTION_WALLS = "walls";
+
     /** Section (schema 5): the colony's Deep Mine, its levels and what was found in it. No position. */
     public static final String SECTION_MINE = "mine";
 
@@ -217,6 +220,9 @@ public final class ColonyLinkModule {
     /** Topic (schema 4): an expedition came home. Member-scoped; a count, never who. */
     public static final String TOPIC_EXPEDITION_HOME = "expedition_home";
 
+    /** Members (schema 5): the alarm bell began or stopped ringing, and why. Never who rang or where. */
+    public static final String TOPIC_BELL = "bell";
+
     private ColonyLinkModule() {
     }
 
@@ -243,7 +249,7 @@ public final class ColonyLinkModule {
                             SECTION_EXPORTS, SECTION_SUMMARY, SECTION_NEEDS, SECTION_BUILDINGS,
                             SECTION_PROFESSIONS, SECTION_ROLES, SECTION_CACHE, SECTION_TRADE,
                             SECTION_EXPEDITIONS, SECTION_ORDERS, SECTION_MACHINES,
-                            SECTION_BUILDING_JOBS, SECTION_STREETS, SECTION_MINE),
+                            SECTION_BUILDING_JOBS, SECTION_STREETS, SECTION_MINE, SECTION_WALLS),
                     List.of(ACTION_TOGGLE_EXPORT, ACTION_ACKNOWLEDGE_ALERT, ACTION_PRIORITISE_NEED,
                             ACTION_TOGGLE_CACHE_SHARING, ACTION_LANE_PAUSE, ACTION_ORDER_SET,
                             ACTION_EXPEDITION_SEND, ACTION_ORDER_PLACE, ACTION_ORDER_CANCEL,

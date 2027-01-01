@@ -272,6 +272,8 @@ public final class PathWork {
         private final Set<Long> laidColumns = new HashSet<>();
         private final Map<Long, Integer> streets;
         private final Set<Long> streetWays;
+        private final Set<Long> walls;
+        private final Map<Long, Integer> underWalls;
         private boolean missingChunk;
 
         public LevelGround(ServerLevel level, Colony colony, List<ColonyConstruction.PlotRect> areas,
@@ -287,6 +289,10 @@ public final class PathWork {
                             .peek(colony.colonyId());
             this.streets = street == null ? Map.of() : street.walk();
             this.streetWays = street == null ? Set.of() : street.ways();
+            za.co.neroland.nerocolonies.colony.walls.ColonyWalls.Account wall =
+                    za.co.neroland.nerocolonies.colony.walls.Walls.of(level.getServer(), colony.colonyId());
+            this.walls = wall == null ? Set.of() : wall.blocked();
+            this.underWalls = wall == null ? Map.of() : wall.under();
         }
 
         /** Whether some of the ground asked for lay in a chunk that is not loaded. */
@@ -318,6 +324,9 @@ public final class PathWork {
             if (key != this.startColumn && insideAreas(this.areas, x, z)) {
                 return Paths.UNUSABLE;
             }
+            if (this.walls.contains(key)) {
+                return Paths.UNUSABLE;
+            }
             Integer street = this.streets.get(key);
             if (street != null) {
                 if (this.streetWays.contains(key)) {
@@ -325,7 +334,8 @@ public final class PathWork {
                 }
                 return street;
             }
-            int ground = Construction.groundAt(this.level, x, z);
+            Integer under = this.underWalls.get(key); // below a wall walk, through a tower or a gate (2.0.0)
+            int ground = under != null ? under : Construction.groundAt(this.level, x, z);
             BlockPos cell = new BlockPos(x, ground - 1, z);
             if (!layable(this.level, cell)) {
                 return Paths.UNUSABLE;
@@ -376,7 +386,7 @@ public final class PathWork {
         for (int dy = 1; dy <= 2; dy++) {
             BlockPos pos = cell.above(dy);
             BlockState above = level.getBlockState(pos);
-            if (above.isAir()) {
+            if (above.isAir() || za.co.neroland.nerocolonies.colony.walls.Gates.is(above)) {
                 continue;
             }
             if (!above.is(Construction.VEGETATION) || above.is(BlockTags.LOGS) || Construction.offLimits(above)

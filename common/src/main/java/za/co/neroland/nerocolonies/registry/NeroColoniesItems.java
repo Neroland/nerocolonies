@@ -84,6 +84,12 @@ public final class NeroColoniesItems {
             describedBlockItem("tram_stop", NeroColoniesBlocks.TRAM_STOP);
     public static final RegistryEntry<BlockItem> TRAM_TRACK =
             describedBlockItem("tram_track", NeroColoniesBlocks.TRAM_TRACK);
+    public static final RegistryEntry<BlockItem> COLONY_GATE =
+            describedBlockItem("colony_gate", NeroColoniesBlocks.COLONY_GATE);
+    public static final RegistryEntry<BlockItem> ALARM_BELL =
+            describedBlockItem("alarm_bell", NeroColoniesBlocks.ALARM_BELL);
+    public static final RegistryEntry<BlockItem> ALLOY_WALL =
+            describedBlockItem("alloy_wall", NeroColoniesBlocks.ALLOY_WALL);
     public static final RegistryEntry<BlockItem> MINE_DESK =
             describedBlockItem("mine_desk", NeroColoniesBlocks.MINE_DESK);
     public static final RegistryEntry<BlockItem> MINE_SUPPORT =
