@@ -18,14 +18,14 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * The timber of a Deep Mine (since 2.0.0): one item, five parts. A player builds the post, the beam and the
- * railing by where they click; the lamp and the track are set by the mine only. Every part drops the item.
+ * The timber of a Deep Mine (since 2.0.0): one item, seven parts. A player builds the post, the beam and the
+ * railing by where they click; the lamp, the track and the wheel are set by the mine only. Every part drops the item.
  */
 public class MineSupportBlock extends Block {
 
     /** What the block looks like. */
     public enum Part implements StringRepresentable {
-        POST, BEAM, RAILING, LAMP, TRACK, WHEEL;
+        POST, HEAD, BEAM, RAILING, LAMP, TRACK, WHEEL;
 
         @Override
         public String getSerializedName() {
