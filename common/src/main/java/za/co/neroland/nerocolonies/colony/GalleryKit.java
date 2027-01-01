@@ -41,7 +41,9 @@ import org.jetbrains.annotations.Nullable;
 
 import za.co.neroland.nerocolonies.content.BlockStateText;
 import za.co.neroland.nerocolonies.content.ProfessionDefinition;
+import za.co.neroland.nerocolonies.colony.machines.MachineRules;
 import za.co.neroland.nerocolonies.entity.ColonistEntity;
+import za.co.neroland.nerocolonies.entity.MachineTagEntity;
 import za.co.neroland.nerocolonies.entity.TradeCartEntity;
 import za.co.neroland.nerocolonies.platform.VersionCompat;
 import za.co.neroland.nerocolonies.registry.NeroColoniesEntityTypes;
@@ -281,6 +283,18 @@ final class GalleryKit {
         travellers.standStill();
         travellers.addTag(TAG);
         return site.level().addFreshEntity(travellers) ? travellers : null;
+    }
+
+    /**
+     * Hangs a machine's tag (1.14.0) over the block at the offset, a picture that stays. Nothing goes into the
+     * tag store: no colony looks after the block under it.
+     */
+    @Nullable
+    static MachineTagEntity machineTag(Site site, int dx, int dy, int dz, MachineRules.Light light) {
+        MachineTagEntity tag = MachineTagEntity.create(site.level(), site.at(dx, dy, dz), light);
+        tag.standStill();
+        tag.addTag(TAG);
+        return site.level().addFreshEntity(tag) ? tag : null;
     }
 
     /** Spawns a persistent mob at a block offset, tagged for clearing. */

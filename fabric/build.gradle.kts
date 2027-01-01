@@ -162,6 +162,24 @@ if (nerolandNode.mc == "26.4.1") {
         }
     }
 
+    // A player's own machines under the Machine Tag; same rules as captureGallery.
+    //   ./gradlew :fabric:26.4.1:checkMachines        (pictures go to build/machines-check/)
+    val machinesOutDir = layout.buildDirectory.dir("machines-check")
+    tasks.register("checkMachines") {
+        group = "verification"
+        description = "Opens the game (Fabric 26.4.1) and has a colony look after a player's furnaces. Local only."
+        dependsOn(prepareGalleryRun, "runClientGameTest")
+    }
+    val checkMachinesPath = "${project.path}:checkMachines"
+    gradle.taskGraph.whenReady {
+        if (hasTask(checkMachinesPath)) {
+            tasks.named<JavaExec>("runClientGameTest").configure {
+                systemProperty("neroland.machines.check", "true")
+                systemProperty("neroland.machines.outDir", machinesOutDir.get().asFile.absolutePath)
+            }
+        }
+    }
+
     // Trade by caravan, train, ship and rocket with NeroLogistics, NeroShips and Nerospace in one game.
     //   ./gradlew :fabric:26.4.1:checkCarriers -PwithCarriers   (-PcarrierTrips=ship,luna runs only those)
     tasks.register("checkCarriers") {

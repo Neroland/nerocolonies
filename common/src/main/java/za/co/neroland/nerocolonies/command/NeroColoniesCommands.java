@@ -106,6 +106,11 @@ import za.co.neroland.nerolandcore.command.CommandArguments;
  *   /nerocolonies trade reserve|price|pay &lt;name&gt; &lt;number&gt;
  *   /nerocolonies trade pause|resume &lt;name&gt;
  *   /nerocolonies trade expedition &lt;forage|prospect|survey&gt; &lt;party&gt;
+ *   /nerocolonies machines list                        any member: the tagged machines of the colony you stand in
+ *   /nerocolonies machines tag|untag|suggest &lt;machine&gt;  owner or Chief, as everything below; untag all
+ *   /nerocolonies machines keep|fuel &lt;machine&gt; &lt;amount&gt; &lt;leave&gt; &lt;item&gt;
+ *   /nerocolonies machines output|power &lt;machine&gt; on|off
+ *   /nerocolonies machines side &lt;machine&gt; input|fuel|output &lt;side&gt;
  *
  *   /nerocolonies data export                          your own stored records, as JSON
  *   /nerocolonies data erase                           erase yourself across every Nero mod
@@ -342,6 +347,7 @@ public final class NeroColoniesCommands {
                         .executes(ctx -> runSafely(ctx.getSource(), "purge-stale",
                                 () -> purgeStale(ctx.getSource()))))
                 .then(TradeCommands.node())
+                .then(MachineCommands.node())
                 .then(GalleryCommand.node()));
     }
 
@@ -667,6 +673,12 @@ public final class NeroColoniesCommands {
         int linked = za.co.neroland.nerocolonies.colony.LinkedCrates.count(server, id);
         if (linked > 0) {
             source.sendSuccess(() -> Component.translatable("command.nerocolonies.info.linked_crates", linked), false);
+        }
+        // Tagged machines (1.14.0): how many; the list is under /nerocolonies machines.
+        int tagged = za.co.neroland.nerocolonies.colony.machines.MachineTags.get(server).of(id).size();
+        if (tagged > 0) {
+            source.sendSuccess(() -> Component.translatable("message.nerocolonies.machines.list", tagged,
+                    za.co.neroland.nerocolonies.config.NeroColoniesConfig.MAX_TAGGED_MACHINES.get()), false);
         }
         // Colony power (1.0.0): one line per power source, by block name; never a position.
         for (za.co.neroland.nerocolonies.colony.ColonyPower.Report power

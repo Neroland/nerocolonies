@@ -91,6 +91,9 @@ public final class TendingRules {
         return WonderRules.namespaceLoads(namespace, modLoaded);
     }
 
+    /** Every face a machine may be used through. */
+    public static final java.util.List<String> FACES = java.util.List.of(ANY, UP, SIDE, DOWN);
+
     /** A face name normalised to {@code up}, {@code down}, {@code side} or {@code any}, or null when it is none. */
     @Nullable
     public static String face(@Nullable String text) {

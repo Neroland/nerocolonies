@@ -24,7 +24,9 @@ import za.co.neroland.nerocolonies.config.NeroColoniesConfig;
 import za.co.neroland.nerocolonies.content.Blueprint;
 import za.co.neroland.nerocolonies.content.ColonyDefinitions;
 import za.co.neroland.nerocolonies.content.ProfessionDefinition;
+import za.co.neroland.nerocolonies.colony.machines.MachineRules;
 import za.co.neroland.nerocolonies.entity.ColonistEntity;
+import za.co.neroland.nerocolonies.entity.MachineTagEntity;
 import za.co.neroland.nerocolonies.entity.TradeCartEntity;
 import za.co.neroland.nerocolonies.registry.NeroColoniesBlocks;
 
@@ -167,6 +169,17 @@ public final class GalleryExhibit {
                 spot.getZ() - centre.getZ(), yaw, party, walkers, load);
         if (travellers != null) {
             travellers.removeTag(GalleryKit.TAG); // the gallery's clear must not take it
+        }
+    }
+
+    /** Hangs a machine's tag over the block at {@code pos}. Nobody looks after the block: this is a picture. */
+    public void machineTag(BlockPos pos, boolean working) {
+        BlockPos centre = this.site.centre();
+        MachineTagEntity tag = GalleryKit.machineTag(this.site, pos.getX() - centre.getX(),
+                pos.getY() - centre.getY(), pos.getZ() - centre.getZ(),
+                working ? MachineRules.Light.GREEN : MachineRules.Light.AMBER);
+        if (tag != null) {
+            tag.removeTag(GalleryKit.TAG); // the gallery's clear must not take it
         }
     }
 

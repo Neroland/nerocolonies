@@ -130,6 +130,21 @@ public final class NeroColoniesDemoModule implements DemoModule {
         colony.building("canteen", ctx.at(29, 0, 11), Rotation.NONE);
         colony.crate(ctx.at(31, 1, 18));
         sign(ctx, "canteen", 35, 4, 19);
+        machines(ctx, colony);
+    }
+
+    // Two furnaces beside the canteen's door with a Machine Tag over each. They are for show: nobody tends them.
+    private static void machines(DemoBuildContext ctx, GalleryExhibit colony) {
+        int x = 39;
+        for (boolean working : new boolean[] {true, false}) {
+            ctx.set(ctx.at(x, 1, 18), (working ? Blocks.FURNACE : Blocks.SMOKER).defaultBlockState()
+                    .setValue(net.minecraft.world.level.block.AbstractFurnaceBlock.FACING,
+                            net.minecraft.core.Direction.SOUTH)
+                    .setValue(net.minecraft.world.level.block.AbstractFurnaceBlock.LIT, working));
+            colony.machineTag(ctx.at(x, 1, 18), working);
+            x += 2;
+        }
+        sign(ctx, "machines", 40, 4, 19);
     }
 
     // Behind the canteen: a Trade Dock opening west onto the court, a caravan leaving it and a party setting out.

@@ -25,6 +25,7 @@ import za.co.neroland.nerocolonies.NeroColoniesCommon;
 import za.co.neroland.nerocolonies.block.TradeDockBlock;
 import za.co.neroland.nerocolonies.colony.GalleryKit.Site;
 import za.co.neroland.nerocolonies.colony.GalleryKit.Tally;
+import za.co.neroland.nerocolonies.colony.machines.MachineRules;
 import za.co.neroland.nerocolonies.content.Blueprint;
 import za.co.neroland.nerocolonies.content.ColonyDefinitions;
 import za.co.neroland.nerocolonies.content.ProfessionDefinition;
@@ -430,8 +431,12 @@ final class GalleryCourt {
                 GalleryKit.put(site, tally, x0 + 1, 0, z0 + 2, "minecraft:torch");
             }
             case "porter" -> dress(site, tally, x0, z0, "barrel", "hay_block", "barrel");
-            // A stand-in machine row (1.0.0): the real tended machines are another mod's blocks.
-            case "engineer" -> dress(site, tally, x0, z0, "furnace[facing=south]", "hopper", "barrel");
+            // Two machines with a Machine Tag over them (1.14.0), one well and one waiting.
+            case "engineer" -> {
+                dress(site, tally, x0, z0, "furnace[facing=south,lit=true]", "barrel", "smoker[facing=south]");
+                GalleryKit.machineTag(site, x0 + 3, 0, z0 + 1, MachineRules.Light.GREEN);
+                GalleryKit.machineTag(site, x0 + 5, 0, z0 + 1, MachineRules.Light.AMBER);
+            }
             default -> GalleryKit.put(site, tally, x0 + 4, 0, z0 + 1, "minecraft:crafting_table");
         }
 

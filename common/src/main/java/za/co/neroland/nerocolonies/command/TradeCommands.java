@@ -186,7 +186,7 @@ final class TradeCommands {
 
     /** The colony the player stands in, or null after saying why there is none to act on. */
     @Nullable
-    private static Colony usable(CommandSourceStack source, @Nullable ServerPlayer player) {
+    static Colony usable(CommandSourceStack source, @Nullable ServerPlayer player) {
         if (player == null) {
             source.sendFailure(Component.translatable("command.nerocolonies.player_only"));
             return null;

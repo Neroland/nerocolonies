@@ -24,7 +24,7 @@ import org.junit.jupiter.api.Test;
 
 /**
  * The shipped trades: each profession file is whole, its behaviour is one the mod registers, some shipped
- * blueprint employs it (the Engineer excepted: tending files open it), and its name is in the lang file. Reads the files and the behaviour registry's
+ * blueprint employs it, and its name is in the lang file. Reads the files and the behaviour registry's
  * source, so no game registry is needed.
  */
 class ShippedProfessionsTest {
@@ -84,12 +84,8 @@ class ShippedProfessionsTest {
             assertTrue(behaviour.startsWith("nerocolonies:"), id);
             assertTrue(behaviours.contains(behaviour.substring("nerocolonies:".length())),
                     id + ": behaviour " + behaviour + " is registered");
-            // The Engineer (1.0.0) is opened by tending files other mods ship, never by a shipped blueprint.
-            if (id.equals("engineer")) {
-                assertTrue(!employed.contains("nerocolonies:engineer"), "no shipped blueprint lists the Engineer");
-            } else {
-                assertTrue(employed.contains("nerocolonies:" + id), id + ": some shipped blueprint unlocks it");
-            }
+            // The Engineer too since 1.14.0: the Planning Hall sends them to the machines players tagged.
+            assertTrue(employed.contains("nerocolonies:" + id), id + ": some shipped blueprint unlocks it");
             String name = trade.get("name").getAsString();
             assertTrue(lang.contains("\"" + name + "\""), id + ": name in en_us.json");
             assertTrue(lang.contains("\"gallery.nerocolonies.behaviour." + id + "\""), id + ": gallery stall text");

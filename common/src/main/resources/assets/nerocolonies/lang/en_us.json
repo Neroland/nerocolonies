@@ -605,7 +605,7 @@
   "gallery.nerocolonies.behaviour.mason": "Dresses stored stone: stone bricks, smooth stone, bricks and the colony's paving.",
   "gallery.nerocolonies.behaviour.lamplighter": "Sets a fence post and lantern, or a torch, beside every eighth cell of the colony's paths.",
   "gallery.nerocolonies.behaviour.porter": "Picks up loose items in the claim and takes full loads off the gatherers.",
-  "gallery.nerocolonies.behaviour.engineer": "Walks inputs and fuel from storage to the colony's tended machines and carries what they make to a box. Only moves items; never changes a machine.",
+  "gallery.nerocolonies.behaviour.engineer": "Walks inputs and fuel from storage to the colony's tended machines and carries what they make to a box. Put a Machine Tag on your own furnace or machine and Engineers look after it too.",
   "gallery.nerocolonies.behaviour.default": "Stands at its post during working hours.",
 
   "gallery.nerocolonies.demo.cache": "Stocked with one roll of every stage's gift table.",
@@ -999,6 +999,8 @@
   "demo.nerocolonies.canteen.try": "Go inside: the Cook turns wheat into bread",
   "demo.nerocolonies.trade.title": "The Trade Dock",
   "demo.nerocolonies.trade.try": "Right-click the dock to see lanes and expeditions",
+  "demo.nerocolonies.machines.title": "Your own machines",
+  "demo.nerocolonies.machines.try": "A Machine Tag asks Engineers to look after one",
   "demo.nerocolonies.homes.title": "Three levels of cottage",
   "demo.nerocolonies.homes.try": "Go along the path to see a home upgrade",
   "demo.nerocolonies.pond.title": "The fishing pond",
