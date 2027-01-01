@@ -22,7 +22,7 @@ public final class StreetRules {
     static final int STREET_FACTOR = 3;
 
     /** Blocks between two street lamps. */
-    static final int LAMP_SPACING = 9;
+    public static final int LAMP_SPACING = 9;
 
     /** The eight columns around one, for the lanes of a wide path. */
     private static final int[][] RING_1 = ring(1);

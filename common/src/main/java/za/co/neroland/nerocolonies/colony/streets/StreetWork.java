@@ -376,15 +376,20 @@ public final class StreetWork {
                 case 2 -> "\u2193";
                 default -> "\u2190";
             };
-            Component point = Component.literal(arrow);
-            //? if >=26.3 {
-            sign.updateText(text -> text.asMutable().setLine(1, name).setLine(2, point).asImmutable(),
-                    front ? SignTextSlot.FRONT : SignTextSlot.BACK);
-            //?} else {
-            /*sign.updateText(text -> text.setMessage(1, name).setMessage(2, point), front);
-            *///?}
+            letter(sign, front, name, arrow);
         }
         sign.setWaxed(true);
+    }
+
+    /** Writes one side of a street sign: a building's name over an arrow. The gallery letters its sign with it too. */
+    public static void letter(SignBlockEntity sign, boolean front, Component name, String arrow) {
+        Component point = Component.literal(arrow);
+        //? if >=26.3 {
+        sign.updateText(text -> text.asMutable().setLine(1, name).setLine(2, point).asImmutable(),
+                front ? SignTextSlot.FRONT : SignTextSlot.BACK);
+        //?} else {
+        /*sign.updateText(text -> text.setMessage(1, name).setMessage(2, point), front);
+        *///?}
     }
 
     // --- Builders -----------------------------------------------------------------------

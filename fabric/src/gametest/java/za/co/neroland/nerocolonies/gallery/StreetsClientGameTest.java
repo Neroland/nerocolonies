@@ -239,10 +239,10 @@ public final class StreetsClientGameTest implements FabricClientGameTest {
                     .filter(neran -> !neran.isChildNeran()).findFirst().orElseThrow();
             porter.setProfession(Identifier.parse("nerocolonies:porter"));
         });
-        int before = world.getServer().computeOnServer(server -> total(server, id, Items.APPLE));
+        int before = world.getServer().computeOnServer(server -> total(server, id, Items.COPPER_INGOT));
         world.getServer().runOnServer(server -> {
             for (int i = 0; i < 8; i++) {
-                ItemEntity loose = new ItemEntity(level(server), -8 + i * 0.5D, this.y + 1, 8.5D, new ItemStack(Items.APPLE, 64));
+                ItemEntity loose = new ItemEntity(level(server), -8 + i * 0.5D, this.y + 1, 8.5D, new ItemStack(Items.COPPER_INGOT, 64));
                 level(server).addFreshEntity(loose);
             }
         });
@@ -257,8 +257,8 @@ public final class StreetsClientGameTest implements FabricClientGameTest {
             }
             shot(context, "handcart_" + (i + 1));
         }
-        await(context, world, "every apple is in storage once", 6000, server -> stored(server, id, Items.APPLE)
-                == before + 512 && total(server, id, Items.APPLE) == before + 512, id);
+        await(context, world, "every ingot is in storage once", 6000, server -> stored(server, id, Items.COPPER_INGOT)
+                == before + 512 && total(server, id, Items.COPPER_INGOT) == before + 512, id);
 
         // Streets by night.
         world.getServer().runCommand("time set 15500");
@@ -443,6 +443,8 @@ public final class StreetsClientGameTest implements FabricClientGameTest {
                     + ", under construction " + (ColonyConstruction.get(server).peek(id).active() != null) + ", blocked by "
                     + za.co.neroland.nerocolonies.colony.Construction.workBlocker(colony(server, id)) + ", "
                     + nerans(server, id) + " Nerans");
+            System.out.println(LOG + "ingots stored " + stored(server, id, Items.COPPER_INGOT) + " of " + total(server, id,
+                    Items.COPPER_INGOT));
             ColonyStreets.Account account = ColonyStreets.get(server).peek(id);
             if (account != null) {
                 account.waitingPieces().stream().limit(8).forEach(piece -> System.out.println(LOG + "waiting " + piece.part()

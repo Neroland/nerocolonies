@@ -75,6 +75,18 @@ final class GalleryWorks {
         return WEST + (level - 1) * (DESIGN_SIZE + GAP);
     }
 
+    /** The street, bridge and tram exhibit (2.0.0), east of the two houses and as deep as they are. */
+    static final int STREET_LENGTH = 44;
+
+    /** How wide the exhibit's water is, and how far its west bank is from the street's west end. */
+    static final int STREET_WATER = 6;
+    static final int STREET_BANK = 31;
+
+    /** West end of that street. */
+    static int streetX() {
+        return WEST + 2 * (DESIGN_SIZE + GAP);
+    }
+
     /** West edge of the quarry's reserve. */
     static int quarryX() {
         return WEST;

@@ -50,6 +50,15 @@ class GalleryWorksTest {
     }
 
     @Test
+    @DisplayName("the street stands east of the two houses and inside the court, its bridge inside the street")
+    void street() {
+        assertEquals(GalleryWorks.designX(2) + GalleryWorks.DESIGN_SIZE + GalleryWorks.GAP, GalleryWorks.streetX());
+        assertTrue(GalleryWorks.streetX() + GalleryWorks.STREET_LENGTH - 1 <= 34);
+        assertTrue(GalleryWorks.STREET_BANK + GalleryWorks.STREET_WATER + 1 < GalleryWorks.STREET_LENGTH);
+        assertTrue(GalleryWorks.DESIGN_SIZE >= 6, "the street is five deep, one in from the houses' edge");
+    }
+
+    @Test
     @DisplayName("the lit path sits east of the paved one, its lights beside it, spaced as a Lamplighter spaces them")
     void litPath() {
         assertEquals(GalleryWorks.pavedX() + GalleryWorks.PATH_WIDTH + GalleryWorks.GAP, GalleryWorks.litX());

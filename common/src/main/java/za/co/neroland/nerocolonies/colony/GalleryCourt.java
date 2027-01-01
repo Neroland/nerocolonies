@@ -25,14 +25,21 @@ import za.co.neroland.nerocolonies.NeroColoniesCommon;
 import za.co.neroland.nerocolonies.block.OrderBoardBlock;
 import za.co.neroland.nerocolonies.block.PickupCounterBlock;
 import za.co.neroland.nerocolonies.block.TradeDockBlock;
+import za.co.neroland.nerocolonies.block.TramStopBlock;
+import za.co.neroland.nerocolonies.block.TramTrackBlock;
 import za.co.neroland.nerocolonies.colony.GalleryKit.Site;
 import za.co.neroland.nerocolonies.colony.GalleryKit.Tally;
 import za.co.neroland.nerocolonies.colony.designs.ExampleHouse;
 import za.co.neroland.nerocolonies.colony.machines.MachineRules;
+import za.co.neroland.nerocolonies.colony.streets.StreetRules;
+import za.co.neroland.nerocolonies.colony.streets.StreetWork;
+import za.co.neroland.nerocolonies.colony.streets.TrackShape;
+import za.co.neroland.nerocolonies.colony.streets.TramRules;
 import za.co.neroland.nerocolonies.content.Blueprint;
 import za.co.neroland.nerocolonies.content.ColonyDefinitions;
 import za.co.neroland.nerocolonies.content.ProfessionDefinition;
 import za.co.neroland.nerocolonies.entity.ColonistEntity;
+import za.co.neroland.nerocolonies.entity.TramEntity;
 import za.co.neroland.nerocolonies.entity.ai.profession.WorkGeometry;
 import za.co.neroland.nerocolonies.registry.NeroColoniesBlocks;
 
@@ -749,6 +756,70 @@ final class GalleryCourt {
         litPathExhibit(site, tally, GalleryWorks.litX(), z0);
         repairsExhibit(site, tally, z0);
         designsExhibit(site, tally, GalleryWorks.designZ(z0));
+        streetExhibit(site, tally, GalleryWorks.streetX(), GalleryWorks.designZ(z0) + 1);
+    }
+
+    /**
+     * A street with its kerbs, lamps and a sign, a bridge and a tram line (2.0.0), five cells deep. The tram stands
+     * at its stop and a Porter stands by with a handcart; nothing here drives, and the line is no colony's.
+     */
+    private static void streetExhibit(Site site, Tally tally, int x0, int z0) {
+        int bank = x0 + GalleryWorks.STREET_BANK;
+        int far = bank + GalleryWorks.STREET_WATER;
+        for (int dx = x0; dx < x0 + GalleryWorks.STREET_LENGTH; dx++) {
+            boolean water = dx >= bank && dx < far;
+            for (int oz = 0; oz < 5; oz++) {
+                boolean side = oz == 0 || oz == 4;
+                GalleryKit.put(site, tally, dx, -1, z0 + oz,
+                        water ? "minecraft:water" : side ? "minecraft:stone_bricks" : "minecraft:cobblestone");
+                if (water && !side && oz != 2) {
+                    GalleryKit.put(site, tally, dx, 0, z0 + oz, "minecraft:spruce_planks");
+                }
+            }
+            boolean foot = dx == bank - 1 || dx == far;
+            if (foot) {
+                String stairs = "minecraft:cobblestone_stairs[facing=" + (dx < bank ? "east" : "west") + "]";
+                GalleryKit.put(site, tally, dx, 0, z0 + 1, stairs);
+                GalleryKit.put(site, tally, dx, 0, z0 + 3, stairs);
+            }
+            TrackShape shape = !foot ? TrackShape.EAST_WEST : dx < bank ? TrackShape.UP_EAST : TrackShape.UP_WEST;
+            GalleryKit.put(site, tally, dx, foot || water ? 0 : -1, z0 + 2, NeroColoniesBlocks.TRAM_TRACK.get()
+                    .defaultBlockState().setValue(TramTrackBlock.SHAPE, shape));
+        }
+        List<BlockPos> rails = new ArrayList<>();
+        for (int dx = bank; dx < far; dx++) {
+            rails.add(new BlockPos(dx, 1, z0 + 1));
+            rails.add(new BlockPos(dx, 1, z0 + 3));
+        }
+        GalleryKit.connected(site, tally, rails, "minecraft:spruce_fence");
+        for (int dx = x0 + 3; dx < bank - 1; dx += StreetRules.LAMP_SPACING) {
+            GalleryKit.put(site, tally, dx, 0, z0, "minecraft:cobblestone_wall");
+            GalleryKit.put(site, tally, dx, 1, z0, "minecraft:spruce_fence");
+            GalleryKit.put(site, tally, dx, 2, z0, "minecraft:lantern");
+        }
+        int sign = x0 + 5;
+        GalleryKit.place(site, tally, sign, 0, z0 + 4, GalleryKit.state("minecraft:spruce_sign[rotation=0]"));
+        if (site.level().getBlockEntity(site.at(sign, 0, z0 + 4))
+                instanceof net.minecraft.world.level.block.entity.SignBlockEntity board) {
+            StreetWork.letter(board, true, Component.translatable("blueprint.nerocolonies.haulers_depot"), "\u2190");
+        }
+        int stop = x0 + 20;
+        GalleryKit.place(site, tally, stop, 0, z0 + 4, NeroColoniesBlocks.TRAM_STOP.get().defaultBlockState()
+                .setValue(TramStopBlock.FACING, Direction.NORTH));
+        TramEntity tram = TramEntity.create(site.level());
+        BlockPos spot = site.at(stop, 0, z0 + 2);
+        tram.drive(new TramRules.Place(spot.getX() + 0.5D, spot.getY(), spot.getZ() + 0.5D, -90.0F, 0.0F));
+        tram.standStill();
+        tram.addTag(GalleryKit.TAG);
+        site.level().addFreshEntity(tram);
+        ColonistEntity porter = GalleryKit.neran(site, tally, x0 + 10, z0 + 3, ColonyDefinitions.professionsForServer(
+                site.level().getServer()).get(Identifier.fromNamespaceAndPath(NeroColoniesCommon.MOD_ID, "porter")));
+        if (porter != null) {
+            porter.setHandcart(true);
+        }
+        GalleryKit.label(site, tally, x0 + 6, 3.4D, z0 + 2, titled("gallery.nerocolonies.demo.street"), 0.8F);
+        GalleryKit.label(site, tally, stop, 4.4D, z0 + 2, titled("gallery.nerocolonies.demo.tram"), 0.8F);
+        GalleryKit.label(site, tally, bank + 2, 3.8D, z0 + 2, titled("gallery.nerocolonies.demo.bridge"), 0.8F);
     }
 
     /** A player's own design (2.0.0): a house as its level I, and the one a colony turns it into. */
