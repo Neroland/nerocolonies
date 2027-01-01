@@ -123,7 +123,7 @@ colony never sells anything.
 - **the Deep Mine** (since 2.0.0), south of the work sites: the [headframe](Deep-Mine.md) with its cage, and a piece of a tunnel with
   supports, lamps, track and an ore cart. The cage stands still, and nobody digs.
 
-![The headframe of the Deep Mine and a piece of its tunnel](https://raw.githubusercontent.com/Neroland/nerocolonies/main/art/gallery/nerocolonies_gallery_15_deep_mine.png)
+![The headframe of the Deep Mine and a piece of its tunnel](https://raw.githubusercontent.com/Neroland/nerocolonies/main/art/gallery/nerocolonies_gallery_16_deep_mine.png)
 
 ![A design of a colony's own and its second level](https://raw.githubusercontent.com/Neroland/nerocolonies/main/art/gallery/nerocolonies_gallery_14_own_designs.png)
 
