@@ -1,11 +1,13 @@
 package za.co.neroland.nerocolonies.colony;
 
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Consumer;
 import java.util.function.Predicate;
 
 import net.minecraft.core.BlockPos;
@@ -917,19 +919,36 @@ public final class Construction {
     }
 
     /**
-     * What the next of a colony's own designs still waits for before it is begun (since 2.0.0): the first one in the
-     * planning queue, or else the first standing one that has a next level. Empty when none waits.
+     * What colony storage must hold before a planned building is begun (since 2.0.0), or nothing when it waits for no
+     * materials: a mod building and a wonder phase wait for their whole bill, an own design for the start of it.
      */
-    public static List<ItemTarget> awaitingDesign(MinecraftServer server, UUID colonyId) {
+    static List<ItemTarget> startBillAwaited(MinecraftServer server, UUID colonyId, Blueprint blueprint) {
+        if (!awaitingBill(server, colonyId, blueprint)) {
+            return List.of();
+        }
+        return DesignBlueprints.isOwn(blueprint.id()) ? startBill(blueprint, null) : blueprint.materials();
+    }
+
+    /**
+     * What planned work still waits for before it is begun (since 2.0.0): the first building in the planning queue that
+     * waits for its materials, and the next level of the first standing own design. Wonders are left to
+     * {@link #awaitingWonderPhase}. Empty when none waits.
+     */
+    public static List<ItemTarget> awaitingPlans(MinecraftServer server, UUID colonyId) {
         ColonyConstruction.Plan plan = ColonyConstruction.get(server).peek(colonyId);
         if (plan == null) {
             return List.of();
         }
+        List<ItemTarget> awaited = new ArrayList<>();
         Map<Identifier, Blueprint> all = ColonyDefinitions.blueprintsForServer(server);
         for (ColonyConstruction.Planned planned : plan.queue()) {
-            Blueprint blueprint = DesignBlueprints.isOwn(planned.blueprint()) ? all.get(planned.blueprint()) : null;
-            if (blueprint != null && awaitingBill(server, colonyId, blueprint)) {
-                return startBill(blueprint, null);
+            Blueprint blueprint = ColonyDefinitions.isWonderPhase(planned.blueprint()) ? null
+                    : all.get(planned.blueprint());
+            if (blueprint != null) {
+                awaited.addAll(startBillAwaited(server, colonyId, blueprint));
+            }
+            if (!awaited.isEmpty()) {
+                break;
             }
         }
         for (int i = 0; i < plan.structures().size(); i++) {
@@ -937,10 +956,11 @@ public final class Construction {
             Blueprint before = DesignBlueprints.isOwn(built) && !plan.upgrading(i) ? all.get(built) : null;
             Blueprint next = before == null ? null : before.upgradeTo().map(all::get).orElse(null);
             if (next != null && awaitingBill(server, colonyId, next, before)) {
-                return startBill(next, before);
+                awaited.addAll(startBill(next, before));
+                break;
             }
         }
-        return List.of();
+        return awaited;
     }
 
     /**
@@ -1271,7 +1291,8 @@ public final class Construction {
             if (blueprint == null || !blueprint.hasGrid()) {
                 continue;
             }
-            Site site = evaluateSiteAt(server, level, colony, blueprint, planned.origin(), planned.rotation());
+            Site site = evaluateSiteAt(server, level, colony, blueprint, planned.origin(), planned.rotation(),
+                    null);
             if (site != null) {
                 plan.begin(blueprint.id(), style, site.corner(), planned.rotation(),
                         blueprint.buildOrder().size(), site.plot());
@@ -1492,13 +1513,14 @@ public final class Construction {
             int w = Plots.turnedWidth(reserve.width(), reserve.depth(), rotation);
             int d = Plots.turnedDepth(reserve.width(), reserve.depth(), rotation);
             Site site = evaluate(server, level, colony, blueprint, rotation, centreX - w / 2, centreZ - d / 2,
-                    reserve);
+                    reserve, null);
             if (site == null && own != null) {
                 // No room for the whole plot here: build on the footprint alone. It can still grow later
                 // if the ground around it is free.
                 int ow = blueprint.width(rotation);
                 int od = blueprint.depth(rotation);
-                site = evaluate(server, level, colony, blueprint, rotation, centreX - ow / 2, centreZ - od / 2, own);
+                site = evaluate(server, level, colony, blueprint, rotation, centreX - ow / 2, centreZ - od / 2, own,
+                        null);
             }
             if (site != null) {
                 return site;
@@ -1530,23 +1552,30 @@ public final class Construction {
     @Nullable
     public static BlockPos evaluateAt(MinecraftServer server, ServerLevel level, Colony colony,
             Blueprint blueprint, BlockPos corner, Rotation rotation) {
-        Site site = evaluateSiteAt(server, level, colony, blueprint, corner, rotation);
+        return evaluateAt(server, level, colony, blueprint, corner, rotation, null);
+    }
+
+    /** The same, telling {@code why} the reason when the building doesn't fit (the last one told counts). */
+    @Nullable
+    static BlockPos evaluateAt(MinecraftServer server, ServerLevel level, Colony colony,
+            Blueprint blueprint, BlockPos corner, Rotation rotation, @Nullable Consumer<PlanRefusal> why) {
+        Site site = evaluateSiteAt(server, level, colony, blueprint, corner, rotation, why);
         return site == null ? null : site.corner();
     }
 
     /** {@link #evaluateAt}, returning the plot as well. */
     @Nullable
     static Site evaluateSiteAt(MinecraftServer server, ServerLevel level, Colony colony, Blueprint blueprint,
-            BlockPos corner, Rotation rotation) {
+            BlockPos corner, Rotation rotation, @Nullable Consumer<PlanRefusal> why) {
         Plots.Reserve reserve = reserveFor(server, blueprint);
         BlockPos plotCorner = Plots.plotCorner(corner, reserve.width(), reserve.depth(), blueprint.width(),
                 blueprint.depth(), rotation);
         Site site = evaluate(server, level, colony, blueprint, rotation, plotCorner.getX(), plotCorner.getZ(),
-                reserve);
+                reserve, why);
         if (site == null && Plots.grows(reserve, blueprint)) {
             // The whole plot does not fit: a hand plan is never refused over it.
             site = evaluate(server, level, colony, blueprint, rotation, corner.getX(), corner.getZ(),
-                    footprintOf(blueprint));
+                    footprintOf(blueprint), why);
         }
         return site;
     }
@@ -1564,45 +1593,66 @@ public final class Construction {
      */
     @Nullable
     private static Site evaluate(MinecraftServer server, ServerLevel level, Colony colony,
-            Blueprint blueprint, Rotation rotation, int plotX, int plotZ, Plots.Reserve reserve) {
+            Blueprint blueprint, Rotation rotation, int plotX, int plotZ, Plots.Reserve reserve,
+            @Nullable Consumer<PlanRefusal> why) {
         boolean plotted = Plots.grows(reserve, blueprint);
         int beaconY = colony.beaconPos().getY();
         int areaX = Plots.turnedWidth(reserve.width(), reserve.depth(), rotation);
         int areaZ = Plots.turnedDepth(reserve.width(), reserve.depth(), rotation);
         int lowest = Integer.MAX_VALUE;
         int highest = Integer.MIN_VALUE;
+        int highX = 0;
+        int highZ = 0;
+        int lowX = 0;
+        int lowZ = 0;
 
         for (int dx = 0; dx < areaX; dx++) {
             for (int dz = 0; dz < areaZ; dz++) {
                 int x = plotX + dx;
                 int z = plotZ + dz;
-                if (!colony.contains(new BlockPos(x, beaconY, z)) || !level.hasChunk(x >> 4, z >> 4)) {
-                    return null;
+                if (!colony.contains(new BlockPos(x, beaconY, z))) {
+                    return refuse(why, PlanRefusal.Kind.CLAIM, x, z);
+                }
+                if (!level.hasChunk(x >> 4, z >> 4)) {
+                    return refuse(why, PlanRefusal.Kind.NOT_LOADED);
                 }
                 int ground = groundAt(level, x, z);
-                lowest = Math.min(lowest, ground);
-                highest = Math.max(highest, ground);
+                if (ground < lowest) {
+                    lowest = ground;
+                    lowX = x;
+                    lowZ = z;
+                }
+                if (ground > highest) {
+                    highest = ground;
+                    highX = x;
+                    highZ = z;
+                }
             }
         }
         if (lowest == Integer.MAX_VALUE || highest - lowest > FLATNESS) {
-            return null;
+            // Heights as a player reads them: the block on top, not the air above it.
+            return refuse(why, PlanRefusal.Kind.UNEVEN, new BlockPos(lowX, lowest - 1, lowZ),
+                    new BlockPos(highX, highest - 1, highZ), FLATNESS);
         }
         int baseY = lowest;
-        if (baseY < beaconY - SITE_DROP || baseY > beaconY + SITE_LIFT) {
-            return null;
+        PlanRefusal height = PlanRefusal.height(baseY - 1, beaconY - 1, SITE_DROP, SITE_LIFT);
+        if (height != null) {
+            return refuse(why, height);
         }
         if (plotted) {
             // The bigger levels will stand on the whole plot: solid ground under every column of it.
             for (int dx = 0; dx < areaX; dx++) {
                 for (int dz = 0; dz < areaZ; dz++) {
-                    if (level.getBlockState(new BlockPos(plotX + dx, baseY - 1, plotZ + dz)).canBeReplaced()) {
-                        return null;
+                    BlockPos under = new BlockPos(plotX + dx, baseY - 1, plotZ + dz);
+                    if (level.getBlockState(under).canBeReplaced()) {
+                        return refuse(why, PlanRefusal.Kind.HOLLOW, under);
                     }
                 }
             }
         }
-        if (overlapsStructure(server, colony, plotX, plotZ, areaX, areaZ, -1)) {
-            return null;
+        PlanRefusal neighbour = neighbour(server, colony, plotX, plotZ, areaX, areaZ, -1);
+        if (neighbour != null) {
+            return refuse(why, neighbour);
         }
         BlockPos offset = plotted
                 ? Plots.tierOffset(reserve.width(), reserve.depth(), blueprint.width(), blueprint.depth(), rotation)
@@ -1613,18 +1663,32 @@ public final class Construction {
             BlockPos pos = origin.offset(blueprint.rotate(cell, rotation));
             BlockState existing = level.getBlockState(pos);
             if (!givesWay(existing) && !(clearing && clearable(level, pos, existing))) {
-                return null;
+                return refuse(why, PlanRefusal.Kind.IN_THE_WAY, existing.getBlock(), pos);
             }
             if (cell.getY() == 0 && level.getBlockState(pos.below()).canBeReplaced()) {
-                return null; // no floating structures
+                return refuse(why, PlanRefusal.Kind.HOLLOW, pos.below()); // no floating structures
             }
         }
         if (livingTreeInside(level, blueprint, origin, rotation, pos -> false)) {
-            return null;
+            return refuse(why, PlanRefusal.Kind.LIVING_TREE);
         }
         ColonyConstruction.PlotRect plot = plotted
                 ? new ColonyConstruction.PlotRect(new BlockPos(plotX, baseY, plotZ), areaX, areaZ) : null;
         return new Site(origin, rotation, plot);
+    }
+
+    /** Tells {@code why} the reason when somebody asked for it, and answers "no site" either way. */
+    @Nullable
+    private static Site refuse(@Nullable Consumer<PlanRefusal> why, PlanRefusal.Kind kind, Object... args) {
+        return why == null ? null : refuse(why, PlanRefusal.of(kind, args));
+    }
+
+    @Nullable
+    private static Site refuse(@Nullable Consumer<PlanRefusal> why, PlanRefusal refusal) {
+        if (why != null) {
+            why.accept(refusal);
+        }
+        return null;
     }
 
     /**
@@ -1756,9 +1820,17 @@ public final class Construction {
      */
     private static boolean overlapsStructure(MinecraftServer server, Colony colony, int x, int z, int sizeX,
             int sizeZ, int skip) {
+        return neighbour(server, colony, x, z, sizeX, sizeZ, skip) != null;
+    }
+
+    /** {@link #overlapsStructure}, naming what is in the way; {@code null} when the ground is free. */
+    @Nullable
+    private static PlanRefusal neighbour(MinecraftServer server, Colony colony, int x, int z, int sizeX,
+            int sizeZ, int skip) {
         ColonyConstruction.Plan plan = planOf(server, colony.colonyId());
         if (plan == null) {
-            return WorkSiteWork.overlapsReserve(server, colony.colonyId(), x, z, sizeX, sizeZ, SITE_GAP);
+            return WorkSiteWork.overlapsReserve(server, colony.colonyId(), x, z, sizeX, sizeZ, SITE_GAP)
+                    ? PlanRefusal.of(PlanRefusal.Kind.WORK_SITE, SITE_GAP) : null;
         }
         List<ColonyConstruction.Structure> structures = plan.structures();
         for (int i = 0; i < structures.size(); i++) {
@@ -1772,7 +1844,7 @@ public final class Construction {
                     other == null ? 1 : other.depth(structure.rotation()));
             if (!Plots.apart(x, z, sizeX, sizeZ, area.origin().getX(), area.origin().getZ(), area.sizeX(),
                     area.sizeZ(), SITE_GAP)) {
-                return true;
+                return tooClose(other);
             }
         }
         // Every site under way keeps the same street (since 1.0.3 there may be several). An upgrade's own
@@ -1784,11 +1856,18 @@ public final class Construction {
             ColonyConstruction.PlotRect area = areaOf(server, build);
             if (area != null && !Plots.apart(x, z, sizeX, sizeZ, area.origin().getX(), area.origin().getZ(),
                     area.sizeX(), area.sizeZ(), SITE_GAP)) {
-                return true;
+                return tooClose(ColonyStyles.look(server, build.active(), build.activeStyle()));
             }
         }
         // Work sites (quarries and fields) keep the same street gap as buildings.
-        return WorkSiteWork.overlapsReserve(server, colony.colonyId(), x, z, sizeX, sizeZ, SITE_GAP);
+        return WorkSiteWork.overlapsReserve(server, colony.colonyId(), x, z, sizeX, sizeZ, SITE_GAP)
+                ? PlanRefusal.of(PlanRefusal.Kind.WORK_SITE, SITE_GAP) : null;
+    }
+
+    private static PlanRefusal tooClose(@Nullable Blueprint other) {
+        return other == null ? PlanRefusal.of(PlanRefusal.Kind.NEIGHBOUR_UNKNOWN, SITE_GAP)
+                : PlanRefusal.of(PlanRefusal.Kind.NEIGHBOUR,
+                        net.minecraft.network.chat.Component.translatable(other.nameKey()), SITE_GAP);
     }
 
     /** Whether the colony keeps its hands off this block: it is protected or part of a living tree. */

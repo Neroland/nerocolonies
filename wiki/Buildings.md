@@ -160,7 +160,9 @@ ingot.
 2. **Sneak-use it** to turn the selected building a quarter turn clockwise. It starts with its front
    facing south.
 3. **Use it on the ground.** The footprint is drawn in particles, centred on the block you clicked:
-   green sparkles if the building fits there, flames if it does not.
+   green sparkles if the building fits there, flames if it does not. If it does not fit, the chat says why: how
+   uneven the ground is and where, which block is in the way, which building is too close, or where
+   the claim ends.
 4. **Use it on the same spot again** within 30 seconds to confirm. The plan joins the queue.
 
 What can be planned is nearly the same list the colony chooses from: first-level buildings, at or
@@ -178,6 +180,10 @@ Things to know:
 
 - The queue holds `maxConcurrentPlans` plans (default 4). When it is full, wait for a building to
   start.
+- A building from another mod, a wonder or one of your own designs starts only once colony storage holds its
+  materials. The chat says what is still missing when you confirm it, the Planning Table says it under the queued
+  plan, and the materials are on the [needs list](Construction.md#the-needs-list). Until then the builders go on with
+  other buildings.
 - A site is checked when you preview it and again when its turn comes. If something has been built
   there in the meantime the plan is dropped, without taking any materials.
 - Which building you have selected is remembered only in memory, per player, and is forgotten when
@@ -189,8 +195,8 @@ Buildings **you** designed are in the same list, after those of the colony. See 
 ### The Chief's Planning Table
 
 The **Chief's Planning Table** is a block that reads the plans back to you. Use it and it lists, in
-chat, the buildings the colony can plan with their footprints, then what is queued and in what
-order. It is crafted from three paper, four copper ingots and a crafting table, and the colony builds
+chat, the buildings the colony can plan with their footprints, then the ones that are not available
+yet with the stage or research they need, then what is queued, in what order, and which materials each plan still waits for. It is crafted from three paper, four copper ingots and a crafting table, and the colony builds
 one for itself in its Planning Hall.
 
 The same readout is available from anywhere with `/nerocolonies colony plan list <colony>`, and

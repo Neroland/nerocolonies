@@ -263,8 +263,9 @@ gives is a count.
 For the owner and Chiefs.
 
 `plan list` prints what the [Chief's Planning Table](Buildings.md#the-chiefs-planning-table) prints:
-up to twelve buildings the colony can plan, with their footprints, and then the queue of hand-placed
-plans in order. It has to be run by a player.
+up to twelve buildings the colony can plan, with their footprints, then the buildings that are not
+available yet and what they wait for, and then the queue of hand-placed plans in order, each with
+the materials it still waits for. It has to be run by a player.
 
 `plan cancel <colony> <n>` removes queued plan number *n*, counting from 1 as `plan list` does. A
 building that has already started is not a queued plan and cannot be cancelled this way.

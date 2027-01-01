@@ -69,10 +69,16 @@ class MakingRulesTest {
     }
 
     @Test
-    @DisplayName("A name that is not an id does not parse")
+    @DisplayName("A name that is not an id is never read as one")
     void badName() {
-        assertTrue(MakingDefinition.CODEC.parse(JsonOps.INSTANCE,
-                JsonParser.parseString(GOOD.replace("nerotech:gear", "Not An Id"))).result().isEmpty());
+        var file = MakingDefinition.CODEC.parse(JsonOps.INSTANCE,
+                JsonParser.parseString(GOOD.replace("nerotech:gear", "Not An Id"))).result();
+        //? if >=1.20.5 {
+        assertTrue(file.isEmpty());
+        //?} else {
+        /*// These versions leave an optional list with a mistake in it out, and keep the rest of the file.
+        assertTrue(file.orElseThrow().crafts().isEmpty());
+        *///?}
     }
 
     @Test

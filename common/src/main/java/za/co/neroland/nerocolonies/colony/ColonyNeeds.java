@@ -171,11 +171,11 @@ public final class ColonyNeeds {
             }
         }
 
-        // 1b. What a colony's own design waits for before it is begun (since 2.0.0).
-        for (ItemTarget material : Construction.awaitingDesign(server, colony.colonyId())) {
+        // 1b. What a planned building waits for before it is begun (since 2.0.0).
+        for (ItemTarget material : Construction.awaitingPlans(server, colony.colonyId())) {
             int have = ColonyStorage.count(server, colony.colonyId(), material);
-            if (have < material.count() && needs.stream().noneMatch(need -> need.target().item()
-                    .equals(material.item()))) {
+            if (have < material.count() && needs.stream().noneMatch(need -> need.label()
+                    .equals(material.label()))) {
                 needs.add(need(material, material.count(), have, Reason.CONSTRUCTION, rates, priority, priorityTag));
             }
         }
@@ -284,7 +284,7 @@ public final class ColonyNeeds {
     }
 
     /** Translation key for a target: the item's own description, or a generic tag line. */
-    private static String nameKey(ItemTarget target) {
+    static String nameKey(ItemTarget target) {
         if (target.item().isPresent() && BuiltInRegistries.ITEM.containsKey(target.item().get())) {
             return BuiltInRegistries.ITEM.getValue(target.item().get()).getDescriptionId();
         }

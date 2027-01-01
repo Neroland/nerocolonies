@@ -174,7 +174,7 @@ time anyone looks, from these things.
 
 | Source | What appears |
 | --- | --- |
-| **Construction** | The unpaid materials of the building under way — or, while Founding with nothing started, of the next Starter Work |
+| **Construction** | The unpaid materials of the building under way — or, while Founding with nothing started, of the next Starter Work. Since 2.0.0 also the materials the first [planned building](Buildings.md) waits for before it starts |
 | **Food** | The shortfall when the food stock plus the food in colony storage is below ten cycles of what the colony eats |
 | **Tools** | One line per kind of tool that tradespeople are missing and colony storage cannot cover |
 | **Repairs** | Materials for damaged blocks of finished buildings that colony storage cannot cover (since 1.0.0, see [Repairs](Repairs.md)). Never a morale effect |
