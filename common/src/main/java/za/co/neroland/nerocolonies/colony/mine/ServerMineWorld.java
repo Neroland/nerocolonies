@@ -97,7 +97,7 @@ final class ServerMineWorld implements MineWorld {
                 }
             }
         }
-        return pos.getY() > level.getMinY() && pos.getY() < level.getMaxY();
+        return pos.getY() > level.getMinY() && pos.getY() < level.getMinY() + level.getHeight() - 1;
     }
 
     /** Whether a mine may dig this block. */
