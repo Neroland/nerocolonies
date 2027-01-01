@@ -42,5 +42,7 @@ public final class ClientEntityRenderers {
         sink.register(NeroColoniesEntityTypes.COLONIST.get(), context ->
                 new ColonistRenderer(context, new ColonistModel(ColonistModel.createBodyLayer().bakeRoot())));
         sink.register(NeroColoniesEntityTypes.TRADE_CART.get(), TradeCartRenderer::new);
+        sink.register(NeroColoniesEntityTypes.MACHINE_TAG.get(),
+                za.co.neroland.nerocolonies.client.renderer.MachineTagRenderer::new);
     }
 }

@@ -150,6 +150,7 @@ public final class MachineDesk {
             return NOT_ALLOWED;
         }
         MachineTags.get(level.getServer()).remove(colony.colonyId(), pos);
+        MachineLabels.hide(level, pos);
         return UNTAGGED;
     }
 

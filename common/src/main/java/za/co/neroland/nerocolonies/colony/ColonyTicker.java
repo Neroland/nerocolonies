@@ -144,6 +144,7 @@ public final class ColonyTicker {
      * @return the colony record, updated if anything happened this tick
      */
     public static Colony tick(ServerLevel level, Colony colony, State state, Container supply) {
+        za.co.neroland.nerocolonies.colony.machines.MachineLabels.tick(level, colony);
         // Until the first sweep after a load closes, the colony is what its saved record says it
         // is. Without this seed every cycle before the sweep finished saw zero housing and shed
         // every Neran above the founder floor on each chunk reload.

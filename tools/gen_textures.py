@@ -69,7 +69,8 @@ ITEM_DIR = os.path.join(_TEXTURES, "item")
 ENTITY_DIR = os.path.join(_TEXTURES, "entity")
 RENDERERS_JAVA = [os.path.join(
     REPO_ROOT, "common", "src", "main", "java", "za", "co", "neroland", "nerocolonies",
-    "client", "renderer", name) for name in ("ColonistRenderer.java", "TradeCartRenderer.java")]
+    "client", "renderer", name) for name in ("ColonistRenderer.java", "TradeCartRenderer.java",
+                                                "MachineTagRenderer.java")]
 
 DIRS = {"block": BLOCK_DIR, "item": ITEM_DIR, "entity": ENTITY_DIR}
 
@@ -899,6 +900,33 @@ def gen_colonist() -> Canvas:
     return c
 
 
+# ---- machine tag (64x64, client/renderer/MachineTagModel.java) ----
+def gen_machine_tag_sheet() -> Canvas:
+    """The label that turns over a tagged machine, its ring, its cog and its three lights."""
+    c = Canvas(ENTITY_SIZE)
+    rng = rng_for("machine_tag_sheet")
+    plate = [HULL_TAG, _mix(HULL_TAG, H_MID, 0.25), _mix(HULL_TAG, INK, 0.12)]
+    label = _cube(c, 0, 0, 8, 8, 1, plate, rng)
+    for key in ("front", "back"):
+        _edges(c, label[key], _mix(HULL_TAG, H_LIGHT, 0.2), H_DARK)
+        _face_rect(c, label[key], 0, 0, 0, 7, H_MID)
+        _face_rect(c, label[key], 7, 0, 7, 7, H_MID)
+    _cube(c, 0, 10, 6, 1, 1, [H_MID, HULL_TAG], rng)
+    for (u, v, w, h, d) in ((20, 0, 4, 4, 2), (32, 0, 2, 6, 2), (20, 8, 6, 2, 2)):
+        _cube(c, u, v, w, h, d, [HAB_LIGHT, _lighten(HAB_LIGHT, 10)], rng)
+    hub = _faces(20, 0, 4, 4, 2)
+    for key in ("front", "back"):
+        _face_rect(c, hub[key], 1, 1, 2, 2, INK)
+    _cube(c, 0, 14, 3, 1, 1, [AMBER, _lighten(AMBER, 12)], rng)
+    _cube(c, 10, 14, 1, 2, 1, [AMBER, _lighten(AMBER, 12)], rng)
+    for i, colour in enumerate((H_MID, GREEN, AMBER)):
+        lamp = _cube(c, 8 * i, 20, 2, 2, 2, [colour if i == 0 else glow(colour)], rng)
+        if i:
+            for key in ("front", "back"):
+                _face_rect(c, lamp[key], 1, 1, 1, 1, colour)
+    return c
+
+
 # ---- trade cart (128x128, client/renderer/TradeCartModel.java) ----
 CART_SIZE = 128
 CANVAS_CLOTH = [(150, 132, 98, 255), (162, 143, 107, 255), (140, 122, 90, 255)]
@@ -1126,6 +1154,7 @@ ITEM_MOTIFS = {
 ENTITY_MOTIFS = {
     "colonist": gen_colonist,
     "trade_cart": gen_trade_cart,
+    "machine_tag": gen_machine_tag_sheet,
 }
 
 
