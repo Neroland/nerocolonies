@@ -91,6 +91,11 @@ don't put a person's name in it. It is forgotten with the colony. Share codes an
 hold the same things and nothing more; such a file stays until the server's owner deletes it. The corners a player marks with a
 Design Book live in memory only and are gone when they leave.
 
+`nerocolonies:streets` (since 2.0.0) holds a colony's streets, bridges and tram line: which path cells became a street, the blocks
+that stand or are still to be laid, and where the tram stops are. All of it lies inside the colony's own claim. It is keyed by
+colony id, contains **no player data**, and does not record who drew a street, set a stop or rode the tram. Nerans' steps are
+counted in memory only, and players' steps are never counted. It is forgotten with the colony.
+
 Colony **research** is stored on the colony record as a set of node ids. It is colony-local rather
 than per-player, is shared by everyone with access to the colony, and is discarded when the colony
 is dissolved. It is not personal data.
@@ -315,7 +320,7 @@ memberships removed, Chief and Enemy listings removed and rows deleted.
 | Value | Behaviour |
 | --- | --- |
 | `transfer_to_server` (**default**) | The colony is handed to the server. It keeps running, ownerless, and operators can administer or reassign it. Its name is replaced with a neutral `Colony N`, because a name its owner chose can contain their name. |
-| `dissolve` | The colony record is deleted outright, and with it, at once, its goods, build record, life record, path network, work sites, wonders, trade lanes, orders and role lists. Goods other colonies had sent to it turn round. |
+| `dissolve` | The colony record is deleted outright, and with it, at once, its goods, build record, life record, path network, work sites, wonders, trade lanes, orders, streets and role lists. Goods other colonies had sent to it turn round. |
 
 **Why transfer is the default.** A colony is frequently shared. Deleting a settlement that three
 other players live in because one of them exercised a data-protection right would turn an erasure

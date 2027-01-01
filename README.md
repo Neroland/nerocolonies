@@ -61,6 +61,8 @@ Minecraft 1.20.5 on NeoForge requires loader 20.5.21-beta.
 - **Planetary outposts** — small remote claims parented to a colony, feeding its storage.
 - **Trade lanes** — sister colonies keep each other supplied from standing orders. Goods leave from a
   **Trade Dock** by caravan, or by NeroLogistics train, NeroShips ship or Nerospace cargo rocket.
+- **Streets and trams**: busy paths become streets with kerbs, lamps and signs, Nerans build bridges and steps, Porters
+  push handcarts, and a big colony gets a tram you can ride.
 - **Colony orders**: ask for something at an **Order Board**, once or to keep in stock. The colony works out the steps,
   Nerans make the parts, and finished goods wait at a **Pickup Counter**.
 - **Expeditions** — send a few Nerans out to forage, prospect or survey. They always come home.
@@ -90,6 +92,7 @@ still runs.
   [Progression](wiki/Progression.md), [Nerans and Professions](wiki/Nerans-and-Professions.md),
   [Buildings](wiki/Buildings.md), [Roles and Defence](wiki/Roles-and-Defence.md),
   [Gratitude Cache](wiki/Gratitude-Cache.md), [Trade Lanes](wiki/Trade-Lanes.md), [Colony Orders](wiki/Colony-Orders.md),
+  [Streets and Trams](wiki/Streets-and-Trams.md),
   [Expeditions](wiki/Expeditions.md), [Gallery](wiki/Gallery.md),
   [Demo World](wiki/Demo-World.md) and
   [NeroQuests integration](wiki/NeroQuests-Integration.md)

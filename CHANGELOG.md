@@ -62,6 +62,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Settings `ownDesigns`, `designsPerColony` and `designMaxSize`.
 - For pack makers: the block tag `nerocolonies:never_in_designs`.
 - The gallery shows a design and its second level.
+- **Streets.** Paths that many Nerans walk get wider, and then get kerbs, lamps and signs that name the building they lead to.
+  The owner and Chiefs can draw a street with the Colony Planner.
+- **Bridges and steps.** Nerans build bridges over water and gaps, and steps up steep hills, when a path needs them. Boats still
+  pass under the longer ones.
+- **Handcarts.** In a colony with streets, Porters push a handcart and carry up to 128 items on one trip.
+- **A tram.** A Thriving colony lays a tram line along its streets, or you choose the stops yourself with the new **Tram Stop**.
+  Nerans take the tram when it is quicker, and you can ride it too. Stops like to stand beside a train station of NeroLogistics, a
+  berth of NeroShips or a cargo pad of Nerospace.
+- `/nerocolonies streets` and `/nerocolonies tram`.
+- Settings `streetsEnabled`, `busyPathSteps`, `streetBlocksPerCycle`, `bridgesEnabled`, `maxBridgeLength`, `handcartsEnabled` and
+  `tramsEnabled`.
+- For mod and pack makers: the block tags `nerocolonies:tram_connections/train_stations`, `harbours` and `spaceports`.
+- The gallery shows a street, a bridge and a tram.
+- The companion app gets a `streets` section (link schema 5).
 - The companion app gets `orders`, `machines` and `building_jobs` sections and two actions for orders (link schema 5).
 
 ### Changed
@@ -86,6 +100,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Nerans without a tool keep walking to far work when `untooledWorkPace` is set above 3.
 - Blocks that change with time, like copper, are no longer replaced again and again.
 - Items that hold something, like a filled Shulker Box, are never used up as material for repairs, orders or jobs.
+- Porters no longer bring more goods to the Trade Dock than an order asks for when several of them carry for it at once.
+- A Neran that fell into water now climbs out, even when no player is near.
 
 ## [1.12.0] - 2026-12-29
 

@@ -210,6 +210,20 @@ See [Paths](Paths.md).
 | `pathSpeedBonusPercent` | integer | `20` | 0–50 | yes | How much faster, in percent, a Neran walks on a colony path inside its own claim. Never applies to players. `0` turns the bonus off. |
 | `lamplighterEnabled` | boolean | `true` | — | yes | Whether Lamplighters set lights (a fence post with a lantern, or a torch, from colony storage) beside roughly every eighth path cell the colony laid. `false` stops new lights; lights already set stay. Needs `pathsEnabled`. |
 
+## Streets and trams
+
+Since 2.0.0. See [Streets and trams](Streets-and-Trams.md).
+
+| Key | Type | Default | Range | Server-authoritative | Purpose |
+| --- | --- | --- | --- | --- | --- |
+| `streetsEnabled` | boolean | `true` | — | yes | Whether busy paths become wide streets with kerbs, lamps and signs, and whether streets can be drawn. `false` stops new ones; streets that stand or are planned stay. |
+| `busyPathSteps` | integer | `24` | 4–1000 | yes | How many steps Nerans must take on a path cell, counted about a day back, before it is widened. Three times as many make it a full street. |
+| `streetBlocksPerCycle` | integer | `12` | 0–64 | yes | Blocks of streets, bridges and tram lines the colony lays per colony cycle when no Builder laid one. `0` leaves them all to the Builders. |
+| `bridgesEnabled` | boolean | `true` | — | yes | Whether colonies build bridges over water and gaps, and steps up slopes, where a path needs them. |
+| `maxBridgeLength` | integer | `24` | 2–48 | yes | The longest bridge or stairway, in blocks. |
+| `handcartsEnabled` | boolean | `true` | — | yes | Whether Porters push a handcart and carry more per trip once the colony has streets. |
+| `tramsEnabled` | boolean | `true` | — | yes | Whether colonies build tram lines and run a tram. `false` stops the tram and lets everybody off; track and stops stay. |
+
 ## Work sites
 
 See [Work sites](Work-Sites.md).

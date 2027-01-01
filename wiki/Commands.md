@@ -81,6 +81,13 @@ it is the same on every loader.
 | `/nerocolonies jobs embassy` | any member | Shows the factions the colony can deliver to |
 | `/nerocolonies jobs embassy choose <faction>` | owner | Delivers to that faction from now on |
 | `/nerocolonies jobs embassy none` | owner | Stops the deliveries |
+| `/nerocolonies streets` | any member | Shows the colony's [streets and bridges](Streets-and-Trams.md) and what the next piece needs |
+| `/nerocolonies streets draw <from> <to>` | owner or Chief | Draws a street between two places |
+| `/nerocolonies streets remove <from> <to>` | owner or Chief | Takes a street away. Lamps and signs go back to storage |
+| `/nerocolonies tram` | any member | Shows how the tram is doing |
+| `/nerocolonies tram stop <place>` | owner or Chief | Adds a tram stop beside the street there |
+| `/nerocolonies tram clear` | owner or Chief | Takes the tram line up. Track and stops go back to storage |
+| `/nerocolonies tram auto` | owner or Chief | Lets the colony choose its stops again |
 | `/nerocolonies data export` | anyone | Prints your own stored records as JSON |
 | `/nerocolonies data erase` | anyone | Erases you across every installed Nero mod |
 | `/nerocolonies colony dissolve <colony>` | operator | Deletes a colony record and drops its goods |

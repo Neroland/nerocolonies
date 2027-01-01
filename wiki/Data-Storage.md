@@ -4,8 +4,8 @@ Everything NeroColonies saves about a player, where it lives, how long it stays,
 of it. The formal statement is [`PRIVACY.md`](https://github.com/Neroland/nerocolonies/blob/main/PRIVACY.md); this page is the practical version.
 
 > **The short version:** two stores hold player-shaped data — a colony's owner UUID and its access
-> list in one, its Chief and Enemy lists in the other — and neither leaves the server as an id. Eight
-> more stores hold items, buildings, counters, paths, work sites, wonders, trade and orders and no player data. An optional access log is off by
+> list in one, its Chief and Enemy lists in the other — and neither leaves the server as an id. Nine
+> more stores hold items, buildings, counters, paths, work sites, wonders, trade, orders and streets and no player data. An optional access log is off by
 > default. One erase request clears the lot, and every other Nero mod with it.
 
 ## The stores
@@ -252,7 +252,23 @@ entry is forgotten with the colony, and the retention sweep drops an entry whose
 A design somebody **saves** is a file in `nerocolonies/designs` in the world folder, one for each level, with the same
 things in it: blocks, name and use. Such a file stays until somebody deletes it from the folder.
 
-### 14. The access log — optional, off by default
+### 14. The streets: `nerocolonies:streets`
+
+Since 2.0.0, a colony's [streets, bridges and tram line](Streets-and-Trams.md), keyed by colony id:
+
+| Field | What it is |
+| --- | --- |
+| middles | the path cells that became a street: how wide each is to be, how wide it is, and whether it was drawn |
+| lanes | the cells a street was widened by |
+| queue, built | the blocks that are still to be laid and the ones that stand: what each is, where, and which way it faces |
+| stops, line | where the tram stops stand, and the track between them |
+| own line | whether the stops were chosen by hand |
+
+Positions inside the colony's own claim only. **No player id anywhere.** It does not record who drew a street, set a stop or
+rode the tram. How many steps Nerans took on a path, and where the tram is, are memory only. The store entry is
+forgotten with the colony, and the retention sweep drops an entry whose colony has gone.
+
+### 15. The access log — optional, off by default
 
 When `accessLogEnabled` is switched on (it is `false` out of the box), a colony records rows of
 exactly three things:
@@ -383,7 +399,7 @@ A player can appear in NeroColonies' data four ways, and all four are dealt with
 | Value | Behaviour |
 | --- | --- |
 | `transfer_to_server` (**default**) | The colony is handed to the server. It keeps running, ownerless, and operators can administer or reassign it. |
-| `dissolve` | The colony record is deleted outright, and with it, at once, its goods, its build record, its Chief and Enemy lists, its life record, its path network, its work sites, its wonders (their terraform overlays rolled back), its trade lanes and its orders. Goods of other colonies on the way to it turn round. |
+| `dissolve` | The colony record is deleted outright, and with it, at once, its goods, its build record, its Chief and Enemy lists, its life record, its path network, its work sites, its wonders (their terraform overlays rolled back), its trade lanes, its orders and its streets. Goods of other colonies on the way to it turn round. |
 
 **Why transfer is the default.** A colony is frequently shared. Deleting a settlement that three
 other players live in because one of them exercised a data-protection right would turn an erasure

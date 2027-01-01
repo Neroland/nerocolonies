@@ -463,7 +463,7 @@ public final class NeroColoniesConfig {
     public static final ConfigValue<Boolean> STREETS_ENABLED = SCHEMA.bool(
             "streetsEnabled", true, true,
             "Whether busy colony paths become wide streets with kerbs, lamps and signs. false stops new "
-                    + "street work; streets that stand stay, and players may still draw their own.");
+                    + "streets, drawn ones too; streets that stand or are planned stay.");
 
     public static final ConfigValue<Integer> BUSY_PATH_STEPS = SCHEMA.intRange(
             "busyPathSteps", 24, 4, 1000, true,

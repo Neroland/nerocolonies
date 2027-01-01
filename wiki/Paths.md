@@ -63,6 +63,9 @@ the new cells.
 
 The laid blocks are in the tag `nerocolonies:paths`, which a datapack can extend.
 
+Since 2.0.0 busy paths grow into [streets](Streets-and-Trams.md), and the colony builds bridges and steps where a route
+would otherwise be long or impossible.
+
 ## Who lays them
 
 **Builders**, between buildings: each one walks to the next queued cell and lays it, one block per

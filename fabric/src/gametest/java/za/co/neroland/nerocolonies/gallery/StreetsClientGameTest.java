@@ -184,7 +184,7 @@ public final class StreetsClientGameTest implements FabricClientGameTest {
         Vec3[] car = car(world, id);
         look(context, world, car[0].add(car[1].yRot((float) Math.PI / 4).scale(6.5D)).add(0, 1.2D, 0), car[0].add(0, 1, 0));
         shot(context, "tram_front");
-        look(context, world, car[0].add(car[1].yRot((float) Math.PI / 2).scale(6)).add(0, 0, 0), car[0].add(0, 1, 0));
+        look(context, world, car[0].add(car[1].yRot((float) Math.PI / 2).scale(-5)).add(0, 1.8D, 0), car[0].add(0, 1, 0));
         shot(context, "tram_side");
         BlockPos stop = world.getServer().computeOnServer(server -> places(server, id, StreetPart.STOP).get(0));
         look(context, world, Vec3.atCenterOf(stop).add(4, 1, 4), Vec3.atCenterOf(stop));
@@ -223,6 +223,12 @@ public final class StreetsClientGameTest implements FabricClientGameTest {
         Vec3 from = world.getServer().computeOnServer(server -> player(server).position());
         await(context, world, "the tram takes the player along", 1200, server -> player(server).position()
                 .distanceTo(from) > 12, id);
+        Vec3 ahead = car(world, id)[1];
+        context.runOnClient(mc -> {
+            mc.player.setYRot((float) Math.toDegrees(Math.atan2(-ahead.x, ahead.z)));
+            mc.player.setXRot(8.0F);
+        });
+        context.waitTicks(5);
         shot(context, "tram_ride");
         command(context, "nerocolonies tram clear");
         context.waitTicks(20);
@@ -233,7 +239,8 @@ public final class StreetsClientGameTest implements FabricClientGameTest {
         check(world.getServer().computeOnServer(server -> nerans(server, id)) >= nerans, "and no Neran went with it");
         await(context, world, "the track is taken up", 6000, server -> places(server, id, StreetPart.TRACK).isEmpty(), id);
 
-        // A handcart.
+        // A handcart. The player only watches, and picks nothing up.
+        world.getServer().runCommand("gamemode spectator @a");
         world.getServer().runOnServer(server -> {
             ColonistEntity porter = Population.colonistsOf(level(server), colony(server, id)).stream()
                     .filter(neran -> !neran.isChildNeran()).findFirst().orElseThrow();
@@ -259,6 +266,8 @@ public final class StreetsClientGameTest implements FabricClientGameTest {
         }
         await(context, world, "every ingot is in storage once", 6000, server -> stored(server, id, Items.COPPER_INGOT)
                 == before + 512 && total(server, id, Items.COPPER_INGOT) == before + 512, id);
+
+        world.getServer().runCommand("gamemode creative @a");
 
         // Streets by night.
         world.getServer().runCommand("time set 15500");
@@ -454,10 +463,24 @@ public final class StreetsClientGameTest implements FabricClientGameTest {
                 if (neran.isInWater()) {
                     System.out.println(LOG + "in the water, way " + neran.getNavigation().getPath() + " stuck "
                             + neran.getNavigation().isStuck() + " home " + neran.homePos() + " speed " + neran.getDeltaMovement()
-                            + " at " + neran.position());
+                            + " at " + neran.position() + " " + neran.status() + " " + neran.phase() + " active " + neran.aiActive()
+                            + " age " + neran.tickCount + " pose " + neran.getPose() + " riding " + neran.getVehicle() + " goals " + goals(neran)
+                            + " new way " + neran.getNavigation().createPath(neran.homePos(), 1));
                 }
             }
         });
+    }
+
+    private static String goals(ColonistEntity neran) {
+        try {
+            java.lang.reflect.Field field = net.minecraft.world.entity.Mob.class.getDeclaredField("goalSelector");
+            field.setAccessible(true);
+            return ((net.minecraft.world.entity.ai.goal.GoalSelector) field.get(neran)).getAvailableGoals().stream()
+                    .filter(net.minecraft.world.entity.ai.goal.WrappedGoal::isRunning).map(g -> g.getGoal().getClass().getSimpleName())
+                    .toList().toString();
+        } catch (ReflectiveOperationException e) {
+            return e.toString();
+        }
     }
 
     private static ServerPlayer player(MinecraftServer server) {

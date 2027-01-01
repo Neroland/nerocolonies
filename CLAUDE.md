@@ -47,6 +47,13 @@
   batches to `OrderWork` or does them itself once a trade's Nerans had their turn. `OrderDesk` is the one place that checks and
   changes orders for a player. `OrderCycle.stepFinished` is the one moment a step is done: anything about who made what
   belongs there. A tool a Neran works with is made by the colony cycle only.
+- **Streets, bridges and trams (2.0.0)** live in `colony/streets/`. `Footfall` (memory) counts steps, `Streets` is the colony cycle
+  and the one place Builders ask for work, and everything that stands is a `Piece` of a `StreetPart` in the side store `ColonyStreets`.
+  `StreetWork` lays one piece (price, land rules, goods out of storage), and a dug-up piece goes back into the queue. Pure rules:
+  `StreetRules`, `Crossings` (bridges and steps), `TramRules`, `TrackShape`. `StreetDesk` is the one place that checks and changes
+  streets for a player: Planner (`StreetPlanner`) and `StreetCommands` both go through it. `Trams` drives one unsaved `entity/TramEntity`
+  a colony over the line of `TramLines`: riders are vanilla passengers, never cargo, and whatever ends a ride sets them down beside
+  the track. A handcart is a picture of what a Porter holds (`CarryRules`). Foreign stations are block tags (`tram_connections/`).
 - **Older releases** (1.12.0 spares living trees: ask `Construction.offLimits(state)` (block tags `protected` and
   `living_trees`) before anything the colony breaks or replaces, never the `PROTECTED` tag alone (`LivingTreesTest`). 1.11.0 finishes the block textures with the Neroland block style (`tools/neroland_style.py`).
   1.10.1 files claims per world in `colony/ClaimIndex`: colonies on two worlds may stand at the
@@ -221,7 +228,8 @@
   (routed buildings, queued path cells), `ColonyWorkSites` (work sites), `ColonyWonders`
   (wonders) and `trade/ColonyTrade` (`nerocolonies:trade`: sister colonies, lanes, loads, parcels, expeditions), `orders/ColonyOrders` (`nerocolonies:orders`: orders, goods at the counter, counter
   positions; never who ordered), `machines/MachineTags` (`nerocolonies:machines`: tagged machines) and `duty/ColonyJobs`
-  (`nerocolonies:jobs`: faction, today's deliveries and notices, switches; never who) and `designs/ColonyDesigns`
+  (`nerocolonies:jobs`: faction, today's deliveries and notices, switches; never who) and `streets/ColonyStreets` (`nerocolonies:streets`: streets,
+  bridges, tram line) and `designs/ColonyDesigns`
   (`nerocolonies:designs`: players' building plans; never who drew one or where). Machine tending, colony power, colony crops, export sales and building morale add no store: `MachineTending`, `ColonyPower`, `ColonyCrops`, `ExportAutoSale` and `ColonyMoraleBonus` are session memory. Every dissolve
   path, erasure under the `dissolve` policy included, must forget all of them at once:
   `Construction.forget` drops the build record, the role lists, the life record, the path
@@ -332,6 +340,9 @@
   shares it by code and file (`DesignsClientGameTest`), counting every block and item. `DesignBlockChecks` lays and breaks every block a design
   may hold and fails when one gives more than it costs. Run it after a change in `colony/designs/`, `Construction` or repairs; its
   pictures are the source of `art/designs/`.
+- Street check: `./gradlew :fabric:26.4.1:checkStreets` grows streets, a bridge, steps and a tram line in a real game, rides along and
+  counts a Porter's cartload (`StreetsClientGameTest`). Run it after a change in `colony/streets/`, paths or Neran walking; its
+  pictures are the source of `art/streets/`.
 - Carrier check: `./gradlew :fabric:26.4.1:checkCarriers -PwithCarriers` trades by caravan, ship, rocket and train, and with a
   colony on Luna, with NeroLogistics, NeroShips and Nerospace in one game (`fabric/src/gametestCarriers`;
   `-PcarrierTrips=ship,luna` runs only those trips). Run it after a change in `colony/trade/` or to Core's freight contract.
@@ -401,6 +412,8 @@ za.co.neroland.nerocolonies
 │   ├── designs/                  Design, ColonyDesigns (side store), DesignBlueprints, DesignCosts, DesignRules + DesignLevels +
 │                                 DesignOrder (pure), DesignCheck, DesignFiles, DesignSessions, DesignDesk (every player
 │                                 change), DesignView, ExampleHouse
+│   ├── streets/                  StreetRules, Crossings, TramRules, TrackShape, Footfall (pure), ColonyStreets (side
+│                                 store), Streets, StreetWork, StreetGround, TramLines, Trams, StreetDesk, StreetPlanner
 │   └── duty/                     Duty (the ten kinds), Duties (when and by whom), ColonyJobs (side store), JobRules (pure),
 │                                 one *Duty class a kind, JobDesk (every player change), Tune, ForeignData
 ├── content/                      ColonyDefinitions + the six datapack record types + effects;
