@@ -19,7 +19,7 @@ import za.co.neroland.nerocolonies.entity.ColonistEntity;
 import za.co.neroland.nerocolonies.entity.NeranStatus;
 import za.co.neroland.nerocolonies.entity.VisitorEntity;
 import za.co.neroland.nerocolonies.registry.NeroColoniesBlocks;
-import za.co.neroland.nerocolonies.registry.NeroColoniesEntities;
+import za.co.neroland.nerocolonies.registry.NeroColoniesEntityTypes;
 
 /**
  * An Inn's hall on show in a gallery or the demo world (since 2.0.0): the desk with an Innkeeper behind it and one
@@ -113,7 +113,7 @@ public final class InnExhibit {
         List<Entity> guests = new ArrayList<>();
         String[] doing = {"arriving", "shop", "see", "eat"};
         for (VisitorKind kind : VisitorKind.values()) {
-            VisitorEntity visitor = new VisitorEntity(NeroColoniesEntities.VISITOR.get(), level);
+            VisitorEntity visitor = new VisitorEntity(NeroColoniesEntityTypes.VISITOR.get(), level);
             BlockPos at = place.guest(kind);
             visitor.setPos(at.getX() + 0.5D, at.getY(), at.getZ() + 0.5D);
             visitor.pose(kind, Guest.NAME_KEYS + (5 + 6 * kind.ordinal()), doing[kind.ordinal()], false);
