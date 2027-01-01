@@ -355,6 +355,8 @@ public final class NeroColoniesCommands {
                 .then(JobCommands.node())
                 .then(StreetCommands.streets())
                 .then(StreetCommands.tram())
+                .then(WallCommands.walls())
+                .then(WallCommands.bell())
                 .then(GalleryCommand.node()));
     }
 

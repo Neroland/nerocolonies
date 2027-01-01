@@ -2,6 +2,7 @@ package za.co.neroland.nerocolonies.colony;
 
 import za.co.neroland.nerocolonies.colony.designs.ExampleHouse;
 import za.co.neroland.nerocolonies.colony.mine.MineExhibit;
+import za.co.neroland.nerocolonies.colony.walls.WallExhibit;
 
 /**
  * Where the gallery's <b>work-site and path exhibits</b> go: one row along the south of the court, west
@@ -55,12 +56,12 @@ final class GalleryWorks {
 
     /** How far south the court reaches once the row is in. */
     static int south(int courtSouth) {
-        return north(courtSouth) + depth() - 1 + 2 * (GAP + DESIGN_SIZE) + GAP;
+        return north(courtSouth) + depth() - 1 + 2 * (GAP + DESIGN_SIZE) + GAP + WallExhibit.DEPTH + GAP;
     }
 
     /** The row's north edge, given how far south the court reaches with the row in ({@link #south}). */
     static int northOfRow(int southWithRow) {
-        return southWithRow - 2 * (DESIGN_SIZE + GAP) - GAP - depth() + 1;
+        return southWithRow - 2 * (DESIGN_SIZE + GAP) - GAP - WallExhibit.DEPTH - GAP - depth() + 1;
     }
 
     /** The exhibit of a player's own design (2.0.0): how wide and deep each of its two houses is. */
@@ -98,9 +99,19 @@ final class GalleryWorks {
         return mineX() + MineExhibit.TUNNEL + GAP;
     }
 
-    /** North edge of the last row (the mine's), south of the designs and as deep as theirs. */
+    /** North edge of the mine's row, south of the designs and as deep as theirs. */
     static int lastRowZ(int northOfRow) {
         return designZ(northOfRow) + DESIGN_SIZE + GAP;
+    }
+
+    /** North edge of the walls' own row (2.0.0), south of the mine's. */
+    static int wallZ(int northOfRow) {
+        return lastRowZ(northOfRow) + DESIGN_SIZE + GAP;
+    }
+
+    /** West end of the wall of a grade, 0 to 2. */
+    static int wallX(int grade) {
+        return WEST + grade * (WallExhibit.LENGTH + GAP);
     }
 
     /** West edge of the quarry's reserve. */

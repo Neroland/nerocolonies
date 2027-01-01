@@ -1,6 +1,9 @@
 package za.co.neroland.nerocolonies.colony.trade;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import net.minecraft.core.BlockPos;
@@ -20,6 +23,7 @@ import za.co.neroland.nerolandcore.freight.FreightPlace;
 import za.co.neroland.nerolandcore.freight.FreightState;
 import za.co.neroland.nerocolonies.colony.Colony;
 import za.co.neroland.nerocolonies.colony.ColonyState;
+import za.co.neroland.nerocolonies.colony.walls.Walls;
 import za.co.neroland.nerocolonies.entity.TradeCartEntity;
 
 /**
@@ -90,7 +94,7 @@ public final class TradeTraffic {
         if (level == null || level.players().isEmpty()) {
             return;
         }
-        Vec3[] road = road(end(server, store, caravan.from()), end(server, store, caravan.to()));
+        Vec3[] road = road(server, end(server, store, caravan.from()), end(server, store, caravan.to()));
         double span = Math.max(1.0D, caravan.arrives() - caravan.departed());
         double part = clamp((now - caravan.departed()) / span, 0.0D, 1.0D);
         int load = TradeRules.pile(caravan.goods().size(), CaravanFreight.MAX_STACKS);
@@ -113,12 +117,35 @@ public final class TradeTraffic {
         double angle = Math.toRadians(dock.facing().toYRot() + (trip.id() * 47L) % 90L - 45.0D);
         Vec3 far = gate.add(-Math.sin(angle) * 80.0D, 0.0D, Math.cos(angle) * 80.0D);
         boolean leaving = out <= PARTY_TICKS;
-        Vec3[] road = leaving ? new Vec3[] {start, gate, far} : new Vec3[] {far, gate, start};
+        Colony home = ColonyState.get(server).colonyAt(dock.dimension(), dock.pos());
+        List<Vec3> way = new ArrayList<>(List.of(start, gate));
+        if (home != null) {
+            way = through(server, home, start, gate, far);
+        }
+        way.add(far);
+        if (!leaving) {
+            Collections.reverse(way);
+        }
+        Vec3[] road = way.toArray(Vec3[]::new);
         double along = leaving ? out * PARTY_PACE : length(road) - left * PARTY_PACE;
         show(level, -trip.id(), road, along, true, trip.party().size(), leaving ? 1 : 3, now);
     }
 
-    private record End(Vec3 dock, Vec3 gate) {
+    /** The way from a dock to the edge of its colony, as far as the last point. */
+    private record End(Vec3 dock, Vec3 gate, @Nullable Colony colony) {
+    }
+
+    /** From a dock over the end of its lane towards a far place, through the gates of the colony's walls. */
+    private static List<Vec3> through(MinecraftServer server, Colony colony, Vec3 dock, Vec3 lane, Vec3 far) {
+        List<Vec3> out = new ArrayList<>();
+        out.add(dock);
+        List<Vec3> first = Walls.via(server, colony, dock, lane);
+        out.addAll(first);
+        if (first.isEmpty()) {
+            out.add(lane); // a wall between the dock and the end of its lane: on from the gate instead
+        }
+        out.addAll(Walls.via(server, colony, out.get(out.size() - 1), far));
+        return out;
     }
 
     private static End end(MinecraftServer server, ColonyTrade store, FreightPlace place) {
@@ -127,14 +154,23 @@ public final class TradeTraffic {
         ColonyTrade.Dock dock = account == null ? null : account.dock;
         if (dock == null) {
             Vec3 middle = Vec3.atBottomCenterOf(place.centre().relative(Direction.SOUTH, 3));
-            return new End(middle, middle);
+            return new End(middle, middle, colony);
         }
         return new End(Vec3.atBottomCenterOf(dock.pos().relative(dock.facing(), 3)),
-                Vec3.atBottomCenterOf(dock.pos().relative(dock.facing(), LANE)));
+                Vec3.atBottomCenterOf(dock.pos().relative(dock.facing(), LANE)), colony);
     }
 
-    private static Vec3[] road(End from, End to) {
-        return new Vec3[] {from.dock(), from.gate(), to.gate(), to.dock()};
+    private static Vec3[] road(MinecraftServer server, End from, End to) {
+        List<Vec3> out = way(server, from, to.gate());
+        List<Vec3> back = way(server, to, out.get(out.size() - 1));
+        Collections.reverse(back);
+        out.addAll(back);
+        return out.toArray(Vec3[]::new);
+    }
+
+    private static List<Vec3> way(MinecraftServer server, End end, Vec3 far) {
+        return end.colony() == null ? new ArrayList<>(List.of(end.dock(), end.gate()))
+                : through(server, end.colony(), end.dock(), end.gate(), far);
     }
 
     private static double length(Vec3[] road) {

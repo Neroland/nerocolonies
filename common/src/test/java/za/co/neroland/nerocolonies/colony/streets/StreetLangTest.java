@@ -39,7 +39,7 @@ class StreetLangTest {
         TreeSet<String> keys = new TreeSet<>(List.of("block.nerocolonies.tram_stop", "block.nerocolonies.tram_track",
                 "block.nerocolonies.tram_stop.tooltip", "block.nerocolonies.tram_track.tooltip",
                 "entity.nerocolonies.tram"));
-        for (String mode : List.of("buildings", "street", "tram", "remove")) {
+        for (String mode : List.of("buildings", "street", "tram", "remove", "wall", "wall_remove")) {
             keys.add("message.nerocolonies.streets.mode." + mode);
         }
         for (TramLines.Link link : TramLines.Link.values()) {

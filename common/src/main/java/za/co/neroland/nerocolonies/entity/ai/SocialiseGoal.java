@@ -37,6 +37,9 @@ public class SocialiseGoal extends WalkToGoal {
     @Override
     protected boolean wanted() {
         DayCycle.Phase phase = this.colonist.phase();
+        if (za.co.neroland.nerocolonies.colony.walls.Alarm.calls(this.colonist)) {
+            return false;
+        }
         return phase == DayCycle.Phase.SOCIAL
                 || (this.colonist.isChildNeran() && phase == DayCycle.Phase.WORK);
     }

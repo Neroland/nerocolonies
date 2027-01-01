@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "minecraft:bell",
+    "L": "minecraft:redstone_lamp",
+    "I": "minecraft:iron_ingot"
+  },
+  "pattern": [
+    " L ",
+    "IBI",
+    "III"
+  ],
+  "result": {
+    "id": "nerocolonies:alarm_bell",
+    "count": 1
+  }
+}

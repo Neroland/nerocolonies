@@ -176,6 +176,7 @@
     {"slug": "own_designs", "camera": [-22.5, 207.0, 66.0], "yaw": 178.0, "pitch": 15.0, "settleTicks": 60},
     {"slug": "street_and_tram", "camera": [3.0, 207.0, 35.0], "yaw": -28.0, "pitch": 24.0, "settleTicks": 60},
     {"slug": "deep_mine", "camera": [-19.5, 207.0, 72.0], "yaw": 126.0, "pitch": 16.0, "settleTicks": 60},
-    {"slug": "school", "camera": [-10.5, 203.3, 69.0], "yaw": 138.0, "pitch": 21.0, "settleTicks": 60}
+    {"slug": "school", "camera": [-10.5, 203.3, 69.0], "yaw": 138.0, "pitch": 21.0, "settleTicks": 60},
+    {"slug": "walls", "camera": [-30.0, 211.0, 86.0], "yaw": -150.0, "pitch": 20.0, "settleTicks": 60}
   ]
 }

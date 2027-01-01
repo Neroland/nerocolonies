@@ -40,7 +40,7 @@ The owner and Chiefs can draw streets with the **Colony Planner**:
 The next street starts where the last one ended, so you can draw a long one in pieces. A drawn street gets kerbs, lamps and
 signs at once, in a colony of any stage from Settled on.
 
-Sneak-use again for **tram stops** and for **take a street away**. A street you take away becomes an ordinary path again, and
+Sneak-use again for **tram stops**, for **take a street away** and for [walls](Walls-and-Bell.md). A street you take away becomes an ordinary path again, and
 its lamps and signs go back to storage.
 
 ## Bridges and steps

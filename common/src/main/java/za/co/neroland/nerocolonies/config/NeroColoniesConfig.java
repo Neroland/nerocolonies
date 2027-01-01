@@ -492,6 +492,33 @@ public final class NeroColoniesConfig {
             "Whether colonies build tram lines and run a tram. false stops the cars and lets everybody off; "
                     + "track and stops stay.");
 
+    // --- Living colony: walls, gates and the alarm bell (server-authoritative) ---------
+
+    public static final ConfigValue<Boolean> WALLS_ENABLED = SCHEMA.bool(
+            "wallsEnabled", true, true,
+            "Whether colonies build and repair walls and answer the alarm bell. false leaves standing walls alone "
+                    + "and their gates open.");
+
+    public static final ConfigValue<Integer> WALL_BLOCKS_PER_CYCLE = SCHEMA.intRange(
+            "wallBlocksPerCycle", 12, 0, 64, true,
+            "How many wall blocks a colony lays or takes down per colony cycle when no Builder got to them.");
+
+    public static final ConfigValue<Boolean> GATES_CLOSE = SCHEMA.bool(
+            "gatesClose", true, true,
+            "Whether colony gates shut at night and while the alarm bell rings.");
+
+    public static final ConfigValue<Boolean> BELL_RINGS_BY_ITSELF = SCHEMA.bool(
+            "bellRingsByItself", true, true,
+            "Whether the alarm bell rings by itself when danger comes near. Members can always ring it by hand.");
+
+    public static final ConfigValue<Integer> BELL_MOBS = SCHEMA.intRange(
+            "bellMobs", 3, 1, 64, true,
+            "How many hostile mobs near the colony's buildings make the alarm bell ring.");
+
+    public static final ConfigValue<Integer> BELL_LONGEST_TICKS = SCHEMA.intRange(
+            "bellLongestTicks", 6000, 600, 72000, true,
+            "The longest an alarm may last, in ticks. After that the all clear comes by itself.");
+
     // --- Living colony: work sites (server-authoritative) ---------------------------
 
     public static final ConfigValue<Boolean> WORK_SITES_ENABLED = SCHEMA.bool(

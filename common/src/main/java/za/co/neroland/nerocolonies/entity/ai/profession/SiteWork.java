@@ -16,6 +16,7 @@ import za.co.neroland.nerocolonies.colony.Construction;
 import za.co.neroland.nerocolonies.colony.MakeRoom;
 import za.co.neroland.nerocolonies.colony.PathWork;
 import za.co.neroland.nerocolonies.colony.streets.StreetWork;
+import za.co.neroland.nerocolonies.colony.walls.WallWork;
 import za.co.neroland.nerocolonies.content.Blueprint;
 import za.co.neroland.nerocolonies.content.ProfessionDefinition;
 import za.co.neroland.nerocolonies.entity.ColonistEntity;
@@ -46,6 +47,9 @@ final class SiteWork {
     /** How close a Neran must stand to lay a block of a street, and how long it tries to get there (ticks). */
     private static final double STREET_REACH_SQR = 16.0D;
     private static final long STREET_PATIENCE = 400L;
+    /** How far beside and above or below itself a Builder lays a wall block. */
+    private static final double WALL_REACH_SQR = 24.0D;
+    private static final int WALL_HEIGHT = 10;
 
     private SiteWork() {
     }
@@ -63,6 +67,10 @@ final class SiteWork {
                 BlockPos street = StreetWork.next(level, colony);
                 if (street != null) {
                     return layStreet(level, neran, colony, street);
+                }
+                BlockPos wall = WallWork.next(level, colony);
+                if (wall != null) {
+                    return layWall(level, neran, colony, wall);
                 }
                 return WorkSupport.atPost(neran, anchor, profession.workRadius());
             }
@@ -90,6 +98,7 @@ final class SiteWork {
         if (!WorkSupport.reach(neran, cell.above(), PATH_REACH_SQR)) {
             return false;
         }
+        stay(level, neran);
         WorkSupport.strike(neran, cell);
         if (PathWork.layByHand(level, colony, cell)) {
             ToolSupply.wear(level, colony, neran);
@@ -122,6 +131,7 @@ final class SiteWork {
             memory.setTarget(cell.above(), now);
             return true;
         }
+        stay(level, neran);
         WorkSupport.strike(neran, cell);
         if (StreetWork.layByHand(level, colony, cell)) {
             ToolSupply.wear(level, colony, neran);
@@ -129,6 +139,49 @@ final class SiteWork {
             memory.markProductive(now);
         }
         return true;
+    }
+
+    /**
+     * Walks below the next block of the colony's wall and lays it or takes it down (since 2.0.0). One a Neran can't
+     * reach is left to the colony cycle.
+     */
+    private static boolean layWall(ServerLevel level, ColonistEntity neran, Colony colony, BlockPos cell) {
+        WorkMemory memory = neran.workMemory();
+        long now = level.getGameTime();
+        if (!cell.equals(memory.wall)) {
+            memory.wall = cell;
+            memory.wallSince = now;
+        }
+        double dx = neran.getX() - (cell.getX() + 0.5D);
+        double dz = neran.getZ() - (cell.getZ() + 0.5D);
+        if (dx * dx + dz * dz > WALL_REACH_SQR || Math.abs(cell.getY() - neran.getBlockY()) > WALL_HEIGHT) {
+            if (now - memory.wallSince > STREET_PATIENCE) {
+                memory.wall = null;
+                WallWork.leave(colony, cell);
+                return false;
+            }
+            BlockPos foot = WallWork.foot(level, colony, cell, neran.blockPosition());
+            WorkSupport.reach(neran, foot, 2.0D);
+            return true;
+        }
+        if (neran.getBoundingBox().intersects(new AABB(cell)) && now - memory.wallSince <= STREET_PATIENCE) {
+            MakeRoom.stepAside(level, neran, cell, null);
+            memory.setTarget(cell, now);
+            return true;
+        }
+        stay(level, neran);
+        WorkSupport.strike(neran, cell);
+        if (WallWork.layByHand(level, colony, cell)) {
+            ToolSupply.wear(level, colony, neran);
+            WorkLedger.note(neran, WorkLedger.Task.BUILDING, WorkLedger.Result.PLACED, true);
+            memory.markProductive(now);
+        }
+        return true;
+    }
+
+    /** Work far from the workplace goes on where the Neran stands: without this it would be called back. */
+    private static void stay(ServerLevel level, ColonistEntity neran) {
+        neran.workMemory().setTarget(neran.blockPosition(), level.getGameTime());
     }
 
     /** The world position of the next cell the build at this Neran's post will lay, or null. */

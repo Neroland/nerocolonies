@@ -1173,6 +1173,7 @@ public final class Construction {
         za.co.neroland.nerocolonies.colony.school.SchoolCycle.forget(server, colonyId);
         za.co.neroland.nerocolonies.colony.designs.DesignDesk.forget(server, colonyId);
         za.co.neroland.nerocolonies.colony.streets.Streets.forget(server, colonyId);
+        za.co.neroland.nerocolonies.colony.walls.Walls.forget(server, colonyId);
         Wonders.forget(server, colonyId); // and rolls back their overlays
         HAND_WORK.keySet().removeIf(key -> key.colony().equals(colonyId));
         WAITING.removeIf(key -> key.colony().equals(colonyId));

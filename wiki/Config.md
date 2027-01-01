@@ -244,6 +244,19 @@ Since 2.0.0. See [Streets and trams](Streets-and-Trams.md).
 | `handcartsEnabled` | boolean | `true` | — | yes | Whether Porters push a handcart and carry more per trip once the colony has streets. |
 | `tramsEnabled` | boolean | `true` | — | yes | Whether colonies build tram lines and run a tram. `false` stops the tram and lets everybody off; track and stops stay. |
 
+## Walls, gates and the alarm bell
+
+Since 2.0.0. See [Walls, gates and the alarm bell](Walls-and-Bell.md).
+
+| Key | Type | Default | Range | Server-authoritative | Purpose |
+| --- | --- | --- | --- | --- | --- |
+| `wallsEnabled` | boolean | `true` | — | yes | Whether colonies build and repair walls and answer the alarm bell. `false` leaves standing walls alone and their gates open. |
+| `wallBlocksPerCycle` | integer | `12` | 0–64 | yes | Wall blocks the colony lays or takes down per colony cycle when no Builder got to them. `0` leaves them all to the Builders. |
+| `gatesClose` | boolean | `true` | — | yes | Whether colony gates shut at night and while the alarm bell rings. |
+| `bellRingsByItself` | boolean | `true` | — | yes | Whether the alarm bell rings by itself when danger comes near. Members can always ring it by hand. |
+| `bellMobs` | integer | `3` | 1–64 | yes | How many hostile mobs near the colony's buildings make the bell ring. |
+| `bellLongestTicks` | integer | `6000` | 600–72000 | yes | The longest an alarm may last, in ticks. After that the all clear comes by itself. |
+
 ## Work sites
 
 See [Work sites](Work-Sites.md).

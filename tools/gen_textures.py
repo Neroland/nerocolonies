@@ -672,6 +672,136 @@ def gen_tram_stop_post() -> Canvas:
     c.rect(0, 15, 15, 15, CYAN)
 
 
+# ---- walls, gates and the alarm bell ----
+BRONZE = [(176, 126, 58, 255), (184, 134, 64, 255), (168, 118, 52, 255)]
+BRONZE_LIGHT: Colour = (236, 200, 120, 255)
+BRONZE_DARK: Colour = (104, 68, 30, 255)
+ALARM_RED: Colour = (232, 74, 58, 255)
+
+
+def gen_colony_gate_iron() -> Canvas:
+    """Forged bars, upright, each lit on its left; rows 12 and 13 are the riveted cross bar."""
+    c = Canvas(SIZE)
+    rng = rng_for("colony_gate_iron")
+    for x in range(SIZE):
+        side = {1: RAIL_TOP, 2: RAIL_SIDE, 5: RAIL_TOP, 6: RAIL_SIDE, 9: RAIL_TOP, 10: RAIL_SIDE, 13: RAIL_TOP,
+                14: RAIL_SIDE}.get(x, _mix(RAIL_SIDE, H_DARK, 0.25))
+        for y in range(SIZE):
+            c.set(x, y, _mix(_mix(side, H_MID, 0.25), rng.choice(HULL), 0.12))
+    c.rect(0, 12, 15, 12, _mix(RAIL_TOP, H_MID, 0.15))
+    c.rect(0, 13, 15, 13, _mix(RAIL_SIDE, H_DARK, 0.45))
+    for x in (1, 5, 9, 13):
+        c.set(x, 12, HAB_LIGHT)
+        c.set(x + 1, 13, INK)
+    return c
+
+
+def gen_colony_gate_beam() -> Canvas:
+    """The beam the grate runs up into: hull plate with an amber and black edge and a lit line."""
+    c = Canvas(SIZE)
+    rng = rng_for("colony_gate_beam")
+    c.noise_fill(HULL, rng)
+    for x in range(SIZE):
+        c.set(x, 0, H_LIGHT)
+        c.set(x, 1, AMBER if (x // 2) % 2 else INK)
+        c.set(x, 3, H_DARK)
+        c.set(x, 5, H_DARK)
+    for x in (2, 7, 12):
+        c.rect(x, 2, x + 1, 2, H_MID)
+        c.set(x, 4, H_LIGHT)
+    return c
+
+
+def gen_alarm_bell_post() -> Canvas:
+    """The bell's frame: blue-grey plate with bolts and a worn light edge."""
+    c = Canvas(SIZE)
+    rng = rng_for("alarm_bell_post")
+    c.noise_fill(HAB, rng)
+    c.rect(0, 0, 0, 15, HAB_LIGHT)
+    c.rect(1, 0, 1, 15, _mix(HAB_LIGHT, HAB[0], 0.6))
+    c.rect(15, 0, 15, 15, HAB_DARK)
+    for y in (2, 7, 12):
+        c.rect(0, y, 15, y, HAB_LIGHT)
+        c.rect(0, y + 1, 15, y + 1, _mix(HAB[0], HAB_DARK, 0.6))
+    for x in (2, 7, 13):
+        for y in (4, 9):
+            c.set(x, y, AMBER)
+            c.set(x, y + 1, HAB_DARK)
+    return c
+
+
+def gen_alarm_bell_bronze() -> Canvas:
+    """The bell itself, unrolled: crown in row 0, waist in rows 1 to 4, a bright lip in rows 5 and 6, its top below."""
+    c = Canvas(SIZE)
+    rng = rng_for("alarm_bell_bronze")
+    c.noise_fill(BRONZE, rng)
+    for x in range(SIZE):
+        edge = abs(x - 7.5) / 7.5
+        for y in range(7):
+            c.set(x, y, _mix(c.get(x, y), BRONZE_DARK, edge * 0.5))
+    c.rect(0, 0, 15, 0, BRONZE_LIGHT)
+    c.rect(6, 1, 6, 4, BRONZE_LIGHT)                 # the shine down its waist
+    c.rect(7, 1, 7, 3, _mix(BRONZE_LIGHT, BRONZE[0], 0.5))
+    c.rect(4, 3, 11, 3, _mix(BRONZE_DARK, BRONZE[0], 0.35))
+    c.rect(0, 5, 15, 5, BRONZE_LIGHT)
+    c.rect(0, 6, 15, 6, BRONZE_DARK)
+    c.outline(4, 8, 11, 15, BRONZE_LIGHT)
+    return c
+
+
+def gen_alarm_bell_lamp_off() -> Canvas:
+    """The dark lamp on top."""
+    c = Canvas(SIZE)
+    c.rect(0, 0, 15, 15, deep(ALARM_RED))
+    c.rect(0, 0, 15, 0, _mix(ALARM_RED, H_DARK, 0.5))
+    return c
+
+
+def gen_alarm_bell_lamp_on() -> Canvas:
+    """The same lamp while the bell rings."""
+    c = Canvas(SIZE)
+    c.rect(0, 0, 15, 15, ALARM_RED)
+    c.rect(0, 0, 15, 0, _lighten(ALARM_RED, 90))
+    c.rect(1, 1, 2, 1, _lighten(ALARM_RED, 60))
+    c.rect(1, 5, 2, 5, _lighten(ALARM_RED, 90))
+    return c
+
+
+def gen_alloy_wall() -> Canvas:
+    """Two courses of alloy plates, staggered, each bolted down and lit along its upper edge."""
+    c = Canvas(SIZE)
+    rng = rng_for("alloy_wall")
+    c.noise_fill(HAB, rng)
+    for y0, seams in ((0, (7,)), (8, (3, 11))):
+        c.rect(0, y0, 15, y0, HAB_LIGHT)
+        c.rect(0, y0 + 1, 15, y0 + 1, _mix(HAB_LIGHT, HAB[1], 0.6))
+        c.rect(0, y0 + 6, 15, y0 + 6, _mix(HAB[0], HAB_DARK, 0.5))
+        c.rect(0, y0 + 7, 15, y0 + 7, HULL[2])
+        for x in seams:
+            c.rect(x, y0, x, y0 + 7, HULL[2])
+            c.rect(x + 1, y0 + 1, x + 1, y0 + 6, _mix(HAB_LIGHT, HAB[1], 0.4))
+    for x, y in ((2, 3), (12, 3), (6, 11), (14, 11)):
+        c.set(x, y, HAB_LIGHT)
+        c.set(x, y + 1, HAB_DARK)
+    c.rect(4, 4, 5, 4, AMBER)                        # the colony's mark
+    c.rect(9, 4, 10, 4, AMBER)
+    return c
+
+
+def gen_alloy_wall_top() -> Canvas:
+    """The same plate from above, with a tread."""
+    c = Canvas(SIZE)
+    rng = rng_for("alloy_wall_top")
+    c.noise_fill(HAB, rng)
+    c.outline(0, 0, 15, 15, HULL[2])
+    c.outline(1, 1, 14, 14, HAB_LIGHT)
+    for y in range(3, 13, 3):
+        for x in range(3 + (y % 2), 13, 4):
+            c.rect(x, y, x + 1, y, HAB_LIGHT)
+            c.rect(x, y + 1, x + 1, y + 1, HAB_DARK)
+    return c
+
+
 # ---- deep mine (blocks) ----
 PIT_WOOD = [(112, 82, 50, 255), (120, 88, 55, 255), (104, 75, 45, 255), (116, 85, 52, 255)]
 PIT_SEAM: Colour = (66, 45, 26, 255)
@@ -1866,6 +1996,14 @@ BLOCK_MOTIFS = {
     "tram_track_side": gen_tram_track_side,
     "tram_stop_sign": gen_tram_stop_sign,
     "tram_stop_post": gen_tram_stop_post,
+    "colony_gate_iron": gen_colony_gate_iron,
+    "colony_gate_beam": gen_colony_gate_beam,
+    "alarm_bell_post": gen_alarm_bell_post,
+    "alarm_bell_bronze": gen_alarm_bell_bronze,
+    "alarm_bell_lamp_off": gen_alarm_bell_lamp_off,
+    "alarm_bell_lamp_on": gen_alarm_bell_lamp_on,
+    "alloy_wall": gen_alloy_wall,
+    "alloy_wall_top": gen_alloy_wall_top,
     "trade_dock_deck": gen_trade_dock_deck,
     "trade_dock_side": gen_trade_dock_side,
     "trade_dock_frame": gen_trade_dock_frame,

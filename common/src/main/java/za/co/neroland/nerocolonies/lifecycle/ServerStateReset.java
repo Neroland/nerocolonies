@@ -84,6 +84,7 @@ public final class ServerStateReset {
         za.co.neroland.nerocolonies.colony.orders.RecipeBook.clearCaches();
         za.co.neroland.nerocolonies.colony.duty.Duties.clearCaches();
         za.co.neroland.nerocolonies.colony.streets.Streets.clearCaches();
+        za.co.neroland.nerocolonies.colony.walls.Walls.clearCaches();
         za.co.neroland.nerocolonies.colony.trade.TradeTraffic.clearCaches();
         za.co.neroland.nerocolonies.colony.mine.MineCycle.clear();
         za.co.neroland.nerocolonies.colony.mine.MineTraffic.clear();

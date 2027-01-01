@@ -57,7 +57,9 @@ public class LearnGoal extends Goal {
             return null;
         }
         Colony colony = neran.colony();
-        return colony == null || MineWork.below(neran, colony) ? null : call;
+        // A class breaks up when the alarm bell rings, and the lesson goes on after the all clear.
+        return colony == null || MineWork.below(neran, colony)
+                || za.co.neroland.nerocolonies.colony.walls.Alarm.calls(neran) ? null : call;
     }
 
     @Override

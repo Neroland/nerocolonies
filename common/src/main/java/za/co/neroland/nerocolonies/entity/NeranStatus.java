@@ -24,7 +24,11 @@ public enum NeranStatus {
     /** On a chair in the School; drawn sitting (since 2.0.0). */
     SEATED("✎"),
     /** A Teacher at the board (since 2.0.0). */
-    TEACHING("✍");
+    TEACHING("✍"),
+    /** Going indoors because the alarm bell rings (since 2.0.0). */
+    SHELTERING("⌂"),
+    /** A Guard going to its place on the wall (since 2.0.0). */
+    ON_WALL("♜");
 
     private final String symbol;
 

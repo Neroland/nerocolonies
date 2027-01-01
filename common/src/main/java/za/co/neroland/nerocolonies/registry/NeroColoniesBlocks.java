@@ -310,13 +310,54 @@ public final class NeroColoniesBlocks {
                     /*.sound(SoundType.WOOD)));
                     *///?}
 
+    /** A gate in a colony's wall (since 2.0.0). */
+    public static final RegistryEntry<Block> COLONY_GATE = BLOCKS.register("colony_gate",
+            key -> new za.co.neroland.nerocolonies.block.ColonyGateBlock(BlockBehaviour.Properties.of()
+                    .setId(key)
+                    .mapColor(MapColor.METAL)
+                    .strength(3.0F, 8.0F)
+                    .noOcclusion()
+                    //? if >=26.4 {
+                    .sound(BlockSoundSets.METAL)));
+                    //?} else {
+                    /*.sound(SoundType.METAL)));
+                    *///?}
+
+    /** The bell that calls a colony indoors (since 2.0.0). */
+    public static final RegistryEntry<Block> ALARM_BELL = BLOCKS.register("alarm_bell",
+            key -> new za.co.neroland.nerocolonies.block.AlarmBellBlock(BlockBehaviour.Properties.of()
+                    .setId(key)
+                    .mapColor(MapColor.GOLD)
+                    .strength(2.0F, 6.0F)
+                    .noOcclusion()
+                    .lightLevel(state -> state.getValue(za.co.neroland.nerocolonies.block.AlarmBellBlock.RINGING)
+                            ? 14 : 0)
+                    //? if >=26.4 {
+                    .sound(BlockSoundSets.METAL)));
+                    //?} else {
+                    /*.sound(SoundType.METAL)));
+                    *///?}
+
+    /** What the best walls are made of (since 2.0.0). */
+    public static final RegistryEntry<Block> ALLOY_WALL = BLOCKS.register("alloy_wall",
+            key -> new Block(BlockBehaviour.Properties.of()
+                    .setId(key)
+                    .mapColor(MapColor.METAL)
+                    .strength(4.0F, 12.0F)
+                    //? if >=26.4 {
+                    .sound(BlockSoundSets.METAL)));
+                    //?} else {
+                    /*.sound(SoundType.METAL)));
+                    *///?}
+
     /** Every block that gets a plain {@code BlockItem} and a creative-tab entry. */
     public static final List<RegistryEntry<? extends Block>> ALL = List.of(
             COLONY_BEACON, OUTPOST_BEACON, OXYGEN_GENERATOR, COLONY_DEPOT, STORAGE_CRATE, RESEARCH_STATION,
             HABITAT_POD, HABITAT_MODULE, HABITAT_BLOCK,
             FARM_STATION, HYDROPONICS_STATION, REFINERY_STATION, FABRICATOR_STATION,
             NEEDS_BOARD, GRATITUDE_CACHE, PLANNING_TABLE, TRADE_DOCK, ORDER_BOARD,
-            PICKUP_COUNTER, TRAM_STOP, TRAM_TRACK, MINE_DESK, MINE_SUPPORT, SCHOOL_BOARD);
+            PICKUP_COUNTER, TRAM_STOP, TRAM_TRACK, MINE_DESK, MINE_SUPPORT, SCHOOL_BOARD,
+            COLONY_GATE, ALARM_BELL, ALLOY_WALL);
 
     /** Every housing block, in tier order — the shipped {@code HousingTier} content names these. */
     public static final List<RegistryEntry<? extends Block>> HOUSING =

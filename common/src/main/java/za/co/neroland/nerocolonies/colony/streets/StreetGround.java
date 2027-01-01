@@ -150,7 +150,7 @@ final class StreetGround implements Crossings.Ground {
     private boolean room(int x, int height, int z) {
         for (int dy = 1; dy <= 2; dy++) {
             BlockPos over = new BlockPos(x, height + dy, z);
-            if (!WorkSiteWork.mayTake(this.level, over)) {
+            if (!za.co.neroland.nerocolonies.colony.walls.Walls.free(this.level, over)) {
                 return false;
             }
         }

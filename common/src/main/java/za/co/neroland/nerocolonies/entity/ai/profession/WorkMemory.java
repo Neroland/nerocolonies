@@ -217,6 +217,11 @@ public final class WorkMemory {
     @Nullable
     BlockPos street;
     long streetSince;
+
+    /** Builder: the wall block it is on its way to, and since when (since 2.0.0). */
+    @Nullable
+    BlockPos wall;
+    long wallSince;
     @Nullable
     List<BlockPos> order;
 

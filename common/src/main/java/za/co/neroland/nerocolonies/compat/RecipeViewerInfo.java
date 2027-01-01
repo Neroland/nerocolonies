@@ -50,6 +50,9 @@ public final class RecipeViewerInfo {
                 new Page(NeroColoniesItems.MACHINE_TAG::get, "info.nerocolonies.machine_tag"),
                 new Page(NeroColoniesItems.DESIGN_BOOK::get, "info.nerocolonies.design_book"),
                 new Page(NeroColoniesItems.TRAM_STOP::get, "info.nerocolonies.tram_stop"),
-                new Page(NeroColoniesItems.TRAM_TRACK::get, "info.nerocolonies.tram_track"));
+                new Page(NeroColoniesItems.TRAM_TRACK::get, "info.nerocolonies.tram_track"),
+                new Page(NeroColoniesItems.COLONY_GATE::get, "info.nerocolonies.colony_gate"),
+                new Page(NeroColoniesItems.ALARM_BELL::get, "info.nerocolonies.alarm_bell"),
+                new Page(NeroColoniesItems.ALLOY_WALL::get, "info.nerocolonies.alloy_wall"));
     }
 }

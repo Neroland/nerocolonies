@@ -96,6 +96,15 @@ it is the same on every loader.
 | `/nerocolonies tram stop <place>` | owner or Chief | Adds a tram stop beside the street there |
 | `/nerocolonies tram clear` | owner or Chief | Takes the tram line up. Track and stops go back to storage |
 | `/nerocolonies tram auto` | owner or Chief | Lets the colony choose its stops again |
+| `/nerocolonies walls` | any member | Shows the colony's [walls](Walls-and-Bell.md) and what the next block needs |
+| `/nerocolonies walls around` | owner or Chief | Plans a wall around the colony |
+| `/nerocolonies walls draw <from> <to>` | owner or Chief | Draws a wall between two places |
+| `/nerocolonies walls upgrade <stone\|alloy>` | owner or Chief | Rebuilds the walls in place |
+| `/nerocolonies walls gate <place>` | owner or Chief | Puts a gate into the wall there |
+| `/nerocolonies walls remove <place>` or `all` | owner or Chief | Takes a wall down. Its blocks go back to storage |
+| `/nerocolonies bell` | any member | Shows whether the alarm bell rings, and why |
+| `/nerocolonies bell ring` | any member | Rings the alarm |
+| `/nerocolonies bell clear` | any member | Gives the all clear |
 | `/nerocolonies data export` | anyone | Prints your own stored records as JSON |
 | `/nerocolonies data erase` | anyone | Erases you across every installed Nero mod |
 | `/nerocolonies colony dissolve <colony>` | operator | Deletes a colony record and drops its goods |

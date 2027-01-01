@@ -151,7 +151,8 @@ public class ColonistRenderer extends MobRenderer<Mob, ArmedEntityRenderState, C
             shown = name == null ? Component.literal(symbol) : Component.literal(symbol + " ").append(name);
         }
         WorkLedger.Task task = neran.task();
-        if (task != WorkLedger.Task.NONE && task != WorkLedger.Task.IDLE && shown != null) {
+        if (task != WorkLedger.Task.NONE && task != WorkLedger.Task.IDLE && shown != null
+                && neran.status() != NeranStatus.SHELTERING) {
             shown = Component.empty().append(shown).append(Component.literal(" · "))
                     .append(Component.translatable(task.key()));
         }

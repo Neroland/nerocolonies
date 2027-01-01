@@ -370,6 +370,9 @@ public final class WorkSiteWork {
                     Construction.SITE_GAP) || !clearOf(buildings, x0, z0, side) || !clearOf(reserves, x0, z0, side)) {
                 continue;
             }
+            if (za.co.neroland.nerocolonies.colony.walls.Walls.overlaps(server, colony.colonyId(), x0, z0, side, side)) {
+                continue;
+            }
             checks++;
             int middleX = x0 + side / 2;
             int middleZ = z0 + side / 2;
@@ -445,7 +448,8 @@ public final class WorkSiteWork {
     public static boolean clearGround(ServerLevel level, Colony colony, int x, int y, int z, int side) {
         MinecraftServer server = level.getServer();
         return columnsInClaim(level, colony, x, z, side, y) && clearOf(keepClear(server, colony.colonyId()), x, z, side)
-                && clearOf(reserves(server, colony.colonyId()), x, z, side);
+                && clearOf(reserves(server, colony.colonyId()), x, z, side)
+                && !za.co.neroland.nerocolonies.colony.walls.Walls.overlaps(server, colony.colonyId(), x, z, side, side);
     }
 
     /** Every column of the square inside the claim and in a loaded chunk. */
@@ -500,7 +504,7 @@ public final class WorkSiteWork {
                 return true;
             }
         }
-        return false;
+        return za.co.neroland.nerocolonies.colony.walls.Walls.overlaps(server, colonyId, x, z, sizeX, sizeZ);
     }
 
     // --- positions -------------------------------------------------------------------

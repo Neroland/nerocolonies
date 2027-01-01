@@ -279,7 +279,7 @@ public final class StreetWork {
         };
         for (int dy = 1; dy <= room; dy++) {
             BlockPos over = pos.above(dy);
-            if (!WorkSiteWork.mayTake(level, over) && !postAbove(level, account, piece, dy)) {
+            if (!za.co.neroland.nerocolonies.colony.walls.Walls.free(level, over) && !postAbove(level, account, piece, dy)) {
                 Piece there = account.at(over.asLong());
                 if (there == null || !there.part().blocks() && !there.climbs()) {
                     return Outcome.DROP;

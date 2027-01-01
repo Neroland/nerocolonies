@@ -63,6 +63,8 @@ Minecraft 1.20.5 on NeoForge requires loader 20.5.21-beta.
   **Trade Dock** by caravan, or by NeroLogistics train, NeroShips ship or Nerospace cargo rocket.
 - **Streets and trams**: busy paths become streets with kerbs, lamps and signs, Nerans build bridges and steps, Porters
   push handcarts, and a big colony gets a tram you can ride.
+- **Walls, gates and the alarm bell**: Builders put up a wall around the colony in wood, stone or alloy. Gates shut at night, and
+  when the bell rings, Nerans go indoors and Guards man the wall.
 - **Colony orders**: ask for something at an **Order Board**, once or to keep in stock. The colony works out the steps,
   Nerans make the parts, and finished goods wait at a **Pickup Counter**.
 - **Expeditions** — send a few Nerans out to forage, prospect or survey. They always come home.
@@ -71,7 +73,7 @@ Minecraft 1.20.5 on NeoForge requires loader 20.5.21-beta.
 - **Commands** — a player tree (including roles, plans and needs), an operator tree, a datapack
   `reload-check`, the two data-protection commands, and `/nerocolonies gallery`, a creative-mode
   showcase of every building and trade.
-- **Companion app support** — nineteen read sections and eleven actions through Core's link API (schema
+- **Companion app support** — twenty read sections and eleven actions through Core's link API (schema
   version 5), scoped to the colonies the requesting player owns or is a member of. People are
   counts, never names.
 - **A quest chapter** — *Colony Chronicle*, 25 quests that follow a colony from its beacon to a
@@ -92,7 +94,7 @@ still runs.
   [Progression](wiki/Progression.md), [Nerans and Professions](wiki/Nerans-and-Professions.md),
   [Buildings](wiki/Buildings.md), [Roles and Defence](wiki/Roles-and-Defence.md),
   [Gratitude Cache](wiki/Gratitude-Cache.md), [Trade Lanes](wiki/Trade-Lanes.md), [Colony Orders](wiki/Colony-Orders.md),
-  [Streets and Trams](wiki/Streets-and-Trams.md),
+  [Streets and Trams](wiki/Streets-and-Trams.md), [Walls and Bell](wiki/Walls-and-Bell.md),
   [Expeditions](wiki/Expeditions.md), [Gallery](wiki/Gallery.md),
   [Demo World](wiki/Demo-World.md) and
   [NeroQuests integration](wiki/NeroQuests-Integration.md)

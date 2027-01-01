@@ -107,6 +107,9 @@ public class WorkGoal extends Goal {
         if (colony == null) {
             return "no colony";
         }
+        if (za.co.neroland.nerocolonies.colony.walls.Alarm.calls(neran)) {
+            return "alarm";
+        }
         ProfessionDefinition profession = tradeOf(neran);
         if (profession == null) {
             return "no trade";

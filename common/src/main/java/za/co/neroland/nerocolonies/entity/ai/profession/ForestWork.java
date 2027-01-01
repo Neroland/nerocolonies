@@ -201,6 +201,7 @@ final class ForestWork {
 
     private static boolean fellable(ServerLevel level, Colony colony, BlockPos pos, BlockState state) {
         return state.is(BlockTags.LOGS) && WorkSupport.mayBreak(level, colony, pos, state)
+                && !za.co.neroland.nerocolonies.colony.walls.Walls.standsIn(level.getServer(), colony.colonyId(), pos)
                 && !WorkSupport.builtUp(level, colony, pos, 0);
     }
 

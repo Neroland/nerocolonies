@@ -18,6 +18,7 @@ Your people are called Nerans. They have names, jobs, homes and a daily routine.
 - 🎓 **School and masters.** Children go to class and grow up with a talent, beginners learn beside the best, and a master signs the tools it makes for you. They last longer, too.
 - 🏠 **Your own buildings.** Build a house once and mark it with the Design Book. Your colony builds it again, lives in it, repairs it and upgrades it, and you can share it as a code.
 - 🚋 **Streets, bridges and a tram.** Busy paths grow into streets with lamps and signs. Nerans bridge rivers, push handcarts, and lay a tram line that you can ride too.
+- 🏰 **Walls, gates and an alarm bell.** Draw a wall, and your Nerans build it in wood, stone or alloy, with towers and gates that shut at night. When the bell rings, Nerans run indoors and Guards climb the wall.
 - 🏷️ **Your machines, their work.** Put a Machine Tag on a furnace or another mod's machine, and Engineers fill it, fuel it and carry what it makes to storage.
 - 🎺 **A real job in every building.** Bands play your NeroNotes disks, Cartographers draw charts, Nerans hold arcade tournaments, and relic parties go out and always come home.
 - 🧭 **Expeditions.** Send a few Nerans out to forage, prospect or survey. They always come home, sometimes with something rare.

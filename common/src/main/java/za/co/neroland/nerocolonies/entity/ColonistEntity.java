@@ -227,6 +227,8 @@ public class ColonistEntity extends PathfinderMob {
                 new za.co.neroland.nerocolonies.entity.ai.LearnGoal(this));
         this.goalSelector.addGoal(za.co.neroland.nerocolonies.entity.ai.WorkArbitration.WORK,
                 new za.co.neroland.nerocolonies.entity.ai.RideTramGoal(this, 1.0D));
+        this.goalSelector.addGoal(1, new za.co.neroland.nerocolonies.entity.ai.TakeCoverGoal(this, 1.25D));
+        this.goalSelector.addGoal(1, new za.co.neroland.nerocolonies.entity.ai.ManWallGoal(this, 1.15D));
         this.goalSelector.addGoal(2, new EatGoal(this, 0.9D));
         this.goalSelector.addGoal(2, new SocialiseGoal(this, 0.8D));
         this.goalSelector.addGoal(3, new MoveToHomeGoal(this, 0.9D));
@@ -952,7 +954,8 @@ public class ColonistEntity extends PathfinderMob {
 
         @Override
         public boolean canUse() {
-            if (!this.colonist.aiActive() || this.colonist.phase() == DayCycle.Phase.SLEEP) {
+            if (!this.colonist.aiActive() || this.colonist.phase() == DayCycle.Phase.SLEEP
+                    || za.co.neroland.nerocolonies.colony.walls.Alarm.calls(this.colonist)) {
                 return false;
             }
             if (this.colonist.isInWater()) {

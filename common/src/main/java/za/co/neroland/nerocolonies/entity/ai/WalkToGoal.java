@@ -154,12 +154,20 @@ public abstract class WalkToGoal extends Goal {
                 Colony colony = this.colonist.colony();
                 if (colony != null && this.colonist.level() instanceof ServerLevel serverLevel) {
                     Construction.rescue(serverLevel, colony, this.colonist);
+                    za.co.neroland.nerocolonies.colony.walls.Walls.routeNeeded(serverLevel, colony,
+                            this.colonist.blockPosition(), target);
+                    gaveUp();
                 }
             }
             default -> {
                 // making progress
             }
         }
+    }
+
+    /** The goal gave up on its target for a while. */
+    protected void gaveUp() {
+        // most goals simply try again later
     }
 
     private void moveTo(BlockPos spot) {

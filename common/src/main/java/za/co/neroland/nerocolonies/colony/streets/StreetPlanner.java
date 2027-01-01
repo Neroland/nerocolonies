@@ -34,7 +34,10 @@ public final class StreetPlanner {
         BUILDINGS,
         STREET,
         TRAM,
-        REMOVE;
+        REMOVE,
+        /** Since 2.0.0, like all but the first: see {@link za.co.neroland.nerocolonies.colony.walls.WallPlanner}. */
+        WALL,
+        WALL_REMOVE;
 
         Mode next() {
             return values()[(ordinal() + 1) % values().length];
@@ -66,6 +69,7 @@ public final class StreetPlanner {
     /** Forgets one player's clicks. Called when they leave. */
     public static void forget(UUID player) {
         SESSIONS.remove(player);
+        za.co.neroland.nerocolonies.colony.walls.WallPlanner.forget(player);
     }
 
     /** Whether the Planner places buildings for this player now, as it always did. */
@@ -83,6 +87,7 @@ public final class StreetPlanner {
         session.mode = session.mode.next();
         session.start = null;
         session.end = null;
+        za.co.neroland.nerocolonies.colony.walls.WallPlanner.forget(player.getUUID());
         VersionCompat.overlayMessage(player, Component.translatable(
                 KEY + "mode." + session.mode.name().toLowerCase(java.util.Locale.ROOT)));
     }
@@ -93,6 +98,7 @@ public final class StreetPlanner {
         if (session != null) {
             session.start = null;
             session.end = null;
+            za.co.neroland.nerocolonies.colony.walls.WallPlanner.forget(player.getUUID());
             VersionCompat.overlayMessage(player, Component.translatable(
                     KEY + "mode." + session.mode.name().toLowerCase(java.util.Locale.ROOT)));
         }
@@ -110,6 +116,11 @@ public final class StreetPlanner {
             return;
         }
         if (!ColonyPermissions.check(player, colony, ColonyPermissions.Action.PLAN)) {
+            return;
+        }
+        if (session.mode == Mode.WALL || session.mode == Mode.WALL_REMOVE) {
+            za.co.neroland.nerocolonies.colony.walls.WallPlanner.click(level, player, colony, ground,
+                    session.mode == Mode.WALL_REMOVE);
             return;
         }
         long now = level.getGameTime();
