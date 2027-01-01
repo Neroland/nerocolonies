@@ -41,6 +41,8 @@ A Guard walks between the two watchtowers.
 
 ![The Order Board and the Pickup Counter](https://raw.githubusercontent.com/Neroland/nerocolonies/main/art/demo/nerocolonies_demo_orders.png)
 
+![The Deep Mine with its lift, a cart and the Mine Desk](https://raw.githubusercontent.com/Neroland/nerocolonies/main/art/demo/nerocolonies_demo_mine.png)
+
 ![The colony beacon's screen](https://raw.githubusercontent.com/Neroland/nerocolonies/main/art/demo/nerocolonies_demo_beacon_screen.png)
 
 ![The Fisher at the pond behind the cottages](https://raw.githubusercontent.com/Neroland/nerocolonies/main/art/demo/nerocolonies_demo_pond.png)
