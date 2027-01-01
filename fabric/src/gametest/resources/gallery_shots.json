@@ -172,6 +172,7 @@
       "yaw": 180.0,
       "pitch": 17.0,
       "settleTicks": 60
-    }
+    },
+    {"slug": "own_designs", "camera": [-22.5, 207.0, 66.0], "yaw": 178.0, "pitch": 15.0, "settleTicks": 60}
   ]
 }

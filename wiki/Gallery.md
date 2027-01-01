@@ -115,6 +115,10 @@ colony never sells anything.
   blocks missing, the damage a colony's Builders and Masons put back from storage. They show
   how these look; nobody works them. The quarry stands on the floor, so nothing is dug into the ground
   below it.
+- **your own buildings** (since 1.16.0), two small houses south of the quarry: one [design](Your-Own-Buildings.md) as its
+  owner drew it, and its second level in brick.
+
+![A design of a colony's own and its second level](https://raw.githubusercontent.com/Neroland/nerocolonies/main/art/gallery/nerocolonies_gallery_14_own_designs.png)
 
 ![Lookouts, Clerks and their neighbours at their stalls](https://raw.githubusercontent.com/Neroland/nerocolonies/main/art/gallery/nerocolonies_gallery_13_building_jobs.png)
 

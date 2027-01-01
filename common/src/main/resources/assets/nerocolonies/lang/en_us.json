@@ -439,7 +439,7 @@
   "message.nerocolonies.design.marked": "Marked %s wide, %s high and %s deep. Now sneak-use the book on the front door.",
   "message.nerocolonies.design.marked_front": "Marked %s wide, %s high and %s deep.",
   "message.nerocolonies.design.front": "This side is the front now. Use the book in the air to open it.",
-  "message.nerocolonies.design.read": "The building is read. Look at what the book says about it.",
+  "message.nerocolonies.design.read": "Read. Look at what the book found.",
   "message.nerocolonies.design.set": "Changed.",
   "message.nerocolonies.design.added": "Added. Plan it with a Colony Planner.",
   "message.nerocolonies.design.deleted": "The design is deleted.",

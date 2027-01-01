@@ -2,7 +2,7 @@
 
 Every Neroland Core API NeroColonies consumes, what it is used for, and where.
 
-**Core floor: `1.41.1`** (`nerolandcore_version` in `gradle.properties`). The manifest dependency
+**Core floor: `1.42.0`** (`nerolandcore_version` in `gradle.properties`). The manifest dependency
 range floors at the compiled Core version on purpose, so the loader refuses a Core too old to have
 the APIs this mod compiles against rather than failing later with a `NoSuchMethodError`.
 
@@ -28,6 +28,7 @@ NeroColonies degrades gracefully without them; no third-party mod is depended on
 | `platform.EnergyLookup` | `EnergyLookup.INSTANCE.find(level, pos, face)` finds the energy of a colony building's block for power sharing (since 1.0.0), through a face so the block's side config holds; it also adapts Forge Energy on NeoForge and Forge | `common/.../colony/ColonyPower.java` |
 | `platform.EnergyLookup`, `protection.ClaimChecks` | For machines players tagged (since 1.14.0): `EnergyLookup` to feed them colony power, and `ClaimChecks.mayInteract` before a player may tag one, so a claim of another mod holds | `common/.../colony/machines/`, `common/.../colony/ColonyPower.java` |
 | `reputation.ReputationApi`, `trophy.TrophyApi`, `link.NeroLinkRegistry` | For building jobs (since 1.15.0): a delivery adds to the colony owner's standing with a faction, the trophies job counts the owner's trophies (and names them to the owner alone), and the watch reads the event sections of the `neroevents` link module as nobody, with an all-zero id. Nothing read is stored | `common/.../colony/duty/DeliveryDuty.java`, `TrophyDuty.java`, `WatchDuty.java` |
+| `plan.PlanBlocks`, `plan.Plan`, `plan.PlanCode`, `plan.PlanLimits` (1.42.0) | For a colony's own buildings (since 1.16.0): reading a marked house as blocks only, turning it, the two halves of doors and beds, what a block costs, share codes and the packed form that is stored and saved as a file | `common/.../colony/designs/`, `common/.../content/Blueprint.java` |
 | `platform.FabricEnergyLookup`, `platform.FabricGasLookup` | Registering the energy and gas capabilities on Fabric | `fabric/.../fabric/FabricColonyCapabilities.java` |
 | `platform.ForgeEnergyLookup`, `platform.ForgeGasLookup` | The same on Forge | `forge/.../forge/ForgeColonyCapabilities.java` |
 | `platform.NeoForgeEnergyLookup`, `platform.NeoForgeGasLookup` | The same on NeoForge | `neoforge/.../neoforge/NeoForgeColonyCapabilities.java` |

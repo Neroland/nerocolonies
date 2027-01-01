@@ -14,6 +14,7 @@ Your people are called Nerans. They have names, jobs, homes and a daily routine.
 - 🌆 **From campsite to Metropolis.** Grow through five stages with 63 building plans, including upgrades, in the standard, sandstone or deepslate look.
 - 🔨 **Made to order.** Ask for 16 pickaxes, or keep 64 planks in stock. The colony works out the steps, its workshops make the parts, and the goods wait for you on the counter.
 - 🐎 **Colonies that trade.** Link two colonies and they keep each other stocked. Caravans walk the goods over, and trains, ships and rockets from other Nero mods can carry them too.
+- 🏠 **Your own buildings.** Build a house once and mark it with the Design Book. Your colony builds it again, lives in it, repairs it and upgrades it, and you can share it as a code.
 - 🏷️ **Your machines, their work.** Put a Machine Tag on a furnace or another mod's machine, and Engineers fill it, fuel it and carry what it makes to storage.
 - 🎺 **A real job in every building.** Bands play your NeroNotes disks, Cartographers draw charts, Nerans hold arcade tournaments, and relic parties go out and always come home.
 - 🧭 **Expeditions.** Send a few Nerans out to forage, prospect or survey. They always come home, sometimes with something rare.

@@ -7,6 +7,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.16.0] - Unreleased
+
+### Added
+
+- **Your own buildings.** Build a house once, mark two corners and the front door with the new **Design Book**, and say what it
+  is for: a home, a workplace for a trade, or a meeting place. The colony checks it, lists its materials and adds it to the Colony
+  Planner. Nerans live or work in it, repair it and upgrade it like any other building.
+- Up to three levels for a design. The colony upgrades from one to the next; what stays costs nothing, and what is taken
+  out goes back to storage.
+- Share a design as a code, or save it as a file on the server. Both hold blocks, a name and a use: never what was in a
+  chest, who made it or where it stood.
+- `/nerocolonies designs` for everything the book does.
+- Settings `ownDesigns`, `designsPerColony` and `designMaxSize`.
+- For pack makers: the block tag `nerocolonies:never_in_designs`.
+- The gallery shows a design and its second level.
+
+### Changed
+
+- Requires Neroland Core 1.42.0.
+
+### Fixed
+
+- Repairing a double slab, several candles or another block that holds more than one of its item costs as many as it gives
+  back. It used to cost one.
+- A broken door or bed is repaired whole and paid for once.
+- Blocks that change with time, like copper, are no longer replaced again and again.
+- Items that hold something, like a filled Shulker Box, are never used up as material for repairs, orders or jobs.
+
 ## [1.15.0] - Unreleased
 
 ### Added

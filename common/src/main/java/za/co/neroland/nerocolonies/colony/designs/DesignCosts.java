@@ -133,11 +133,6 @@ public final class DesignCosts {
         return add(blueprint, 0, before);
     }
 
-    /** How many blocks a design has, a door or a bed counted once. */
-    static int blocks(Blueprint blueprint) {
-        return total(blueprint).values().stream().mapToInt(Integer::intValue).sum();
-    }
-
     /** What the whole building takes. */
     public static Map<Item, Integer> total(Blueprint blueprint) {
         return add(blueprint, 0, null);

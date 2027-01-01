@@ -600,7 +600,7 @@ public final class DesignDesk {
             for (int level = 1; level <= design.levels().size(); level++) {
                 Blueprint blueprint = blueprints.get(design.id(level));
                 sizes.add(blueprint == null ? new DesignView.Size(0, 0, 0, 0) : new DesignView.Size(
-                        blueprint.width(), blueprint.height(), blueprint.depth(), DesignCosts.blocks(blueprint)));
+                        blueprint.width(), blueprint.height(), blueprint.depth(), blueprint.buildOrder().size()));
             }
             int standing = built == null ? 0 : (int) built.structures().stream()
                     .filter(structure -> uses(structure.blueprint(), design, 0)).count();

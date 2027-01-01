@@ -17,7 +17,15 @@
   stay `*Colonist*`, so existing worlds and configs load. Never rename any of them.
 - Mod id: **`nerocolonies`** (matches the registry namespace + every loader manifest). Package root:
   `za.co.neroland.nerocolonies`. Author: **Neroland**.
-- Version: **1.15.0** (`mod_version`; 1.15.0 gives buildings of other mods a real job, in `colony/duty/`. A duty file
+- Version: **1.16.0** (`mod_version`; 1.16.0 lets players design buildings, in `colony/designs/`. The Design Book (`item/DesignBookItem`, through
+  `ServerPlayerGameModeMixin`) marks a house, Core's `plan` package reads it (never write a plan or code format here), and a `Design`
+  (one to three immutable plans, facing south) goes into the side store `ColonyDesigns`. `DesignBlueprints` turns each level into an
+  ordinary `Blueprint` with the id `nerocolonies:own/<number>/<level>`, which `ColonyDefinitions` adds to what the pack brings: ask
+  `blueprint...` lookups as always, and `packBlueprints` only where a player's design must not count (the colony's own choice of what
+  to build). `DesignDesk` is the one place that checks and changes a design for a player; `DesignRules` and `DesignLevels` are pure.
+  A design pays for each block as it is laid, for what `DesignCosts` says (`PlanBlocks.materials`): what a block gives when broken
+  must never be worth more than it cost. Codes and files are hostile input: cap before decoding, and check them like a marked
+  house. A deleted design in use is only retired, and its blueprints stay until the last building is gone. 1.15.0 gives buildings of other mods a real job, in `colony/duty/`. A duty file
   (`data/<ns>/nerocolonies/duties/`, `content/DutyDefinition`, pure `DutyRules`) names buildings and one kind of `Duty`; loading adds
   the trade to their `unlocks`. `Duties` keeps when each is due and `Duties.perform` is the one place a job is done, by `DutyWork`
   (behaviour `nerocolonies:duty`) or, two cycles later, by the colony cycle. A sibling is reached by data, Core or an item's own saved
@@ -150,7 +158,7 @@
   Forge has not released), and Fabric** → **60 cells**, the same matrix as Neroland Core (old-version code lives in `//?` blocks and the rename list in
   `stonecutter.gradle.kts`; the source stays in the 26.x state).
   **Java 25.** Mappings = official Mojang names (26.x ships de-obfuscated; no Parchment).
-- **Neroland Core is the only hard dependency** (floor 1.41.1, the `nerolandcore_version` pin). Nerospace, NeroAgriculture,
+- **Neroland Core is the only hard dependency** (floor 1.42.0, the `nerolandcore_version` pin). Nerospace, NeroAgriculture,
   NeroLogistics, NeroEconomy and Energized Power are optional, detected once at init, and interop
   runs through tags and capabilities. No third-party mod is a dependency in any build script.
 - **NeroQuests is never a dependency, in any form** — no import, no manifest entry, no `compileOnly`.
@@ -208,7 +216,8 @@
   (routed buildings, queued path cells), `ColonyWorkSites` (work sites), `ColonyWonders`
   (wonders) and `trade/ColonyTrade` (`nerocolonies:trade`: sister colonies, lanes, loads, parcels, expeditions), `orders/ColonyOrders` (`nerocolonies:orders`: orders, goods at the counter, counter
   positions; never who ordered), `machines/MachineTags` (`nerocolonies:machines`: tagged machines) and `duty/ColonyJobs`
-  (`nerocolonies:jobs`: faction, today's deliveries and notices, switches; never who). Machine tending, colony power, colony crops, export sales and building morale add no store: `MachineTending`, `ColonyPower`, `ColonyCrops`, `ExportAutoSale` and `ColonyMoraleBonus` are session memory. Every dissolve
+  (`nerocolonies:jobs`: faction, today's deliveries and notices, switches; never who) and `designs/ColonyDesigns`
+  (`nerocolonies:designs`: players' building plans; never who drew one or where). Machine tending, colony power, colony crops, export sales and building morale add no store: `MachineTending`, `ColonyPower`, `ColonyCrops`, `ExportAutoSale` and `ColonyMoraleBonus` are session memory. Every dissolve
   path, erasure under the `dissolve` policy included, must forget all of them at once:
   `Construction.forget` drops the build record, the role lists, the life record, the path
   network, the work sites, the wonders (rolling their overlays back) trade (`TradeCycle.forget`) and orders (`OrderCycle.forget`), and the goods
@@ -314,6 +323,10 @@
 - Machine check: `./gradlew :fabric:26.4.1:checkMachines` tags a furnace, a smoker and a brewing stand in a real game, lets the
   colony and then an Engineer work them (`MachinesClientGameTest`) and fails if an item goes missing. Run it after a change to
   tending or `colony/machines/`; its pictures are the source of `art/machines/`.
+- Design check: `./gradlew :fabric:26.4.1:checkDesigns` marks a house in a real game, has the colony build, live in, repair and upgrade it, and
+  shares it by code and file (`DesignsClientGameTest`), counting every block and item. `DesignBlockChecks` lays and breaks every block a design
+  may hold and fails when one gives more than it costs. Run it after a change in `colony/designs/`, `Construction` or repairs; its
+  pictures are the source of `art/designs/`.
 - Carrier check: `./gradlew :fabric:26.4.1:checkCarriers -PwithCarriers` trades by caravan, ship, rocket and train, and with a
   colony on Luna, with NeroLogistics, NeroShips and Nerospace in one game (`fabric/src/gametestCarriers`;
   `-PcarrierTrips=ship,luna` runs only those trips). Run it after a change in `colony/trade/` or to Core's freight contract.
@@ -380,6 +393,9 @@ za.co.neroland.nerocolonies
 │                                 OrderDesk (every player change), OrderView
 │   ├── machines/                 MachineRules (pure), TaggedMachine, MachineTags (side store), TaggedMachines (reading
 │                                 and moving), MachineDesk (every player change), MachineView, MachineLabels
+│   ├── designs/                  Design, ColonyDesigns (side store), DesignBlueprints, DesignCosts, DesignRules + DesignLevels +
+│                                 DesignOrder (pure), DesignCheck, DesignFiles, DesignSessions, DesignDesk (every player
+│                                 change), DesignView, ExampleHouse
 │   └── duty/                     Duty (the ten kinds), Duties (when and by whom), ColonyJobs (side store), JobRules (pure),
 │                                 one *Duty class a kind, JobDesk (every player change), Tune, ForeignData
 ├── content/                      ColonyDefinitions + the six datapack record types + effects;
@@ -409,7 +425,8 @@ za.co.neroland.nerocolonies
 │                                 repairs), TendWork (the Engineer)
 ├── client/                       client caches, screens, renderers
 ├── command/                      NeroColoniesCommands (the /nerocolonies tree, built once in
-│                                 common) + GalleryCommand, TradeCommands, OrderCommands, MachineCommands
+│                                 common) + GalleryCommand, TradeCommands, OrderCommands, MachineCommands,
+│                                 DesignCommands
 ├── link/                         ColonyLinkModule/Snapshots/Sections/Trade/Orders/Machines/Actions/Events/Access
 ├── progression/                  ColonyGates (soft + record gates, written and never read),
 │                                 QuestHooks (the two mod_hook reward gates)

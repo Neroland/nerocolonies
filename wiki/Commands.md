@@ -64,6 +64,15 @@ it is the same on every loader.
 | `/nerocolonies machines output <machine> <on or off>` | owner or Chief | Whether its products are carried to storage |
 | `/nerocolonies machines power <machine> <on or off>` | owner or Chief | Whether colony power feeds it |
 | `/nerocolonies machines suggest <machine>` | owner or Chief | Puts the suggested settings back |
+| `/nerocolonies designs info` | member | The [own buildings](Your-Own-Buildings.md) of the colony you stand in: number, name, use, levels and how many stand |
+| `/nerocolonies designs materials <design> [level]` | member | What one of them takes, and how much of it is in storage |
+| `/nerocolonies designs read` | owner or Chief | Reads the building you marked with a Design Book and says what is wrong with it |
+| `/nerocolonies designs load <file>` | owner or Chief | Takes a design from a file on the server instead |
+| `/nerocolonies designs add home <name>` and `designs add social <name>` | owner or Chief | Adds what was read as a home or a meeting place |
+| `/nerocolonies designs add work <trade> <name>` | owner or Chief | Adds it as a workplace for that trade |
+| `/nerocolonies designs add level <design>` | owner or Chief | Adds it as the next level of a design |
+| `/nerocolonies designs save <design>` | owner or Chief | Saves a design as a file on the server |
+| `/nerocolonies designs delete <design>` | owner or Chief | Deletes a design; buildings that stand stay |
 | `/nerocolonies jobs` | any member | Lists the [building jobs](Building-Jobs.md) of the colony you stand in and what each lacks |
 | `/nerocolonies jobs switch <job> <on or off>` | owner or Chief | Switches one job off or on for this colony |
 | `/nerocolonies jobs notices` | any member | Shows today's notices |
@@ -303,6 +312,17 @@ machine offers it as you type.
 
 The first number after the position is how many to keep in the machine, the second how many always stay in
 storage.
+
+### `designs ...`
+
+What the [Design Book](Your-Own-Buildings.md) does, for the colony you are standing in. `<design>` is the number that
+`designs info` shows in front of each design. Mark the corners and the front with the book first.
+
+```text
+/nerocolonies designs read
+/nerocolonies designs add work nerocolonies:farmer Old barn
+/nerocolonies designs materials 1
+```
 
 ### `jobs ...`
 

@@ -234,7 +234,25 @@ Since 1.15.0, what a colony remembers about its [building jobs](Building-Jobs.md
 and standing are never written down. The store entry is forgotten with the colony, and the retention sweep drops an
 entry whose colony has gone.
 
-### 13. The access log — optional, off by default
+### 13. The own buildings: `nerocolonies:designs`
+
+Since 1.16.0, the [buildings a colony's players designed](Your-Own-Buildings.md), keyed by colony id:
+
+| Field | What it is |
+| --- | --- |
+| number | the design's number in this colony |
+| name | the name of the building |
+| use, trade | a home, a workplace and for which trade, or a meeting place |
+| levels | one to three building plans: blocks only, packed by Neroland Core |
+| retired | whether it was deleted while buildings of it still stood |
+
+**No player id anywhere, and no place.** It does not record who drew a design or where the first house stood. The store
+entry is forgotten with the colony, and the retention sweep drops an entry whose colony has gone.
+
+A design somebody **saves** is a file in `nerocolonies/designs` in the world folder, one for each level, with the same
+things in it: blocks, name and use. Such a file stays until somebody deletes it from the folder.
+
+### 14. The access log — optional, off by default
 
 When `accessLogEnabled` is switched on (it is `false` out of the box), a colony records rows of
 exactly three things:

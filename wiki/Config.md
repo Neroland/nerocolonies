@@ -169,6 +169,16 @@ See [Your own machines](Your-Own-Machines.md).
 | `playerMachines` | boolean | `true` | — | yes | Whether a colony looks after machines that players built inside the claim and put a Machine Tag on. `false` leaves every tag in place but moves nothing in or out of those machines. |
 | `maxTaggedMachines` | integer | `32` | 1–256 | yes | The most machines players may tag in one colony. Lowering it takes no tag off. |
 
+### Your own buildings
+
+See [Your own buildings](Your-Own-Buildings.md).
+
+| Key | Type | Default | Range | Server-authoritative | Purpose |
+| --- | --- | --- | --- | --- | --- |
+| `ownDesigns` | boolean | `true` | — | yes | Whether owners and Chiefs can add their own buildings with a Design Book and plan them. Buildings that stand keep working when it is off, and designs can still be saved and deleted. |
+| `designsPerColony` | integer | `16` | 1–64 | yes | The most designs a colony can have. Lowering it deletes none. |
+| `designMaxSize` | integer | `24` | 5–48 | yes | The longest side of a design, in blocks. `maxBlueprintFootprint` and `maxBlueprintHeight` count as well. |
+
 ### Building jobs
 
 See [Building jobs](Building-Jobs.md).

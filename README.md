@@ -80,7 +80,7 @@ Minecraft 1.20.5 on NeoForge requires loader 20.5.21-beta.
   structure blueprints, the Gratitude Cache loot tables and the land-clearing block tags are all
   data.
 
-Neroland Core (1.41.1 or later) is the only hard dependency. Nerospace, NeroAgriculture,
+Neroland Core (1.42.0 or later) is the only hard dependency. Nerospace, NeroAgriculture,
 NeroLogistics, NeroShips, NeroEconomy, NeroQuests and Energized Power are optional; remove them all and the mod
 still runs.
 

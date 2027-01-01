@@ -84,6 +84,13 @@ party may leave. It is keyed by colony id, contains **no player data**, and does
 faction or switched a job. The owner's trophies and faction standing are read or changed through Neroland Core at the
 moment a job needs them and are never stored, logged or shown to anybody else. It is forgotten with the colony.
 
+`nerocolonies:designs` (since 1.16.0) holds the buildings a colony's players designed: a name for the building, what it is for and
+up to three building plans. A plan holds blocks only. It is keyed by colony id, contains **no player id and no place**, never what
+was in a chest or on a sign, and does not record who made a design. The name is whatever a player typed, so please
+don't put a person's name in it. It is forgotten with the colony. Share codes and the files in `nerocolonies/designs` of the world
+hold the same things and nothing more; such a file stays until the server's owner deletes it. The corners a player marks with a
+Design Book live in memory only and are gone when they leave.
+
 Colony **research** is stored on the colony record as a set of node ids. It is colony-local rather
 than per-player, is shared by everyone with access to the colony, and is discarded when the colony
 is dissolved. It is not personal data.

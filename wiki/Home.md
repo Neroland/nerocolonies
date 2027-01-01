@@ -82,6 +82,8 @@ Minecraft 1.20.5 on NeoForge requires loader 20.5.21-beta.
   Engineer, the fallback on the colony cycle, and the tending file format.
 - [Building jobs](Building-Jobs.md): concerts, tournaments, charts, relic trips and the other real jobs that
   buildings of other mods give your Nerans, and the duty file format.
+- [Your own buildings](Your-Own-Buildings.md): the Design Book: build a house once, and the colony can build, upgrade
+  and repair it, and how to share a design.
 - [Your own machines](Your-Own-Machines.md) — the Machine Tag: let the colony fill, fuel and empty machines
   you built yourself, and the preset file format.
 - [Colony power](Colony-Power.md) — power houses that share energy with a colony's other buildings and

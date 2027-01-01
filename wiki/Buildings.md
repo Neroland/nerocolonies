@@ -182,6 +182,8 @@ Things to know:
   you log out.
 - Anybody who is not the owner or a Chief is told they may not, and nothing happens.
 
+Buildings **you** designed are in the same list, after those of the colony. See [Your own buildings](Your-Own-Buildings.md).
+
 ### The Chief's Planning Table
 
 The **Chief's Planning Table** is a block that reads the plans back to you. Use it and it lists, in
