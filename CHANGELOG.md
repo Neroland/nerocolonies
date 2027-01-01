@@ -86,6 +86,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - On Minecraft 26.1 and newer, Foresters felled no trees that stand on grass and replanted none, because Minecraft no longer counts
   grass as dirt. The new block tag `nerocolonies:tree_soil` says what trees grow on.
 - On Minecraft 26.1 and newer, Miners dug no grass block on top of a quarry.
+- Nerans who break blocks far from their workplace, like Miners with a quarry more than 13 blocks away, were called back
+  before the block broke and began again, without end.
 - A Neran bringing goods from far storage to its own workplace (tools and food for others, goods for the Trade Dock)
   could turn back halfway, put them down and begin again, without end.
 - For contributors: `tools/launch.py`, which the Run, Debug and Server tasks use, also starts on Python 3.8.
