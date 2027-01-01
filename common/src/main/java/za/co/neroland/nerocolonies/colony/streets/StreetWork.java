@@ -38,6 +38,7 @@ import za.co.neroland.nerocolonies.colony.ColonyConstruction;
 import za.co.neroland.nerocolonies.colony.ColonyStorage;
 import za.co.neroland.nerocolonies.colony.ColonyStyles;
 import za.co.neroland.nerocolonies.colony.Construction;
+import za.co.neroland.nerocolonies.colony.MakeRoom;
 import za.co.neroland.nerocolonies.colony.PathWork;
 import za.co.neroland.nerocolonies.colony.WorkSiteWork;
 import za.co.neroland.nerocolonies.config.NeroColoniesConfig;
@@ -286,10 +287,12 @@ public final class StreetWork {
             }
         }
         if (!inGround(piece) && Construction.occupied(level, pos)) {
+            MakeRoom.at(level, pos, null);
             return Outcome.WAIT;
         }
         if (piece.part() == StreetPart.LAMP && (Construction.occupied(level, pos.above())
                 || Construction.occupied(level, pos.above(2)))) {
+            MakeRoom.at(level, pos.above(), null);
             return Outcome.WAIT;
         }
         if (piece.part() == StreetPart.LAMP || piece.part() == StreetPart.SIGN || piece.part() == StreetPart.STOP) {

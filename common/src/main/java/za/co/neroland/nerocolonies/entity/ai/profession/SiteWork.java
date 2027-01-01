@@ -13,6 +13,7 @@ import za.co.neroland.nerocolonies.colony.Colony;
 import za.co.neroland.nerocolonies.colony.ColonyConstruction;
 import za.co.neroland.nerocolonies.colony.ColonyStyles;
 import za.co.neroland.nerocolonies.colony.Construction;
+import za.co.neroland.nerocolonies.colony.MakeRoom;
 import za.co.neroland.nerocolonies.colony.PathWork;
 import za.co.neroland.nerocolonies.colony.streets.StreetWork;
 import za.co.neroland.nerocolonies.content.Blueprint;
@@ -117,7 +118,8 @@ final class SiteWork {
             return false;
         }
         if (neran.getBoundingBox().intersects(new AABB(cell)) && now - memory.streetSince <= STREET_PATIENCE) {
-            WorkSupport.stepAside(neran, cell); // never from inside the cell
+            MakeRoom.stepAside(level, neran, cell, null); // never from inside the cell
+            memory.setTarget(cell.above(), now);
             return true;
         }
         WorkSupport.strike(neran, cell);

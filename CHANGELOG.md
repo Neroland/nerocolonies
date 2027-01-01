@@ -102,6 +102,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Items that hold something, like a filled Shulker Box, are never used up as material for repairs, orders or jobs.
 - Porters no longer bring more goods to the Trade Dock than an order asks for when several of them carry for it at once.
 - A Neran that fell into water now climbs out, even when no player is near.
+- An animal or an idle Neran that stands where the colony wants to lay a block is made to step aside. Before, it could hold
+  up a building, a repair or a street for as long as it stayed there.
 
 ## [1.12.0] - 2026-12-29
 

@@ -743,6 +743,7 @@ public final class ColonyRepairs {
             return Result.DROPPED;
         }
         if (Construction.occupied(level, pos)) {
+            MakeRoom.at(level, pos, null);
             return Result.WAIT; // never place a block into anybody
         }
         ItemTarget material = materialFor(target.look(), target.expected());

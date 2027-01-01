@@ -436,7 +436,10 @@ public final class DesignsClientGameTest implements FabricClientGameTest {
         }
         ColonyConstruction.Plan plan = ColonyConstruction.get(server).peek(id);
         plan.builds().forEach(build -> text.append("| ").append(build.active()).append(' ')
-                .append(build.progressPercent()).append("% "));
+                .append(build.progressPercent()).append("% at ").append(build.origin()).append(" near ")
+                .append(level(server).getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class,
+                        new net.minecraft.world.phys.AABB(build.origin()).inflate(10.0D, 4.0D, 10.0D)).stream()
+                        .map(one -> one.getType().toShortString() + one.position()).toList()).append(' '));
         plan.structures().forEach(built -> text.append("| has ").append(built.blueprint()).append(' '));
         text.append("| repairs ").append(za.co.neroland.nerocolonies.colony.ColonyRepairs.counts(id)).append(' ');
         text.append(za.co.neroland.nerocolonies.colony.ColonyRepairs.shortfalls(id)).append(' ');

@@ -412,6 +412,7 @@ za.co.neroland.nerocolonies
 │   ├── designs/                  Design, ColonyDesigns (side store), DesignBlueprints, DesignCosts, DesignRules + DesignLevels +
 │                                 DesignOrder (pure), DesignCheck, DesignFiles, DesignSessions, DesignDesk (every player
 │                                 change), DesignView, ExampleHouse
+│   ├── MakeRoom                  somebody on the spot of a block to lay steps aside
 │   ├── streets/                  StreetRules, Crossings, TramRules, TrackShape, Footfall (pure), ColonyStreets (side
 │                                 store), Streets, StreetWork, StreetGround, TramLines, Trams, StreetDesk, StreetPlanner
 │   └── duty/                     Duty (the ten kinds), Duties (when and by whom), ColonyJobs (side store), JobRules (pure),

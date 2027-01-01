@@ -94,28 +94,6 @@ public final class WorkSupport {
         return pos;
     }
 
-    /** How hard a Neran that stands partly in a gap pushes itself out of it (blocks a tick). */
-    private static final double STEP_ASIDE = 0.2D;
-
-    /**
-     * Leaves the gap the Neran is about to close. An ordinary walk to the next cell counts as done one block
-     * away, which is the gap itself, so this one goes all the way, with a small push for the last bit.
-     */
-    static void stepAside(ColonistEntity neran, BlockPos cell) {
-        BlockPos side = beside(neran, cell);
-        if (side.equals(cell)) {
-            return;
-        }
-        neran.workMemory().setTarget(side, neran.level().getGameTime());
-        if (neran.blockPosition().equals(cell)) {
-            neran.getNavigation().moveTo(neran.getNavigation().createPath(side, 0), 0.9D);
-        }
-        double dx = side.getX() + 0.5D - neran.getX();
-        double dz = side.getZ() + 0.5D - neran.getZ();
-        double length = Math.max(0.01D, Math.sqrt(dx * dx + dz * dz));
-        neran.push(dx / length * STEP_ASIDE, 0.0D, dz / length * STEP_ASIDE);
-    }
-
     /** Whether the Neran is close enough to its workplace to count as at its post. */
     static boolean atPost(ColonistEntity neran, BlockPos anchor, int radius) {
         return neran.blockPosition().distSqr(anchor) <= (double) radius * radius;
