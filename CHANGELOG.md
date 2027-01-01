@@ -139,9 +139,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   stage or research each one needs.
 - A planned building that waits for its materials, like a Spaceport, now says so. The planner, the Planning Table and
   `/nerocolonies colony plan list` name what is still missing, and it is on the needs list too.
-- Built against Nerospace 2.25.3, and tested with NeroShips 0.5.0.
+- Built against NeroEconomy 0.17.0 and Nerospace 2.26.0, and tested with NeroShips 0.5.0.
 - Updated NeoForge and Forge for the newest Minecraft versions.
-- Requires Neroland Core 1.42.0.
+- Requires Neroland Core 1.44.0.
 
 ### Fixed
 
