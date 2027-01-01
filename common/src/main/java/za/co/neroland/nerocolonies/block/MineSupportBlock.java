@@ -96,7 +96,11 @@ public class MineSupportBlock extends Block {
     }
 
     @Override
+    //? if >=1.20.5 {
     protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos,
+    //?} else {
+    /*public VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos,
+    *///?}
             CollisionContext context) {
         return switch (state.getValue(PART)) {
             case TRACK -> Shapes.empty();
