@@ -33,6 +33,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   back. It used to cost one.
 - A broken door or bed is repaired whole and paid for once.
 - A long list of repairs that wait for materials no longer hides a repair that could be done now.
+- A Neran no longer stands in the very gap it has to close, such as a missing door, and waits for itself. The repair was then
+  never done.
+- Nerans without a tool keep walking to far work when `untooledWorkPace` is set above 3.
 - Blocks that change with time, like copper, are no longer replaced again and again.
 - Items that hold something, like a filled Shulker Box, are never used up as material for repairs, orders or jobs.
 

@@ -43,7 +43,10 @@ public final class WorkMemory {
     }
 
     /** How long a walk target keeps the extended leash after it was last set. */
-    private static final long TARGET_TTL = 60L;
+    private static long targetTtl() {
+        // At least as long as the pause between two strokes of a Neran without a tool.
+        return Math.max(60L, 20L * za.co.neroland.nerocolonies.config.NeroColoniesConfig.UNTOOLED_WORK_PACE.get() + 5L);
+    }
 
     private long lastProductive = WorkAccounting.NEVER;
     private long lastAtWork = WorkAccounting.NEVER;
@@ -311,7 +314,7 @@ public final class WorkMemory {
     /** The work target set within the last few seconds, or null. */
     @Nullable
     public BlockPos activeTarget(long gameTime) {
-        if (this.target == null || gameTime < this.targetSetAt || gameTime - this.targetSetAt > TARGET_TTL) {
+        if (this.target == null || gameTime < this.targetSetAt || gameTime - this.targetSetAt > targetTtl()) {
             return null;
         }
         return this.target;

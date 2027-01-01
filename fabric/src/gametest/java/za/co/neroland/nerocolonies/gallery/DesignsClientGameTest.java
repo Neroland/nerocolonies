@@ -429,7 +429,10 @@ public final class DesignsClientGameTest implements FabricClientGameTest {
         StringBuilder text = new StringBuilder();
         for (ColonistEntity neran : Population.colonistsOf(level(server), colony(server, id))) {
             text.append(neran.professionId()).append(' ').append(neran.status()).append(' ')
-                    .append(neran.blockPosition().toShortString()).append("; ");
+                    .append(neran.blockPosition().toShortString()).append(" post ").append(neran.jobStationPos())
+                    .append(' ').append(za.co.neroland.nerocolonies.entity.ai.WorkGoal.whyNot(neran, true))
+                    .append(" to ").append(neran.workMemory().activeTarget(neran.level().getGameTime()))
+                    .append(" home ").append(neran.homePos()).append("; ");
         }
         ColonyConstruction.Plan plan = ColonyConstruction.get(server).peek(id);
         plan.builds().forEach(build -> text.append("| ").append(build.active()).append(' ')
