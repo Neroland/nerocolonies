@@ -1,0 +1,20 @@
+{
+  "machines": [
+    {
+      "block": "neropower:radioisotope_generator",
+      "fuel": [
+        {
+          "item": "neropower:isotope_pellet",
+          "keep": 1,
+          "reserve": 0
+        }
+      ],
+      "output": false,
+      "power": false,
+      "budget": 4,
+      "input_face": "any",
+      "fuel_face": "any",
+      "output_face": "any"
+    }
+  ]
+}

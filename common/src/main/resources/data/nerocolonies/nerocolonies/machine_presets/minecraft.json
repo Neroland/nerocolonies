@@ -1,0 +1,78 @@
+{
+  "machines": [
+    {
+      "block": "minecraft:furnace",
+      "inputs": [
+        {
+          "tag": "nerocolonies:raw_ores",
+          "keep": 32,
+          "reserve": 0
+        }
+      ],
+      "fuel": [
+        {
+          "tag": "minecraft:coals",
+          "keep": 8,
+          "reserve": 16
+        }
+      ],
+      "input_face": "up",
+      "fuel_face": "side",
+      "output_face": "down"
+    },
+    {
+      "block": "minecraft:blast_furnace",
+      "inputs": [
+        {
+          "tag": "nerocolonies:raw_ores",
+          "keep": 32,
+          "reserve": 0
+        }
+      ],
+      "fuel": [
+        {
+          "tag": "minecraft:coals",
+          "keep": 8,
+          "reserve": 16
+        }
+      ],
+      "input_face": "up",
+      "fuel_face": "side",
+      "output_face": "down"
+    },
+    {
+      "block": "minecraft:smoker",
+      "inputs": [
+        {
+          "tag": "nerocolonies:raw_food",
+          "keep": 32,
+          "reserve": 16
+        }
+      ],
+      "fuel": [
+        {
+          "tag": "minecraft:coals",
+          "keep": 8,
+          "reserve": 16
+        }
+      ],
+      "input_face": "up",
+      "fuel_face": "side",
+      "output_face": "down"
+    },
+    {
+      "block": "minecraft:brewing_stand",
+      "fuel": [
+        {
+          "item": "minecraft:blaze_powder",
+          "keep": 4,
+          "reserve": 4
+        }
+      ],
+      "input_face": "up",
+      "fuel_face": "side",
+      "output_face": "down",
+      "output": false
+    }
+  ]
+}

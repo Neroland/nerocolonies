@@ -749,6 +749,36 @@ def gen_colony_planner() -> Canvas:
     return c
 
 
+HULL_TAG: Colour = (52, 70, 92, 255)
+
+
+def gen_machine_tag() -> Canvas:
+    """A dark metal label on a cord: a cog on it and a green light in its corner."""
+    c = Canvas(SIZE)
+    for (x, y) in ((11, 1), (12, 1), (13, 2), (13, 3), (12, 4), (10, 2)):    # the cord
+        c.set(x, y, AMBER)
+    c.rect(3, 5, 12, 14, HULL_TAG)
+    c.rect(5, 3, 10, 4, HULL_TAG)
+    c.outline(3, 5, 12, 14, INK)
+    for (x, y) in ((4, 4), (5, 3), (11, 4), (10, 3)):                        # cut corners
+        c.set(x, y, INK)
+    for x in range(6, 10):
+        c.set(x, 2, INK)
+        c.set(x, 5, HULL_TAG)
+    for x in (4, 5, 10, 11):
+        c.set(x, 5, HULL_TAG)
+    c.rect(5, 4, 10, 4, HAB[0])
+    c.set(10, 4, AMBER)
+    c.set(9, 4, INK)
+    for (x, y) in ((7, 7), (8, 7), (5, 9), (5, 10), (10, 9), (10, 10), (7, 12), (8, 12)):   # cog
+        c.set(x, y, HAB_LIGHT)
+    c.rect(6, 8, 9, 11, HAB_LIGHT)
+    c.rect(7, 9, 8, 10, INK)
+    c.set(5, 13, HULL[2])
+    c.rect(10, 12, 11, 13, glow(GREEN))
+    return c
+
+
 def gen_thank_you_note() -> Canvas:
     """A folded note with a small heart-shaped seal."""
     c = Canvas(SIZE)
@@ -1089,6 +1119,7 @@ BLOCK_MOTIFS = {
 
 ITEM_MOTIFS = {
     "colony_planner": gen_colony_planner,
+    "machine_tag": gen_machine_tag,
     "thank_you_note": gen_thank_you_note,
 }
 
