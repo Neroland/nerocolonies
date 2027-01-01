@@ -353,7 +353,7 @@
 - Static analysis: `./gradlew :fabric:26.4:ecjCheck` (the VS Code Problems panel, via `tools/ecj.prefs`).
   The task only FAILS on errors.
 - Tests: `./gradlew :neoforge:26.2:test` runs the pure-JVM JUnit suite in `common/src/test/java`
-  (759 tests in 146 classes; also part of every `:neoforge:<mc>:build`). `common` is source-only, so
+  (778 tests in 150 classes; also part of every `:neoforge:<mc>:build`). `common` is source-only, so
   the NeoForge nodes own test execution. Model tests only: no server or client is started. Put the
   pure half of new logic where a test can reach it.
 - Trade check: `./gradlew :fabric:26.4.1:checkTrade` opens the game, founds two colonies, runs one lane and one
