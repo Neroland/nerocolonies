@@ -122,13 +122,14 @@ public final class NeroColoniesDemoModule implements DemoModule {
         colony.building("needs_board_pavilion", ctx.at(16, 0, 10), Rotation.NONE);
         colony.building("gratitude_cache_pavilion", ctx.at(24, 0, 10), Rotation.NONE);
         ctx.set(ctx.at(19, 1, 18), NeroColoniesBlocks.PLANNING_TABLE.get().defaultBlockState());
-        ctx.set(ctx.at(21, 1, 18), NeroColoniesBlocks.ORDER_BOARD.get().defaultBlockState()
+        ctx.set(ctx.at(27, 1, 18), NeroColoniesBlocks.ORDER_BOARD.get().defaultBlockState()
                 .setValue(OrderBoardBlock.FACING, Direction.SOUTH));
-        ctx.set(ctx.at(23, 1, 18), NeroColoniesBlocks.PICKUP_COUNTER.get().defaultBlockState()
+        ctx.set(ctx.at(28, 1, 18), NeroColoniesBlocks.PICKUP_COUNTER.get().defaultBlockState()
                 .setValue(PickupCounterBlock.FACING, Direction.SOUTH));
-        colony.fillCounter(ctx.at(23, 1, 18));
+        colony.fillCounter(ctx.at(28, 1, 18));
+        colony.crate(ctx.at(24, 1, 18));
         colony.crate(ctx.at(25, 1, 18));
-        colony.crate(ctx.at(26, 1, 18));
+        sign(ctx, "orders", 28, 4, 18);
         colony.crate(ctx.at(26, 1, 17));
         sign(ctx, "beacon", BEACON_X, 4, BEACON_Z);
     }

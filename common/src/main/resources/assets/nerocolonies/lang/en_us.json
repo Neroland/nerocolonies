@@ -1065,6 +1065,8 @@
   "demo.nerocolonies.farm.try": "Watch the Farmers cut and sow the wheat",
   "demo.nerocolonies.beacon.title": "The colony beacon",
   "demo.nerocolonies.beacon.try": "Right-click the beacon to see the colony",
+  "demo.nerocolonies.orders.title": "Colony orders",
+  "demo.nerocolonies.orders.try": "See what waits on the Pickup Counter",
   "demo.nerocolonies.canteen.title": "The canteen",
   "demo.nerocolonies.canteen.try": "Go inside: the Cook turns wheat into bread",
   "demo.nerocolonies.trade.title": "The Trade Dock",
