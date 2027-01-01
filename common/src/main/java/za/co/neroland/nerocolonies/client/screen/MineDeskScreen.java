@@ -333,7 +333,7 @@ public class MineDeskScreen extends NeroColoniesScreen<MineDeskMenu> {
     }
 
     private int note(GuiGraphicsExtractor g, int y, String key, int color, Object... args) {
-        List<String> lines = wrap(Component.translatable(key, args).getString(), IN_W, 5);
+        List<String> lines = wrap(Component.translatable(key, args).getString(), IN_W, 9);
         strip(g, y, lines.size() * LINE + 6);
         for (int i = 0; i < lines.size(); i++) {
             label(g, Component.literal(lines.get(i)), IN_X, y + 4 + i * LINE, color);

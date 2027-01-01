@@ -10,10 +10,7 @@
     "minecraft:netherrack",
     "minecraft:end_stone",
     "minecraft:packed_ice",
-    "minecraft:mud",
-    "minecraft:rooted_dirt",
     "minecraft:dripstone_block",
-    "minecraft:moss_block",
     "minecraft:sculk",
     {
       "id": "#nerospace:belt_rock",

@@ -121,11 +121,11 @@ public final class MineCycle {
 
     // --- looking ----------------------------------------------------------------
 
-    /** Level of the best Mine Head, looked up at most every five seconds. */
+    /** Level of the best Mine Head, looked up at most every five seconds (sooner while there is none). */
     static int head(ServerLevel level, Colony colony) {
         Session session = session(colony.colonyId());
         long now = level.getGameTime();
-        if (now < session.headAt || now - session.headAt >= 100L) {
+        if (now < session.headAt || now - session.headAt >= (session.head == 0 ? 10L : 100L)) {
             session.head = MineSites.headLevel(level, colony);
             session.headAt = now;
         }
