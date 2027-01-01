@@ -135,7 +135,7 @@ public final class OrderCycle {
     /** What this colony's finished buildings can make: the recipes for each item. */
     public static Map<Identifier, List<MakingRecipe>> book(ServerLevel level, Colony colony) {
         Set<Identifier> built = ColonyBuildings.placed(level, colony).stream()
-                .map(placed -> placed.structure().blueprint()).collect(Collectors.toSet());
+                .map(ColonyBuildings.Placed::kind).collect(Collectors.toSet());
         Map<Identifier, List<MakingRecipe>> out = new LinkedHashMap<>();
         if (!built.isEmpty()) {
             RecipeBook.all(level).forEach((item, recipes) -> {

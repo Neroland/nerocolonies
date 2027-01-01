@@ -44,6 +44,14 @@ public final class ColonyBuildings {
     /** A finished building with its resolved blueprint and the spots that matter. */
     public record Placed(ColonyConstruction.Structure structure, Blueprint blueprint, BlockPos centre,
             @Nullable BlockPos access) {
+
+        /**
+         * The building of the datapacks this one works as: itself, or for a colony's own design the building its
+         * trade belongs to (since 1.16.0). What a building can make or do is looked up by this.
+         */
+        public Identifier kind() {
+            return za.co.neroland.nerocolonies.colony.designs.DesignBlueprints.actsAs(this.structure.blueprint());
+        }
     }
 
     private record Cached(long gameTime, int count, List<Placed> placed) {

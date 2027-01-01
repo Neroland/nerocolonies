@@ -111,7 +111,7 @@ public final class Duties {
         if (session.from != placed || session.generation != ColonyDefinitions.generation()) {
             Map<Duty, Post> posts = new EnumMap<>(Duty.class);
             for (ColonyBuildings.Placed building : placed) {
-                for (DutyDefinition duty : ColonyDefinitions.dutiesOf(building.structure().blueprint())) {
+                for (DutyDefinition duty : ColonyDefinitions.dutiesOf(building.kind())) {
                     Post post = new Post(building, duty, building.blueprint().level());
                     posts.merge(duty.kind(), post, (old, other) -> other.level() > old.level() ? other : old);
                 }

@@ -18,9 +18,11 @@ import net.minecraft.world.level.block.state.BlockState;
 
 import org.jetbrains.annotations.Nullable;
 
+import za.co.neroland.nerocolonies.colony.designs.DesignCosts;
 import za.co.neroland.nerocolonies.config.NeroColoniesConfig;
 import za.co.neroland.nerocolonies.content.Blueprint;
 import za.co.neroland.nerocolonies.content.ItemTarget;
+import za.co.neroland.nerolandcore.plan.PlanBlocks;
 
 /**
  * Self-maintenance (since 1.0.0): the colony notices damage to what it built and its Nerans repair it from
@@ -239,6 +241,9 @@ public final class ColonyRepairs {
         if (st.queue.contains(key)) {
             return;
         }
+        if (secondHalfAlone(level, pos, expected)) {
+            return; // put back together with the half that comes first
+        }
         ItemTarget material = materialFor(look, expected);
         if (material != null && st.queue.offer(key, structure.origin().asLong())) {
             st.materials.put(key, material);
@@ -434,8 +439,9 @@ public final class ColonyRepairs {
     }
 
     /**
-     * The one item a repaired block takes: one of the blueprint's material that the block's item matches, else
-     * one of the block's own item, else null (the block has no item; the cell is left).
+     * What a repaired block takes: one of the blueprint's material that the block's item matches, else one of the
+     * block's own item, else null (the block has no item; the cell is left). Two for a double slab and one for each
+     * candle since 1.16.0: with one for all of them, a repaired slab could be broken again for more than it cost.
      */
     @Nullable
     static ItemTarget materialFor(Blueprint look, BlockState expected) {
@@ -451,11 +457,48 @@ public final class ColonyRepairs {
                 }
             }
         }
+        int count = PlanBlocks.count(expected);
         return switch (RepairRules.material(match != null, hasItem)) {
-            case BLUEPRINT -> match == null ? null : new ItemTarget(match.item(), match.tag(), 1);
-            case OWN_ITEM -> WorkSiteWork.itemFor(expected.getBlock());
+            case BLUEPRINT -> match == null ? null : new ItemTarget(match.item(), match.tag(), count);
+            case OWN_ITEM -> {
+                ItemTarget own = WorkSiteWork.itemFor(expected.getBlock());
+                yield own == null ? null : new ItemTarget(own.item(), own.tag(), count);
+            }
             case NONE -> null;
         };
+    }
+
+    /**
+     * Whether this is the upper half of a door, the head of a bed or the like, and the half that belongs to it is
+     * gone too. One item makes both, so the first half brings the second with it.
+     */
+    private static boolean secondHalfAlone(ServerLevel level, BlockPos pos, BlockState expected) {
+        BlockPos other = PlanBlocks.isSecondHalf(expected) ? DesignCosts.otherHalf(expected) : null;
+        return other != null && !DesignCosts.isOtherHalf(level.getBlockState(pos.offset(other)), expected);
+    }
+
+    /** The other half of a repaired door or bed, laid with the first for the one item both take. */
+    private static void laySecondHalf(ServerLevel level, Colony colony, Target target, long origin, BlockPos pos) {
+        BlockPos other = PlanBlocks.isSecondHalf(target.expected()) ? null : DesignCosts.otherHalf(target.expected());
+        if (other == null) {
+            return;
+        }
+        BlockPos there = pos.offset(other);
+        ColonyConstruction.Plan plan = ColonyConstruction.get(level.getServer()).peek(colony.colonyId());
+        Target second = plan == null || !level.isLoaded(there) ? null : target(level.getServer(), plan, origin, there);
+        if (second == null || !DesignCosts.isOtherHalf(second.expected(), target.expected())
+                || !colony.contains(there) || Construction.occupied(level, there)) {
+            return;
+        }
+        BlockState found = level.getBlockState(there);
+        if (RepairRules.decide(true, classify(level, there, found, second.expected()))
+                == RepairRules.Verdict.REPAIR) {
+            Construction.layBlock(level, colony, there, found, second.expected());
+            State st = STATES.get(colony.colonyId());
+            if (st != null) {
+                st.drop(there.asLong());
+            }
+        }
     }
 
     /** A building passed over by the survey: under upgrade, or standing on a build site's plot. */
@@ -481,7 +524,7 @@ public final class ColonyRepairs {
         for (ItemTarget material : st.materials.values()) {
             String label = material.label();
             targets.putIfAbsent(label, material);
-            needed.merge(label, 1, Integer::sum);
+            needed.merge(label, material.count(), Integer::sum);
         }
         st.empty.clear();
         List<Shortfall> shortfalls = new ArrayList<>();
@@ -705,6 +748,7 @@ public final class ColonyRepairs {
             return Result.WAIT;
         }
         Construction.layBlock(level, colony, pos, found, target.expected());
+        laySecondHalf(level, colony, target, origin, pos);
         st.drop(key);
         return Result.REPAIRED;
     }

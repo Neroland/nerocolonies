@@ -107,7 +107,7 @@ public final class OrderWork {
     private static BlockPos place(ServerLevel level, Colony colony, MakingRecipe recipe, BlockPos anchor) {
         ColonyBuildings.Placed best = null;
         for (ColonyBuildings.Placed placed : ColonyBuildings.placed(level, colony)) {
-            if (recipe.buildings().contains(placed.structure().blueprint())
+            if (recipe.buildings().contains(placed.kind())
                     && (best == null || placed.centre().distSqr(anchor) < best.centre().distSqr(anchor))) {
                 best = placed;
             }

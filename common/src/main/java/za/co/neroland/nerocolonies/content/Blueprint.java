@@ -409,7 +409,13 @@ public record Blueprint(
     @Nullable
     public BlockState stateAt(int x, int y, int z, Rotation rotation) {
         BlockState state = stateAt(x, y, z);
-        return state == null || rotation == Rotation.NONE ? state : state.rotate(rotation);
+        if (state == null || rotation == Rotation.NONE) {
+            return state;
+        }
+        // A design may hold any block, also one that does not know how to turn.
+        return za.co.neroland.nerocolonies.colony.designs.DesignBlueprints.isOwn(this.id)
+                ? za.co.neroland.nerolandcore.plan.PlanBlocks.turned(state, rotation.ordinal())
+                : state.rotate(rotation);
     }
 
     /** Whether a cell is a clear cell (natural blocks there are removed before building). */

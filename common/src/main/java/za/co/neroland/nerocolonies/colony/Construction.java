@@ -28,8 +28,11 @@ import net.minecraft.world.phys.AABB;
 
 import org.jetbrains.annotations.Nullable;
 
+import za.co.neroland.nerolandcore.plan.PlanBlocks;
 import za.co.neroland.nerocolonies.NeroColoniesCommon;
 import za.co.neroland.nerocolonies.config.NeroColoniesConfig;
+import za.co.neroland.nerocolonies.colony.designs.DesignBlueprints;
+import za.co.neroland.nerocolonies.colony.designs.DesignCosts;
 import za.co.neroland.nerocolonies.content.Blueprint;
 import za.co.neroland.nerocolonies.content.ColonyDefinitions;
 import za.co.neroland.nerocolonies.content.ItemTarget;
@@ -244,6 +247,8 @@ public final class Construction {
         @Nullable
         private List<BlockPos> takeDown;
         private int takeDownCursor;
+        /** A colony's own design that stands still because storage lacks its next block (since 1.16.0). */
+        private boolean waiting;
 
         SiteMemory(Identifier blueprint) {
             this.blueprint = blueprint;
@@ -316,7 +321,12 @@ public final class Construction {
         // maxConcurrentBuilds) and every build already under way has been started (since 1.0.3).
         List<ColonyConstruction.Plan.Build> builds = plan.builds();
         IdleReason startStatus = null;
-        if (ConcurrentBuilds.mayStartAnother(startedFlags(builds), allowedSites(level, colony))) {
+        // A design that waits for somebody to bring a block never holds up the rest of the colony.
+        List<ColonyConstruction.Plan.Build> moving = builds.stream().filter(build -> !state.site(build).waiting)
+                .toList();
+        int sites = allowedSites(level, colony);
+        if (ConcurrentBuilds.mayStartAnother(startedFlags(moving), sites)
+                && builds.size() < sites + MAX_WAITING_SITES) {
             startNext(server, level, colony, stage, state, plan, index);
             startStatus = state.status;
             builds = plan.builds();
@@ -416,8 +426,10 @@ public final class Construction {
             return new SiteTick(IdleReason.NO_STORAGE, null);
         }
         // Prepaid (a build started before materials were drawn as they are used) or stocked now.
+        // A colony's own design (since 1.16.0) pays for each block as it is laid, so it only waits for the next one.
         boolean prepaid = build.supplied();
-        boolean stocked = prepaid || ColonyStorage.hasAll(server, colony.colonyId(),
+        boolean own = DesignBlueprints.isOwn(blueprint.id());
+        boolean stocked = prepaid || own || ColonyStorage.hasAll(server, colony.colonyId(),
                 remainingMaterials(blueprint, build.cursor(), build.total()));
         if (!stocked && !scrapAllowed) {
             // Starter Works while founding, and mod buildings always: the materials or nothing. Materials
@@ -445,10 +457,11 @@ public final class Construction {
         int cursorBefore = build.cursor();
         int used = clearSite(level, colony, blueprint, build, memory, placeable);
         // Nerans on site lay the blocks themselves; the cycle only lays them when nobody is there.
+        boolean[] unpaid = new boolean[1];
         int placed = handRecent(level, colony.colonyId(), build.origin()) ? 0
-                : place(level, colony, blueprint, build, order, placeable - used);
+                : place(level, colony, blueprint, build, order, placeable - used, unpaid);
         build.spendCredit(used + placed);
-        if (stocked && !prepaid && build.cursor() > cursorBefore) {
+        if (stocked && !prepaid && !own && build.cursor() > cursorBefore) {
             // Take the share of the materials the blocks just laid used, and no more.
             ColonyStorage.consume(server, colony.colonyId(),
                     materialsUsed(blueprint, cursorBefore, build.cursor(), build.total()));
@@ -458,7 +471,9 @@ public final class Construction {
         if (build.cursor() >= build.total() && mayFinish && memory.takenDown()) {
             return new SiteTick(IdleReason.BUILDING, finish(level, colony, blueprint, build, index, state));
         }
-        return new SiteTick(IdleReason.BUILDING, null);
+        memory.waiting = unpaid[0] && used + placed == 0;
+        return new SiteTick(memory.waiting ? IdleReason.AWAITING_MATERIALS : IdleReason.BUILDING,
+                null);
     }
 
     private static Identifier finish(ServerLevel level, Colony colony, Blueprint blueprint,
@@ -567,19 +582,20 @@ public final class Construction {
         }
         boolean scrapAllowed = !supplyOnly(blueprint, ColonyProgress.stage(server, colony));
         boolean prepaid = build.supplied();
-        boolean stocked = prepaid || ColonyStorage.hasAll(server, colony.colonyId(),
+        boolean own = DesignBlueprints.isOwn(blueprint.id());
+        boolean stocked = prepaid || own || ColonyStorage.hasAll(server, colony.colonyId(),
                 remainingMaterials(blueprint, build.cursor(), build.total()));
         if (!scrapAllowed && (!stocked || (!ColonyStorageBlocks.get(server).hasStorage(colony.colonyId())
                 && !ColonyLife.isSandbox(server, colony.colonyId())))) {
             return false;
         }
         int before = build.cursor();
-        int placed = place(level, colony, blueprint, build, order, 1);
+        int placed = place(level, colony, blueprint, build, order, 1, new boolean[1]);
         if (placed <= 0) {
             return false;
         }
         build.spendCredit(placed);
-        if (stocked && !prepaid && build.cursor() > before) {
+        if (stocked && !prepaid && !own && build.cursor() > before) {
             ColonyStorage.consume(server, colony.colonyId(),
                     materialsUsed(blueprint, before, build.cursor(), build.total()));
         }
@@ -710,8 +726,17 @@ public final class Construction {
             return false;
         }
         Blueprint blueprint = activeBlueprint(server, build);
-        return blueprint != null && ColonyStorage.hasAll(server, colonyId,
-                remainingMaterials(blueprint, build.cursor(), build.total()));
+        return blueprint != null && ColonyStorage.hasAll(server, colonyId, remainingMaterials(server, build, blueprint));
+    }
+
+    /** What one build still needs from storage. */
+    private static List<ItemTarget> remainingMaterials(MinecraftServer server, ColonyConstruction.Plan.Build build,
+            Blueprint blueprint) {
+        if (!DesignBlueprints.isOwn(blueprint.id())) {
+            return remainingMaterials(blueprint, build.cursor(), build.total());
+        }
+        OldLevel old = build.isUpgrade() ? OldLevel.of(server, build) : null;
+        return DesignCosts.list(DesignCosts.left(blueprint, build.cursor(), old == null ? null : old.look()));
     }
 
     /** How many builds this colony has under way (since 1.0.3 there may be more than one). */
@@ -736,7 +761,7 @@ public final class Construction {
             if (blueprint == null) {
                 continue;
             }
-            for (ItemTarget material : remainingMaterials(blueprint, build.cursor(), build.total())) {
+            for (ItemTarget material : remainingMaterials(server, build, blueprint)) {
                 String key = material.item().map(Object::toString).orElse("") + "#"
                         + material.tag().map(Object::toString).orElse("");
                 merged.merge(key, material, (a, b) -> new ItemTarget(a.item(), a.tag(), a.count() + b.count()));
@@ -795,9 +820,10 @@ public final class Construction {
         return supplyOnly(blueprint, stage, billOnly(blueprint.id()));
     }
 
-    /** Whether this blueprint is built only from its whole bill: a mod building or a wonder phase. */
+    /** Whether this blueprint is built only from its bill: a mod building, a wonder phase or an own design. */
     static boolean billOnly(@Nullable Identifier blueprint) {
-        return ColonyDefinitions.isModBuilding(blueprint) || ColonyDefinitions.isWonderPhase(blueprint);
+        return ColonyDefinitions.isModBuilding(blueprint) || ColonyDefinitions.isWonderPhase(blueprint)
+                || DesignBlueprints.isOwn(blueprint);
     }
 
     /**
@@ -839,6 +865,22 @@ public final class Construction {
      * queue. Always false for any other blueprint.
      */
     static boolean awaitingBill(MinecraftServer server, UUID colonyId, Blueprint blueprint) {
+        return awaitingBill(server, colonyId, blueprint, null);
+    }
+
+    /**
+     * {@link #awaitingBill(MinecraftServer, UUID, Blueprint)} for a building that may be an upgrade of
+     * {@code before}. A colony's own design starts once storage holds a stack of each of its materials, or all of a
+     * material it needs less of: a big one may take more than a colony can keep at once.
+     */
+    private static boolean awaitingBill(MinecraftServer server, UUID colonyId, Blueprint blueprint,
+            @Nullable Blueprint before) {
+        if (DesignBlueprints.isOwn(blueprint.id())) {
+            List<ItemTarget> first = DesignCosts.list(DesignCosts.left(blueprint, 0, before)).stream()
+                    .map(material -> new ItemTarget(material.item(), material.tag(),
+                            Math.min(material.count(), DESIGN_START_ITEMS))).toList();
+            return !ColonyStorage.hasAll(server, colonyId, first);
+        }
         boolean billOnly = billOnly(blueprint.id());
         return billOnly && awaitingBill(true, ColonyStorage.hasAll(server, colonyId, blueprint.materials()));
     }
@@ -1069,6 +1111,7 @@ public final class Construction {
         za.co.neroland.nerocolonies.colony.trade.TradeCycle.forget(server, colonyId);
         za.co.neroland.nerocolonies.colony.orders.OrderCycle.forget(server, colonyId);
         za.co.neroland.nerocolonies.colony.duty.Duties.forget(server, colonyId);
+        za.co.neroland.nerocolonies.colony.designs.DesignDesk.forget(server, colonyId);
         Wonders.forget(server, colonyId); // and rolls back their overlays
         HAND_WORK.keySet().removeIf(key -> key.colony().equals(colonyId));
     }
@@ -1196,7 +1239,7 @@ public final class Construction {
                     || !next.availableTo(colony.colonyType())
                     || !researched(colony, next)
                     || !wonderAllows(colony, stage, nextBase, 1)
-                    || awaitingBill(server, colony.colonyId(), next)) {
+                    || awaitingBill(server, colony.colonyId(), next, current)) {
                 continue;
             }
             BlockPos corner = upgradeCorner(server, level, colony, plan, i, structure, current, next);
@@ -2016,8 +2059,19 @@ public final class Construction {
         }
     }
 
+    /** Most designs that may stand waiting for materials next to the builds under way. */
+    private static final int MAX_WAITING_SITES = 2;
+
+    /** How many of each material storage must hold before a colony's own design is begun. */
+    private static final int DESIGN_START_ITEMS = 64;
+
+    /**
+     * Lays the next blocks of a build, at most {@code budget}.
+     *
+     * @param unpaid set to true when a colony's own design stopped because storage lacks the next block
+     */
     private static int place(ServerLevel level, Colony colony, Blueprint blueprint,
-            ColonyConstruction.Plan.Build plan, List<BlockPos> order, int budget) {
+            ColonyConstruction.Plan.Build plan, List<BlockPos> order, int budget, boolean[] unpaid) {
         BlockPos origin = plan.origin();
         if (origin == null || budget <= 0) {
             return 0;
@@ -2027,6 +2081,7 @@ public final class Construction {
         // only what the colony may clear makes way.
         OldLevel old = plan.isUpgrade() ? OldLevel.of(level.getServer(), plan) : null;
         boolean upgrade = plan.isUpgrade();
+        boolean own = DesignBlueprints.isOwn(blueprint.id());
         int placed = 0;
         int examined = 0;
         while (placed < budget && plan.cursor() < order.size() && examined < MAX_CELLS_PER_CYCLE) {
@@ -2038,7 +2093,8 @@ public final class Construction {
             }
             BlockState target = blueprint.stateAt(cell.getX(), cell.getY(), cell.getZ(), plan.rotation());
             BlockState existing = level.getBlockState(pos);
-            boolean needed = target != null && colony.contains(pos) && !existing.equals(target);
+            boolean needed = target != null && colony.contains(pos) && !existing.equals(target)
+                    && !(own && PlanBlocks.stands(existing, target));
             if (needed && occupied(level, pos)) {
                 moveNeransOut(level, colony, origin, blueprint, plan.rotation(), pos);
                 break; // never place a block into anybody
@@ -2047,7 +2103,7 @@ public final class Construction {
             if (!needed || target == null) {
                 continue;
             }
-            if (existing.is(target.getBlock())) {
+            if (existing.is(target.getBlock()) && (!own || DesignCosts.sameCost(existing, target))) {
                 level.setBlock(pos, target, Block.UPDATE_ALL); // same block, new orientation
                 continue;
             }
@@ -2059,6 +2115,20 @@ public final class Construction {
                         && !existing.hasBlockEntity() && level.getBlockEntity(pos) == null;
                 if (!mayClear && !mayReplace) {
                     continue; // somebody built here; the player wins
+                }
+            }
+            if (own) {
+                DesignCosts.Share share = DesignCosts.share(level, pos, target,
+                        blueprint.stateAt(cell.getX(), cell.getY(), cell.getZ()));
+                DesignCosts.Cost cost = DesignCosts.of(target);
+                if (share == DesignCosts.Share.SKIP || cost == null) {
+                    continue;
+                }
+                if (share == DesignCosts.Share.PAY && !ColonyStorage.consume(level.getServer(), colony.colonyId(),
+                        List.of(cost.target()))) {
+                    plan.advanceCursor(-1); // this block waits until somebody brings it
+                    unpaid[0] = true;
+                    break;
                 }
             }
             layBlock(level, colony, pos, existing, target);

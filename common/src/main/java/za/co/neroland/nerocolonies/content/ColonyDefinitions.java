@@ -95,7 +95,14 @@ public final class ColonyDefinitions {
     private static Map<Identifier, ResearchNode> research = Map.of();
     private static Map<Identifier, HousingTier> housing = Map.of();
     private static Map<Identifier, ExportEntry> exports = Map.of();
+    /** What the datapacks hold. */
+    private static Map<Identifier, Blueprint> packBlueprints = Map.of();
+
+    /** The datapacks' blueprints and the designs of this server's colonies (since 1.16.0) in one map. */
     private static Map<Identifier, Blueprint> blueprints = Map.of();
+
+    /** The colonies' own designs changed, or were never read: worked out again on the next question. */
+    private static boolean designsStale = true;
     private static Map<Identifier, ProfessionDefinition> professions = Map.of();
     private static Map<Identifier, ColonyStyle> styles = Map.of();
     private static Map<Identifier, WonderDefinition> wonders = Map.of();
@@ -241,6 +248,7 @@ public final class ColonyDefinitions {
             return false;
         }
         loadFrom(server);
+        addDesigns(server);
         return true;
     }
 
@@ -253,12 +261,44 @@ public final class ColonyDefinitions {
     public static synchronized void forgetServer() {
         loadedFor = null;
         loadedFrom = null;
+        blueprints = packBlueprints;
+        designsStale = true;
+    }
+
+    /** A colony changed its own designs (since 1.16.0): reads them again and lets every cache know. */
+    public static synchronized void designsChanged(MinecraftServer server) {
+        designsStale = true;
+        ensureLoaded(server);
+    }
+
+    /** The datapacks' blueprints alone, without what the colonies designed themselves. */
+    public static synchronized Map<Identifier, Blueprint> packBlueprints(MinecraftServer server) {
+        ensureLoaded(server);
+        return packBlueprints;
+    }
+
+    private static void addDesigns(MinecraftServer server) {
+        if (!designsStale || server.overworld() == null) {
+            return;
+        }
+        designsStale = false;
+        generation++;
+        Map<Identifier, Blueprint> own = za.co.neroland.nerocolonies.colony.designs.DesignBlueprints
+                .all(server, packBlueprints, professions);
+        if (own.isEmpty()) {
+            blueprints = packBlueprints;
+            return;
+        }
+        Map<Identifier, Blueprint> merged = new LinkedHashMap<>(packBlueprints);
+        merged.putAll(own);
+        blueprints = java.util.Collections.unmodifiableMap(merged);
     }
 
     private static void ensureLoaded(MinecraftServer server) {
         if (server != loadedFor || server.getResourceManager() != loadedFrom) {
             loadFrom(server);
         }
+        addDesigns(server);
     }
 
     private static void loadFrom(MinecraftServer server) {
@@ -446,7 +486,7 @@ public final class ColonyDefinitions {
      * that found no blueprints at all, says nothing about which mods are installed.
      */
     public static boolean contentHealthy() {
-        return !loadFailed && !blueprints.isEmpty();
+        return !loadFailed && !packBlueprints.isEmpty();
     }
 
     /** The platform's answer to "is this mod loaded?", asked only while content loads. */
@@ -590,7 +630,9 @@ public final class ColonyDefinitions {
         research = loadedResearch;
         housing = loadedHousing;
         exports = loadedExports;
+        packBlueprints = loadedBlueprints;
         blueprints = loadedBlueprints;
+        designsStale = true;
         loadedModBuildings.retainAll(loadedBlueprints.keySet());
         modBuildings = Set.copyOf(loadedModBuildings);
         loadFailed = failed;
