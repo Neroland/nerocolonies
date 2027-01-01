@@ -6,6 +6,7 @@ import net.minecraft.world.phys.AABB;
 
 import za.co.neroland.nerocolonies.colony.Colony;
 import za.co.neroland.nerocolonies.colony.ColonyRepairs;
+import za.co.neroland.nerocolonies.colony.MakeRoom;
 import za.co.neroland.nerocolonies.entity.ColonistEntity;
 import za.co.neroland.nerocolonies.entity.NeranStatus;
 
@@ -48,7 +49,12 @@ final class RepairWork {
         // Never from inside the cell: a Neran that stood in a gap it had to close would wait for itself.
         boolean inTheWay = neran.getBoundingBox().intersects(new AABB(cell));
         if (inTheWay || neran.blockPosition().distSqr(cell) > REPAIR_REACH_SQR) {
-            WorkSupport.reach(neran, WorkSupport.beside(neran, cell), inTheWay ? 0.0D : 1.0D);
+            if (inTheWay) {
+                MakeRoom.stepAside(level, neran, cell, null);
+                memory.setTarget(cell, level.getGameTime()); // and stay at it until the next stroke
+            } else {
+                WorkSupport.reach(neran, WorkSupport.beside(neran, cell), 1.0D);
+            }
             if (++memory.repairStall > MAX_STALL) {
                 ColonyRepairs.defer(colony, cell); // somebody else may get there, or it waits its turn
                 forget(memory);

@@ -2162,7 +2162,10 @@ public final class Construction {
                     && !(own && PlanBlocks.stands(existing, target));
             if (needed && occupied(level, pos)) {
                 moveNeransOut(level, colony, origin, blueprint, plan.rotation(), pos);
-                break; // never place a block into anybody
+                if (occupied(level, pos)) {
+                    break; // never place a block into anybody
+                }
+                // Laid at once: a Neran whose way leads across the site would be back before the next cycle.
             }
             plan.advanceCursor(1);
             if (!needed || target == null) {
@@ -2250,6 +2253,7 @@ public final class Construction {
             colonist.getNavigation().stop();
             colonist.teleportTo(spot.getX() + 0.5D, spot.getY(), spot.getZ() + 0.5D);
         }
+        MakeRoom.at(level, pos, spot); // an animal walks out of the building site
     }
 
     /**
