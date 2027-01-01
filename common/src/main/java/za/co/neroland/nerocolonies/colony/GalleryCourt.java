@@ -22,6 +22,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
 import za.co.neroland.nerocolonies.NeroColoniesCommon;
+import za.co.neroland.nerocolonies.block.MineDeskBlock;
 import za.co.neroland.nerocolonies.block.OrderBoardBlock;
 import za.co.neroland.nerocolonies.block.PickupCounterBlock;
 import za.co.neroland.nerocolonies.block.TradeDockBlock;
@@ -29,6 +30,7 @@ import za.co.neroland.nerocolonies.colony.GalleryKit.Site;
 import za.co.neroland.nerocolonies.colony.GalleryKit.Tally;
 import za.co.neroland.nerocolonies.colony.designs.ExampleHouse;
 import za.co.neroland.nerocolonies.colony.machines.MachineRules;
+import za.co.neroland.nerocolonies.colony.mine.MineExhibit;
 import za.co.neroland.nerocolonies.content.Blueprint;
 import za.co.neroland.nerocolonies.content.ColonyDefinitions;
 import za.co.neroland.nerocolonies.content.ProfessionDefinition;
@@ -317,6 +319,8 @@ final class GalleryCourt {
         block(site, tally, 13, NeroColoniesBlocks.PICKUP_COUNTER.get().defaultBlockState()
                 .setValue(PickupCounterBlock.FACING, Direction.SOUTH), "gallery.nerocolonies.demo.pickup_counter");
         GalleryKit.fillCounter(site.level(), site.at(13, 0, -2));
+        block(site, tally, 15, NeroColoniesBlocks.MINE_DESK.get().defaultBlockState()
+                .setValue(MineDeskBlock.FACING, Direction.SOUTH), "gallery.nerocolonies.demo.mine_desk");
     }
 
     /**
@@ -749,6 +753,26 @@ final class GalleryCourt {
         litPathExhibit(site, tally, GalleryWorks.litX(), z0);
         repairsExhibit(site, tally, z0);
         designsExhibit(site, tally, GalleryWorks.designZ(z0));
+        mineExhibit(site, tally, GalleryWorks.designZ(z0));
+    }
+
+    /** The Deep Mine (2.0.0): its headframe with the lift, a supported tunnel and a loaded cart. Nothing is dug. */
+    private static void mineExhibit(Site site, Tally tally, int z0) {
+        int x = GalleryWorks.mineX();
+        int z = z0 + GalleryWorks.DESIGN_SIZE / 2;
+        BlockPos floor = site.at(x, -1, z);
+        java.util.function.BiConsumer<BlockPos, BlockState> put = (pos, state) -> GalleryKit.put(site, tally,
+                x + pos.getX() - floor.getX(), pos.getY() - floor.getY() - 1, z + pos.getZ() - floor.getZ(), state);
+        net.minecraft.world.entity.Entity lift = MineExhibit.headframe(site.level(), floor, false, put);
+        MineExhibit.tunnel(floor, put);
+        net.minecraft.world.entity.Entity cart = MineExhibit.cart(site.level(), floor.east(MineExhibit.TUNNEL - 3));
+        for (net.minecraft.world.entity.Entity entity : java.util.List.of(lift, cart)) {
+            entity.addTag(GalleryKit.TAG);
+            site.level().addFreshEntity(entity);
+        }
+        GalleryKit.label(site, tally, x, 6.4D, z + MineExhibit.REACH, titled("gallery.nerocolonies.demo.mine"), 0.8F);
+        GalleryKit.label(site, tally, x + MineExhibit.TUNNEL - 3, 4.0D, z,
+                titled("gallery.nerocolonies.demo.mine_tunnel"), 0.8F);
     }
 
     /** A player's own design (2.0.0): a house as its level I, and the one a colony turns it into. */

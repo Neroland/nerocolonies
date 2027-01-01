@@ -1,6 +1,7 @@
 package za.co.neroland.nerocolonies.colony;
 
 import za.co.neroland.nerocolonies.colony.designs.ExampleHouse;
+import za.co.neroland.nerocolonies.colony.mine.MineExhibit;
 
 /**
  * Where the gallery's <b>work-site and path exhibits</b> go: one row along the south of the court, west
@@ -73,6 +74,11 @@ final class GalleryWorks {
     /** West edge of the design exhibit's house of a level, 1 or 2. */
     static int designX(int level) {
         return WEST + (level - 1) * (DESIGN_SIZE + GAP);
+    }
+
+    /** The Deep Mine exhibit (2.0.0): the middle of its headframe, east of the designs; its tunnel goes east. */
+    static int mineX() {
+        return designX(3) + MineExhibit.REACH;
     }
 
     /** West edge of the quarry's reserve. */

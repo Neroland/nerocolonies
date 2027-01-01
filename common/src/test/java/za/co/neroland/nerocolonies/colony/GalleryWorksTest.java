@@ -81,4 +81,13 @@ class GalleryWorksTest {
         }
         assertTrue(!seen.isEmpty() && seen.size() < GalleryWorks.REPAIR_WALL * GalleryWorks.REPAIR_HEIGHT);
     }
+
+    @Test
+    @DisplayName("The mine exhibit stands east of the designs, inside their row and the court")
+    void mineExhibit() {
+        int reach = za.co.neroland.nerocolonies.colony.mine.MineExhibit.REACH;
+        assertTrue(GalleryWorks.mineX() - reach >= GalleryWorks.designX(2) + GalleryWorks.DESIGN_SIZE + GalleryWorks.GAP);
+        assertTrue(GalleryWorks.mineX() + za.co.neroland.nerocolonies.colony.mine.MineExhibit.TUNNEL <= GalleryWorks.east());
+        assertTrue(2 * reach + 1 <= GalleryWorks.DESIGN_SIZE);
+    }
 }
