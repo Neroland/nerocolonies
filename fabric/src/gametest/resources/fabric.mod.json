@@ -15,6 +15,7 @@
       "za.co.neroland.nerocolonies.gallery.DesignsClientGameTest",
       "za.co.neroland.nerocolonies.gallery.MachinesClientGameTest",
       "za.co.neroland.nerocolonies.gallery.JobsClientGameTest",
+      "za.co.neroland.nerocolonies.gallery.StreetsClientGameTest",
       "za.co.neroland.nerocolonies.gallery.CarriersClientGameTest"
     ]
   },

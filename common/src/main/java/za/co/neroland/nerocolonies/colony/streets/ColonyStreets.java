@@ -171,6 +171,17 @@ public final class ColonyStreets extends SavedData {
             return count;
         }
 
+        /** Where the standing blocks of one kind are, for the checks that watch them. */
+        public List<BlockPos> places(StreetPart part) {
+            List<BlockPos> out = new ArrayList<>();
+            for (Piece piece : this.built.values()) {
+                if (piece.part() == part) {
+                    out.add(piece.at());
+                }
+            }
+            return out;
+        }
+
         public List<Long> stops() {
             return List.copyOf(this.stops);
         }

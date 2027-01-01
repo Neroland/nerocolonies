@@ -244,6 +244,24 @@ if (nerolandNode.mc == "26.4.1") {
         }
     }
 
+    // A colony with streets, a bridge, stairs, handcarts and a tram; same rules as captureGallery.
+    //   ./gradlew :fabric:26.4.1:checkStreets          (pictures go to build/streets-check/)
+    val streetsOutDir = layout.buildDirectory.dir("streets-check")
+    tasks.register("checkStreets") {
+        group = "verification"
+        description = "Opens the game (Fabric 26.4.1) and has a colony build streets, a bridge and a tram. Local only."
+        dependsOn(prepareGalleryRun, "runClientGameTest")
+    }
+    val checkStreetsPath = "${project.path}:checkStreets"
+    gradle.taskGraph.whenReady {
+        if (hasTask(checkStreetsPath)) {
+            tasks.named<JavaExec>("runClientGameTest").configure {
+                systemProperty("neroland.streets.check", "true")
+                systemProperty("neroland.streets.outDir", streetsOutDir.get().asFile.absolutePath)
+            }
+        }
+    }
+
     // Trade by caravan, train, ship and rocket with NeroLogistics, NeroShips and Nerospace in one game.
     //   ./gradlew :fabric:26.4.1:checkCarriers -PwithCarriers   (-PcarrierTrips=ship,luna runs only those)
     tasks.register("checkCarriers") {
