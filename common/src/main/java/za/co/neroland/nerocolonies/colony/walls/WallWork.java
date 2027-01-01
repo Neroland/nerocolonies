@@ -56,6 +56,9 @@ public final class WallWork {
     /** When a Builder last changed a block for each colony, in game time. Session only. */
     private static final Map<UUID, Long> HAND_LAID = new ConcurrentHashMap<>();
 
+    /** How often Builders try blocks again that they could not get to, when the cycle lays none (ticks). */
+    private static final long FAR_AGAIN = 6000L;
+
     /** Blocks no Builder could get to, left to the colony cycle. Session only. */
     private static final Map<UUID, Set<Long>> FAR = new ConcurrentHashMap<>();
 
@@ -451,11 +454,13 @@ public final class WallWork {
 
     /** The colony cycle's share: a few blocks when no Builder laid one since the last cycle. */
     static boolean cycle(ServerLevel level, Colony colony, ColonyWalls.Account account) {
-        Set<Long> far = FAR.remove(colony.colonyId());
+        int budget = NeroColoniesConfig.WALL_BLOCKS_PER_CYCLE.get();
+        // With nothing laid by the cycle, Builders keep to what they can reach and try the rest again at times.
+        Set<Long> far = budget > 0 || Math.floorMod(level.getGameTime(), FAR_AGAIN) < NeroColoniesConfig.colonyTickInterval()
+                ? FAR.remove(colony.colonyId()) : null;
         long now = level.getGameTime();
         Long last = HAND_LAID.get(colony.colonyId());
         boolean busy = last != null && now >= last && now - last <= Math.max(20, NeroColoniesConfig.colonyTickInterval());
-        int budget = NeroColoniesConfig.WALL_BLOCKS_PER_CYCLE.get();
         if (budget <= 0 || account.queue.isEmpty() && account.down.isEmpty()) {
             return false;
         }

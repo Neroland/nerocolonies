@@ -101,6 +101,11 @@ far each level is dug and which caves were closed off. It is keyed by colony id,
 opened the mine, changed it or rode the lift. It is forgotten with the colony. Nothing that leaves the server says where a mine or a
 find is.
 
+`nerocolonies:walls` (since 2.0.0) holds a colony's walls and alarm bells: the line of each wall, its gates, and the blocks that stand or
+are still to be laid. All of it lies inside the colony's own claim. It is keyed by colony id, contains **no player data**, and does
+not record who drew a wall, rang the bell or went through a gate. Whether an alarm is on is kept in memory only, and a message about an
+alarm never names anybody. It is forgotten with the colony.
+
 Colony **research** is stored on the colony record as a set of node ids. It is colony-local rather
 than per-player, is shared by everyone with access to the colony, and is discarded when the colony
 is dissolved. It is not personal data.
@@ -325,7 +330,7 @@ memberships removed, Chief and Enemy listings removed and rows deleted.
 | Value | Behaviour |
 | --- | --- |
 | `transfer_to_server` (**default**) | The colony is handed to the server. It keeps running, ownerless, and operators can administer or reassign it. Its name is replaced with a neutral `Colony N`, because a name its owner chose can contain their name. |
-| `dissolve` | The colony record is deleted outright, and with it, at once, its goods, build record, life record, path network, work sites, wonders, trade lanes, orders, streets and role lists. Goods other colonies had sent to it turn round. |
+| `dissolve` | The colony record is deleted outright, and with it, at once, its goods, build record, life record, path network, work sites, wonders, trade lanes, orders, streets, walls and role lists. Goods other colonies had sent to it turn round. |
 
 **Why transfer is the default.** A colony is frequently shared. Deleting a settlement that three
 other players live in because one of them exercised a data-protection right would turn an erasure
@@ -374,9 +379,9 @@ to a UUID arriving over a bridge. The module can be switched off entirely with `
 
 Concretely, for **schema version 5** (this release):
 
-- **Eighteen read sections** — `colonies`, `colonists`, `jobs`, `research` and `exports` from version
+- **Nineteen read sections** — `colonies`, `colonists`, `jobs`, `research` and `exports` from version
   1, unchanged, `summary`, `needs`, `buildings`, `professions`, `roles` and `cache` from version 2, `trade` and
-  `expeditions` from version 4, and `orders`, `machines`, `building_jobs`, `streets` and `mine` from version 5 — all
+  `expeditions` from version 4, and `orders`, `machines`, `building_jobs`, `streets`, `walls` and `mine` from version 5 — all
   filtered to the requester's own colonies. People are **counts**: the `roles` section carries the
   requester's **own** role and how many Allies, Chiefs and Enemies the colony has, and there is no
   roster field. The only coordinates in any payload are the requester's own colony beacons;

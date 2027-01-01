@@ -60,6 +60,13 @@
   streets for a player: Planner (`StreetPlanner`) and `StreetCommands` both go through it. `Trams` drives one unsaved `entity/TramEntity`
   a colony over the line of `TramLines`: riders are vanilla passengers, never cargo, and whatever ends a ride sets them down beside
   the track. A handcart is a picture of what a Porter holds (`CarryRules`). Foreign stations are block tags (`tram_connections/`).
+- **Walls, gates and the alarm bell (2.0.0)** live in `colony/walls/`. A `Wall` is a line, a grade and gates in the side store `ColonyWalls`; the
+  pure `WallLayout` turns it into `WallPiece`s (`WallLayoutTest` walks it in 3D: nobody gets in, every tower can be climbed), `Walls` is
+  the colony cycle and what Builders ask for work, and `WallWork` is the one write path. `WallDesk` checks and changes everything for a player
+  (`WallPlanner`, `WallCommands`, the bell). A wall must never cut a Neran off: `Walls.routeNeeded` and the cut-off check add gates. `Gates` opens
+  and shuts them: a member can open any, a visitor can always get out, and `nerocolonies:neran_doors` lets Nerans plan through. `Alarm` is
+  session memory (pure `AlarmRules`): every alarm ends by itself, attacks nobody and names nobody; `ColonyDefence.isValidTarget` stays the one
+  rule. Goals: `TakeCoverGoal`, `ManWallGoal`.
 - **Older releases** (1.12.0 spares living trees: ask `Construction.offLimits(state)` (block tags `protected` and
   `living_trees`) before anything the colony breaks or replaces, never the `PROTECTED` tag alone (`LivingTreesTest`). 1.11.0 finishes the block textures with the Neroland block style (`tools/neroland_style.py`).
   1.10.1 files claims per world in `colony/ClaimIndex`: colonies on two worlds may stand at the
@@ -235,7 +242,7 @@
   (wonders) and `trade/ColonyTrade` (`nerocolonies:trade`: sister colonies, lanes, loads, parcels, expeditions), `orders/ColonyOrders` (`nerocolonies:orders`: orders, goods at the counter, counter
   positions; never who ordered), `machines/MachineTags` (`nerocolonies:machines`: tagged machines) and `duty/ColonyJobs`
   (`nerocolonies:jobs`: faction, today's deliveries and notices, switches; never who), `streets/ColonyStreets` (`nerocolonies:streets`: streets,
-  bridges, tram line), `designs/ColonyDesigns`
+  bridges, tram line), `walls/ColonyWalls` (`nerocolonies:walls`: walls, gates, bells), `designs/ColonyDesigns`
   (`nerocolonies:designs`: players' building plans; never who drew one or where) and `mine/ColonyMines` (`nerocolonies:mines`: Deep Mines). Machine tending, colony power, colony crops, export sales and building morale add no store: `MachineTending`, `ColonyPower`, `ColonyCrops`, `ExportAutoSale` and `ColonyMoraleBonus` are session memory. Every dissolve
   path, erasure under the `dissolve` policy included, must forget all of them at once:
   `Construction.forget` drops the build record, the role lists, the life record, the path
@@ -349,6 +356,9 @@
 - Street check: `./gradlew :fabric:26.4.1:checkStreets` grows streets, a bridge, steps and a tram line in a real game, rides along and
   counts a Porter's cartload (`StreetsClientGameTest`). Run it after a change in `colony/streets/`, paths or Neran walking; its
   pictures are the source of `art/streets/`.
+- Wall check: `./gradlew :fabric:26.4.1:checkWalls` has a colony wall itself in, upgrade the wall and take it down in a real game, shuts the gates
+  at night and rings the bell (`WallsClientGameTest`). Run it after a change in `colony/walls/` or to Neran walking; its pictures are the
+  source of `art/walls/`.
 - Mine check: `./gradlew :fabric:26.4.1:checkMine` has a colony dig a shaft and a whole level in a real game, rides the lift, opens the finds,
   stops and closes the mine (`MineClientGameTest`), counting every block. Run it after a change in `colony/mine/` or to the lift; its pictures
   are the source of `art/mine/`.
@@ -424,6 +434,8 @@ za.co.neroland.nerocolonies
 │   ├── MakeRoom                  somebody on the spot of a block to lay steps aside
 │   ├── streets/                  StreetRules, Crossings, TramRules, TrackShape, Footfall (pure), ColonyStreets (side
 │                                 store), Streets, StreetWork, StreetGround, TramLines, Trams, StreetDesk, StreetPlanner
+│   ├── walls/                    WallRules, WallLayout, AlarmRules (pure), ColonyWalls (side store), Walls, WallWork, WallGround,
+│                                 Gates, Alarm, WallDesk (every player change), WallPlanner, WallExhibit
 │   ├── mine/                     MineLayout + MineRules + LiftRules (pure), MineWorld, Mine, ColonyMines (side store),
 │                                 ServerMineWorld, MineSites, MineCycle, MineDesk (every player change), MineView, MineTraffic
 │   └── duty/                     Duty (the ten kinds), Duties (when and by whom), ColonyJobs (side store), JobRules (pure),

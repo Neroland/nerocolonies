@@ -64,9 +64,9 @@ registered and no event is ever published.
 Module id `nerocolonies`, **schema version 5**. The schema version is bumped whenever the shape of a
 section changes, so an app can tell what it is parsing.
 
-Version 5 (2.0.0) **added** five sections: `orders`, with the `order_place` and `order_cancel` actions, for
+Version 5 (2.0.0) **added** six sections: `orders`, with the `order_place` and `order_cancel` actions, for
 [colony orders](Colony-Orders.md); `machines`, for [machines players tagged](Your-Own-Machines.md); `building_jobs`,
-for [building jobs](Building-Jobs.md); `streets`, for [streets and trams](Streets-and-Trams.md); and `mine`, with the `mine_dig` and `mine_depth` actions, for the
+for [building jobs](Building-Jobs.md); `streets`, for [streets and trams](Streets-and-Trams.md); `walls`, for [walls and the alarm bell](Walls-and-Bell.md); and `mine`, with the `mine_dig` and `mine_depth` actions, for the
 [Deep Mine](Deep-Mine.md). The `needs` section has the new reasons `orders`, `jobs` and `mine`. Nothing else changed.
 
 Version 4 (1.10.0) **added** the `trade` and `expeditions` sections, the `lane_pause`, `order_set` and
@@ -681,6 +681,25 @@ Nerans still have to lay, and `lacks` what the next one needs, if the colony has
 tag). The text for `state` has the translation key `message.nerocolonies.tram.<state>`.
 
 **No positions**, and nothing about who rides. There is no action.
+
+## Section: `walls`
+
+The [walls, gates and the alarm bell](Walls-and-Bell.md) of each of your colonies, in numbers.
+
+```json
+{
+  "walls": 1, "length": 196, "grade": "stone", "standing": 1620, "waiting": 14, "leaving": 0,
+  "gates": 5, "towers": 8, "gaps": 2, "gates_shut": false, "lacks": "#minecraft:stone_bricks",
+  "bell": { "bells": 1, "ringing": true, "cause": "mobs" }
+}
+```
+
+`grade` is `none`, `wood`, `stone` or `alloy`. `standing` and `waiting` count blocks that stand and blocks still to lay, `leaving` the
+ones to be taken down, and `lacks` is what the next one needs, if the colony has none. `cause` is there only while the
+bell rings: `hand`, `mobs`, `raiders`, `enemy` or `warning`. Its text has the translation key
+`message.nerocolonies.bell.alarm.<cause>`.
+
+**No positions**, and nothing about who rang the bell or who the enemy is. There is no action.
 
 ## Section: `mine`
 

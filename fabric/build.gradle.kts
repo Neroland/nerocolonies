@@ -280,6 +280,24 @@ if (nerolandNode.mc == "26.4.1") {
         }
     }
 
+    // A colony with walls, gates and an alarm bell; same rules as captureGallery.
+    //   ./gradlew :fabric:26.4.1:checkWalls          (pictures go to build/walls-check/)
+    val wallsOutDir = layout.buildDirectory.dir("walls-check")
+    tasks.register("checkWalls") {
+        group = "verification"
+        description = "Opens the game (Fabric 26.4.1) and has a colony build a wall, shut its gates and ring the alarm. Local only."
+        dependsOn(prepareGalleryRun, "runClientGameTest")
+    }
+    val checkWallsPath = "${project.path}:checkWalls"
+    gradle.taskGraph.whenReady {
+        if (hasTask(checkWallsPath)) {
+            tasks.named<JavaExec>("runClientGameTest").configure {
+                systemProperty("neroland.walls.check", "true")
+                systemProperty("neroland.walls.outDir", wallsOutDir.get().asFile.absolutePath)
+            }
+        }
+    }
+
     // Trade by caravan, train, ship and rocket with NeroLogistics, NeroShips and Nerospace in one game.
     //   ./gradlew :fabric:26.4.1:checkCarriers -PwithCarriers   (-PcarrierTrips=ship,luna runs only those)
     tasks.register("checkCarriers") {

@@ -48,7 +48,7 @@ final class SiteWork {
     private static final double STREET_REACH_SQR = 16.0D;
     private static final long STREET_PATIENCE = 400L;
     /** How far beside and above or below itself a Builder lays a wall block. */
-    private static final double WALL_REACH_SQR = 14.0D;
+    private static final double WALL_REACH_SQR = 24.0D;
     private static final int WALL_HEIGHT = 10;
 
     private SiteWork() {
@@ -98,6 +98,7 @@ final class SiteWork {
         if (!WorkSupport.reach(neran, cell.above(), PATH_REACH_SQR)) {
             return false;
         }
+        stay(level, neran);
         WorkSupport.strike(neran, cell);
         if (PathWork.layByHand(level, colony, cell)) {
             ToolSupply.wear(level, colony, neran);
@@ -130,6 +131,7 @@ final class SiteWork {
             memory.setTarget(cell.above(), now);
             return true;
         }
+        stay(level, neran);
         WorkSupport.strike(neran, cell);
         if (StreetWork.layByHand(level, colony, cell)) {
             ToolSupply.wear(level, colony, neran);
@@ -167,6 +169,7 @@ final class SiteWork {
             memory.setTarget(cell, now);
             return true;
         }
+        stay(level, neran);
         WorkSupport.strike(neran, cell);
         if (WallWork.layByHand(level, colony, cell)) {
             ToolSupply.wear(level, colony, neran);
@@ -174,6 +177,11 @@ final class SiteWork {
             memory.markProductive(now);
         }
         return true;
+    }
+
+    /** Work far from the workplace goes on where the Neran stands: without this it would be called back. */
+    private static void stay(ServerLevel level, ColonistEntity neran) {
+        neran.workMemory().setTarget(neran.blockPosition(), level.getGameTime());
     }
 
     /** The world position of the next cell the build at this Neran's post will lay, or null. */

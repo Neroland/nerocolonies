@@ -55,6 +55,8 @@ Minecraft 1.20.5 on NeoForge requires loader 20.5.21-beta.
   it, the ground kept clear for them, and their fences and lights.
 - [Streets and trams](Streets-and-Trams.md): busy paths that become streets, drawing your own, bridges and steps,
   handcarts, and the tram you can ride.
+- [Walls, gates and the alarm bell](Walls-and-Bell.md): a wall around your colony in wood, stone or alloy, gates that
+  shut at night, and a bell that calls Nerans indoors and Guards to the wall.
 - [Repairs](Repairs.md) — how a colony notices damage to its buildings, paths and work-site rings,
   and how its Builders and Masons put it right from storage.
 - [Roles and defence](Roles-and-Defence.md) — Owner, Chief, Ally and Enemy, who may do what, guards

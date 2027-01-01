@@ -85,7 +85,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Settings `deepMine`, `deepMineBlocksPerCycle` and `deepMineMaxDepth`.
 - For pack makers: ore files in `data/<namespace>/nerocolonies/mine_ores/` and block and item tags for the mine.
 - The gallery and the demo world show the headframe.
-- The companion app gets `orders`, `machines`, `building_jobs`, `streets` and `mine` sections, two actions for orders and two for the
+- **Walls and gates.** Draw a wall with the Colony Planner, or let it go all the way around the colony. Nerans build it block by
+  block over hills and dips, with towers, steps and a walk along the top. Wood, stone or alloy, in your colony's style, and old blocks
+  go back to storage when you upgrade.
+- Gates stand wherever a street, a path or a tram line crosses the wall, and wherever Nerans need one. They shut at night and open for
+  Nerans, members and carts. Nobody is ever locked in.
+- **The Alarm Bell.** It rings by itself when hostile mobs, raiders, a titan or an enemy of the colony comes close, or when you
+  ring it. Nerans go indoors, Guards go up on the wall, the gates shut, and then comes the all clear.
+- New blocks: **Alarm Bell**, **Colony Gate** and **Alloy Wall**. The gallery shows all three walls.
+- `/nerocolonies walls` and `/nerocolonies bell`, and the settings `wallsEnabled`, `wallBlocksPerCycle`, `gatesClose`, `bellRingsByItself`,
+  `bellMobs` and `bellLongestTicks`.
+- For mod and pack makers: the entity type tag `nerocolonies:alarm` says which creatures ring the bell.
+- The companion app gets `orders`, `machines`, `building_jobs`, `streets`, `walls` and `mine` sections, two actions for orders and two for the
   mine (link schema 5).
 
 ### Changed
@@ -101,6 +112,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - On Minecraft 26.1 and newer, Miners dug no grass block on top of a quarry.
 - Nerans who break blocks far from their workplace, like Miners with a quarry more than 13 blocks away, were called back
   before the block broke and began again, without end.
+- Builders who laid a path or a street far from their workplace were called back every few seconds too. They now stay until it is done.
 - A Neran bringing goods from far storage to its own workplace (tools and food for others, goods for the Trade Dock)
   could turn back halfway, put them down and begin again, without end.
 - For contributors: `tools/launch.py`, which the Run, Debug and Server tasks use, also starts on Python 3.8.

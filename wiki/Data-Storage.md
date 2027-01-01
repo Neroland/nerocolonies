@@ -4,8 +4,8 @@ Everything NeroColonies saves about a player, where it lives, how long it stays,
 of it. The formal statement is [`PRIVACY.md`](https://github.com/Neroland/nerocolonies/blob/main/PRIVACY.md); this page is the practical version.
 
 > **The short version:** two stores hold player-shaped data — a colony's owner UUID and its access
-> list in one, its Chief and Enemy lists in the other — and neither leaves the server as an id. Nine
-> more stores hold items, buildings, counters, paths, work sites, wonders, trade, orders, streets and mines and no player data. An optional access log is off by
+> list in one, its Chief and Enemy lists in the other — and neither leaves the server as an id. Ten
+> more stores hold items, buildings, counters, paths, work sites, wonders, trade, orders, streets, mines and walls and no player data. An optional access log is off by
 > default. One erase request clears the lot, and every other Nero mod with it.
 
 ## The stores
@@ -282,7 +282,22 @@ Since 2.0.0, each colony's [mine](Deep-Mine.md), keyed by colony id:
 **No player id anywhere.** It does not record who opened the mine, changed it or rode the lift. The store entry is forgotten
 with the colony, and the retention sweep drops an entry whose colony has gone.
 
-### 16. The access log — optional, off by default
+### 16. The walls: `nerocolonies:walls`
+
+Since 2.0.0, each colony's [walls and alarm bells](Walls-and-Bell.md), keyed by colony id:
+
+| Field | What it is |
+| --- | --- |
+| walls | the line each wall follows, its grade, where its gates are, and whether it goes round the colony |
+| queue, built, leaving | the blocks still to be laid, the ones that stand and the ones to take down: what each is, where, and which way it faces |
+| ground | how high the ground was under the wall |
+| bells | where the colony's alarm bells stand |
+
+Positions inside the colony's own claim only. **No player id anywhere.** It does not record who drew a wall, rang the bell or
+went through a gate. Whether an alarm is on, and why, is memory only. The store entry is forgotten with the colony, and the
+retention sweep drops an entry whose colony has gone.
+
+### 17. The access log — optional, off by default
 
 When `accessLogEnabled` is switched on (it is `false` out of the box), a colony records rows of
 exactly three things:
@@ -413,7 +428,7 @@ A player can appear in NeroColonies' data four ways, and all four are dealt with
 | Value | Behaviour |
 | --- | --- |
 | `transfer_to_server` (**default**) | The colony is handed to the server. It keeps running, ownerless, and operators can administer or reassign it. |
-| `dissolve` | The colony record is deleted outright, and with it, at once, its goods, its build record, its Chief and Enemy lists, its life record, its path network, its work sites, its wonders (their terraform overlays rolled back), its trade lanes, its orders and its streets. Goods of other colonies on the way to it turn round. |
+| `dissolve` | The colony record is deleted outright, and with it, at once, its goods, its build record, its Chief and Enemy lists, its life record, its path network, its work sites, its wonders (their terraform overlays rolled back), its trade lanes, its orders, its streets and its walls. Goods of other colonies on the way to it turn round. |
 
 **Why transfer is the default.** A colony is frequently shared. Deleting a settlement that three
 other players live in because one of them exercised a data-protection right would turn an erasure

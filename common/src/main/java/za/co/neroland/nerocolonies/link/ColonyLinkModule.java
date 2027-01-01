@@ -64,8 +64,8 @@ import za.co.neroland.nerocolonies.platform.Services;
  * Version 3 (0.7) added the {@code colony_type} field to the {@code colonies} rows, additively.
  * Version 4 (1.10.0) added the {@code trade} and {@code expeditions} sections, three actions and the
  * {@code load_arrived} and {@code expedition_home} topics; nothing older changed.
- * Version 5 (2.0.0) added the {@code orders}, {@code machines}, {@code building_jobs}, {@code streets} and
- * {@code mine} sections, the two order actions and the two mine actions; nothing older changed.
+ * Version 5 (2.0.0) added the {@code orders}, {@code machines}, {@code building_jobs}, {@code streets},
+ * {@code walls} and {@code mine} sections, the two order actions and the two mine actions; nothing older changed.
  */
 public final class ColonyLinkModule {
 
