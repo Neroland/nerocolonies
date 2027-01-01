@@ -143,6 +143,17 @@
       "yaw": 180.0,
       "pitch": 13.0,
       "settleTicks": 60
+    },
+    {
+      "slug": "engineer_stall",
+      "camera": [
+        -5.5,
+        202.2,
+        -18.8
+      ],
+      "yaw": 180.0,
+      "pitch": 16.0,
+      "settleTicks": 60
     }
   ]
 }

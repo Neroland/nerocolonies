@@ -356,11 +356,14 @@ za.co.neroland.nerocolonies
 │                                 TradeDesk (every player change), TradeView (what screens and the app
 │                                 show), TradeDocks, CaravanFreight, TradeTraffic (the carts in the
 │                                 world), Expeditions + ExpeditionKind
+│   └── machines/                 MachineRules (pure), TaggedMachine, MachineTags (side store), TaggedMachines (reading
+│                                 and moving), MachineDesk (every player change), MachineView, MachineLabels
 ├── content/                      ColonyDefinitions + the six datapack record types + effects;
 │                                 Blueprint, BlockStateText, StructureNbt, ProfessionDefinition,
 │                                 ModBuildingRules (pure) + ModBuildingValidator (mod buildings),
 │                                 WonderDefinition + WonderRules (pure) (wonders),
 │                                 TendingDefinition + TendingRules (pure) (machine tending),
+│                                 MachinePreset + MachinePresetRules (pure) (suggested settings),
 │                                 PowerRules (pure) (colony power sharing),
 │                                 CropDefinition + CropRules (pure) (colony crops),
 │                                 ExportSaleDefinition + ExportSaleRules (pure) (export sales),
@@ -381,8 +384,8 @@ za.co.neroland.nerocolonies
 │                                 repairs), TendWork (the Engineer)
 ├── client/                       client caches, screens, renderers
 ├── command/                      NeroColoniesCommands (the /nerocolonies tree, built once in
-│                                 common) + GalleryCommand, TradeCommands
-├── link/                         ColonyLinkModule/Snapshots/Sections/Trade/Actions/Events/Access
+│                                 common) + GalleryCommand, TradeCommands, MachineCommands
+├── link/                         ColonyLinkModule/Snapshots/Sections/Trade/Machines/Actions/Events/Access
 ├── progression/                  ColonyGates (soft + record gates, written and never read),
 │                                 QuestHooks (the two mod_hook reward gates)
 └── compat/                       CompatRegistry, the NerospaceCompat façade, the compile-time
