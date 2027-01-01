@@ -1090,7 +1090,7 @@
   "gui.nerocolonies.inn.policy.closed": "Nobody",
   "gui.nerocolonies.inn.policy.closed.tip": "Visitors always go home again. Click to be asked about each one.",
   "gui.nerocolonies.inn.coins": "Left so far: %s coins, %s waiting",
-  "gui.nerocolonies.inn.goods": "Left so far: %s gifts",
+  "gui.nerocolonies.inn.goods": "Gifts left so far: %s",
   "gui.nerocolonies.inn.host": "Innkeeper",
   "gui.nerocolonies.inn.host.tip": "An Innkeeper looks after the guests, so they enjoy their stay more.",
   "gui.nerocolonies.inn.no_host": "No Innkeeper",

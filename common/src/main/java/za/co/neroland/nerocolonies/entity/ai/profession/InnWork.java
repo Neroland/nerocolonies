@@ -39,8 +39,8 @@ final class InnWork {
         }
         if (!neran.blockPosition().equals(behind)) {
             neran.getNavigation().moveTo(behind.getX() + 0.5D, behind.getY(), behind.getZ() + 0.5D, 0.9D);
-            if (!WorkSupport.atPost(neran, behind, 2)) {
-                return false;
+            if (!WorkSupport.atPost(neran, behind, 1)) {
+                return false; // two cells off is still the guests' side of the desk
             }
         }
         neran.setStatus(NeranStatus.WORKING);

@@ -128,6 +128,12 @@ public final class InnClientGameTest implements FabricClientGameTest {
         context.getInput().resizeWindow(854, 480);
         await(context, world, id, "an Innkeeper", 6000, server -> count(server, id, "innkeeper") == 1);
 
+        // The Innkeeper behind the desk.
+        await(context, world, id, "the Innkeeper at the desk", 6000, server -> nerans(server, id).stream().anyMatch(
+                n -> "innkeeper".equals(path(n)) && n.blockPosition().closerThan(this.inn.offset(9, 2, 4), 1.5D)));
+        look(context, world, middle(9.5D, 2.2D, 9.3D).add(1.6D, -1.0D, 0), middle(9.3D, 2.0D, 4.5D));
+        shot(context, "inn_hall");
+
         // They come, and they look round by themselves.
         await(context, world, id, "a visitor in the world", 4000, server -> !visitors(server).isEmpty());
         follow(context, world, "visitor_arrives");
@@ -149,12 +155,6 @@ public final class InnClientGameTest implements FabricClientGameTest {
         check(world.getServer().computeOnServer(server -> nerans(server, id).stream().noneMatch(
                 n -> visitors(server).stream().anyMatch(v -> v.getUUID().equals(n.getUUID())))), "no guest is a Neran");
         desk(context, world, "inn_desk");
-
-        // The Innkeeper behind the desk.
-        await(context, world, id, "the Innkeeper at the desk", 6000, server -> nerans(server, id).stream().anyMatch(
-                n -> "innkeeper".equals(path(n)) && n.blockPosition().closerThan(this.inn.offset(9, 2, 4), 1.5D)));
-        look(context, world, middle(9.5D, 2.2D, 9.3D).add(1.6D, -1.0D, 0), middle(9.3D, 2.0D, 4.5D));
-        shot(context, "inn_hall");
 
         // The bell.
         command(context, "nerocolonies bell ring");
@@ -353,6 +353,10 @@ public final class InnClientGameTest implements FabricClientGameTest {
             text.append(one.kind().id()).append(' ').append(one.doing()).append(' ')
                     .append(one.blockPosition().toShortString()).append("; ");
         }
+        nerans(server, id).stream().filter(n -> "innkeeper".equals(path(n))).forEach(n -> text.append("innkeeper ")
+                .append(n.blockPosition().toShortString()).append(' ').append(n.status()).append(' ')
+                .append(za.co.neroland.nerocolonies.entity.ai.WorkGoal.whyNot(n, false)).append(" works at ")
+                .append(n.jobStationPos()).append(" path ").append(n.getNavigation().getPath()).append("; "));
         ColonyVisitors.Account account = account(server, id);
         if (account != null) {
             text.append("guests ").append(account.guests().size()).append(" came ").append(account.came())
