@@ -133,14 +133,14 @@ public final class GalleryExhibit {
      * Moves a Neran in. {@code name} is a number in the shipped name pool; {@code trade} and {@code station}
      * may be null for one with no trade.
      */
-    public void neran(int name, @Nullable String trade, BlockPos spot, @Nullable BlockPos station, BlockPos home) {
+    public @Nullable ColonistEntity neran(int name, @Nullable String trade, BlockPos spot, @Nullable BlockPos station, BlockPos home) {
         ProfessionDefinition profession = trade == null ? null
                 : ColonyDefinitions.professionsForServer(this.site.level().getServer()).get(id(trade));
         BlockPos centre = this.site.centre();
         ColonistEntity neran = GalleryKit.neran(this.site, this.tally, spot.getX() - centre.getX(),
                 spot.getZ() - centre.getZ(), profession);
         if (neran == null) {
-            return;
+            return null;
         }
         neran.removeTag(GalleryKit.TAG); // the gallery's clear must not take it
         if (NeroColoniesConfig.NERAN_NAMES_ENABLED.get()) {
@@ -151,6 +151,7 @@ public final class GalleryExhibit {
             neran.setJobStationPos(station);
             neran.setJobId(profession.id());
         }
+        return neran;
     }
 
     /** Fills the Trade Dock at {@code pos} to the top. No trade is behind it: this colony never trades. */

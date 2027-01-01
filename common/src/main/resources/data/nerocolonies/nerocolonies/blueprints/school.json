@@ -57,7 +57,7 @@
       ".C___mcm___C.",
       ".C____c____C.",
       ".C____c____C.",
-      ".Cb___c___aC.",
+      ".Cb_______aC.",
       ".jCCCChCCCCj.",
       ".___f___f___.",
       ".___________."
@@ -205,7 +205,7 @@
     {"item": "minecraft:bookshelf", "count": 6},
     {"item": "minecraft:lantern", "count": 6},
     {"item": "minecraft:glass", "count": 5},
-    {"item": "minecraft:green_carpet", "count": 4},
+    {"item": "minecraft:green_carpet", "count": 3},
     {"item": "minecraft:crafting_table", "count": 1},
     {"item": "minecraft:flower_pot", "count": 1},
     {"item": "minecraft:lectern", "count": 1},

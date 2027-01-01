@@ -60,7 +60,7 @@
       ".#_r_rcr_r_#.",
       ".#____c____#.",
       ".#____c____#.",
-      ".#j___c___b#.",
+      ".#j_______b#.",
       ".m####h####m.",
       "._k_______k_.",
       ".___m___m___."
@@ -253,8 +253,8 @@
     {"tag": "minecraft:logs", "count": 21},
     {"item": "minecraft:bookshelf", "count": 6},
     {"item": "minecraft:glass", "count": 5},
-    {"item": "minecraft:cyan_carpet", "count": 4},
     {"item": "minecraft:lantern", "count": 4},
+    {"item": "minecraft:cyan_carpet", "count": 3},
     {"item": "nerocolonies:school_board", "count": 3},
     {"item": "minecraft:bell", "count": 1},
     {"item": "minecraft:cartography_table", "count": 1},

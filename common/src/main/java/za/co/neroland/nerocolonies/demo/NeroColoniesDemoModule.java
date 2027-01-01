@@ -17,6 +17,8 @@ import net.minecraft.world.level.block.Rotation;
 import za.co.neroland.nerocolonies.block.MineDeskBlock;
 import za.co.neroland.nerocolonies.block.MineSupportBlock;
 import za.co.neroland.nerocolonies.colony.mine.MineExhibit;
+import za.co.neroland.nerocolonies.colony.school.SchoolExhibit;
+import za.co.neroland.nerocolonies.entity.ColonistEntity;
 import za.co.neroland.nerolandcore.demo.DemoBuildContext;
 import za.co.neroland.nerolandcore.demo.DemoFootprint;
 import za.co.neroland.nerolandcore.demo.DemoModule;
@@ -92,6 +94,7 @@ public final class NeroColoniesDemoModule implements DemoModule {
         south(ctx, colony);
         pond(ctx, colony);
         mine(ctx);
+        school(ctx, colony);
         stock(colony);
         residents(ctx, colony);
         colony.finish();
@@ -237,6 +240,27 @@ public final class NeroColoniesDemoModule implements DemoModule {
         ctx.set(ctx.at(40, 1, 33), NeroColoniesBlocks.MINE_DESK.get().defaultBlockState()
                 .setValue(MineDeskBlock.FACING, Direction.NORTH));
         sign(ctx, "mine", 40, 4, 32);
+    }
+
+    // Between the pond and the mine: a lesson in an open classroom, with the board to read the colony's pupils from.
+    private static void school(DemoBuildContext ctx, GalleryExhibit colony) {
+        SchoolExhibit.Place place = new SchoolExhibit.Place(ctx.at(28, 0, 38), Direction.SOUTH);
+        SchoolExhibit.room(place, ctx::set);
+        BlockPos home = ctx.at(25, 1, SOUTH_FRONT + 2);
+        ColonistEntity teacher = colony.neran(14, "teacher", place.teacher(), ctx.at(30, 1, 36), home);
+        if (teacher != null) {
+            SchoolExhibit.teach(teacher, place);
+        }
+        for (int i = 0; i < 3; i++) {
+            ColonistEntity pupil = colony.neran(15 + i, null, place.seats().get(i).pos(), null, home);
+            if (pupil != null) {
+                if (i < 2) {
+                    pupil.makeChild(ctx.level().getGameTime());
+                }
+                SchoolExhibit.seat(pupil, place.seats().get(i));
+            }
+        }
+        sign(ctx, "school", 28, 4, 32);
     }
 
     private static void tree(DemoBuildContext ctx, int x, int z) {

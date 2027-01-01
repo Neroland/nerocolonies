@@ -118,7 +118,7 @@ public final class SchoolRules {
 
     /** How far on the way to a goal, from 0 to 100. */
     public static int percent(int from, int have, int goal) {
-        return goal <= from ? 100 : (int) Math.clamp((long) (have - from) * 100L / (goal - from), 0L, 100L);
+        return goal <= from ? 100 : (int) Math.max(0L, Math.min(100L, (long) (have - from) * 100L / (goal - from)));
     }
 
     /** What a lesson adds to what a learner knows of a trade already. */

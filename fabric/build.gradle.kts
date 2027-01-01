@@ -225,6 +225,24 @@ if (nerolandNode.mc == "26.4.1") {
         }
     }
 
+    // A school day with real Nerans, up to a master's signed tool; same rules as captureGallery.
+    //   ./gradlew :fabric:26.4.1:checkSchool            (pictures go to build/school-check/)
+    val schoolOutDir = layout.buildDirectory.dir("school-check")
+    tasks.register("checkSchool") {
+        group = "verification"
+        description = "Opens the game (Fabric 26.4.1) and has a colony hold school. Local only."
+        dependsOn(prepareGalleryRun, "runClientGameTest")
+    }
+    val checkSchoolPath = "${project.path}:checkSchool"
+    gradle.taskGraph.whenReady {
+        if (hasTask(checkSchoolPath)) {
+            tasks.named<JavaExec>("runClientGameTest").configure {
+                systemProperty("neroland.school.check", "true")
+                systemProperty("neroland.school.outDir", schoolOutDir.get().asFile.absolutePath)
+            }
+        }
+    }
+
     // A player's own machines under the Machine Tag; same rules as captureGallery.
     //   ./gradlew :fabric:26.4.1:checkMachines        (pictures go to build/machines-check/)
     val machinesOutDir = layout.buildDirectory.dir("machines-check")

@@ -2206,7 +2206,7 @@ def school_level(level):
     for z in rows:
         for x in ((5, 7) if level == 1 else (3, 5, 7, 9)):
             b.set(x, 1, z, stairs("spruce", "south"))
-    for z in rng(3, 9):
+    for z in rng(3, 8):  # never in front of the door: a grown Neran on a carpet does not fit under the lintel
         b.set(6, 1, z, "%s_carpet" % {1: "green", 2: "cyan", 3: "red"}[level])
     # two beams with lanterns
     for z in (3, 7):

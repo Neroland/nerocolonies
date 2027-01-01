@@ -101,4 +101,14 @@ class GalleryWorksTest {
         assertTrue(GalleryWorks.mineX() + za.co.neroland.nerocolonies.colony.mine.MineExhibit.TUNNEL <= GalleryWorks.east());
         assertTrue(2 * reach + 1 <= GalleryWorks.DESIGN_SIZE);
     }
+
+    @Test
+    @DisplayName("The School exhibit stands in the last row east of the mine's tunnel, inside the court")
+    void schoolExhibit() {
+        int width = za.co.neroland.nerocolonies.colony.school.SchoolExhibit.WIDTH;
+        assertTrue(GalleryWorks.schoolX() > GalleryWorks.mineX()
+                + za.co.neroland.nerocolonies.colony.mine.MineExhibit.TUNNEL);
+        assertTrue(GalleryWorks.schoolX() + width <= GalleryWorks.east());
+        assertTrue(za.co.neroland.nerocolonies.colony.school.SchoolExhibit.DEPTH <= GalleryWorks.DESIGN_SIZE);
+    }
 }

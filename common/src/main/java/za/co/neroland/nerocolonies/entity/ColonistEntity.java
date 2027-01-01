@@ -851,6 +851,9 @@ public class ColonistEntity extends PathfinderMob {
         output.putInt("ProfessionXp", this.professionXp);
         output.putBoolean("Child", isChildNeran());
         output.putLong("BornAt", this.bornAt);
+        if (isNoAi()) {
+            output.putInt("Pose", status().ordinal()); // somebody on show keeps their seat
+        }
         //? if >=1.21.6 {
         this.inventory.storeAsItemList(output.list("Inventory", ItemStack.CODEC));
         //?} else {
@@ -885,6 +888,9 @@ public class ColonistEntity extends PathfinderMob {
         this.professionXp = input.getIntOr("ProfessionXp", 0);
         this.entityData.set(DATA_CHILD, input.getBooleanOr("Child", false));
         this.bornAt = input.getLongOr("BornAt", -1L);
+        if (isNoAi()) {
+            setStatus(NeranStatus.byOrdinal(input.getIntOr("Pose", 0)));
+        }
         //? if >=1.21.6 {
         input.list("Inventory", ItemStack.CODEC).ifPresent(this.inventory::fromItemList);
         //?} else if >=1.21.5 {

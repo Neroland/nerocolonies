@@ -25,6 +25,7 @@ import za.co.neroland.nerocolonies.NeroColoniesCommon;
 import za.co.neroland.nerocolonies.block.MineDeskBlock;
 import za.co.neroland.nerocolonies.block.OrderBoardBlock;
 import za.co.neroland.nerocolonies.block.PickupCounterBlock;
+import za.co.neroland.nerocolonies.block.SchoolBoardBlock;
 import za.co.neroland.nerocolonies.block.TradeDockBlock;
 import za.co.neroland.nerocolonies.block.TramStopBlock;
 import za.co.neroland.nerocolonies.block.TramTrackBlock;
@@ -37,6 +38,7 @@ import za.co.neroland.nerocolonies.colony.streets.StreetWork;
 import za.co.neroland.nerocolonies.colony.streets.TrackShape;
 import za.co.neroland.nerocolonies.colony.streets.TramRules;
 import za.co.neroland.nerocolonies.colony.mine.MineExhibit;
+import za.co.neroland.nerocolonies.colony.school.SchoolExhibit;
 import za.co.neroland.nerocolonies.content.Blueprint;
 import za.co.neroland.nerocolonies.content.ColonyDefinitions;
 import za.co.neroland.nerocolonies.content.ProfessionDefinition;
@@ -328,6 +330,8 @@ final class GalleryCourt {
         GalleryKit.fillCounter(site.level(), site.at(13, 0, -2));
         block(site, tally, 15, NeroColoniesBlocks.MINE_DESK.get().defaultBlockState()
                 .setValue(MineDeskBlock.FACING, Direction.SOUTH), "gallery.nerocolonies.demo.mine_desk");
+        block(site, tally, 17, NeroColoniesBlocks.SCHOOL_BOARD.get().defaultBlockState()
+                .setValue(SchoolBoardBlock.FACING, Direction.SOUTH), "gallery.nerocolonies.demo.school_board");
     }
 
     /**
@@ -762,6 +766,7 @@ final class GalleryCourt {
         designsExhibit(site, tally, GalleryWorks.designZ(z0));
         streetExhibit(site, tally, GalleryWorks.streetX(), GalleryWorks.designZ(z0) + 1);
         mineExhibit(site, tally, GalleryWorks.lastRowZ(z0));
+        schoolExhibit(site, tally, GalleryWorks.lastRowZ(z0));
     }
 
     /**
@@ -844,6 +849,31 @@ final class GalleryCourt {
         GalleryKit.label(site, tally, x, 6.4D, z + MineExhibit.REACH, titled("gallery.nerocolonies.demo.mine"), 0.8F);
         GalleryKit.label(site, tally, x + MineExhibit.TUNNEL - 3, 4.0D, z,
                 titled("gallery.nerocolonies.demo.mine_tunnel"), 0.8F);
+    }
+
+    /** A lesson (2.0.0): a teacher, two children and a grown-up pupil, standing and sitting still. */
+    private static void schoolExhibit(Site site, Tally tally, int z0) {
+        int x = GalleryWorks.schoolX();
+        SchoolExhibit.Place place = new SchoolExhibit.Place(site.at(x, -1, z0), Direction.NORTH);
+        BlockPos middle = site.at(0, 0, 0);
+        SchoolExhibit.room(place, (pos, state) -> GalleryKit.put(site, tally, pos.getX() - middle.getX(),
+                pos.getY() - middle.getY(), pos.getZ() - middle.getZ(), state));
+        ColonistEntity teacher = GalleryKit.neran(site, tally, x + 3, z0 + 2, ColonyDefinitions.professionsForServer(
+                site.level().getServer()).get(Identifier.fromNamespaceAndPath(NeroColoniesCommon.MOD_ID, "teacher")));
+        if (teacher != null) {
+            SchoolExhibit.teach(teacher, place);
+        }
+        for (int i = 0; i < 3; i++) {
+            ColonistEntity pupil = GalleryKit.neran(site, tally, x + 1, z0 + 3, null);
+            if (pupil != null) {
+                if (i < 2) {
+                    pupil.makeChild(site.level().getGameTime());
+                }
+                SchoolExhibit.seat(pupil, place.seats().get(i));
+            }
+        }
+        GalleryKit.label(site, tally, x + SchoolExhibit.WIDTH / 2, 4.6D, z0 + 1,
+                titled("gallery.nerocolonies.demo.school"), 0.8F);
     }
 
     /** A player's own design (2.0.0): a house as its level I, and the one a colony turns it into. */

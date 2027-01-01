@@ -55,6 +55,7 @@
   "neran.nerocolonies.task.games": "Running a tournament",
   "neran.nerocolonies.task.robots": "Mending robots",
   "neran.nerocolonies.task.teaching": "Teaching",
+  "neran.nerocolonies.task.learning": "Learning",
 
   "neran.nerocolonies.result.none": "Nothing yet",
   "neran.nerocolonies.result.dug": "Dug a block",
@@ -812,6 +813,9 @@
   "gallery.nerocolonies.demo.mine.text": "Miners dig a shaft under the Mine Head, and a lift goes down it.\nRide it yourself to see every level.",
   "gallery.nerocolonies.demo.mine_tunnel": "A mine tunnel",
   "gallery.nerocolonies.demo.mine_tunnel.text": "Each level has four of them, with supports, lamps and track.\nCarts bring the finds to the lift.",
+  "gallery.nerocolonies.demo.school_board": "Shows who is learning, who has a talent and who is a master.",
+  "gallery.nerocolonies.demo.school": "A lesson",
+  "gallery.nerocolonies.demo.school.text": "Children and learners walk to the School and sit down.\nWhat they learn shapes what they are good at.",
   "gallery.nerocolonies.demo.repairs": "Repairs",
   "gallery.nerocolonies.demo.repairs.text": "The colony checks its buildings against their blueprints. A missing block is put back\nby a Builder or Mason, from storage. A block somebody else placed is left alone.",
   "gallery.nerocolonies.demo.street": "Street",
@@ -1372,6 +1376,8 @@
   "demo.nerocolonies.pond.try": "Watch the Fisher bring in the catch",
   "demo.nerocolonies.mine.title": "The Deep Mine",
   "demo.nerocolonies.mine.try": "Right-click the Mine Desk to see what it runs",
+  "demo.nerocolonies.school.title": "The School",
+  "demo.nerocolonies.school.try": "Right-click the School Board to see who is learning",
   "demo.nerocolonies.forge.title": "The toolsmith's forge",
   "demo.nerocolonies.forge.try": "See the Toolsmith at the anvil",
 

@@ -19,6 +19,7 @@ import za.co.neroland.nerocolonies.colony.school.SchoolSites;
 import za.co.neroland.nerocolonies.entity.ColonistEntity;
 import za.co.neroland.nerocolonies.entity.NeranStatus;
 import za.co.neroland.nerocolonies.entity.ai.profession.MineWork;
+import za.co.neroland.nerocolonies.entity.ai.profession.WorkLedger;
 
 /**
  * Going to learn (since 2.0.0): a child or a learner walks to its chair in the School and sits through the lesson,
@@ -79,6 +80,7 @@ public class LearnGoal extends Goal {
         this.waited = 0;
         this.seated = false;
         this.neran.setStatus(NeranStatus.STUDYING);
+        WorkLedger.note(this.neran, WorkLedger.Task.LEARNING, WorkLedger.Result.NONE, false);
     }
 
     @Override
@@ -86,6 +88,9 @@ public class LearnGoal extends Goal {
         this.neran.getNavigation().stop();
         if (this.neran.status() == NeranStatus.STUDYING || this.neran.status() == NeranStatus.SEATED) {
             this.neran.setStatus(NeranStatus.NONE);
+        }
+        if (this.neran.task() == WorkLedger.Task.LEARNING) {
+            WorkLedger.note(this.neran, WorkLedger.Task.IDLE, WorkLedger.Result.NONE, false);
         }
         this.seated = false;
     }
@@ -123,7 +128,7 @@ public class LearnGoal extends Goal {
                 this.neran.getNavigation().stop();
                 this.neran.setStatus(NeranStatus.SEATED);
             } else {
-                walk(level, seat.pos().relative(seat.looks()));
+                walk(level, room.way(feet, seat.pos().relative(seat.looks())));
                 return;
             }
         }
@@ -144,8 +149,7 @@ public class LearnGoal extends Goal {
 
     /** On the chair, facing the board. Nothing pushes a sitter off it. */
     private void sit(SchoolSites.Seat seat) {
-        Vec3 at = Vec3.atBottomCenterOf(seat.pos()).add(seat.looks().getStepX() * 0.3D, 0.5D,
-                seat.looks().getStepZ() * 0.3D);
+        Vec3 at = SchoolSites.sitting(seat);
         this.neran.setDeltaMovement(Vec3.ZERO);
         if (this.neran.position().distanceToSqr(at) > 1.0E-4D) {
             this.neran.setPos(at.x, at.y, at.z);

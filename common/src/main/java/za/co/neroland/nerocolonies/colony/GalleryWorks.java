@@ -93,6 +93,11 @@ final class GalleryWorks {
         return WEST + MineExhibit.REACH;
     }
 
+    /** West edge of the School exhibit (2.0.0), in the last row east of the mine's tunnel. */
+    static int schoolX() {
+        return mineX() + MineExhibit.TUNNEL + GAP;
+    }
+
     /** North edge of the last row (the mine's), south of the designs and as deep as theirs. */
     static int lastRowZ(int northOfRow) {
         return designZ(northOfRow) + DESIGN_SIZE + GAP;

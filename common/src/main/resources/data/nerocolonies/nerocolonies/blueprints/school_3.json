@@ -61,7 +61,7 @@
       ".#_v_vtv_v_#.",
       ".#____t____#.",
       ".#_v_vtv_v_#.",
-      ".#s___t___c#.",
+      ".#s_______c#.",
       ".d####q####d.",
       "._m_______m_.",
       ".___d___d___."
@@ -285,7 +285,7 @@
     {"item": "minecraft:bookshelf", "count": 6},
     {"item": "minecraft:glass", "count": 5},
     {"item": "minecraft:lantern", "count": 4},
-    {"item": "minecraft:red_carpet", "count": 4},
+    {"item": "minecraft:red_carpet", "count": 3},
     {"item": "nerocolonies:school_board", "count": 3},
     {"item": "minecraft:flowering_azalea", "count": 2},
     {"item": "minecraft:bell", "count": 1},

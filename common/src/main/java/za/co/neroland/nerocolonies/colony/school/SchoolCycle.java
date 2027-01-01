@@ -61,7 +61,7 @@ public final class SchoolCycle {
     private static final class Session {
         @Nullable
         SchoolSites.Room room;
-        long looked = Long.MIN_VALUE;
+        long looked = Long.MIN_VALUE / 2;
         long taughtAt = Long.MIN_VALUE / 2;
         boolean teacher;
         final Map<UUID, Call> calls = new HashMap<>();
@@ -554,6 +554,20 @@ public final class SchoolCycle {
     public static boolean readyFor(ServerLevel level, ColonistEntity neran, Identifier trade) {
         Pupil row = ColonySchool.get(level.getServer()).peek(neran.colonyId(), neran.getUUID());
         return row != null && trade.equals(row.wish) && row.known.getOrDefault(trade, 0) > 0;
+    }
+
+    /**
+     * Who makes room for somebody who has learned a trade when all its places are taken: the least practised one
+     * there, but never a master, nor anybody who has a talent for it. Null when nobody does.
+     */
+    @Nullable
+    public static ColonistEntity changesPlaces(ServerLevel level, List<ColonistEntity> adults, Identifier trade) {
+        ColonySchool store = ColonySchool.get(level.getServer());
+        return adults.stream().filter(n -> trade.equals(n.professionId()) && !master(store, n)).filter(n -> {
+            Pupil row = store.peek(n.colonyId(), n.getUUID());
+            return row == null || !trade.equals(row.talent);
+        }).min(Comparator.comparingInt(ColonistEntity::professionXp).thenComparing(ColonistEntity::getUUID))
+                .orElse(null);
     }
 
     /** A trade as the datapacks have it, or null for one that is gone. */

@@ -192,7 +192,8 @@ public final class Professions {
     /**
      * What the School is for (2.0.0): whoever has had lessons in the trade it is to learn changes to it, and
      * somebody without a trade gets the one it was told to learn or has a talent for, before the open places are
-     * filled by priority. Placed Nerans are taken out of {@code unplaced}.
+     * filled by priority. With every place taken, a learner changes places with the least practised Neran there.
+     * Placed Nerans are taken out of {@code unplaced}.
      */
     private static void learnedTrades(ServerLevel level, Colony colony, List<ColonistEntity> adults,
             List<ColonistEntity> unplaced, Map<Identifier, Integer> open,
@@ -201,10 +202,20 @@ public final class Professions {
             Identifier now = neran.professionId();
             for (Identifier trade : za.co.neroland.nerocolonies.colony.school.SchoolCycle.preferred(level, colony, neran)) {
                 int left = open.getOrDefault(trade, 0);
-                if (left <= 0 || !trades.containsKey(trade) || trade.equals(now)
+                if (!trades.containsKey(trade) || trade.equals(now)
                         || (now != null && !za.co.neroland.nerocolonies.colony.school.SchoolCycle.readyFor(level,
                                 neran, trade))) {
                     continue;
+                }
+                if (left <= 0) {
+                    ColonistEntity other = now == null ? null
+                            : za.co.neroland.nerocolonies.colony.school.SchoolCycle.changesPlaces(level, adults, trade);
+                    if (other == null) {
+                        continue;
+                    }
+                    other.setProfession(now); // the two change places; each keeps what it knows of its old trade
+                    neran.setProfession(trade);
+                    break;
                 }
                 open.put(trade, left - 1);
                 if (now != null) {

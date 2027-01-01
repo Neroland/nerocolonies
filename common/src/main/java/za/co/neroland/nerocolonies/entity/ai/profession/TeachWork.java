@@ -37,11 +37,11 @@ final class TeachWork {
             }
             room = SchoolCycle.room(colony);
             return room == null ? WorkSupport.atPost(neran, anchor, profession.workRadius())
-                    : WorkSupport.atPost(neran, room.teacher(), 4);
+                    : WorkSupport.atPost(neran, room.way(neran.blockPosition(), room.teacher()), 4);
         }
         if (neran.blockPosition().distManhattan(room.teacher()) > 0) {
-            neran.getNavigation().moveTo(room.teacher().getX() + 0.5D, room.teacher().getY(),
-                    room.teacher().getZ() + 0.5D, 0.9D);
+            BlockPos to = room.way(neran.blockPosition(), room.teacher());
+            neran.getNavigation().moveTo(to.getX() + 0.5D, to.getY(), to.getZ() + 0.5D, 0.9D);
             if (neran.blockPosition().distManhattan(room.teacher()) > 1) {
                 return false;
             }

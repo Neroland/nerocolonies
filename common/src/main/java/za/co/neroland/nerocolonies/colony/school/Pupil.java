@@ -122,6 +122,11 @@ public final class Pupil {
         return this.wish;
     }
 
+    /** How many lessons it has had. */
+    public int lessons() {
+        return this.lessons;
+    }
+
     public boolean master(@Nullable Identifier trade) {
         return trade != null && this.masteries.contains(trade);
     }
