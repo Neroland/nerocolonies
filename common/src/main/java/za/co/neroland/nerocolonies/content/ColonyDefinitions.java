@@ -67,6 +67,7 @@ public final class ColonyDefinitions {
     private static final String WONDER_DIRECTORY = "nerocolonies/wonders";
     private static final String TENDING_DIRECTORY = "nerocolonies/tending";
     private static final String MAKING_DIRECTORY = "nerocolonies/making";
+    private static final String DUTIES_DIRECTORY = "nerocolonies/duties";
     private static final String PRESET_DIRECTORY = "nerocolonies/machine_presets";
     private static final String CROPS_DIRECTORY = "nerocolonies/crops";
     private static final String EXPORT_SALES_DIRECTORY = "nerocolonies/export_sales";
@@ -104,6 +105,8 @@ public final class ColonyDefinitions {
 
     /** What each trade can make for an order (since 1.13.0), keyed by file id. */
     private static Map<Identifier, MakingDefinition> making = Map.of();
+    private static Map<Identifier, DutyDefinition> duties = Map.of();
+    private static Map<Identifier, List<DutyDefinition>> dutiesByBuilding = Map.of();
 
     /** Each tended building's tending file (since 1.0.0), rebuilt with the definitions. */
     private static Map<Identifier, TendingDefinition> tendingByBuilding = Map.of();
@@ -346,6 +349,16 @@ public final class ColonyDefinitions {
         return tending;
     }
 
+    /** The loaded duties files, keyed by id (since 1.15.0). */
+    public static Map<Identifier, DutyDefinition> duties() {
+        return duties;
+    }
+
+    /** The jobs one building gives. */
+    public static List<DutyDefinition> dutiesOf(Identifier building) {
+        return dutiesByBuilding.getOrDefault(building, List.of());
+    }
+
     /** The loaded making files, keyed by id (since 1.13.0). */
     public static Map<Identifier, MakingDefinition> making() {
         return making;
@@ -464,6 +477,7 @@ public final class ColonyDefinitions {
         Map<Identifier, WonderDefinition> loadedWonders = Map.of();
         Map<Identifier, TendingDefinition> loadedTending = Map.of();
         Map<Identifier, MakingDefinition> loadedMaking = Map.of();
+        Map<Identifier, DutyDefinition> loadedDuties = Map.of();
         Map<Identifier, MachinePreset.Machine> loadedPresets = Map.of();
         Map<Identifier, CropDefinition> loadedCrops = Map.of();
         Map<Identifier, ExportSaleDefinition> loadedExportSales = Map.of();
@@ -511,6 +525,11 @@ public final class ColonyDefinitions {
                     MakingDefinition::withId, "making file", collected), loadedBlueprints, collected,
                     ColonyDefinitions::modLoaded);
             loadedBlueprints = MakingRules.withMakers(loadedBlueprints, loadedMaking.values());
+            // Duties (1.15.0) the same way: a building with a job opens places for the trade that does it.
+            loadedDuties = validateDuties(read(resources, DUTIES_DIRECTORY, DutyDefinition.CODEC,
+                    DutyDefinition::withId, "duties file", collected), loadedBlueprints, collected,
+                    ColonyDefinitions::modLoaded);
+            loadedBlueprints = DutyRules.withWorkers(loadedBlueprints, loadedDuties.values());
             loadedPresets = MachinePresetRules.index(read(resources, PRESET_DIRECTORY, MachinePreset.CODEC,
                     MachinePreset::withId, "machine preset file", collected).values(),
                     net.minecraft.core.registries.BuiltInRegistries.BLOCK::containsKey,
@@ -554,6 +573,7 @@ public final class ColonyDefinitions {
             loadedWonders = Map.of();
             loadedTending = Map.of();
             loadedMaking = Map.of();
+            loadedDuties = Map.of();
             loadedPresets = Map.of();
             loadedCrops = Map.of();
             loadedExportSales = Map.of();
@@ -580,6 +600,12 @@ public final class ColonyDefinitions {
         wonderByPhase = indexWonderPhases(loadedWonders);
         tending = loadedTending;
         making = loadedMaking;
+        duties = loadedDuties;
+        dutiesByBuilding = loadedDuties.values().stream()
+                .flatMap(file -> file.buildings().stream().map(building -> Map.entry(building, file)))
+                .collect(java.util.stream.Collectors.groupingBy(Map.Entry::getKey,
+                        java.util.stream.Collectors.mapping(Map.Entry::getValue,
+                                java.util.stream.Collectors.toUnmodifiableList())));
         tendingByBuilding = indexTending(loadedTending);
         machinePresets = loadedPresets;
         crops = loadedCrops;
@@ -594,10 +620,10 @@ public final class ColonyDefinitions {
         NeroColoniesCommon.LOGGER.info(
                 "[NeroColonies] Loaded {} job(s), {} research node(s), {} housing tier(s), "
                         + "{} export entr(ies), {} blueprint(s) ({} from other mods), {} profession(s), "
-                        + "{} style(s), {} wonder(s), {} tending file(s), {} making file(s), {} crops file(s), {} export sales file(s), "
+                        + "{} style(s), {} wonder(s), {} tending file(s), {} making file(s), {} duties file(s), {} crops file(s), {} export sales file(s), "
                         + "{} building morale file(s), {} machine preset(s){}.",
                 jobs.size(), research.size(), housing.size(), exports.size(), blueprints.size(),
-                modBuildings.size(), professions.size(), styles.size(), wonders.size(), tending.size(), making.size(),
+                modBuildings.size(), professions.size(), styles.size(), wonders.size(), tending.size(), making.size(), duties.size(),
                 crops.size(), exportSales.size(), moraleBonuses.size(), machinePresets.size(),
                 issues.isEmpty() ? "" : " with " + issues.size() + " validation issue(s)");
     }
@@ -1108,6 +1134,48 @@ public final class ColonyDefinitions {
             }
             accepted.put(id, new MakingDefinition(id, buildings, file.trade(), file.crafts(), file.smelts(),
                     file.makes()));
+        }
+        return Collections.unmodifiableMap(accepted);
+    }
+
+    /**
+     * Checks every duties file against {@link DutyRules} (since 1.15.0). A building that is not loaded is left out.
+     * NeroColonies' own files name other mods' buildings, so with those nothing is said about a missing one.
+     */
+    static Map<Identifier, DutyDefinition> validateDuties(Map<Identifier, DutyDefinition> parsed,
+            Map<Identifier, Blueprint> validBlueprints, List<ValidationIssue> collected,
+            java.util.function.Predicate<String> modLoaded) {
+        List<Identifier> ids = new ArrayList<>(parsed.keySet());
+        ids.sort(java.util.Comparator.comparing(Identifier::toString));
+        Map<Identifier, DutyDefinition> accepted = new LinkedHashMap<>();
+        for (Identifier id : ids) {
+            DutyDefinition file = parsed.get(id);
+            if (!TendingRules.namespaceLoads(id.getNamespace(), modLoaded)) {
+                if (ModBuildingRules.VANILLA.equals(id.getNamespace())) {
+                    warn(collected, id,
+                            "is in the minecraft namespace (a duties file belongs to NeroColonies or a mod)", true);
+                }
+                continue;
+            }
+            String reason = DutyRules.violation(file);
+            if (reason != null) {
+                warn(collected, id, reason, true);
+                continue;
+            }
+            boolean own = NeroColoniesCommon.MOD_ID.equals(id.getNamespace());
+            List<Identifier> buildings = new ArrayList<>();
+            for (Identifier building : file.buildings()) {
+                if (validBlueprints.containsKey(building)) {
+                    buildings.add(building);
+                } else if (!own || NeroColoniesCommon.MOD_ID.equals(building.getNamespace())) {
+                    warn(collected, id, "names building " + building + ", which is not loaded (left out)", false);
+                }
+            }
+            if (!buildings.isEmpty()) {
+                accepted.put(id, file.withBuildings(buildings));
+            } else if (!own) {
+                warn(collected, id, "none of its buildings is loaded", true);
+            }
         }
         return Collections.unmodifiableMap(accepted);
     }

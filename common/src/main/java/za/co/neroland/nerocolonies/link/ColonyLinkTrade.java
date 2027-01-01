@@ -170,7 +170,7 @@ final class ColonyLinkTrade {
         row.addProperty("largest_party_now", away.largest());
         row.addProperty("food_in_storage", away.food());
         JsonArray kinds = new JsonArray();
-        for (ExpeditionKind kind : ExpeditionKind.values()) {
+        for (ExpeditionKind kind : ExpeditionKind.dockKinds()) {
             JsonObject entry = new JsonObject();
             entry.addProperty("kind", kind.id());
             entry.addProperty("food_per_neran", kind.foodPerNeran());
@@ -263,7 +263,7 @@ final class ColonyLinkTrade {
     /** The kind with exactly this id, or null. */
     @Nullable
     static ExpeditionKind kind(String id) {
-        for (ExpeditionKind kind : ExpeditionKind.values()) {
+        for (ExpeditionKind kind : ExpeditionKind.dockKinds()) {
             if (kind.id().equals(id)) {
                 return kind;
             }

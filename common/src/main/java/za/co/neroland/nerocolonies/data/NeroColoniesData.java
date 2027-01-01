@@ -137,6 +137,7 @@ public final class NeroColoniesData {
                     za.co.neroland.nerocolonies.colony.ColonyWonders.NAME);
             za.co.neroland.nerocolonies.colony.trade.ColonyTrade.backupNow(server);
             za.co.neroland.nerocolonies.colony.orders.ColonyOrders.backupNow(server);
+            za.co.neroland.nerocolonies.colony.duty.ColonyJobs.backupNow(server);
             za.co.neroland.nerocolonies.colony.machines.MachineTags.backupNow(server);
         }
     }

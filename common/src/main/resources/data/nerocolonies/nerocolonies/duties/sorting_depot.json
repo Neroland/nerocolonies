@@ -1,0 +1,8 @@
+{
+  "buildings": [
+    "nerologistics:sorting_depot_1",
+    "nerologistics:sorting_depot_2",
+    "nerologistics:sorting_depot_3"
+  ],
+  "kind": "patterns"
+}

@@ -145,6 +145,7 @@ public final class ColonyTicker {
      */
     public static Colony tick(ServerLevel level, Colony colony, State state, Container supply) {
         za.co.neroland.nerocolonies.colony.machines.MachineLabels.tick(level, colony);
+        za.co.neroland.nerocolonies.colony.duty.Duties.everyTick(level, colony);
         // Until the first sweep after a load closes, the colony is what its saved record says it
         // is. Without this seed every cycle before the sweep finished saw zero housing and shed
         // every Neran above the founder floor on each chunk reload.
@@ -325,6 +326,14 @@ public final class ColonyTicker {
         } catch (RuntimeException e) {
             NeroColoniesCommon.LOGGER.warn(
                     "[NeroColonies] Colony orders failed this cycle; the colony tick continued.", e);
+        }
+
+        // 4b-v. Jobs of buildings (1.15.0): do what no Neran got to.
+        try {
+            za.co.neroland.nerocolonies.colony.duty.Duties.tick(level, updated);
+        } catch (RuntimeException e) {
+            NeroColoniesCommon.LOGGER.warn(
+                    "[NeroColonies] The colony's jobs failed this cycle; the colony tick continued.", e);
         }
 
         // 4c. The colony tick's half of every trade: gathered goods, tools, meals, the cache, guardians.

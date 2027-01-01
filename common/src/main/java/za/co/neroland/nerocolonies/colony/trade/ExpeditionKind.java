@@ -1,17 +1,20 @@
 package za.co.neroland.nerocolonies.colony.trade;
 
+import java.util.List;
 import java.util.Locale;
 
 import org.jetbrains.annotations.Nullable;
 
-/** The kinds of expedition a Trade Dock can send out (since 1.10.0). Append only: the ordinal goes over the wire. */
+/** The kinds of expedition a Trade Dock or a hall can send out (since 1.10.0). Append only: the ordinal goes over the wire. */
 public enum ExpeditionKind {
     /** Food, wood and saplings. The short one. */
     FORAGE(12_000L, 2, "minecraft:axes", true),
     /** Ore and stone. */
     PROSPECT(18_000L, 3, "minecraft:pickaxes", true),
     /** The long one: things worth keeping. */
-    SURVEY(24_000L, 4, "minecraft:compass", false);
+    SURVEY(24_000L, 4, "minecraft:compass", false),
+    /** Relics from old places (since 1.15.0). Sent by a building with that job, not by the dock. */
+    RELICS(24_000L, 4, "minecraft:lantern", false);
 
     private final long ticks;
     private final int foodPerNeran;
@@ -23,6 +26,11 @@ public enum ExpeditionKind {
         this.foodPerNeran = foodPerNeran;
         this.tool = tool;
         this.tag = tag;
+    }
+
+    /** The kinds a Trade Dock sends. {@link #RELICS} leaves from a building of its own. */
+    public static List<ExpeditionKind> dockKinds() {
+        return List.of(FORAGE, PROSPECT, SURVEY);
     }
 
     /** How long it takes at the default setting, in ticks. */

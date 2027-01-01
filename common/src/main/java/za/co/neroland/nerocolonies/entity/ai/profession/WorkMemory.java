@@ -137,6 +137,12 @@ public final class WorkMemory {
     /** Lamplighter: where the walk along the laid path cells has got to. */
     int lampCursor;
 
+    /** Trades of a building's job (since 1.15.0): where it works now, strokes there, and calls without arriving. */
+    @Nullable
+    BlockPos dutySpot;
+    int dutyStrokes;
+    int dutyStall;
+
     /** Builder and Mason: the queued repair cell being walked to, and calls spent without reaching it. */
     @Nullable
     BlockPos repairCell;
@@ -228,6 +234,9 @@ public final class WorkMemory {
         this.recipient = null;
         this.dockJob = null;
         this.dockStall = 0;
+        this.dutySpot = null;
+        this.dutyStrokes = 0;
+        this.dutyStall = 0;
         this.dockLast = null;
         this.orderJob = null;
         this.orderDone = false;

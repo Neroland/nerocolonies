@@ -1068,6 +1068,7 @@ public final class Construction {
         ColonyMoraleBonus.forget(colonyId); // session memory only
         za.co.neroland.nerocolonies.colony.trade.TradeCycle.forget(server, colonyId);
         za.co.neroland.nerocolonies.colony.orders.OrderCycle.forget(server, colonyId);
+        za.co.neroland.nerocolonies.colony.duty.Duties.forget(server, colonyId);
         Wonders.forget(server, colonyId); // and rolls back their overlays
         HAND_WORK.keySet().removeIf(key -> key.colony().equals(colonyId));
     }

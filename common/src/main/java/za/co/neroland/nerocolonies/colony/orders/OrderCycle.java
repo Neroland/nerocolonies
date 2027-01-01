@@ -33,6 +33,7 @@ import za.co.neroland.nerocolonies.colony.ColonyStorage;
 import za.co.neroland.nerocolonies.colony.Morale;
 import za.co.neroland.nerocolonies.colony.Population;
 import za.co.neroland.nerocolonies.colony.WorkAccounting;
+import za.co.neroland.nerocolonies.colony.duty.PatternDuty;
 import za.co.neroland.nerocolonies.config.NeroColoniesConfig;
 import za.co.neroland.nerocolonies.content.ItemTarget;
 import za.co.neroland.nerocolonies.entity.ColonistEntity;
@@ -145,6 +146,12 @@ public final class OrderCycle {
                 }
             });
         }
+        // Pattern Cards in storage teach a building that crafts from patterns what they show.
+        PatternDuty.recipes(level, colony).forEach((item, recipes) -> out.merge(item, recipes, (ours, more) -> {
+            List<MakingRecipe> both = new ArrayList<>(ours);
+            more.stream().filter(recipe -> !both.contains(recipe)).forEach(both::add);
+            return both;
+        }));
         return out;
     }
 

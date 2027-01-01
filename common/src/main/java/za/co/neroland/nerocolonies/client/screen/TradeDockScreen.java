@@ -790,6 +790,7 @@ public class TradeDockScreen extends NeroColoniesScreen<TradeDockMenu> {
             case FORAGE -> Items.IRON_AXE;
             case PROSPECT -> Items.IRON_PICKAXE;
             case SURVEY -> Items.COMPASS;
+            case RELICS -> Items.LANTERN;
         };
         return new ItemStack(item);
     }
@@ -834,7 +835,7 @@ public class TradeDockScreen extends NeroColoniesScreen<TradeDockMenu> {
                     y + 18, IN_W, SUBTLE);
             y += 35;
         }
-        for (ExpeditionKind kind : ExpeditionKind.values()) {
+        for (ExpeditionKind kind : ExpeditionKind.dockKinds()) {
             y = drawKind(g, y, payload, kind, size, out);
         }
         return y;

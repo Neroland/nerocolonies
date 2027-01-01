@@ -680,6 +680,52 @@ public final class NeroColoniesConfig {
             "How long expeditions take: 100 is half a day for foraging, three quarters for prospecting and a day for a "
                     + "survey.");
 
+    public static final ConfigValue<Boolean> NERAN_JOBS = SCHEMA.bool(
+            "neranJobs", true, true,
+            "Whether buildings with a job (an expedition hall, a watch post, a bandstand and so on) do it. Each kind "
+                    + "has its own setting below; this one turns all of them off.");
+
+    public static final ConfigValue<Integer> JOB_MORALE_CAP = SCHEMA.intRange(
+            "jobMoraleCap", 8, 0, 50, true,
+            "The most morale points all jobs (music, tournaments, trophies) give a colony together.");
+
+    public static final ConfigValue<Boolean> JOB_RELICS = SCHEMA.bool(
+            "jobRelics", true, true, "Whether a building with the relics job sends Nerans out to find relics.");
+
+    public static final ConfigValue<Boolean> RELIC_AUTO_TRIPS = SCHEMA.bool(
+            "relicAutoTrips", true, true,
+            "Whether such a building sends a small party by itself when there is plenty of food. Off means only when "
+                    + "the owner or a Chief says so.");
+
+    public static final ConfigValue<Boolean> JOB_WATCH = SCHEMA.bool(
+            "jobWatch", true, true, "Whether a building with the watch job warns members before an event.");
+
+    public static final ConfigValue<Boolean> JOB_NOTICES = SCHEMA.bool(
+            "jobNotices", true, true, "Whether a building with the notices job asks for a few things each day.");
+
+    public static final ConfigValue<Boolean> JOB_PATTERNS = SCHEMA.bool(
+            "jobPatterns", true, true,
+            "Whether a building with the patterns job lets colony orders craft what Pattern Cards in storage show.");
+
+    public static final ConfigValue<Boolean> JOB_CHARTS = SCHEMA.bool(
+            "jobCharts", true, true, "Whether a building with the charts job draws charts of the colony from paper.");
+
+    public static final ConfigValue<Boolean> JOB_MUSIC = SCHEMA.bool(
+            "jobMusic", true, true, "Whether a building with the music job gives concerts.");
+
+    public static final ConfigValue<Boolean> JOB_DELIVERIES = SCHEMA.bool(
+            "jobDeliveries", true, true,
+            "Whether a building with the deliveries job sends goods to the faction the colony's owner chose.");
+
+    public static final ConfigValue<Boolean> JOB_TROPHIES = SCHEMA.bool(
+            "jobTrophies", true, true, "Whether a building with the trophies job lifts morale by the owner's trophies.");
+
+    public static final ConfigValue<Boolean> JOB_GAMES = SCHEMA.bool(
+            "jobGames", true, true, "Whether a building with the games job holds tournaments between Nerans.");
+
+    public static final ConfigValue<Boolean> JOB_ROBOTS = SCHEMA.bool(
+            "jobRobots", true, true, "Whether a building with the robots job mends damaged robots near it.");
+
     private NeroColoniesConfig() {
     }
 

@@ -756,6 +756,7 @@ public class ColonistEntity extends PathfinderMob {
                 serverPlayer.sendSystemMessage(Component.translatable("message.nerocolonies.neran.status",
                         this.getName(), Component.translatable(task().key()),
                         Component.translatable(result().key()), gathered()));
+                za.co.neroland.nerocolonies.command.JobCommands.told(serverPlayer, this);
                 return InteractionResult.SUCCESS;
             }
         }

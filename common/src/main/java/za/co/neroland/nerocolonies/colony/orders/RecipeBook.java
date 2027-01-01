@@ -54,6 +54,8 @@ public final class RecipeBook {
     private static Map<Identifier, List<MakingRecipe>> recipes = Map.of();
     private static int generation = -1;
     private static Object source;
+    private static Map<Item, List<Raw>> crafting = Map.of();
+    private static Map<Set<Identifier>, Identifier> named = Map.of();
 
     private RecipeBook() {
     }
@@ -73,6 +75,28 @@ public final class RecipeBook {
         recipes = Map.of();
         generation = -1;
         source = null;
+        crafting = Map.of();
+        named = Map.of();
+    }
+
+    /**
+     * The crafting recipes for {@code outputs}, as work for one trade in one set of buildings (since 1.15.0): what
+     * Pattern Cards teach. Costs come from the server's recipes, never from a card.
+     */
+    public static Map<Identifier, List<MakingRecipe>> crafts(ServerLevel level, Collection<Item> outputs,
+            Identifier trade, Set<Identifier> buildings) {
+        all(level);
+        Map<Identifier, List<MakingRecipe>> out = new LinkedHashMap<>();
+        for (Item item : outputs) {
+            for (Raw raw : crafting.getOrDefault(item, List.of())) {
+                List<MakingRecipe.Ingredient> inputs = inputs(raw, named);
+                if (!inputs.isEmpty()) {
+                    put(out, new MakingRecipe(MakingRecipe.Kind.CRAFT, trade, buildings, inputs, Optional.empty(),
+                            BuiltInRegistries.ITEM.getKey(item), raw.count(), 0L));
+                }
+            }
+        }
+        return out;
     }
 
     private static Object manager(ServerLevel level) {
@@ -91,7 +115,9 @@ public final class RecipeBook {
     private static Map<Identifier, List<MakingRecipe>> build(ServerLevel level) {
         Map<Identifier, List<MakingRecipe>> out = new LinkedHashMap<>();
         Collection<MakingDefinition> files = ColonyDefinitions.making().values();
-        if (files.isEmpty()) {
+        crafting = Map.of();
+        named = Map.of();
+        if (files.isEmpty() && ColonyDefinitions.duties().isEmpty()) {
             return out;
         }
         Map<Item, List<Raw>> crafts = new LinkedHashMap<>();
@@ -100,6 +126,8 @@ public final class RecipeBook {
             (raw.smelt() ? smelts : crafts).computeIfAbsent(raw.result(), key -> new ArrayList<>()).add(raw);
         }
         Map<Set<Identifier>, Identifier> tags = tagNames();
+        crafting = crafts;
+        named = tags;
         for (MakingDefinition file : files) {
             Set<Identifier> buildings = new LinkedHashSet<>(file.buildings());
             add(file, buildings, file.crafts(), crafts, tags, out);

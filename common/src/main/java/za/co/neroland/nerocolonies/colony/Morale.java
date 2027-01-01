@@ -75,6 +75,7 @@ public final class Morale {
         value -= NeroColoniesConfig.MORALE_WEIGHT_HAZARD.get() * hazardPenalty(level);
         value += ResearchEffects.moraleBonus(colony);
         value += ColonyMoraleBonus.bonus(level, colony);
+        value += za.co.neroland.nerocolonies.colony.duty.Duties.morale(colony.colonyId());
         return Math.clamp(value, 0.0D, 100.0D);
     }
 

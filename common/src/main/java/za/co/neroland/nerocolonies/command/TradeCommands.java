@@ -59,7 +59,7 @@ final class TradeCommands {
 
     static LiteralArgumentBuilder<CommandSourceStack> node() {
         LiteralArgumentBuilder<CommandSourceStack> expedition = Commands.literal("expedition");
-        for (ExpeditionKind kind : ExpeditionKind.values()) {
+        for (ExpeditionKind kind : ExpeditionKind.dockKinds()) {
             expedition.then(Commands.literal(kind.id())
                     .then(run(Commands.argument("party", CommandArguments.integer(1, 64)), "expedition",
                             ctx -> (player, colony, server) -> TradeDesk.expedition(player, colony, kind,

@@ -193,7 +193,7 @@ public record TradeView(UUID colony, String name, boolean manage, int dockLevel,
 
     private static Away away(MinecraftServer server, Colony colony, ColonyTrade.Account account, long now) {
         List<Boolean> tools = new ArrayList<>();
-        for (ExpeditionKind kind : ExpeditionKind.values()) {
+        for (ExpeditionKind kind : ExpeditionKind.dockKinds()) {
             tools.add(ColonyStorage.count(server, colony.colonyId(), Expeditions.toolTarget(kind)) > 0);
         }
         ServerLevel level = server.getLevel(colony.dimension());

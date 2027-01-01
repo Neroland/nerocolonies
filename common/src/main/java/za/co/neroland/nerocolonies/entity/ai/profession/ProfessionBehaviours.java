@@ -19,7 +19,7 @@ import za.co.neroland.nerocolonies.entity.ColonistEntity;
 import za.co.neroland.nerocolonies.entity.NeranStatus;
 
 /**
- * The nineteen work behaviours, bound to professions by id in their data files.
+ * The twenty work behaviours, bound to professions by id in their data files.
  *
  * <p>Each behaviour is called every second or so while a Neran is at work in working hours. It does
  * one real piece of its trade (harvest or sow or till one cell, fell one log, dig one block, cook one
@@ -90,6 +90,7 @@ public final class ProfessionBehaviours {
         register("lamplighter", LampWork::work);
         register("porter", PorterWork::work);
         register("engineer", TendWork::work);
+        register("duty", DutyWork::work);
     }
 
     private ProfessionBehaviours() {

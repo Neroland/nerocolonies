@@ -78,7 +78,9 @@ public final class ColonyNeeds {
          * Parts an order lacks and nobody here can make (since 1.13.0). Never a morale penalty, and last: an
          * order is something the player asked for, not something the colony needs.
          */
-        ORDERS;
+        ORDERS,
+        /** What a building's job lacks (since 1.15.0). Never a morale penalty, and last: the colony lives without. */
+        JOBS;
 
         public String key() {
             return name().toLowerCase(java.util.Locale.ROOT);
@@ -234,13 +236,18 @@ public final class ColonyNeeds {
                     priorityTag));
         }
 
+        // 9. What a building's job lacks (since 1.15.0). No morale effect.
+        for (za.co.neroland.nerocolonies.colony.duty.Duties.Shortfall lack : za.co.neroland.nerocolonies.colony.duty.Duties.shortfalls(level, colony)) {
+            needs.add(need(lack.target(), lack.needed(), lack.have(), Reason.JOBS, rates, priority, priorityTag));
+        }
+
         needs.sort(ORDER);
         return needs;
     }
 
     /**
      * Priority first, then by reason (storage, starter, construction, food, tools, repair, wonder, machines, crops,
-     * orders),
+     * orders, jobs),
      * then by most missing.
      */
     static final Comparator<Need> ORDER = Comparator
