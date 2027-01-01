@@ -2427,6 +2427,8 @@ def material_key(state):
         return ("item", bid, True)
     if name.endswith("_bed"):
         return ("item", bid, True) if "part=head" in state else None
+    if name.startswith("potted_"):
+        return ("item", "minecraft:flower_pot", True)  # a plant in a pot is no item of its own
     if name.endswith("_sapling") or name in ("azalea", "flowering_azalea"):
         return ("item", bid, True)
     if name in EXACT:

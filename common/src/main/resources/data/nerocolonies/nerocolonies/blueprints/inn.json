@@ -265,7 +265,7 @@
     {"item": "minecraft:lantern", "count": 11},
     {"item": "minecraft:glass", "count": 7},
     {"item": "minecraft:brown_carpet", "count": 4},
-    {"item": "minecraft:flower_pot", "count": 3},
+    {"item": "minecraft:flower_pot", "count": 4},
     {"item": "minecraft:red_bed", "count": 3},
     {"item": "minecraft:azalea", "count": 2},
     {"item": "minecraft:bookshelf", "count": 2},
@@ -274,7 +274,6 @@
     {"item": "minecraft:brick_slab", "count": 1},
     {"item": "minecraft:jack_o_lantern", "count": 1},
     {"item": "minecraft:oak_door", "count": 1},
-    {"item": "minecraft:potted_dandelion", "count": 1},
     {"item": "minecraft:white_carpet", "count": 1},
     {"item": "nerocolonies:reception_desk", "count": 1}
   ],

@@ -1102,7 +1102,7 @@
   "gui.nerocolonies.inn.hours": "%s h left",
   "gui.nerocolonies.inn.days": "%s days left",
   "gui.nerocolonies.inn.joy": "Happy: %s of 100",
-  "gui.nerocolonies.inn.no_sights": "There is nothing for visitors here yet. Canteens, markets, parks and libraries are a good start.",
+  "gui.nerocolonies.inn.no_sights": "There is nothing for visitors here yet. Canteens, markets, schools and gardens are a good start.",
   "gui.nerocolonies.inn.sights.about": "What visitors can see and do here. They like new things best.",
   "gui.nerocolonies.inn.sight.joy": "Joy %s",
   "gui.nerocolonies.inn.sight.coins": "%s coins",

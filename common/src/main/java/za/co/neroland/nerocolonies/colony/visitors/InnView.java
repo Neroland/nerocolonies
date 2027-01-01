@@ -126,7 +126,7 @@ public record InnView(String name, boolean manage, boolean enabled, int level, i
                         new Row(3, who + 17, VisitorKind.SCHOLAR, VisitorWay.FOOT, "see", 57, 52, "", NOTHING, 0),
                         new Row(4, who + 23, VisitorKind.TRAVELLER, VisitorWay.CARRIER, "eat", 41, 20, "", NOTHING,
                                 0)),
-                List.of(new Sight(building + "inn_3", AttractionDefinition.Does.REST, 9, 6),
+                List.of(new Sight(building + "canteen", AttractionDefinition.Does.EAT, 9, 6),
                         new Sight(building + "market_square", AttractionDefinition.Does.SHOP, 8, 10)));
     }
 }

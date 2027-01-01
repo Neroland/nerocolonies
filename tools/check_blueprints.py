@@ -94,6 +94,9 @@ def check(path, research_ids):
             errors.append("palette key %r is not one character" % k)
         if any(bad in v for bad in FORBIDDEN) and "blast_furnace" not in v:
             errors.append("forbidden block %s" % v)
+    for m in doc.get("materials", []):
+        if ":potted_" in m.get("item", ""):
+            errors.append("material %s is a block without an item" % m["item"])
     if doc.get("name") != "blueprint.nerocolonies." + bid:
         errors.append("name should be blueprint.nerocolonies.%s" % bid)
     if doc.get("category") not in CATEGORIES:
