@@ -10,6 +10,7 @@ import java.util.Set;
 import java.util.UUID;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
@@ -274,6 +275,8 @@ public final class PathWork {
         private final Set<Long> streetWays;
         private final Set<Long> walls;
         private final Map<Long, Integer> underWalls;
+        private boolean walking;
+        private boolean wading;
         private boolean missingChunk;
 
         public LevelGround(ServerLevel level, Colony colony, List<ColonyConstruction.PlotRect> areas,
@@ -293,6 +296,16 @@ public final class PathWork {
                     za.co.neroland.nerocolonies.colony.walls.Walls.of(level.getServer(), colony.colonyId());
             this.walls = wall == null ? Set.of() : wall.blocked();
             this.underWalls = wall == null ? Map.of() : wall.under();
+        }
+
+        /**
+         * Every column a Neran can walk over counts, also where the colony may not lay a path; with {@code wading},
+         * water does too. To be asked before the first height is read.
+         */
+        public LevelGround forWalking(boolean wading) {
+            this.walking = true;
+            this.wading = wading;
+            return this;
         }
 
         /** Whether some of the ground asked for lay in a chunk that is not loaded. */
@@ -337,7 +350,7 @@ public final class PathWork {
             Integer under = this.underWalls.get(key); // below a wall walk, through a tower or a gate (2.0.0)
             int ground = under != null ? under : Construction.groundAt(this.level, x, z);
             BlockPos cell = new BlockPos(x, ground - 1, z);
-            if (!layable(this.level, cell)) {
+            if (!layable(this.level, cell) && !(this.walking && walkable(this.level, cell, this.wading))) {
                 return Paths.UNUSABLE;
             }
             if (this.level.getBlockState(cell).is(PATHS)) {
@@ -391,6 +404,24 @@ public final class PathWork {
             }
             if (!above.is(Construction.VEGETATION) || above.is(BlockTags.LOGS) || Construction.offLimits(above)
                     || above.hasBlockEntity() || level.getBlockEntity(pos) != null) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** Whether a Neran can stand on {@code cell} without harm, or wade through it when it is water. */
+    private static boolean walkable(ServerLevel level, BlockPos cell, boolean wading) {
+        BlockState state = level.getBlockState(cell);
+        boolean water = level.getFluidState(cell).is(net.minecraft.tags.FluidTags.WATER);
+        if (water ? !wading : !state.isFaceSturdy(level, cell, Direction.UP) || state.is(Blocks.MAGMA_BLOCK)) {
+            return false;
+        }
+        for (int dy = 1; dy <= 2; dy++) {
+            BlockPos pos = cell.above(dy);
+            BlockState above = level.getBlockState(pos);
+            if (!above.getCollisionShape(level, pos).isEmpty() || !level.getFluidState(pos).isEmpty()
+                    || above.is(BlockTags.FIRE) || above.is(Blocks.SWEET_BERRY_BUSH) || above.is(Blocks.POWDER_SNOW)) {
                 return false;
             }
         }

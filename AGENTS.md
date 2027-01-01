@@ -378,6 +378,9 @@
 - Wall check: `./gradlew :fabric:26.4.1:checkWalls` has a colony wall itself in, upgrade the wall and take it down in a real game, shuts the gates
   at night and rings the bell (`WallsClientGameTest`). Run it after a change in `colony/walls/` or to Neran walking; its pictures are the
   source of `art/walls/`.
+- Height check: `./gradlew :fabric:26.4.1:checkHeights` has a colony on a hill build in the valley and one below a cliff build on top of it
+  (`HeightsClientGameTest`). `SiteHeights` says how far up and down a site may be and which sites need a way to the beacon. Run it after a
+  change to `Construction`'s search for a site or to `LongWay` (how a Neran who sees no way finds the stairway); its pictures are the source of `art/heights/`.
 - Mine check: `./gradlew :fabric:26.4.1:checkMine` has a colony dig a shaft and a whole level in a real game, rides the lift, opens the finds,
   stops and closes the mine (`MineClientGameTest`), counting every block. Run it after a change in `colony/mine/` or to the lift; its pictures
   are the source of `art/mine/`.

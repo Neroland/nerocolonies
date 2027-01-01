@@ -124,6 +124,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The tour also runs in the gallery and in the demo world.
 - For mod and pack authors: **tour files** (`data/<namespace>/nerocolonies/tour/`) give a building its own line, and the record
   gate `nerocolonies:first_tour` is there for quests.
+- **Colonies build up hills and down into valleys.** A building's ground may now lie up to 32 blocks above or below the Colony
+  Beacon; before it was 4. The colony looks near the beacon's height first, and goes further up or down only where its Nerans
+  can walk, along a path or up a stairway they build. The Colony Planner follows the same limits.
+- A Neran who sees no way to where they want to go, such as their bed on top of a cliff, now looks for the long way round over the
+  colony's ground, up its stairways and across its bridges. Before, they stood below and waited.
+- Settings `buildHeightAbove` and `buildHeightBelow`.
 
 ### Changed
 

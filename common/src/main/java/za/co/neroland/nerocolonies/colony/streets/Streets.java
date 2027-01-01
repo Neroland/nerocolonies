@@ -702,6 +702,16 @@ public final class Streets {
         return layWay(level, colony, network, ground, way);
     }
 
+    /** The height at which a way with bridges and stairways comes to the beacon, or {@link Paths#UNUSABLE} without one. */
+    public static int crossingEnd(ServerLevel level, Colony colony, PathWork.LevelGround base, BlockPos start) {
+        if (!NeroColoniesConfig.BRIDGES_ENABLED.get()) {
+            return Paths.UNUSABLE;
+        }
+        List<Crossings.Cell> way = search(colony, new StreetGround(level, colony, base, start.getX(), start.getZ()), start,
+                colony.beaconPos(), Paths.GOAL_RADIUS);
+        return way.isEmpty() ? Paths.UNUSABLE : way.get(way.size() - 1).walk();
+    }
+
     static List<Crossings.Cell> search(Colony colony, StreetGround ground, BlockPos from, BlockPos to, int reach) {
         BlockPos beacon = colony.beaconPos();
         int radius = colony.claimRadius();

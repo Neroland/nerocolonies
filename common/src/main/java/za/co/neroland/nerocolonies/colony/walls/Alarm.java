@@ -397,8 +397,7 @@ public final class Alarm {
         long now = level.getGameTime();
         if (state.feetAt == Long.MIN_VALUE || now - state.feetAt > FEET_KEPT) {
             ColonyWalls.Account account = ColonyWalls.get(level.getServer()).peek(colony.colonyId());
-            state.feet = account == null ? List.of() : WallRules.feet(account.built.values().stream()
-                    .filter(piece -> piece.part() == WallPart.STEP).map(WallPiece::pos).toList());
+            state.feet = account == null ? List.of() : feetOf(account);
             state.feetAt = now;
         }
         Long foot = WallRules.shortestWay(state.feet, guard.blockPosition().asLong(), post.asLong());
@@ -411,6 +410,32 @@ public final class Alarm {
             return post;
         }
         return at.above();
+    }
+
+    /**
+     * The foot of the steps by which a Guard that is still up on the wall comes down again, or null when it stands
+     * anywhere else. From up there no way leads to a bed, a meal or a post on the ground until it is down.
+     */
+    @Nullable
+    public static BlockPos wayDown(ColonistEntity guard) {
+        Colony colony = guard.colony();
+        if (colony == null || !(guard.level() instanceof ServerLevel level)) {
+            return null;
+        }
+        ColonyWalls.Account account = ColonyWalls.get(level.getServer()).peek(colony.colonyId());
+        Integer ground = account == null ? null
+                : account.under().get(za.co.neroland.nerocolonies.colony.Paths.pack(guard.getBlockX(), guard.getBlockZ()));
+        if (ground == null || guard.getBlockY() <= ground + 2) {
+            return null;
+        }
+        long here = guard.blockPosition().asLong();
+        Long foot = WallRules.shortestWay(feetOf(account), here, here);
+        return foot == null ? null : BlockPos.of(foot).above();
+    }
+
+    private static List<Long> feetOf(ColonyWalls.Account account) {
+        return WallRules.feet(account.built.values().stream().filter(piece -> piece.part() == WallPart.STEP)
+                .map(WallPiece::pos).toList());
     }
 
     /** A Guard could not get to its place on the wall: nobody is sent there again during this alarm. */

@@ -99,6 +99,8 @@ See [Construction](Construction.md) for what these actually govern.
 | `constructionRequiresColonist` | boolean | `true` | — | yes | Whether a colony needs at least one living Neran to build. This is a roster check, not a proximity one: block placement is colony-cycle logic and never depends on a Neran actually reaching the site. |
 | `maxConcurrentBuilds` | integer | `3` | 1–8 | yes | Buildings a colony may build at once. It keeps one site going per Neran with the Builder trade, never fewer than one and never more than this. The next building in the queue starts only once every building already under way has been started. See [Construction](Construction.md#several-sites-at-once). |
 | `maxAutoStructures` | integer | `12` | 0–128 | yes | Structures a Founding or Settled colony will build for itself. The cap is doubled at Growing, tripled at Thriving and quadrupled at Metropolis. Each blueprint also carries its own smaller `max`. Hand-placed plans and upgrades are not stopped by it. |
+| `buildHeightAbove` | integer | `32` | 4–128 | yes | Blocks above the beacon a colony may build. Never more than 4 in a world with a ceiling, such as the Nether. |
+| `buildHeightBelow` | integer | `32` | 4–128 | yes | Blocks below the beacon a colony may build. Never more than 4 in a world with a ceiling. |
 
 ## Stages, growth and breeding
 

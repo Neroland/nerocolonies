@@ -207,16 +207,19 @@ public final class WallsClientGameTest implements FabricClientGameTest {
         await(context, world, "the gates open again", 200, server -> gates(server, id, true), id);
         await(context, world, "and Nerans come out", 2400, server -> !indoors(server, id) && onWall(server, id).isEmpty(), id);
 
-        // The bell, by itself: a pack of husks at the wall.
+        // The bell, by itself: a pack of husks behind the farm, too far from the wall for the Guards to go for them.
         world.getServer().runCommand("difficulty normal");
+        BlockPos east = world.getServer().computeOnServer(server -> walls(server, id).gatePlaces().stream()
+                .max(java.util.Comparator.comparingInt(BlockPos::getX)).orElseThrow());
+        int far = Math.min(east.getX() + 19, world.getServer().computeOnServer(server -> colony(server, id).claimRadius()) - 1);
         for (int i = 0; i < 4; i++) {
             world.getServer().runCommand(String.format("summon minecraft:husk %d %d %d {NoAI:1b,PersistenceRequired:1b}",
-                    gate.getX() - 3 + 2 * i, gate.getY(), gate.getZ() + 4));
+                    far, this.y, 2 * i - 5));
         }
         await(context, world, "the bell rings by itself", 400, server -> "mobs".equals(view(server, id).cause()), id);
         await(context, world, "Guards stand on the wall near the danger", 1500, server -> onWall(server, id).stream()
-                .anyMatch(up -> up.blockPosition().distManhattan(gate) < 30), id);
-        look(context, world, Vec3.atCenterOf(gate).add(9, 3, 14), Vec3.atCenterOf(gate).add(0, 1, 0));
+                .anyMatch(up -> up.blockPosition().distManhattan(east) < 30), id);
+        look(context, world, Vec3.atCenterOf(east).add(14, 3, 9), Vec3.atCenterOf(east).add(0, 1, 0));
         shot(context, "alarm");
         world.getServer().runCommand("kill @e[type=minecraft:husk]");
         await(context, world, "the bell gives the all clear", 1200, server -> view(server, id).cause().isEmpty(), id);

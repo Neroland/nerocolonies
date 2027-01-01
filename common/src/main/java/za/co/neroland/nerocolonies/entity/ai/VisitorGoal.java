@@ -22,6 +22,7 @@ import org.jetbrains.annotations.Nullable;
 import za.co.neroland.nerocolonies.colony.visitors.VisitorCycle;
 import za.co.neroland.nerocolonies.content.AttractionDefinition.Does;
 import za.co.neroland.nerocolonies.entity.VisitorEntity;
+import za.co.neroland.nerocolonies.entity.ai.nav.NeranNavigation;
 import za.co.neroland.nerocolonies.entity.ai.nav.StuckDetector;
 import za.co.neroland.nerocolonies.entity.ai.nav.TargetResolver;
 
@@ -161,7 +162,8 @@ public class VisitorGoal extends Goal {
         }
         this.check = CHECK;
         boolean hasPath = this.visitor.getNavigation().getPath() != null && !this.visitor.getNavigation().isDone();
-        switch (this.detector.check(hasPath, this.visitor.blockPosition().distSqr(spot), level.getGameTime())) {
+        switch (this.detector.check(hasPath, NeranNavigation.left(this.visitor, this.detector,
+                this.visitor.blockPosition().distSqr(spot)), level.getGameTime())) {
             case REPATH -> go(spot, speed);
             case ALTERNATE -> {
                 this.resolver.nextAlternate(level);

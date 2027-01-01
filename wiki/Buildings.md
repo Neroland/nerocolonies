@@ -64,7 +64,7 @@ spot with the first level's footprint alone.
 | Inside the claim | Every column of the footprint, and re-checked for every block as it is placed |
 | Loaded chunks only | The colony never loads a chunk to look at it or to build in it |
 | Roughly level ground | The ground under the footprint may vary by at most two blocks. Trees, plants and snow layers are ignored when measuring |
-| Near the beacon's level | The lowest ground under the footprint must be within 4 blocks below and 4 above the beacon |
+| Not too far above or below the beacon | The lowest ground under the footprint may lie up to 32 blocks below or above the beacon (`buildHeightBelow`, `buildHeightAbove`), so a colony spreads up a hill and down into a valley. It looks near the beacon's own height first. For a site more than 4 blocks higher or lower it also checks that its Nerans can walk there, along a path or up a [stairway](Streets-and-Trams.md) it can build. A building you place by hand needs no way, so you can build that yourself. In the Nether and other worlds with a ceiling the limit is 4 blocks |
 | A street around every building | At least 2 blocks between its footprint and any building the colony has finished. A new building may be sited over a [path](Paths.md) that is not laid yet; those path cells are dropped and the route is not laid there |
 | Clear of work sites | At least 2 blocks between its footprint (or plot) and every quarry's or field's reserve (see [Work sites](Work-Sites.md)). This holds for hand-placed buildings and for a plot claimed around a standing building too |
 | Nothing of yours in the way | Every cell that will receive a block must hold something replaceable (air, grass, water) or something the colony may clear |
@@ -75,6 +75,20 @@ dug out as it builds.
 
 **Your blocks win.** If you build on a site part way through, the colony skips those cells. It does
 not overwrite a block it is not allowed to clear, and it never demolishes anything it has built.
+
+### Up a hill and down a cliff
+
+A colony on a hilltop builds in the valley below it and lays steps up to its beacon. One at the foot of a cliff builds on top of it once
+it has found a way to put up a stairway there.
+
+![A colony on a hill with buildings at its foot](https://raw.githubusercontent.com/Neroland/nerocolonies/main/art/heights/nerocolonies_heights_hill.png)
+
+A Neran who sees no direct way home or to work looks for the long way round, up the stairways and across the bridges. They wade through
+water only when there is no dry way.
+
+![A stairway up a cliff to a house on top](https://raw.githubusercontent.com/Neroland/nerocolonies/main/art/heights/nerocolonies_heights_cliff.png)
+
+Finding a way takes a while, so a site far above or below the beacon may come a few minutes after the level ground is full.
 
 ### Which way it faces
 
@@ -411,6 +425,8 @@ give them work. See [Mod buildings](Mod-Buildings.md).
 | `fluidClearingEnabled` | true | Whether water and lava are taken away from sites and finished buildings |
 | `maxConcurrentPlans` | 4 | Hand-placed plans a colony may have queued |
 | `maxAutoStructures` | 12 | Structures a Settled colony builds unprompted; multiplied at later stages |
+| `buildHeightAbove` | 32 | Blocks above the beacon a colony may build |
+| `buildHeightBelow` | 32 | Blocks below the beacon a colony may build |
 
 See [Config](Config.md) for ranges.
 

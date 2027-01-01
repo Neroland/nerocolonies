@@ -349,6 +349,8 @@ colony can put up a refinery; it cannot run a cable to it.
 | `constructionRequiresColonist` | true | Whether an empty roster stops building |
 | `growthMaxBuildMultiplier` | 3.0 | Ceiling of the growth multiplier |
 | `maxAutoStructures` | 12 | Structures a Settled colony builds unprompted; multiplied at later stages |
+| `buildHeightAbove` | 32 | Blocks above the beacon a colony may build |
+| `buildHeightBelow` | 32 | Blocks below the beacon a colony may build |
 | `fluidClearingEnabled` | true | Whether water and lava are taken away from sites and finished buildings |
 
 See [Config](Config.md) for the full table.

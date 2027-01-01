@@ -230,6 +230,7 @@ public class ColonistEntity extends PathfinderMob {
                 new za.co.neroland.nerocolonies.entity.ai.RideTramGoal(this, 1.0D));
         this.goalSelector.addGoal(1, new za.co.neroland.nerocolonies.entity.ai.TakeCoverGoal(this, 1.25D));
         this.goalSelector.addGoal(1, new za.co.neroland.nerocolonies.entity.ai.ManWallGoal(this, 1.15D));
+        this.goalSelector.addGoal(1, new za.co.neroland.nerocolonies.entity.ai.ComeDownGoal(this, 1.0D));
         this.goalSelector.addGoal(2, new EatGoal(this, 0.9D));
         this.goalSelector.addGoal(2, new SocialiseGoal(this, 0.8D));
         this.goalSelector.addGoal(3, new MoveToHomeGoal(this, 0.9D));

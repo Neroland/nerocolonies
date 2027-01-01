@@ -334,6 +334,24 @@ if (nerolandNode.mc == "26.4.1") {
         }
     }
 
+    // A colony on a hill and one below a cliff; same rules as captureGallery.
+    //   ./gradlew :fabric:26.4.1:checkHeights          (pictures go to build/heights-check/)
+    val heightsOutDir = layout.buildDirectory.dir("heights-check")
+    tasks.register("checkHeights") {
+        group = "verification"
+        description = "Opens the game (Fabric 26.4.1) and has colonies build down a hill and up a cliff. Local only."
+        dependsOn(prepareGalleryRun, "runClientGameTest")
+    }
+    val checkHeightsPath = "${project.path}:checkHeights"
+    gradle.taskGraph.whenReady {
+        if (hasTask(checkHeightsPath)) {
+            tasks.named<JavaExec>("runClientGameTest").configure {
+                systemProperty("neroland.heights.check", "true")
+                systemProperty("neroland.heights.outDir", heightsOutDir.get().asFile.absolutePath)
+            }
+        }
+    }
+
     // A colony with walls, gates and an alarm bell; same rules as captureGallery.
     //   ./gradlew :fabric:26.4.1:checkWalls          (pictures go to build/walls-check/)
     val wallsOutDir = layout.buildDirectory.dir("walls-check")

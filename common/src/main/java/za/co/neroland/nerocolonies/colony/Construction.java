@@ -91,6 +91,10 @@ import za.co.neroland.nerocolonies.entity.ColonistEntity;
  *       finished structure is never touched.</li>
  *   <li>At least {@value #SITE_GAP} blocks from every other structure, so every building keeps a
  *       street around it — the access corridor.</li>
+ *   <li>On ground from {@code buildHeightBelow} under the beacon to {@code buildHeightAbove} over it (since
+ *       2.0.0). The planner looks near the beacon's own height first, and takes a site well above or below it
+ *       only when the colony can walk there from the beacon, by a path or up a stairway it can build. A plan
+ *       placed by hand needs no way.</li>
  *   <li>Turned so its front faces the beacon, when the blueprint allows it.</li>
  * </ul>
  *
@@ -144,11 +148,11 @@ public final class Construction {
     /** Street left around every structure: the access corridor. */
     static final int SITE_GAP = 2;
 
-    /** How far below the beacon a site's base may sit. */
-    private static final int SITE_DROP = 4;
-
-    /** How far above the beacon a site's base may sit. */
-    private static final int SITE_LIFT = 4;
+    /**
+     * How far above or below the beacon the first look for a site goes. Only when that finds nothing does the
+     * planner look at the whole of {@code buildHeightAbove} and {@code buildHeightBelow} (since 2.0.0).
+     */
+    static final int NEAR_HEIGHT = 4;
 
     /** Ground height difference tolerated across a footprint (bumps are cleared). */
     private static final int FLATNESS = 2;
@@ -1500,28 +1504,47 @@ public final class Construction {
         Plots.Reserve own = Plots.grows(reserve, blueprint) ? footprintOf(blueprint) : null;
         int stride = Math.max(reserve.width(), reserve.depth()) + SITE_GAP;
         int rings = Math.max(1, colony.claimRadius() / stride);
-        int limit = (2 * rings + 1) * (2 * rings + 1);
+        int cells = (2 * rings + 1) * (2 * rings + 1);
         BlockPos beacon = colony.beaconPos();
+        int above = SiteHeights.above(level);
+        int below = SiteHeights.below(level);
+        boolean climbs = above > NEAR_HEIGHT || below > NEAR_HEIGHT;
+        // Round the claim once near the beacon's own height, then once more up the hills and down the valleys.
+        int limit = climbs ? SiteHeights.sweep(cells) : cells;
+        SiteHeights.Way way = new SiteHeights.Way(level, colony);
 
         int examined = 0;
         while (examined < CANDIDATES_PER_CYCLE && state.candidateCursor < limit) {
             int index = state.candidateCursor++;
             examined++;
-            int[] cell = ringCell(index);
+            int place = SiteHeights.cellAt(index, cells);
+            if (place < 0) {
+                continue;
+            }
+            boolean far = index >= cells;
+            int up = far ? above : Math.min(above, NEAR_HEIGHT);
+            int down = far ? below : Math.min(below, NEAR_HEIGHT);
+            int[] cell = ringCell(place);
             int centreX = beacon.getX() + cell[0] * stride;
             int centreZ = beacon.getZ() + cell[1] * stride;
             Rotation rotation = blueprint.rotate() ? faceBeacon(cell[0], cell[1]) : Rotation.NONE;
             int w = Plots.turnedWidth(reserve.width(), reserve.depth(), rotation);
             int d = Plots.turnedDepth(reserve.width(), reserve.depth(), rotation);
             Site site = evaluate(server, level, colony, blueprint, rotation, centreX - w / 2, centreZ - d / 2,
-                    reserve, null);
+                    reserve, up, down, null);
+            if (site != null && !way.reaches(site.corner(), w, d, centreX - w / 2, centreZ - d / 2, rotation)) {
+                continue;
+            }
             if (site == null && own != null) {
                 // No room for the whole plot here: build on the footprint alone. It can still grow later
                 // if the ground around it is free.
                 int ow = blueprint.width(rotation);
                 int od = blueprint.depth(rotation);
                 site = evaluate(server, level, colony, blueprint, rotation, centreX - ow / 2, centreZ - od / 2, own,
-                        null);
+                        up, down, null);
+                if (site != null && !way.reaches(site.corner(), ow, od, centreX - ow / 2, centreZ - od / 2, rotation)) {
+                    continue;
+                }
             }
             if (site != null) {
                 return site;
@@ -1572,11 +1595,11 @@ public final class Construction {
         BlockPos plotCorner = Plots.plotCorner(corner, reserve.width(), reserve.depth(), blueprint.width(),
                 blueprint.depth(), rotation);
         Site site = evaluate(server, level, colony, blueprint, rotation, plotCorner.getX(), plotCorner.getZ(),
-                reserve, why);
+                reserve, SiteHeights.above(level), SiteHeights.below(level), why);
         if (site == null && Plots.grows(reserve, blueprint)) {
             // The whole plot does not fit: a hand plan is never refused over it.
             site = evaluate(server, level, colony, blueprint, rotation, corner.getX(), corner.getZ(),
-                    footprintOf(blueprint), why);
+                    footprintOf(blueprint), SiteHeights.above(level), SiteHeights.below(level), why);
         }
         return site;
     }
@@ -1595,7 +1618,7 @@ public final class Construction {
     @Nullable
     private static Site evaluate(MinecraftServer server, ServerLevel level, Colony colony,
             Blueprint blueprint, Rotation rotation, int plotX, int plotZ, Plots.Reserve reserve,
-            @Nullable Consumer<PlanRefusal> why) {
+            int above, int below, @Nullable Consumer<PlanRefusal> why) {
         boolean plotted = Plots.grows(reserve, blueprint);
         int beaconY = colony.beaconPos().getY();
         int areaX = Plots.turnedWidth(reserve.width(), reserve.depth(), rotation);
@@ -1636,7 +1659,7 @@ public final class Construction {
                     new BlockPos(highX, highest - 1, highZ), FLATNESS);
         }
         int baseY = lowest;
-        PlanRefusal height = PlanRefusal.height(baseY - 1, beaconY - 1, SITE_DROP, SITE_LIFT);
+        PlanRefusal height = PlanRefusal.height(baseY - 1, beaconY - 1, below, above);
         if (height != null) {
             return refuse(why, height);
         }

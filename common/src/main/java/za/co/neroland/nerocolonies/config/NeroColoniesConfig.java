@@ -276,6 +276,16 @@ public final class NeroColoniesConfig {
             "Structures a Settled colony may build for itself; each stage after Settled adds the same "
                     + "again. Each blueprint also carries its own smaller cap.");
 
+    public static final ConfigValue<Integer> BUILD_HEIGHT_ABOVE = SCHEMA.intRange(
+            "buildHeightAbove", 32, 4, 128, true,
+            "How many blocks above the Colony Beacon a colony may build. Where the world has a ceiling, as in the "
+                    + "Nether, it is never more than 4.");
+
+    public static final ConfigValue<Integer> BUILD_HEIGHT_BELOW = SCHEMA.intRange(
+            "buildHeightBelow", 32, 4, 128, true,
+            "How many blocks below the Colony Beacon a colony may build. Where the world has a ceiling, as in the "
+                    + "Nether, it is never more than 4.");
+
     public static final ConfigValue<Integer> MAX_CONCURRENT_BUILDS = SCHEMA.intRange(
             "maxConcurrentBuilds", 3, 1, 8, true,
             "Buildings a colony may build at once. A colony keeps one site going per professional Builder, "
