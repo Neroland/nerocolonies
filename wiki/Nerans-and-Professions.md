@@ -156,7 +156,7 @@ places in every trade it unlocks, up to the trade's maximum for one colony.
 | Quartermaster | Gratitude Cache Pavilion | — | — | 1 | 2 |
 | Lamplighter | Planning Hall | — | `minecraft:torch` (5% chance) | 1 | 2 |
 | Medic | Med Bay | — | — | 2 | 8 |
-| Engineer | A [mod building](Mod-Buildings.md) whose machines are [tended](Machine-Tending.md) (since 1.0.0) | — | — | 1 | 4 |
+| Engineer | A [mod building](Mod-Buildings.md) whose machines are [tended](Machine-Tending.md) (since 1.0.0); Planning Hall, one for every eight [tagged machines](Your-Own-Machines.md) (since 1.14.0) | — | — | 1 | 4 |
 
 The table is in the order places are filled. Every colony cycle:
 
@@ -296,7 +296,7 @@ full), and every block it changes follows the colony's land rules:
 | Miller | At its Mill, turns wheat into bread (three to a loaf), bones into bone meal and sugar cane into sugar, one batch at a time. It always leaves 16 wheat, 4 bones and 8 sugar cane in storage, and stops making a product at 64 |
 | Mason | At its Mason's Yard, first makes the colony style's paving block when it can be made from something the colony gathers (sandstone from sand, smooth stone, bricks or stone), then cobblestone into stone bricks, stone into smooth stone and four clay balls into bricks. It always leaves 64 cobblestone in storage for building and paving, and makes no more than 128 of a product. With nothing to make it [repairs](Repairs.md) damaged blocks of the colony's buildings |
 | Lamplighter | Walks the [paths](Paths.md#lighting) the colony has laid and sets a light beside roughly every eighth cell, from colony storage: a fence post with a lantern when storage holds both, otherwise a torch |
-| Engineer | Keeps the colony's [tended machines](Machine-Tending.md) running, one machine at a time: takes the inputs and fuel a machine is short of from colony storage (never below a line's reserve), walks them over, puts them in through the machine's faces, takes out what the machine made and walks that to a Storage Crate or Colony Depot. It only moves items and never changes a machine. Without an Engineer, or while it is not working, the colony cycle moves the same items directly |
+| Engineer | Keeps the colony's [tended machines](Machine-Tending.md) and the [machines you tagged](Your-Own-Machines.md) running, one machine at a time: takes the inputs and fuel a machine is short of from colony storage (never below a line's reserve), walks them over, puts them in through the machine's faces, takes out what the machine made and walks that to a Storage Crate or Colony Depot. It only moves items and never changes a machine. Without an Engineer, or while it is not working, the colony cycle moves the same items directly |
 | Porter | Carries goods from storage to the [Trade Dock](Trade-Lanes.md) when a lane is loading (since 1.10.0). Picks up loose items lying in the claim near its depot (at least five seconds old, not in an animal pen, and not within four blocks of a player), and takes over the load of a Miner, Farmer or Forester carrying 16 or more items so they can keep working. It never takes their tool. All of it counts as productive work |
 
 Details that matter:

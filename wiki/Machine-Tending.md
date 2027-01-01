@@ -5,6 +5,9 @@ own machines (an ore processor, a generator, anything with an inventory), and a 
 the colony what goes into each machine, what fuel it burns and what comes out. The colony's
 **Engineer** carries the items, and the colony cycle moves them directly when no Engineer is at work.
 
+Since 1.14.0 you can have machines you built yourself looked after as well: see
+[Your own machines](Your-Own-Machines.md).
+
 This page is for players who see an Engineer in their colony, and for mod and pack authors who want a
 colony to run their machines.
 
@@ -54,7 +57,7 @@ of these hold:
 
 | Check | So |
 | --- | --- |
-| The cell is one the finished building's own blueprint placed with that machine's block | A machine you place yourself is never tended |
+| The cell is one the finished building's own blueprint placed with that machine's block | A machine you place yourself is only tended with a tag: see [Your own machines](Your-Own-Machines.md) |
 | The building belongs to this colony | One colony never reaches into another's building |
 | The machine is in the colony's dimension and in a loaded chunk | Tending never loads a chunk |
 | The machine is inside the colony's claim | — |

@@ -16,6 +16,7 @@ data/<namespace>/nerocolonies/professions/<path>.json
 data/<namespace>/nerocolonies/styles/<path>.json
 data/<namespace>/nerocolonies/wonders/<path>.json
 data/<namespace>/nerocolonies/tending/<path>.json
+data/<namespace>/nerocolonies/machine_presets/<path>.json
 ```
 
 **The id is the file path.** `data/mypack/nerocolonies/research/mining/drills.json` is the node
@@ -37,6 +38,8 @@ Building styles, which give a colony's buildings a different look, have their ow
 [Colony styles](Colony-Styles.md). So do wonders, great buildings raised in phases (since 1.0.0):
 [Wonders](Wonders.md#the-wonder-file). So does machine tending, which tells a colony how to keep the
 machines inside a mod building fed (since 1.0.0): [Machine tending](Machine-Tending.md#the-tending-file).
+Since 1.14.0 a machine preset file gives the usual settings of a machine players tag themselves:
+[Your own machines](Your-Own-Machines.md#the-preset-file).
 Since 1.0.0 a tending rule may carry a `power` field that makes its block a power source:
 [Colony power](Colony-Power.md#marking-a-power-source).
 Since 1.0.0 a crops file names a mod's buildings and the crops they teach a colony's Farmers:

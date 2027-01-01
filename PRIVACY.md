@@ -69,6 +69,10 @@ comes from the pool below, or is what a member wrote on a name tag. It is keyed 
 id**, and does not record who linked two colonies, wrote an order, set a price or sent a party. It is forgotten
 with the colony.
 
+`nerocolonies:machines` (since 1.14.0) holds the machines players tagged for the colony to look after: where each
+stands, which block it is, and its settings (items, amounts, sides and two switches). It is keyed by colony id, contains
+**no player id**, and does not record who tagged a machine or changed a setting. It is forgotten with the colony.
+
 Colony **research** is stored on the colony record as a set of node ids. It is colony-local rather
 than per-player, is shared by everyone with access to the colony, and is discarded when the colony
 is dissolved. It is not personal data.

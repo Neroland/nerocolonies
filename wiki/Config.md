@@ -160,6 +160,15 @@ See [Linked crates](Construction.md#linked-crates).
 | --- | --- | --- | --- | --- | --- |
 | `linkedCrates` | boolean | `true` | — | yes | Whether a colony counts and takes from other mods' crates that touch one of its Storage Crates or Colony Depots. `false` makes it use its own storage only. |
 
+### Your own machines
+
+See [Your own machines](Your-Own-Machines.md).
+
+| Key | Type | Default | Range | Server-authoritative | Purpose |
+| --- | --- | --- | --- | --- | --- |
+| `playerMachines` | boolean | `true` | — | yes | Whether a colony looks after machines that players built inside the claim and put a Machine Tag on. `false` leaves every tag in place but moves nothing in or out of those machines. |
+| `maxTaggedMachines` | integer | `32` | 1–256 | yes | The most machines players may tag in one colony. Lowering it takes no tag off. |
+
 ## Paths
 
 See [Paths](Paths.md).

@@ -93,8 +93,8 @@ colony never sells anything.
   work area: ripe wheat for the Farmer, trunks for the Forester, a wounded patient for the Medic, a
   wounded guardian wolf for the Beastkeeper, a half-built site for the Builder, a small pond for the
   Fisher, a fenced sheep for the Rancher, a grindstone and hay for the Miller, a stonecutter and
-  cobblestone for the Mason, a short lit path for the Lamplighter, barrels for the Porter and a furnace,
-  hopper and barrel for the Engineer;
+  cobblestone for the Mason, a short lit path for the Lamplighter, barrels for the Porter and, for the
+  Engineer, a furnace and a smoker with [tags](Your-Own-Machines.md) turning above them and a barrel;
 - **the door house**: a Neran whose home is inside and whose workplace is outside, so it uses the
   door at dawn and dusk;
 - **the maze**: a workplace sealed behind glass at the end of a maze. The Neran walks the maze, fails

@@ -26,6 +26,7 @@ registered and no event is ever published.
 | Section | `cache` | How full the Gratitude Cache is (schema 2) |
 | Section | `trade` | Trade Dock, sister colonies, lanes, orders and loads on their way (schema 4) |
 | Section | `expeditions` | Who is away, when they are back, and what could leave now (schema 4) |
+| Section | `machines` | The machines players tagged, what each keeps and how it is doing (schema 5) |
 | Action | `toggle_export` | Route a job's output to the export buffer, or back to storage |
 | Action | `acknowledge_alert` | Acknowledge one of your own NeroColonies alerts |
 | Action | `prioritise_need` | Ask a colony to gather one need first, or clear that (schema 2) |
@@ -53,8 +54,11 @@ registered and no event is ever published.
 | Alert | the colony needs your help | Raised for each colony member |
 | Alert | the Gratitude Cache is full | Raised for each colony member |
 
-Module id `nerocolonies`, **schema version 4**. The schema version is bumped whenever the shape of a
+Module id `nerocolonies`, **schema version 5**. The schema version is bumped whenever the shape of a
 section changes, so an app can tell what it is parsing.
+
+Version 5 (1.14.0) **added** the `machines` section, for [machines players tagged](Your-Own-Machines.md). The
+older sections did not change.
 
 Version 4 (1.10.0) **added** the `trade` and `expeditions` sections, the `lane_pause`, `order_set` and
 `expedition_send` actions, and the `load_arrived` and `expedition_home` events, for
@@ -552,6 +556,39 @@ they linked. No position, no owner and no player appears.
 `under_way` is `null` when nobody is away. `enabled` is the server's `expeditions` setting. `largest_party_now` is
 how many Nerans could leave at this moment, and 0 when too few are at home, there is no dock or the colony is not
 loaded. A `tool` starting with `#` is an item tag. The Nerans who are away are a count, never named.
+
+## Section: `machines`
+
+The [machines players tagged](Your-Own-Machines.md) in each of your colonies, in the order they were tagged.
+
+```json
+{
+  "enabled": true,
+  "limit": 32,
+  "machines": [
+    {
+      "block": "minecraft:smoker",
+      "name_key": "block.minecraft.smoker",
+      "status": "waiting",
+      "waiting_for": "#nerocolonies:raw_food",
+      "products_taken": true,
+      "colony_power": false,
+      "keeps": [
+        { "item": "#nerocolonies:raw_food", "fuel": false, "inside": 0, "keep": 16, "reserve": 16, "stored": 3 },
+        { "item": "#minecraft:coals", "fuel": true, "inside": 8, "keep": 8, "reserve": 16, "stored": 120 }
+      ]
+    }
+  ]
+}
+```
+
+`status` is one of `working`, `waiting`, `storage_full`, `not_set_up`, `asleep` (nobody is near) or `off` (switched
+off on this server). `waiting_for` is only there while it waits. An item that starts with `#` is a tag. `inside` is
+how many are in the machine now, `stored` how many the colony has, `reserve` how many of those stay there.
+`colony_power` is whether the colony's power feeds it.
+
+**No positions**, and nothing about who tagged a machine: that is not stored. There is no action. Settings are changed in
+the game.
 
 ## Action: `toggle_export`
 

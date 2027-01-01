@@ -311,7 +311,7 @@ Reading the tables:
 | Oxygen Hut | Life Support | 5 × 5 × 6 | 1 | contains a Colony Oxygen Generator | — |
 | Needs Board Pavilion | Civic | 5 × 5 × 6 | 1 | contains a Needs Board | — |
 | Gratitude Cache Pavilion | Civic | 5 × 5 × 6 | 1 | trade: Quartermaster; enables the Gratitude Cache; contains a Gratitude Cache | — |
-| Planning Hall | Civic | 11 × 7 × 9 | 1 | trade: Lamplighter; contains a Chief's Planning Table | — |
+| Planning Hall | Civic | 11 × 7 × 9 | 1 | trades: Lamplighter, and Engineers for [tagged machines](Your-Own-Machines.md); contains a Chief's Planning Table | — |
 | Toolsmith's Forge | Industry | 11 × 7 × 11 | 1 | trade: Toolsmith; contains a Fabricator Station | — |
 | Fishing Hut | Farm | 8 × 7 × 7 | 1 | trade: Fisher | — |
 | Mill | Farm | 9 × 7 × 9 | 1 | trade: Miller | — |

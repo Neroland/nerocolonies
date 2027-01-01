@@ -25,6 +25,7 @@ make a new one whenever you want a fresh copy.
 | The toolsmith's forge | A Toolsmith at the anvil | Look in from the path |
 | The Trade Dock | A dock with a caravan setting off and a party ready for an expedition | Right-click the dock to see lanes and expeditions |
 | The fishing pond | A Fishing Hut and a pond, behind the cottages | Take the lane beside the forge and watch the Fisher at the water |
+| Your own machines | A tagged furnace at work and a smoker that waits for food | See the tags turn above them and read the sign |
 
 A Guard walks between the two watchtowers.
 

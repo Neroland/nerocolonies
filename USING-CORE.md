@@ -26,6 +26,7 @@ NeroColonies degrades gracefully without them; no third-party mod is depended on
 | `demo.DemoModule`, `demo.DemoRegistry` (1.20.0) | The exhibit in the Nero Mods Demo world, on Minecraft 26.3 and newer (`demo/NeroColoniesDemoModule`). |
 | `energy.NeroEnergyStorage` | The energy capability surface exposed on Forge; the endpoints colony power sharing draws from and inserts into (since 1.0.0) | `forge/.../forge/ForgeColonyCapabilities.java`; `common/.../content/PowerRules.java`, `common/.../colony/ColonyPower.java` |
 | `platform.EnergyLookup` | `EnergyLookup.INSTANCE.find(level, pos, face)` finds the energy of a colony building's block for power sharing (since 1.0.0), through a face so the block's side config holds; it also adapts Forge Energy on NeoForge and Forge | `common/.../colony/ColonyPower.java` |
+| `platform.EnergyLookup`, `protection.ClaimChecks` | For machines players tagged (since 1.14.0): `EnergyLookup` to feed them colony power, and `ClaimChecks.mayInteract` before a player may tag one, so a claim of another mod holds | `common/.../colony/machines/`, `common/.../colony/ColonyPower.java` |
 | `platform.FabricEnergyLookup`, `platform.FabricGasLookup` | Registering the energy and gas capabilities on Fabric | `fabric/.../fabric/FabricColonyCapabilities.java` |
 | `platform.ForgeEnergyLookup`, `platform.ForgeGasLookup` | The same on Forge | `forge/.../forge/ForgeColonyCapabilities.java` |
 | `platform.NeoForgeEnergyLookup`, `platform.NeoForgeGasLookup` | The same on NeoForge | `neoforge/.../neoforge/NeoForgeColonyCapabilities.java` |

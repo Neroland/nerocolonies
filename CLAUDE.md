@@ -17,7 +17,13 @@
   stay `*Colonist*`, so existing worlds and configs load. Never rename any of them.
 - Mod id: **`nerocolonies`** (matches the registry namespace + every loader manifest). Package root:
   `za.co.neroland.nerocolonies`. Author: **Neroland**.
-- Version: **1.12.0** (`mod_version`; 1.12.0 spares living trees: ask `Construction.offLimits(state)` (block tags `protected` and
+- Version: **1.14.0** (`mod_version`; 1.14.0 lets the colony look after machines players built, in `colony/machines/`: a
+  Machine Tag (`item/MachineTagItem`, through `ServerPlayerGameModeMixin`) puts a `TaggedMachine` into the side store `MachineTags`
+  (`nerocolonies:machines`, no player in it). `MachineDesk` is the one place that checks and changes one for a player: the screen,
+  `MachineCommands` and the tag all go through it; `MachineView` is what screen, commands and the link section `machines` show;
+  `MachineRules` is pure. The items are moved by `MachineTending` and `TendWork` like those of mod buildings. Suggested settings are
+  data (`content/MachinePreset`, `machine_presets/`). Ask `ClaimChecks` and the container itself before tagging; never reach into
+  storage blocks (`nerocolonies:not_machines`). `entity/MachineTagEntity` is only a picture, kept by `MachineLabels`. 1.12.0 spares living trees: ask `Construction.offLimits(state)` (block tags `protected` and
   `living_trees`) before anything the colony breaks or replaces, never the `PROTECTED` tag alone (`LivingTreesTest`). 1.11.0 finishes the block textures with the Neroland block style (`tools/neroland_style.py`).
   1.10.1 files claims per world in `colony/ClaimIndex`: colonies on two worlds may stand at the
   same coordinates, so never key anything by position or chunk alone. 1.10.0 adds trade lanes and expeditions in `colony/trade/`, and the Trade Dock
@@ -189,7 +195,8 @@
   `ColonyConstruction` (builds, finished structures, plans), `ColonyRoles` (Chiefs and Enemies),
   `ColonyLife` (stage, counters, Gratitude Cache, prioritised need, sandbox flag), `ColonyPaths`
   (routed buildings, queued path cells), `ColonyWorkSites` (work sites), `ColonyWonders`
-  (wonders) and `trade/ColonyTrade` (`nerocolonies:trade`: sister colonies, lanes, loads, parcels, expeditions). Machine tending, colony power, colony crops, export sales and building morale add no store: `MachineTending`, `ColonyPower`, `ColonyCrops`, `ExportAutoSale` and `ColonyMoraleBonus` are session memory. Every dissolve
+  (wonders) and `trade/ColonyTrade` (`nerocolonies:trade`: sister colonies, lanes, loads, parcels, expeditions) and
+  `machines/MachineTags` (`nerocolonies:machines`: tagged machines). Machine tending, colony power, colony crops, export sales and building morale add no store: `MachineTending`, `ColonyPower`, `ColonyCrops`, `ExportAutoSale` and `ColonyMoraleBonus` are session memory. Every dissolve
   path, erasure under the `dissolve` policy included, must forget all of them at once:
   `Construction.forget` drops the build record, the role lists, the life record, the path
   network, the work sites, the wonders (rolling their overlays back) and trade (`TradeCycle.forget`), and the goods
@@ -269,7 +276,7 @@
   work sites, path routes and repairs go, Nerans only lose a trade, blocks are never touched, and a
   `nerocolonies:` id or a failed load is never orphaned.
 - **The link module is registered LAST in `NeroColoniesCommon.init()`, wholly inside a `try/catch`.**
-  Bump `ColonyLinkModule.SCHEMA_VERSION` (now 4) whenever a section's shape changes.
+  Bump `ColonyLinkModule.SCHEMA_VERSION` (now 5) whenever a section's shape changes.
 
 ## Build & verify
 
@@ -285,6 +292,9 @@
 - Trade check: `./gradlew :fabric:26.4.1:checkTrade` opens the game, founds two colonies, runs one lane and one
   expedition (`TradeClientGameTest`) and fails if an item or a Neran goes missing. Run it after a change in `colony/trade/`;
   its pictures are the source of `art/trade/`.
+- Machine check: `./gradlew :fabric:26.4.1:checkMachines` tags a furnace, a smoker and a brewing stand in a real game, lets the
+  colony and then an Engineer work them (`MachinesClientGameTest`) and fails if an item goes missing. Run it after a change to
+  tending or `colony/machines/`; its pictures are the source of `art/machines/`.
 - Carrier check: `./gradlew :fabric:26.4.1:checkCarriers -PwithCarriers` trades by caravan, ship, rocket and train, and with a
   colony on Luna, with NeroLogistics, NeroShips and Nerospace in one game (`fabric/src/gametestCarriers`;
   `-PcarrierTrips=ship,luna` runs only those trips). Run it after a change in `colony/trade/` or to Core's freight contract.

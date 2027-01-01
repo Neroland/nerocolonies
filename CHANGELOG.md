@@ -7,6 +7,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.14.0] - Unreleased
+
+### Added
+
+- **Your own machines.** Put a **Machine Tag** on a machine you built inside the claim, and the colony keeps it supplied,
+  fuelled and emptied. Choose what to keep in it, how much stays in storage, which side is used, whether its
+  products are carried away and whether colony power feeds it.
+- Suggested settings for Minecraft's furnaces and brewing stand, and for machines of NeroTech, NeroPower, NeroAgriculture
+  and Nerospace. Any other machine that holds items can be set up by hand.
+- A small tag turns above every tagged machine near you while you hold a Machine Tag. Its light shows whether the
+  machine has what it needs.
+- The Planning Hall opens places for Engineers, one for every eight tagged machines. Without an Engineer the colony
+  does the work by itself.
+- `/nerocolonies machines` for everything the tag does.
+- Settings `playerMachines` and `maxTaggedMachines`.
+- The companion app gets a `machines` section (link schema 5).
+- For mod and pack makers: machine presets in `data/<namespace>/nerocolonies/machine_presets/`, the block tag
+  `nerocolonies:not_machines`, and the item tags `nerocolonies:raw_ores` and `nerocolonies:raw_food`.
+- The gallery and the demo world show tagged machines at work.
+
+### Fixed
+
+- Engineers no longer stand idle beside a machine that the colony also supplies by itself. In some colonies they were
+  almost never allowed to take it over.
+
 ## [1.13.0] - Unreleased
 
 ### Changed

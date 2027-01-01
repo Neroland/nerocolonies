@@ -47,6 +47,15 @@ it is the same on every loader.
 | `/nerocolonies trade pay <name> <credits>` | owner or Chief | The most you pay per item on the lane that comes from that colony |
 | `/nerocolonies trade pause <name>` and `trade resume <name>` | owner or Chief | Stops a lane for a while, and starts it again |
 | `/nerocolonies trade expedition <forage, prospect or survey> <party>` | owner or Chief | Sends that many Nerans on an expedition |
+| `/nerocolonies machines list` | member | The tagged machines of the colony you stand in, and how each is doing |
+| `/nerocolonies machines tag <machine>` and `machines untag <machine>` | owner or Chief | Puts a Machine Tag on the machine at that position, or takes it off |
+| `/nerocolonies machines untag all` | owner or Chief | Takes every tag in the colony off |
+| `/nerocolonies machines keep <machine> <amount> <leave> <item or #tag>` | owner or Chief | Keeps that many of an input in the machine and leaves that many in storage; amount 0 removes it |
+| `/nerocolonies machines fuel <machine> <amount> <leave> <item or #tag>` | owner or Chief | The same for what the machine burns |
+| `/nerocolonies machines side <machine> <input, fuel or output> <any, up, side or down>` | owner or Chief | Which side of the machine is used |
+| `/nerocolonies machines output <machine> <on or off>` | owner or Chief | Whether its products are carried to storage |
+| `/nerocolonies machines power <machine> <on or off>` | owner or Chief | Whether colony power feeds it |
+| `/nerocolonies machines suggest <machine>` | owner or Chief | Puts the suggested settings back |
 | `/nerocolonies data export` | anyone | Prints your own stored records as JSON |
 | `/nerocolonies data erase` | anyone | Erases you across every installed Nero mod |
 | `/nerocolonies colony dissolve <colony>` | operator | Deletes a colony record and drops its goods |
@@ -249,6 +258,21 @@ otherwise its Owner or a Chief has to agree. When several colonies share a name,
 yours is meant, then one you manage; if that still leaves more than one, none is picked.
 
 `price` and `pay` only matter on a server with an economy mod.
+
+### `machines ...`
+
+Everything a [Machine Tag](Your-Own-Machines.md) and its screen do. `<machine>` is a position, and looking at the
+machine offers it as you type.
+
+```text
+/nerocolonies machines tag ~ ~ ~1
+/nerocolonies machines keep ~ ~ ~1 16 0 minecraft:raw_iron
+/nerocolonies machines fuel ~ ~ ~1 8 16 #minecraft:coals
+/nerocolonies machines output ~ ~ ~1 on
+```
+
+The first number after the position is how many to keep in the machine, the second how many always stay in
+storage.
 
 ### `data export`
 

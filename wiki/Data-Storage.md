@@ -189,7 +189,22 @@ expedition. A payment between two owners goes through the currency mod and is no
 from the name pool, or is what a member wrote on a name tag. The store entry is forgotten with the colony, and the
 retention sweep drops an entry whose colony has gone.
 
-### 10. The access log — optional, off by default
+### 10. The tagged machines — `nerocolonies:machines`
+
+Since 1.14.0, the [machines players tagged](Your-Own-Machines.md), keyed by colony id:
+
+| Field | What it is |
+| --- | --- |
+| position and block | where the machine stands, and which block it is |
+| lines | what to keep in it: an item or a tag, whether it is fuel, how many, and how many stay in storage |
+| sides | the side used for inputs, fuel and products |
+| switches | whether products are taken out and whether colony power feeds it |
+| budget | the most items moved in one colony cycle |
+
+**No player id anywhere.** It does not record who tagged a machine or changed a setting. The store entry is
+forgotten with the colony, and the retention sweep drops an entry whose colony has gone.
+
+### 11. The access log — optional, off by default
 
 When `accessLogEnabled` is switched on (it is `false` out of the box), a colony records rows of
 exactly three things:
@@ -243,8 +258,8 @@ Which goods a Porter is carrying to a Trade Dock, which lanes are being loaded a
 leaves alone for a while (since 1.10.0) are memory only too. The caravans and travellers you see on the road
 are a picture of a trip and are never saved.
 
-Per [tended machine](Machine-Tending.md) (since 1.0.0), when an Engineer last tended it, which colony
-cycle last served it and how many items moved this cycle are memory only in the same way. So is
+Per [tended machine](Machine-Tending.md) (since 1.0.0), when an Engineer last tended it and how
+many items moved this cycle are memory only in the same way. So is
 [colony power](Colony-Power.md) (since 1.0.0): where each colony's power sources and consumers are and
 what each source shared last cycle. So is the list of [colony crops](Colony-Crops.md) (since 1.0.0) a
 colony's buildings bring, when a colony last made an [automatic export sale](Export-Sales.md) (since
