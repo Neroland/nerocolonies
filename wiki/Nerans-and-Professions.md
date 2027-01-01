@@ -1,7 +1,7 @@
 # Nerans and professions
 
 The people of a colony are called **Nerans**. This page covers who they are, how they spend a day,
-what the symbols over their heads mean, and the twenty-eight trades a colony hands out.
+what the symbols over their heads mean, and the twenty-nine trades a colony hands out.
 
 In commands and datapacks the entity id is still `nerocolonies:colonist`, and a few configuration
 keys keep the old word (`colonistsPerColony`, `founderColonistCount`). Everywhere else they are
@@ -66,6 +66,8 @@ you are within 12 blocks.
 | `☺` | Social | Heading for the gathering place |
 | `♨` | Hungry | Heading for its meal while the colony's food stock is empty |
 | `☾` | Sleeping | It is night for this Neran |
+| `✎` | Learning | On its way to a lesson, in class, or watching a skilled Neran (see [School](School-and-Masters.md)) |
+| `✍` | Teaching | The Teacher at the board |
 | `✕` | No path | It gave up trying to reach where it was going and will try again in half a minute |
 
 No symbol means nothing in particular: walking somewhere, or idle.
@@ -92,6 +94,9 @@ Children are born once a colony is Growing — see
 [Progression](Progression.md#arrivals-births-and-children). A child is drawn small, has no trade,
 spends the working day at the gathering place or wandering, and sleeps at home at night. After
 `childGrowthDays` in-game days (default 2) it grows up and the colony gives it a trade.
+
+In a colony with a [School](School-and-Masters.md) (since 2.0.0) children go to class in the morning, visit somebody at work in the
+afternoon, and grow up with a talent.
 
 ## Doors, paths and getting stuck
 
@@ -133,7 +138,7 @@ a member is near. Setting `aiActiveRadius` to `0` makes every Neran quiet all th
 
 ## Trades
 
-A colony has twenty-eight trades. A trade is opened by buildings: each finished building opens a number of
+A colony has twenty-nine trades. A trade is opened by buildings: each finished building opens a number of
 places in every trade it unlocks, up to the trade's maximum for one colony.
 
 | Trade | Opened by | Tool | Gathers each cycle | Places per building | Colony maximum |
@@ -166,11 +171,13 @@ places in every trade it unlocks, up to the trade's maximum for one colony.
 | Curator | A building with the job [trophies](Building-Jobs.md) (since 2.0.0) | — | — | 1 | 2 |
 | Host | A building with the job [tournaments](Building-Jobs.md) (since 2.0.0) | — | — | 1 | 2 |
 | Mechanic | A building with the job [robots](Building-Jobs.md) (since 2.0.0) | — | — | 1 | 2 |
+| Teacher | [School](School-and-Masters.md), School II, School III (since 2.0.0) | — | — | 1 (2 in School III) | 2 |
 
 The table is in the order places are filled. Every colony cycle:
 
 1. an adult who has a trade keeps it, as long as a place for it still exists;
-2. an adult without a trade takes the first trade in the table that has a place open;
+2. an adult without a trade takes the trade of its [talent](School-and-Masters.md) when that has a place open, and otherwise the first
+   trade in the table that has one;
 3. children have no trade.
 
 Two things follow from that. A small colony fills its Farmer, Forester, Miner and Builder places
@@ -270,7 +277,10 @@ work it does. Levels cost a little more each time: with the shipped `xp_per_leve
 level 2 comes at 100 points, level 3 at 300, level 4 at 600 and level 5, the highest, at 1,000.
 
 Each level above the first adds 15% to the trade's gathering chance. Experience belongs to the trade:
-a Neran that changes trade starts again.
+a Neran that changes trade starts again in the new one.
+
+Since 2.0.0 a Neran learns faster in the trade of its talent and beside a skilled Neran, and the best become masters. What it knows of
+an old trade is kept for when it goes back. See [School and master crafters](School-and-Masters.md).
 
 ### What they do
 
@@ -315,6 +325,7 @@ full), and every block it changes follows the colony's land rules:
 | Curator | Looks after the trophies. Right-click it to see your own, if you are the colony's owner |
 | Host | Runs the tournaments that other Nerans play in |
 | Mechanic | Mends golems and companions near its workshop |
+| Teacher | Teaches the morning class in the [School](School-and-Masters.md) |
 | Porter | Carries goods from storage to the [Trade Dock](Trade-Lanes.md) when a lane is loading (since 1.10.0). Picks up loose items lying in the claim near its depot (at least five seconds old, not in an animal pen, and not within four blocks of a player), and takes over the load of a Miner, Farmer or Forester carrying 16 or more items so they can keep working. It never takes their tool. All of it counts as productive work |
 
 Details that matter:

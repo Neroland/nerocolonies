@@ -226,8 +226,8 @@ narrower or shallower.
   another Mine Head.
 
 The shipped chains are Neran Cottage → II → III, Watchtower → II → III, Farm Plot → II → III,
-Lumber Yard → II → III, Mine Head → II → III and Trade Dock → II → III. The last four grow as they
-upgrade.
+Lumber Yard → II → III, Mine Head → II → III, School → II → III and Trade Dock → II → III. All but the School, the Cottage and the
+Watchtower grow as they upgrade.
 
 A successor may also come from another mod. The twelve planetary buildings name a level II that
 Nerospace 2.8.0 ships (see [Planetary colonies](Planetary-Colonies.md#bigger-planetary-buildings)).
@@ -278,7 +278,7 @@ Habitat Pods actually standing in the claim, so breaking those does cost capacit
 
 ## Shipped buildings
 
-Sixty-three blueprints ship with the mod. Within each stage they are listed most urgent first.
+Sixty-six blueprints ship with the mod. Within each stage they are listed most urgent first.
 
 Reading the tables:
 
@@ -342,6 +342,8 @@ Reading the tables:
 | Watchtower II | Defence | 7 × 7 × 22 | upgrade only | trade: Guard; guard post | Watchtower III |
 | Watchtower III | Defence | 7 × 7 × 32 | upgrade only | trade: Guard; guard post | — |
 | Med Bay | Civic | 11 × 7 × 9 | 1 | trade: Medic | — |
+| School | Civic | 13 × 13 × 11 | 1 | trade: Teacher; [lessons](School-and-Masters.md) on 4 chairs; contains a School Board | School II |
+| School II | Civic | 13 × 13 × 14 | upgrade only | trade: Teacher; 8 chairs; Nerans can become masters | School III |
 | Market Square | Civic | 15 × 15 × 5 | 1 | evening gathering place | — |
 | Quarry Terrace | Industry | 13 × 11 × 8 | 1 | trade: Miner; contains a Refinery Station; needs research: Ore Refining | — |
 | Golem Forge | Defence | 11 × 9 × 11 | 1 | trade: Beastkeeper; keeps 1 guardian iron golem | — |
@@ -366,6 +368,7 @@ Reading the tables:
 | Nexus Spire | Landmark | 21 × 21 × 40 | 1 | — | — |
 | Lighthouse | Landmark | 11 × 11 × 32 | 1 | — | — |
 | Sky Bridge | Landmark | 31 × 9 × 27 | 1 | — | — |
+| School III | Civic | 13 × 13 × 16 | upgrade only | trade: Teacher (two places); 12 chairs | — |
 | Trade Dock III | Storage | 17 × 17 × 11 | upgrade only | trade: Porter; contains a Trade Dock and nine Storage Crates | — |
 
 ### Metropolis

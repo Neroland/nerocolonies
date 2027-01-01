@@ -85,7 +85,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Settings `deepMine`, `deepMineBlocksPerCycle` and `deepMineMaxDepth`.
 - For pack makers: ore files in `data/<namespace>/nerocolonies/mine_ores/` and block and item tags for the mine.
 - The gallery and the demo world show the headframe.
-- The companion app gets `orders`, `machines`, `building_jobs`, `streets` and `mine` sections, two actions for orders and two for the
+- **School and master crafters.** Children go to class in the new **School**, visit Nerans at work and grow up with a talent for a
+  trade. Grown-ups can learn another trade in the morning class. The School has three levels, and the Teacher is a new trade.
+- **Apprentices.** Beginners learn faster beside a skilled Neran of their trade, and fastest beside a master.
+- **Masters.** The best of a trade sign the tools, weapons and armour they make for your orders, and a signed item lasts longer.
+- The **School Board** shows everybody's trade, talent and progress, and lets the Owner and Chiefs choose what a Neran learns.
+- `/nerocolonies school` for everything the board does.
+- Settings `school`, `masteryPracticePercent` and `signedBonusPercent`, and the record gate `nerocolonies:first_master`.
+- The gallery and the demo world show a class.
+- The companion app gets `orders`, `machines`, `building_jobs`, `streets`, `mine` and `school` sections, two actions for orders and two for the
   mine (link schema 5).
 
 ### Changed

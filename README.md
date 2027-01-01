@@ -20,9 +20,9 @@ Minecraft 1.20.5 on NeoForge requires loader 20.5.21-beta.
 - **Five stages** — Founding, Settled, Growing, Thriving and Metropolis. A Founding colony builds
   its four **Starter Works** (a lodge, a farm, a lumber yard and a mine head) only from materials
   you deliver. After that it builds, gathers and grows by itself, slowly at first and then faster.
-- **Nerans** — the colony's people. Each takes one of twenty-eight data-driven **trades** (Farmer,
+- **Nerans** — the colony's people. Each takes one of twenty-nine data-driven **trades** (Farmer,
   Forester, Miner, Fisher, Builder, Hauler, Porter, Cook, Miller, Mason, Toolsmith, Guard, Beastkeeper,
-  Rancher, Researcher, Quartermaster, Lamplighter, Medic, Engineer), earns experience in it, carries its tool and keeps a daily schedule of work, a meal, an
+  Rancher, Researcher, Quartermaster, Lamplighter, Medic, Engineer, Teacher and others), earns experience in it, carries its tool and keeps a daily schedule of work, a meal, an
   evening at the plaza and sleep. They are **never removed as a punishment**.
 - **The needs list** — the colony says what it is short of (building materials, food, tools) and
   how long it would take to gather alone. Hand items over at a **Needs Board** to speed it up, or
@@ -31,7 +31,7 @@ Minecraft 1.20.5 on NeoForge requires loader 20.5.21-beta.
   arrivals gated on food and life support, and from the Growing stage **children** born when there
   is food, a free bed and good morale; from then on newcomers arrive less often, so the colony
   grows mostly from within. Two **founders** arrive with the beacon so the loop can start.
-- **Construction** — the colony builds itself from **63 blueprints**, from cottages and a granary
+- **Construction** — the colony builds itself from **66 blueprints**, from cottages and a granary
   to a citadel, an observatory and an arcology tower. It picks a structure, finds a site inside its
   own claim, clears the natural blocks in the way into colony storage, turns the building to face
   the beacon and lays it a few blocks per cycle. Bring the materials and it builds at full speed;
@@ -71,7 +71,7 @@ Minecraft 1.20.5 on NeoForge requires loader 20.5.21-beta.
 - **Commands** — a player tree (including roles, plans and needs), an operator tree, a datapack
   `reload-check`, the two data-protection commands, and `/nerocolonies gallery`, a creative-mode
   showcase of every building and trade.
-- **Companion app support** — eighteen read sections and eleven actions through Core's link API (schema
+- **Companion app support** — nineteen read sections and eleven actions through Core's link API (schema
   version 5), scoped to the colonies the requesting player owns or is a member of. People are
   counts, never names.
 - **A quest chapter** — *Colony Chronicle*, 25 quests that follow a colony from its beacon to a

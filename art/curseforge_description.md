@@ -9,12 +9,13 @@ Your people are called Nerans. They have names, jobs, homes and a daily routine.
 ## Why you'll want it
 
 - 🏗️ **A town that builds itself.** After the starter buildings, the colony chooses and builds its own. Bring materials and it works about four times faster.
-- 👷 **Twenty-eight trades, really worked.** Farmers till fields, Miners dig quarries, Fishers fish, Ranchers shear sheep, and the goods are carried to storage on foot.
+- 👷 **Twenty-nine trades, really worked.** Farmers till fields, Miners dig quarries, Fishers fish, Ranchers shear sheep, and the goods are carried to storage on foot.
 - 🎁 **They say thank you.** A happy colony fills its Gratitude Cache with gifts for you. The bigger the colony, the better the gifts.
-- 🌆 **From campsite to Metropolis.** Grow through five stages with 63 building plans, including upgrades, in the standard, sandstone or deepslate look.
+- 🌆 **From campsite to Metropolis.** Grow through five stages with 66 building plans, including upgrades, in the standard, sandstone or deepslate look.
 - 🔨 **Made to order.** Ask for 16 pickaxes, or keep 64 planks in stock. The colony works out the steps, its workshops make the parts, and the goods wait for you on the counter.
 - 🐎 **Colonies that trade.** Link two colonies and they keep each other stocked. Caravans walk the goods over, and trains, ships and rockets from other Nero mods can carry them too.
 - ⛏️ **The Deep Mine.** Miners dig a shaft under the Mine Head, with a lift you can ride and tunnels full of supports, lamps and track. Choose the depth and the ore, and explore the caves they find.
+- 🎓 **School and masters.** Children go to class and grow up with a talent, beginners learn beside the best, and a master signs the tools it makes for you. They last longer, too.
 - 🏠 **Your own buildings.** Build a house once and mark it with the Design Book. Your colony builds it again, lives in it, repairs it and upgrades it, and you can share it as a code.
 - 🚋 **Streets, bridges and a tram.** Busy paths grow into streets with lamps and signs. Nerans bridge rivers, push handcarts, and lay a tram line that you can ride too.
 - 🏷️ **Your machines, their work.** Put a Machine Tag on a furnace or another mod's machine, and Engineers fill it, fuel it and carry what it makes to storage.

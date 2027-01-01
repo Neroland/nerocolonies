@@ -27,6 +27,7 @@ make a new one whenever you want a fresh copy.
 | The Trade Dock | A dock with a caravan setting off and a party ready for an expedition | Right-click the dock to see lanes and expeditions |
 | The fishing pond | A Fishing Hut and a pond, behind the cottages | Take the lane beside the forge and watch the Fisher at the water |
 | The Deep Mine | The headframe over a mine shaft, and a Mine Desk | Right-click the desk to see what it runs |
+| The School | A classroom with a Teacher, children and a School Board, beside the mine | Right-click the board to see who is learning |
 | Your own machines | A tagged furnace at work and a smoker that waits for food | See the tags turn above them and read the sign |
 
 A Guard walks between the two watchtowers.
@@ -42,6 +43,8 @@ A Guard walks between the two watchtowers.
 ![The Order Board and the Pickup Counter](https://raw.githubusercontent.com/Neroland/nerocolonies/main/art/demo/nerocolonies_demo_orders.png)
 
 ![The Deep Mine with its lift, a cart and the Mine Desk](https://raw.githubusercontent.com/Neroland/nerocolonies/main/art/demo/nerocolonies_demo_mine.png)
+
+![The class and the School Board](https://raw.githubusercontent.com/Neroland/nerocolonies/main/art/demo/nerocolonies_demo_school.png)
 
 ![The colony beacon's screen](https://raw.githubusercontent.com/Neroland/nerocolonies/main/art/demo/nerocolonies_demo_beacon_screen.png)
 

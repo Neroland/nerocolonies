@@ -4,8 +4,9 @@ Everything NeroColonies saves about a player, where it lives, how long it stays,
 of it. The formal statement is [`PRIVACY.md`](https://github.com/Neroland/nerocolonies/blob/main/PRIVACY.md); this page is the practical version.
 
 > **The short version:** two stores hold player-shaped data — a colony's owner UUID and its access
-> list in one, its Chief and Enemy lists in the other — and neither leaves the server as an id. Nine
-> more stores hold items, buildings, counters, paths, work sites, wonders, trade, orders, streets and mines and no player data. An optional access log is off by
+> list in one, its Chief and Enemy lists in the other — and neither leaves the server as an id. Ten
+> more stores hold items, buildings, counters, paths, work sites, wonders, trade, orders, streets, mines and what Nerans learned, and no
+> player data. An optional access log is off by
 > default. One erase request clears the lot, and every other Nero mod with it.
 
 ## The stores
@@ -282,7 +283,24 @@ Since 2.0.0, each colony's [mine](Deep-Mine.md), keyed by colony id:
 **No player id anywhere.** It does not record who opened the mine, changed it or rode the lift. The store entry is forgotten
 with the colony, and the retention sweep drops an entry whose colony has gone.
 
-### 16. The access log — optional, off by default
+### 16. What Nerans learned: `nerocolonies:school`
+
+Since 2.0.0, for each colony the [Nerans that learned something](School-and-Masters.md), by the Neran's own entity id:
+
+| Field | What it is |
+| --- | --- |
+| talent and likes | the trade it has a talent for, and as a child how much it likes each trade |
+| wish | the trade chosen for it at the School Board |
+| known | the experience it has in trades it learned or left |
+| trade and level | what it worked as when it was last seen, so that the colony knows it while it is away |
+| mentor | the entity id of the Neran it learns beside |
+| mastery | the trades it is a master of |
+| lesson, visit | when the last ones were, and how many lessons it had |
+
+**No player id anywhere, and no names.** It does not record who chose what a Neran learns. The row goes when the Neran dies or leaves, the
+entry goes with the colony, and the retention sweep drops an entry whose colony has gone.
+
+### 17. The access log — optional, off by default
 
 When `accessLogEnabled` is switched on (it is `false` out of the box), a colony records rows of
 exactly three things:

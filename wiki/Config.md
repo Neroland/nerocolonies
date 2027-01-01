@@ -170,6 +170,16 @@ See [The Deep Mine](Deep-Mine.md).
 | `deepMineBlocksPerCycle` | integer | `48` | 1–256 | yes | The most blocks a colony digs in its mine in one colony cycle. |
 | `deepMineMaxDepth` | integer | `160` | 16–320 | yes | The deepest level, in blocks below the ground. The level of the Mine Head counts as well. |
 
+### School and masters
+
+See [School and master crafters](School-and-Masters.md).
+
+| Key | Type | Default | Range | Server-authoritative | Purpose |
+| --- | --- | --- | --- | --- | --- |
+| `school` | boolean | `true` | — | yes | Whether Nerans have lessons, learn beside each other and become masters. `false` stops all of it; what they have learned is kept. |
+| `masteryPracticePercent` | integer | `300` | 100–2000 | yes | How much experience makes a master, in percent of what the highest level of its trade takes. |
+| `signedBonusPercent` | integer | `25` | 0–200 | yes | How much longer an item signed by a master lasts, in percent. Before Minecraft 1.20.5 anything above 0 is Unbreaking I. `0` leaves only the signature. |
+
 ### Your own machines
 
 See [Your own machines](Your-Own-Machines.md).

@@ -101,6 +101,11 @@ far each level is dug and which caves were closed off. It is keyed by colony id,
 opened the mine, changed it or rode the lift. It is forgotten with the colony. Nothing that leaves the server says where a mine or a
 find is.
 
+`nerocolonies:school` (since 2.0.0) holds what the Nerans of a colony learned: a talent, the trades they know or are to learn, who they learn
+beside and who is a master. It is keyed by colony id and the Neran's own entity id, contains **no player id** and no names, and does
+not record who chose what a Neran learns. A row goes with its Neran, and all of it with the colony. The name on an item made by a master is
+one of the mod's own for Nerans; a name a player gave with a name tag is never put on an item. The companion app gets counts only.
+
 Colony **research** is stored on the colony record as a set of node ids. It is colony-local rather
 than per-player, is shared by everyone with access to the colony, and is discarded when the colony
 is dissolved. It is not personal data.
@@ -374,9 +379,9 @@ to a UUID arriving over a bridge. The module can be switched off entirely with `
 
 Concretely, for **schema version 5** (this release):
 
-- **Eighteen read sections** — `colonies`, `colonists`, `jobs`, `research` and `exports` from version
+- **Nineteen read sections** — `colonies`, `colonists`, `jobs`, `research` and `exports` from version
   1, unchanged, `summary`, `needs`, `buildings`, `professions`, `roles` and `cache` from version 2, `trade` and
-  `expeditions` from version 4, and `orders`, `machines`, `building_jobs`, `streets` and `mine` from version 5 — all
+  `expeditions` from version 4, and `orders`, `machines`, `building_jobs`, `streets`, `mine` and `school` from version 5 — all
   filtered to the requester's own colonies. People are **counts**: the `roles` section carries the
   requester's **own** role and how many Allies, Chiefs and Enemies the colony has, and there is no
   roster field. The only coordinates in any payload are the requester's own colony beacons;

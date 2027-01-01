@@ -30,6 +30,7 @@ registered and no event is ever published.
 | Section | `machines` | The machines players tagged, what each keeps and how it is doing (schema 5) |
 | Section | `building_jobs` | The jobs buildings give, today's notices and the events a Watch Post has seen (schema 5) |
 | Section | `mine` | The Deep Mine: how deep, which ore, its levels and what was found (schema 5) |
+| Section | `school` | The School: how many children, learners, apprentices, talents and masters (schema 5) |
 | Action | `toggle_export` | Route a job's output to the export buffer, or back to storage |
 | Action | `acknowledge_alert` | Acknowledge one of your own NeroColonies alerts |
 | Action | `prioritise_need` | Ask a colony to gather one need first, or clear that (schema 2) |
@@ -64,9 +65,10 @@ registered and no event is ever published.
 Module id `nerocolonies`, **schema version 5**. The schema version is bumped whenever the shape of a
 section changes, so an app can tell what it is parsing.
 
-Version 5 (2.0.0) **added** five sections: `orders`, with the `order_place` and `order_cancel` actions, for
+Version 5 (2.0.0) **added** six sections: `orders`, with the `order_place` and `order_cancel` actions, for
 [colony orders](Colony-Orders.md); `machines`, for [machines players tagged](Your-Own-Machines.md); `building_jobs`,
-for [building jobs](Building-Jobs.md); `streets`, for [streets and trams](Streets-and-Trams.md); and `mine`, with the `mine_dig` and `mine_depth` actions, for the
+for [building jobs](Building-Jobs.md); `streets`, for [streets and trams](Streets-and-Trams.md); `school`, for the
+[School](School-and-Masters.md); and `mine`, with the `mine_dig` and `mine_depth` actions, for the
 [Deep Mine](Deep-Mine.md). The `needs` section has the new reasons `orders`, `jobs` and `mine`. Nothing else changed.
 
 Version 4 (1.10.0) **added** the `trade` and `expeditions` sections, the `lane_pause`, `order_set` and
@@ -712,6 +714,27 @@ ground at the shaft. `status` is one of `off`, `no_head`, `stopped`, `frame`, `s
 translation key `gui.nerocolonies.mine.state.<status>`.
 
 **No positions**: a cave or a crystal pocket is a kind and a depth. Nothing says who opened the mine.
+
+## Section: `school`
+
+One row per colony, like the others, and **counts only**: no Neran is named or listed.
+
+```json
+{
+  "enabled": true,
+  "level": 2,
+  "teacher": true,
+  "seats": 8,
+  "children": 3,
+  "learning": 2,
+  "apprentices": 1,
+  "talents": 4,
+  "masters": 1
+}
+```
+
+`level` is the level of the best finished School, 0 without one. `talents` counts grown-ups with a talent, and `learning` everybody for
+whom a trade was chosen. `enabled` is false while the School is off on the server. What a Neran learns is chosen in the game only.
 
 ## Action: `mine_dig` and `mine_depth`
 

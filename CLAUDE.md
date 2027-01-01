@@ -18,6 +18,12 @@
 - Mod id: **`nerocolonies`** (matches the registry namespace + every loader manifest). Package root:
   `za.co.neroland.nerocolonies`. Author: **Neroland**.
 - Version: **2.0.0** (`mod_version`), the release of the ten big features. New state of a feature goes in its own package and side store.
+- **School and masters (2.0.0)**, in `colony/school/`. `SchoolCycle` is the one place a day's lesson or visit counts (in class through
+  `LearnGoal` and `TeachWork`, else by the colony cycle at noon and evening, never twice), pairs apprentices and makes masters; numbers are in the
+  pure `SchoolRules`. A classroom is a School Board and the stairs that face it (`SchoolSites`, blueprint role `school`). `SchoolDesk` checks and
+  changes everything for a player. Side store `ColonySchool` holds a `Pupil` for each Neran entity id: never a player, and `name` only when it is
+  one of the mod's own name keys (`Pupil.generated`), never a name tag's text. Nobody loses what they know: change a trade through
+  `ColonistEntity.setProfession` only. `Signature` signs what a master makes in `OrderCycle.stepFinished`: only items that wear out and never stack.
 - **The Deep Mine (2.0.0)** is dug under the Mine Head, in `colony/mine/`. `MineLayout` and `MineRules` are pure and see the world only through
   `MineWorld` (`ServerMineWorld` live, a fake in tests): a cell is opened only once all its sides are closed, so water, lava and caves never
   get in. `MineCycle.dig` is the one place a block is dug, for a Miner (`MineWork`) and for the colony cycle alike, so nothing is paid twice.
@@ -236,7 +242,7 @@
   positions; never who ordered), `machines/MachineTags` (`nerocolonies:machines`: tagged machines) and `duty/ColonyJobs`
   (`nerocolonies:jobs`: faction, today's deliveries and notices, switches; never who), `streets/ColonyStreets` (`nerocolonies:streets`: streets,
   bridges, tram line), `designs/ColonyDesigns`
-  (`nerocolonies:designs`: players' building plans; never who drew one or where) and `mine/ColonyMines` (`nerocolonies:mines`: Deep Mines). Machine tending, colony power, colony crops, export sales and building morale add no store: `MachineTending`, `ColonyPower`, `ColonyCrops`, `ExportAutoSale` and `ColonyMoraleBonus` are session memory. Every dissolve
+  (`nerocolonies:designs`: players' building plans; never who drew one or where) `mine/ColonyMines` (`nerocolonies:mines`: Deep Mines) and `school/ColonySchool` (`nerocolonies:school`: what Nerans learned). Machine tending, colony power, colony crops, export sales and building morale add no store: `MachineTending`, `ColonyPower`, `ColonyCrops`, `ExportAutoSale` and `ColonyMoraleBonus` are session memory. Every dissolve
   path, erasure under the `dissolve` policy included, must forget all of them at once:
   `Construction.forget` drops the build record, the role lists, the life record, the path
   network, the work sites, the wonders (rolling their overlays back) trade (`TradeCycle.forget`) and orders (`OrderCycle.forget`), and the goods
@@ -289,7 +295,7 @@
 - **No Core gate is ever required.** `progression/ColonyGates` *writes* gates for other mods to
   read and never reads one for access. The two soft gates (`established`, `self_sufficient`) honour
   their `requires` (`tryOpen`, or the offline UUID path that checks `GateDefinitions` first); the
-  **record gates** (`stage_*`, `life_support_online`, `food_secure`, `first_trade`, `first_expedition`, `first_order`, `first_research`,
+  **record gates** (`stage_*`, `life_support_online`, `food_secure`, `first_trade`, `first_expedition`, `first_order`, `first_master`, `first_research`,
   `first_export`, `first_outpost`) have no `requires` and go through `ColonyGates.record`. Only
   gates that ship a file under `data/nerocolonies/neroland_gates/` may ever be written: Core resolves
   an undefined gate to server scope. Colony stages are the mod's own progression: they live in
@@ -352,6 +358,9 @@
 - Mine check: `./gradlew :fabric:26.4.1:checkMine` has a colony dig a shaft and a whole level in a real game, rides the lift, opens the finds,
   stops and closes the mine (`MineClientGameTest`), counting every block. Run it after a change in `colony/mine/` or to the lift; its pictures
   are the source of `art/mine/`.
+- School check: `./gradlew :fabric:26.4.1:checkSchool` plays a school day in a real game: a class, visits, a new trade, talents, a master, signed
+  tools, and the same by the colony cycle alone (`SchoolClientGameTest`). Run it after a change in `colony/school/`, `Professions` or
+  `OrderCycle.stepFinished`; its pictures are the source of `art/school/`.
 - Carrier check: `./gradlew :fabric:26.4.1:checkCarriers -PwithCarriers` trades by caravan, ship, rocket and train, and with a
   colony on Luna, with NeroLogistics, NeroShips and Nerospace in one game (`fabric/src/gametestCarriers`;
   `-PcarrierTrips=ship,luna` runs only those trips). Run it after a change in `colony/trade/` or to Core's freight contract.
@@ -426,6 +435,8 @@ za.co.neroland.nerocolonies
 │                                 store), Streets, StreetWork, StreetGround, TramLines, Trams, StreetDesk, StreetPlanner
 │   ├── mine/                     MineLayout + MineRules + LiftRules (pure), MineWorld, Mine, ColonyMines (side store),
 │                                 ServerMineWorld, MineSites, MineCycle, MineDesk (every player change), MineView, MineTraffic
+│   ├── school/                   SchoolRules (pure), Pupil + ColonySchool (side store), SchoolSites, SchoolCycle, SchoolDesk
+│                                 (every player change), SchoolView, Signature, SchoolExhibit
 │   └── duty/                     Duty (the ten kinds), Duties (when and by whom), ColonyJobs (side store), JobRules (pure),
 │                                 one *Duty class a kind, JobDesk (every player change), Tune, ForeignData
 ├── content/                      ColonyDefinitions + the six datapack record types + effects;
@@ -445,19 +456,20 @@ za.co.neroland.nerocolonies
 │   └── ai/                       DayCycle, WalkToGoal + the walk goals, WorkGoal, GuardTargetGoal,
 │                                 nav/ (NeranNavigation, TargetResolver, StuckDetector,
 │                                 NeranNodeEvaluator: plans through nerocolonies:neran_doors),
-│                                 profession/ProfessionBehaviours (the twenty behaviours),
+│                                 profession/ProfessionBehaviours (the twenty-one behaviours),
 │                                 profession/SiteDressing (work-site fences, gates and lights),
 │                                 profession/PenWork (the Beastkeeper's pen), profession/GoodsWork
 │                                 + CarryRules (pure) (goods on foot to a box), profession/
 │                                 FishWork + FishingRules (pure), RanchWork, WorkshopWork (Miller,
 │                                 Mason), LampWork, PorterWork, DockWork (the Porter
 │                                 loads the Trade Dock), RepairWork (Builder and Mason
-│                                 repairs), TendWork (the Engineer)
+│                                 repairs), TendWork (the Engineer), TeachWork (the Teacher; LearnGoal
+│                                 takes pupils to class)
 ├── client/                       client caches, screens, renderers
 ├── command/                      NeroColoniesCommands (the /nerocolonies tree, built once in
 │                                 common) + GalleryCommand, TradeCommands, OrderCommands, MachineCommands,
-│                                 DesignCommands
-├── link/                         ColonyLinkModule/Snapshots/Sections/Trade/Orders/Machines/Actions/Events/Access
+│                                 DesignCommands, SchoolCommands
+├── link/                         ColonyLinkModule/Snapshots/Sections/Trade/Orders/Machines/School/Actions/Events/Access
 ├── progression/                  ColonyGates (soft + record gates, written and never read),
 │                                 QuestHooks (the two mod_hook reward gates)
 └── compat/                       CompatRegistry, the NerospaceCompat façade, the compile-time
