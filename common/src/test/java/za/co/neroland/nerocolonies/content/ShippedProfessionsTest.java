@@ -75,8 +75,8 @@ class ShippedProfessionsTest {
             }
         }
         List<Path> trades = json(data.resolve("professions"));
-        assertEquals(28, trades.size(), "twenty-eight shipped trades");
-        assertEquals(20, behaviours.size(), "twenty compiled behaviours");
+        assertEquals(29, trades.size(), "twenty-nine shipped trades");
+        assertEquals(21, behaviours.size(), "twenty-one compiled behaviours");
         for (Path file : trades) {
             String id = file.getFileName().toString().replace(".json", "");
             JsonObject trade = JsonParser.parseString(Files.readString(file, StandardCharsets.UTF_8)).getAsJsonObject();

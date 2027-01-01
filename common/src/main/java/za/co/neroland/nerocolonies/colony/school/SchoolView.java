@@ -179,7 +179,10 @@ public record SchoolView(String name, boolean manage, boolean enabled, int level
 
     private static Identifier icon(@Nullable ProfessionDefinition trade) {
         Item tool = trade == null ? null : trade.toolItem();
-        return tool == null || tool == Items.AIR ? BOOK : BuiltInRegistries.ITEM.getKey(tool);
+        if (tool != null && tool != Items.AIR) {
+            return BuiltInRegistries.ITEM.getKey(tool);
+        }
+        return trade == null || trade.stations().isEmpty() ? BOOK : trade.stations().get(0); // a station's item has its id
     }
 
     /** What the board of a gallery colony shows: nobody in particular. */

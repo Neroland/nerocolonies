@@ -1473,6 +1473,7 @@
   "profession.nerocolonies.mechanic": "Mechanic",
   "gallery.nerocolonies.behaviour.mechanic": "Mends damaged robots near its workshop.",
   "gallery.nerocolonies.behaviour.duty": "Does the job of the building it works in.",
+  "gallery.nerocolonies.behaviour.teacher": "Teaches a class at the School.",
   "job.nerocolonies.relics": "Relic trips",
   "job.nerocolonies.watch": "Watch",
   "job.nerocolonies.notices": "Notices",

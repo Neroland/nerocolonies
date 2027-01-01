@@ -126,12 +126,10 @@ public final class SchoolClientGameTest implements FabricClientGameTest {
         // In class.
         await(context, world, id, "three pupils on their chairs and the Teacher at the board", 6000,
                 server -> with(server, id, NeranStatus.SEATED) >= 3 && with(server, id, NeranStatus.TEACHING) >= 1);
-        look(context, world, middle(3.6D, 1.5D, 3.0D), middle(-0.6D, 1.0D, -4));
+        look(context, world, middle(-3.7D, 1.3D, 0.6D), middle(0.6D, 0.8D, -3.4D));
         shot(context, "school_lesson");
-        look(context, world, middle(-3.6D, 1.0D, -3.4D), middle(1.0D, 1.1D, 0.5D));
+        look(context, world, middle(3.8D, 1.5D, -4.4D), middle(-0.6D, 0.8D, -1.2D));
         shot(context, "school_pupils");
-        look(context, world, middle(3.6D, 1.0D, -2.2D), middle(-0.4D, 1.3D, -5));
-        shot(context, "school_teacher");
         board(context, world, id, "school_board");
         await(context, world, id, "the lessons counted", 6000, server -> lessons(server, id, learner) >= 1
                 && children.stream().allMatch(c -> lessons(server, id, c) >= 1));
@@ -146,7 +144,8 @@ public final class SchoolClientGameTest implements FabricClientGameTest {
         Vec3[] at = world.getServer().computeOnServer(server -> watching(server, children));
         if (at != null) {
             Vec3 half = at[0].add(at[1]).scale(0.5D).add(0, 0.9D, 0);
-            look(context, world, world.getServer().computeOnServer(server -> clear(server, half)).add(0, -1.1D, 0),
+            look(context, world, world.getServer().computeOnServer(server -> clear(server, half, at[1].subtract(at[0])))
+                            .add(0, -1.1D, 0),
                     half);
             shot(context, "school_visit");
         }
@@ -326,10 +325,14 @@ public final class SchoolClientGameTest implements FabricClientGameTest {
     }
 
     /** The side with the longest clear view of a place, at most three and a half blocks away. */
-    private static Vec3 clear(MinecraftServer server, Vec3 of) {
+    private static Vec3 clear(MinecraftServer server, Vec3 of, Vec3 line) {
         Vec3 best = of;
+        Vec3 along = new Vec3(line.x, 0, line.z).normalize();
         for (int turn = 0; turn < 16; turn++) {
             Vec3 way = new Vec3(Math.cos(turn * Math.PI / 8), 0.25D, Math.sin(turn * Math.PI / 8));
+            if (Math.abs(way.x * along.x + way.z * along.z) > 0.6D) {
+                continue; // one would stand in front of the other
+            }
             Vec3 end = level(server).clip(new ClipContext(of, of.add(way.scale(3.8D)), ClipContext.Block.OUTLINE,
                     ClipContext.Fluid.NONE, CollisionContext.empty())).getLocation().subtract(way.scale(0.3D));
             if (end.distanceToSqr(of) > best.distanceToSqr(of) + 0.01D) {
