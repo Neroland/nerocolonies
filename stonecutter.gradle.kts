@@ -50,7 +50,7 @@ neroland {
     rename("1.20.5", """saveCustomOnly\(registries\)""", "saveWithoutMetadata()")
     rename("1.20.5", """\bItemStack\.OPTIONAL_CODEC\b""", "ItemStack.CODEC")
     rename("1.20.5", """\bItem\.TooltipContext context\b""", "net.minecraft.world.level.Level context")
-    rename("1.20.5", """\bprotected (BlockState rotate|BlockState mirror|RenderShape getRenderShape|BlockState updateShape|void onRemove|VoxelShape getShape|float getDestroyProgress|boolean hasAnalogOutputSignal|int getAnalogOutputSignal)\(""", "public \$1(")
+    rename("1.20.5", """\bprotected (BlockState rotate|BlockState mirror|RenderShape getRenderShape|BlockState updateShape|void onRemove|VoxelShape getShape|float getDestroyProgress|boolean useShapeForLightOcclusion|boolean hasAnalogOutputSignal|int getAnalogOutputSignal)\(""", "public \$1(")
     rename("1.20.5", """protected InteractionResult useWithoutItem\((BlockState state, Level level, BlockPos pos, Player player,)\s*BlockHitResult""", "public InteractionResult use(\$1 net.minecraft.world.InteractionHand hand, BlockHitResult")
     rename("1.20.5", """void defineSynchedData\(SynchedEntityData\.Builder builder\)""", "void defineSynchedData()")
     rename("1.20.5", """super\.defineSynchedData\(builder\);""", "super.defineSynchedData();")
