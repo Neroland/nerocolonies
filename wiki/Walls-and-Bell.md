@@ -105,7 +105,7 @@ None of these mods is needed. While it rings:
 - Guards go **up on the wall** at the side the danger comes from. Without a wall they stand near it.
 - The gates shut.
 
-![The alarm: Guards at the gate and mobs outside](https://raw.githubusercontent.com/Neroland/nerocolonies/main/art/walls/nerocolonies_walls_alarm.png)
+![A Guard at the gate after driving off the mobs](https://raw.githubusercontent.com/Neroland/nerocolonies/main/art/walls/nerocolonies_walls_alarm.png)
 
 When the danger has been gone for a little while, the bell gives the **all clear** and everybody goes back to work. An alarm lasts
 5 minutes at most. Then the all clear comes anyway, and the bell waits a while before it rings by itself again.
