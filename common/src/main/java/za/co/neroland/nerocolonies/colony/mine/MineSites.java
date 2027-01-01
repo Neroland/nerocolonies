@@ -11,11 +11,13 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.state.BlockState;
 
+import za.co.neroland.nerocolonies.block.MineSupportBlock;
 import za.co.neroland.nerocolonies.colony.Colony;
 import za.co.neroland.nerocolonies.colony.ColonyBuildings;
 import za.co.neroland.nerocolonies.colony.ColonyConstruction;
 import za.co.neroland.nerocolonies.colony.Construction;
 import za.co.neroland.nerocolonies.colony.WorkSiteWork;
+import za.co.neroland.nerocolonies.registry.NeroColoniesBlocks;
 
 /** Where a Deep Mine may start: a flat, dry, empty square near the Mine Head (since 2.0.0). */
 public final class MineSites {
@@ -137,6 +139,34 @@ public final class MineSites {
                 who -> who.isAlive() && !who.isSpectator()
                         && !(who instanceof net.minecraft.world.entity.monster.Monster) && inside(mine, who));
         return !near.isEmpty();
+    }
+
+    /**
+     * Makes a Neran or an animal step out of a spot where a post stands or is about to: to the middle of the tunnel,
+     * or away from the headframe. A step like any other, which a wall stops. Nobody can find a way from inside a post.
+     */
+    public static void stepAside(Mine mine, net.minecraft.world.entity.LivingEntity who) {
+        MineLayout.Cell cell = mine.cell(who.blockPosition());
+        MineLayout.Cell to;
+        if (cell.y() > 0) {
+            to = new MineLayout.Cell(cell.x() + Integer.signum(cell.x()), cell.y(), cell.z() + Integer.signum(cell.z()));
+        } else {
+            to = Math.abs(cell.x()) < Math.abs(cell.z()) ? new MineLayout.Cell(0, cell.y(), cell.z())
+                    : new MineLayout.Cell(cell.x(), cell.y(), 0);
+        }
+        BlockPos pos = mine.pos(to);
+        who.move(net.minecraft.world.entity.MoverType.SELF, new net.minecraft.world.phys.Vec3(
+                pos.getX() + 0.5D - who.getX(), 0.0D, pos.getZ() + 0.5D - who.getZ()));
+    }
+
+    /** As {@link #stepAside}, for a Neran that stands in a post now. */
+    public static void stepOutOfPost(Mine mine, net.minecraft.world.entity.LivingEntity who) {
+        BlockState state = who.level().getBlockState(who.blockPosition());
+        if (state.is(NeroColoniesBlocks.MINE_SUPPORT.get())
+                && state.getValue(MineSupportBlock.PART)
+                        != MineSupportBlock.Part.TRACK) {
+            stepAside(mine, who);
+        }
     }
 
     /** Whether somebody stands in the shaft below the ground, or on one of the mine's levels. */

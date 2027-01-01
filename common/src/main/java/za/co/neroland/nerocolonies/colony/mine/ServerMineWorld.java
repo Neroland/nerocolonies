@@ -270,6 +270,11 @@ final class ServerMineWorld implements MineWorld {
         if (lamp && take(stack -> stack.is(LIGHTS)).isEmpty()) {
             take(stack -> stack.is(ItemTags.COALS));
         }
+        if (fitting.part() == Part.POST || fitting.part() == Part.HEAD) {
+            this.level.getEntitiesOfClass(LivingEntity.class, new AABB(pos),
+                    who -> !(who instanceof net.minecraft.world.entity.player.Player) && who.getVehicle() == null)
+                    .forEach(who -> MineSites.stepAside(this.mine, who));
+        }
         clear(pos);
         this.level.setBlock(pos, state(fitting), Block.UPDATE_ALL);
         return Fit.BUILT;

@@ -173,6 +173,7 @@
       "pitch": 17.0,
       "settleTicks": 60
     },
-    {"slug": "own_designs", "camera": [-22.5, 207.0, 66.0], "yaw": 178.0, "pitch": 15.0, "settleTicks": 60}
+    {"slug": "own_designs", "camera": [-22.5, 207.0, 66.0], "yaw": 178.0, "pitch": 15.0, "settleTicks": 60},
+    {"slug": "deep_mine", "camera": [-3.0, 207.0, 65.0], "yaw": 166.0, "pitch": 13.0, "settleTicks": 60}
   ]
 }

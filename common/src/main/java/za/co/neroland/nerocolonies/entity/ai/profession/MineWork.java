@@ -70,6 +70,7 @@ public final class MineWork {
                     && blow(level, neran, colony, mine, face, -1);
         }
         int direction = side(job.cell());
+        MineSites.stepOutOfPost(mine, neran);
         if (neran.getVehicle() == null && onLevel(mine, neran, job.depth())
                 && side(mine.cell(neran.blockPosition())) == direction) {
             return WorkSupport.reach(neran, face, REACH_SQR) && blow(level, neran, colony, mine, face, direction);
@@ -118,6 +119,7 @@ public final class MineWork {
         if (neran.getVehicle() instanceof MineLiftEntity cage) {
             return cage.rideTo(neran, depth, direction, stay);
         }
+        MineSites.stepOutOfPost(mine, neran);
         MineLayout.Cell cell = mine.cell(neran.blockPosition());
         boolean inShaft = MineSites.inside(mine, neran) && Math.abs(cell.x()) <= MineLayout.HALF
                 && Math.abs(cell.z()) <= MineLayout.HALF;
