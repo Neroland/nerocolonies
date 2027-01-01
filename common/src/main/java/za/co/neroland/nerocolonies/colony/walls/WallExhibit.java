@@ -25,7 +25,7 @@ public final class WallExhibit {
     private WallExhibit() {
     }
 
-    /** The wall of a grade whose north-west corner on the ground is {@code corner}; its inside looks north. */
+    /** The wall of a grade (its gate leaves room for the stairs at the western tower) whose north-west corner on the ground is {@code corner}; its inside looks north. */
     static Wall wall(BlockPos corner, WallGrade grade) {
         int z = corner.getZ() + DEPTH - 1 - TOWER;
         int from = corner.getX() + TOWER;
@@ -38,7 +38,7 @@ public final class WallExhibit {
         }
         List<Long> corners = WallRules.line(from, z, to, z);
         Wall wall = new Wall(1, false, WallRules.hand(corners, from, z - 20), grade, corners, ground, List.of());
-        return wall.withGates(List.of(Paths.pack((from + to) / 2, z)));
+        return wall.withGates(List.of(Paths.pack(from + 9, z)));
     }
 
     /** Puts one stretch up. */
