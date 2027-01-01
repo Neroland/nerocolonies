@@ -116,6 +116,8 @@ colony never sells anything.
   how these look; nobody works them. The quarry stands on the floor, so nothing is dug into the ground
   below it.
 
+![Lookouts, Clerks and their neighbours at their stalls](https://raw.githubusercontent.com/Neroland/nerocolonies/main/art/gallery/nerocolonies_gallery_13_building_jobs.png)
+
 ## `gallery release`
 
 Two of the demonstrations wait until you are watching. `release` lets the held mobs go:

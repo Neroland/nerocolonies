@@ -128,10 +128,13 @@ public final class JobsClientGameTest implements FabricClientGameTest {
         command(context, "nerocolonies jobs embassy choose " + MINERS);
         int standing = world.getServer().computeOnServer(server -> ReputationApi.getReputation(
                 player(server).getUUID(), MINERS));
-        world.getServer().runCommand("neroevents start neroevents:core/supply_drop");
         command(context, "nerocolonies orders make minecraft:bookshelf 2");
         await(context, world, "a chart in storage", 4000, server -> ColonyStorage.stacks(server, id).stream()
                 .anyMatch(stack -> ids(stack).equals("neromaps:chart")), id);
+        for (int i = 0; i < 30 && world.getServer().computeOnServer(server -> WatchDuty.warnings(id).isEmpty()); i++) {
+            world.getServer().runCommand("neroevents start neroevents:core/supply_drop"); // no room is found at times
+            context.waitTicks(320);
+        }
         await(context, world, "the watch has seen the event", 2000, server -> !WatchDuty.warnings(id).isEmpty(), id);
         await(context, world, "goods for the faction", 9000, server -> ReputationApi.getReputation(
                 player(server).getUUID(), MINERS) > standing, id);

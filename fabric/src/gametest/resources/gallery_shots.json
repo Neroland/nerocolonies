@@ -52,7 +52,7 @@
       "camera": [
         -40.5,
         212.0,
-        -52.5
+        -63.5
       ],
       "yaw": -125.0,
       "pitch": 8.0
@@ -92,7 +92,7 @@
       "camera": [
         19.5,
         217.0,
-        -57.5
+        -68.5
       ],
       "yaw": 180.0,
       "pitch": -1.0
@@ -153,6 +153,25 @@
       ],
       "yaw": 180.0,
       "pitch": 20.0
+    },
+    {
+      "slug": "building_jobs",
+      "commands": [
+        "time set 2500",
+        "/nerocolonies gallery clear",
+        "wait 40",
+        "/nerocolonies gallery",
+        "wait 60",
+        "kill @e[type=minecraft:text_display]"
+      ],
+      "camera": [
+        0.5,
+        204.5,
+        -38.5
+      ],
+      "yaw": 180.0,
+      "pitch": 17.0,
+      "settleTicks": 60
     }
   ]
 }

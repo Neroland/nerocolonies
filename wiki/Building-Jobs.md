@@ -5,7 +5,7 @@ bandstand, a Cartographer draws charts in the NeroMaps survey office, an Envoy t
 building does each job, where you can watch. If nobody has the trade yet, or you are somewhere else, the colony does it by
 itself, so no job waits for a Neran or for you.
 
-![A band at work at the bandstand](https://raw.githubusercontent.com/Neroland/nerocolonies/main/art/jobs/nerocolonies_jobs_music.png)
+![A Host running a tournament in the arcade hall](https://raw.githubusercontent.com/Neroland/nerocolonies/main/art/jobs/nerocolonies_jobs_games.png)
 
 ## The jobs
 
@@ -54,6 +54,8 @@ shows the colony's owner their own trophies.
 
 ## Relic trips
 
+![A Scout packing for a trip](https://raw.githubusercontent.com/Neroland/nerocolonies/main/art/jobs/nerocolonies_jobs_relics.png)
+
 A relic trip is an [expedition](Expeditions.md) that leaves from its own building and needs no Trade Dock. Two Nerans set off
 by themselves when
 
@@ -67,12 +69,16 @@ With `relicAutoTrips` off, parties go only when you send them.
 
 ## Notices
 
+![A Clerk writing notices](https://raw.githubusercontent.com/Neroland/nerocolonies/main/art/jobs/nerocolonies_jobs_notices.png)
+
 Each day the hall puts up two, three or four things the Nerans ask for, by its level, each with a reward.
 `/nerocolonies jobs notices` shows them. Hold what is asked for and right-click the Clerk, or use
 `/nerocolonies jobs deliver <number>`. The goods go to colony storage and the reward to you. Any member of the colony can do
 one, and each can be done once a day. The colony remembers that it was done, never by whom.
 
 ## Deliveries
+
+![An Envoy packing a delivery](https://raw.githubusercontent.com/Neroland/nerocolonies/main/art/jobs/nerocolonies_jobs_deliveries.png)
 
 Nothing is delivered until the colony's **owner** has chosen a faction: `/nerocolonies jobs embassy` shows which factions the
 building deals with, `/nerocolonies jobs embassy choose <faction>` picks one and `embassy none` stops it. Then the colony

@@ -11,4 +11,4 @@ and then Nerans do them, sends a relic party out and home, and fails if somethin
 Fabric 26.4.1 jars of NeroMaps, NeroNotes, NeroArcade, NeroLogistics, NeroEvents, NeroFactions, NeroCompanion and NeroTrophies.
 Jobs without a building of their own yet use one of NeroColonies' buildings. The pictures go to
 `fabric/versions/26.4.1/build/jobs-check/`. Copy the ones to keep here as `nerocolonies_jobs_<name>.png`. They contain no
-player names, chat or other player data.
+player names, player chat or other player data.
