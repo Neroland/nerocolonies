@@ -25,7 +25,7 @@ public class MineSupportBlock extends Block {
 
     /** What the block looks like. */
     public enum Part implements StringRepresentable {
-        POST, BEAM, RAILING, LAMP, TRACK;
+        POST, BEAM, RAILING, LAMP, TRACK, WHEEL;
 
         @Override
         public String getSerializedName() {
@@ -44,6 +44,8 @@ public class MineSupportBlock extends Block {
     private static final VoxelShape RAILING_Z = Block.box(6.0D, 0.0D, 0.0D, 10.0D, 16.0D, 16.0D);
     private static final VoxelShape LAMP_X = Shapes.or(BEAM_X, Block.box(5.0D, 2.0D, 5.0D, 11.0D, 10.0D, 11.0D));
     private static final VoxelShape LAMP_Z = Shapes.or(BEAM_Z, Block.box(5.0D, 2.0D, 5.0D, 11.0D, 10.0D, 11.0D));
+    private static final VoxelShape WHEEL_X = Block.box(0.0D, 0.0D, 3.5D, 16.0D, 16.0D, 12.5D);
+    private static final VoxelShape WHEEL_Z = Block.box(3.5D, 0.0D, 0.0D, 12.5D, 16.0D, 16.0D);
     private static final VoxelShape TRACK = Block.box(0.0D, 0.0D, 0.0D, 16.0D, 2.0D, 16.0D);
 
     @SuppressWarnings("this-escape") // idiomatic Minecraft constructor wiring
@@ -85,6 +87,7 @@ public class MineSupportBlock extends Block {
             case RAILING -> alongX ? RAILING_X : RAILING_Z;
             case LAMP -> alongX ? LAMP_X : LAMP_Z;
             case TRACK -> TRACK;
+            case WHEEL -> alongX ? WHEEL_X : WHEEL_Z;
         };
     }
 

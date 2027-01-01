@@ -33,7 +33,7 @@ public final class MineLayout {
 
     /** What the mine builds. */
     public enum Part {
-        POST, BEAM, LAMP, RAILING, TRACK
+        POST, BEAM, LAMP, RAILING, TRACK, WHEEL
     }
 
     /** One cell, counted from the middle of the shaft. */
@@ -117,7 +117,7 @@ public final class MineLayout {
         List<Fitting> out = new ArrayList<>();
         for (int x = -STATION; x <= STATION; x += 2 * STATION) {
             for (int z = -STATION; z <= STATION; z += 2 * STATION) {
-                for (int y = 1; y <= 4; y++) {
+                for (int y = 1; y <= 5; y++) {
                     out.add(new Fitting(new Cell(x, y, z), Part.POST, false));
                 }
             }
@@ -127,13 +127,14 @@ public final class MineLayout {
             out.add(new Fitting(new Cell(-STATION, 1, i), Part.RAILING, false));
             out.add(new Fitting(new Cell(STATION, 1, i), Part.RAILING, false));
         }
-        for (int i = -STATION; i <= STATION; i++) {
+        for (int i = -HALF; i <= HALF; i++) {
             out.add(new Fitting(new Cell(i, 5, -STATION), Part.BEAM, true));
             out.add(new Fitting(new Cell(i, 5, STATION), i == 0 ? Part.LAMP : Part.BEAM, true));
         }
         for (int z = -HALF; z <= HALF; z++) {
             out.add(new Fitting(new Cell(0, 5, z), Part.BEAM, false));
         }
+        out.add(new Fitting(new Cell(0, 6, 0), Part.WHEEL, false));
         return List.copyOf(out);
     }
 

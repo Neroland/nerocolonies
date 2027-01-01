@@ -81,12 +81,12 @@ public final class MineCycle {
         MineRules.Result trouble = MineRules.Result.WORKED;
         boolean full;
         long quietUntil;
-        long cycleFrom = Long.MIN_VALUE;
+        long cycleFrom = Long.MAX_VALUE;
         int dugInCycle;
         int bonus;
-        long bonusAt = Long.MIN_VALUE;
+        long bonusAt = Long.MAX_VALUE;
         int head;
-        long headAt = Long.MIN_VALUE;
+        long headAt = Long.MAX_VALUE;
         boolean miners = true;
     }
 

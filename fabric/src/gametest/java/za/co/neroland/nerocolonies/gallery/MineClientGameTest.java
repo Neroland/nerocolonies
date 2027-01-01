@@ -133,7 +133,13 @@ public final class MineClientGameTest implements FabricClientGameTest {
 
         // Down in the lift.
         await(context, world, id, "a station below", 24_000, server -> mined(server, id).levels().get(0).reachable());
-        check(world.getServer().computeOnServer(server -> board(server, id)), "the lift takes a player");
+        // Somebody who stands at the shaft calls the cage.
+        look(context, world, middle.add(1.6D, -0.5D, 3.6D), middle.add(0, 1.4D, 0));
+        await(context, world, id, "the cage at the surface", 6000, server -> lift(server) != null
+                && lift(server).standsAt(0));
+        shot(context, "mine_cage");
+        await(context, world, id, "the lift takes a player down", 6000, server -> lift(server).standsAt(0)
+                && board(server));
         context.runOnClient(mc -> mc.player.setXRot(25.0F));
         context.waitTicks(45);
         shot(context, "mine_lift");
@@ -297,6 +303,7 @@ public final class MineClientGameTest implements FabricClientGameTest {
         give(server, id, Items.OAK_PLANKS, 448);
         give(server, id, Items.TORCH, 128);
         give(server, id, Items.BREAD, 512);
+        give(server, id, Items.IRON_PICKAXE, 4);
         Population.spawnFounders(level, colony(server, id));
         Population.invalidate(id);
         Population.spawnFounders(level, colony(server, id));
@@ -373,8 +380,8 @@ public final class MineClientGameTest implements FabricClientGameTest {
                 .findFirst().orElse(null);
     }
 
-    /** Puts the player into the cage, which comes up for them first. */
-    private boolean board(MinecraftServer server, UUID id) {
+    /** Puts the player into the cage at the surface. */
+    private boolean board(MinecraftServer server) {
         MineLiftEntity lift = lift(server);
         ServerPlayer player = player(server);
         if (lift == null) {

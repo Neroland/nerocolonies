@@ -34,6 +34,13 @@
     "axis=z,part=track": {
       "model": "nerocolonies:block/mine_support_track",
       "y": 90
+    },
+    "axis=x,part=wheel": {
+      "model": "nerocolonies:block/mine_support_wheel",
+      "y": 90
+    },
+    "axis=z,part=wheel": {
+      "model": "nerocolonies:block/mine_support_wheel"
     }
   }
 }
