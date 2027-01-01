@@ -1061,6 +1061,7 @@ public final class Construction {
         ColonyRepairs.forget(colonyId);
         ColonyOrphans.forget(colonyId);
         MachineTending.forget(colonyId); // session memory only
+        za.co.neroland.nerocolonies.colony.machines.MachineTags.get(server).forget(colonyId);
         ColonyPower.forget(colonyId); // session memory only, and the generator sightings
         ColonyCrops.forget(colonyId); // session memory only
         ExportAutoSale.forget(colonyId); // session memory only

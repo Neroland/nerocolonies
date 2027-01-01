@@ -275,6 +275,14 @@ public final class ColonyTicker {
                     "[NeroColonies] Colony repair survey failed this cycle; the colony tick continued.", e);
         }
 
+        // 4b-tags. Tagged machines (1.14.0): a tag whose machine was broken or changed goes.
+        try {
+            za.co.neroland.nerocolonies.colony.machines.TaggedMachines.upkeep(level, updated);
+        } catch (RuntimeException e) {
+            NeroColoniesCommon.LOGGER.warn(
+                    "[NeroColonies] Tagged machine upkeep failed this cycle; the colony tick continued.", e);
+        }
+
         // 4b'''. Machine tending (1.0.0): the cycle's fallback for tended machines no Engineer has tended
         //        within the window. Only loaded chunks, never loads one; a failure never stops the cycle.
         try {

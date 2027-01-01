@@ -90,7 +90,8 @@ final class TendWork {
             if (want <= 0) {
                 continue;
             }
-            ItemStack taken = ColonyStorage.take(server, colony.colonyId(), stock.target(), want);
+            ItemStack taken = ColonyStorage.take(server, colony.colonyId(),
+                    MachineTending.wanted(container, stock.target(), face), want);
             if (taken.isEmpty()) {
                 continue;
             }

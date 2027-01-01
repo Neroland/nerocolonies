@@ -23,6 +23,8 @@ import za.co.neroland.nerolandcore.energy.NeroEnergyStorage;
 import za.co.neroland.nerolandcore.platform.EnergyLookup;
 
 import za.co.neroland.nerocolonies.block.entity.OxygenGeneratorBlockEntity;
+import za.co.neroland.nerocolonies.colony.machines.TaggedMachine;
+import za.co.neroland.nerocolonies.colony.machines.TaggedMachines;
 import za.co.neroland.nerocolonies.config.NeroColoniesConfig;
 import za.co.neroland.nerocolonies.content.Blueprint;
 import za.co.neroland.nerocolonies.content.ColonyDefinitions;
@@ -189,6 +191,11 @@ public final class ColonyPower {
                 == PowerRules.Access.OK ? found : null;
     }
 
+    /** Whether a loaded block takes or gives energy at all (since 1.14.0): what makes it worth a Machine Tag. */
+    public static boolean hasEnergy(ServerLevel level, BlockPos pos) {
+        return view(level, pos, false) != null;
+    }
+
     /** The guard for a generator the colony tracks for life support. */
     @Nullable
     private static NeroEnergyStorage resolveGenerator(ServerLevel level, Colony colony, BlockPos pos) {
@@ -238,6 +245,18 @@ public final class ColonyPower {
                 continue;
             }
             NeroEnergyStorage found = resolve(level, colony, consumer.pos(), consumer.block(), false);
+            if (found != null) {
+                consumerViews.add(found);
+            }
+        }
+        for (TaggedMachine tag : TaggedMachines.active(server, colonyId)) {
+            if (consumerViews.size() >= PowerRules.MAX_CONSUMERS) {
+                break;
+            }
+            if (!tag.power() || !taken.add(tag.pos().asLong())) {
+                continue;
+            }
+            NeroEnergyStorage found = resolve(level, colony, tag.pos(), tag.block(), false);
             if (found != null) {
                 consumerViews.add(found);
             }

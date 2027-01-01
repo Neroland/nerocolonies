@@ -66,6 +66,7 @@ public final class ColonyDefinitions {
     private static final String STYLE_DIRECTORY = "nerocolonies/styles";
     private static final String WONDER_DIRECTORY = "nerocolonies/wonders";
     private static final String TENDING_DIRECTORY = "nerocolonies/tending";
+    private static final String PRESET_DIRECTORY = "nerocolonies/machine_presets";
     private static final String CROPS_DIRECTORY = "nerocolonies/crops";
     private static final String EXPORT_SALES_DIRECTORY = "nerocolonies/export_sales";
     private static final String MORALE_DIRECTORY = "nerocolonies/morale";
@@ -102,6 +103,9 @@ public final class ColonyDefinitions {
 
     /** Each tended building's tending file (since 1.0.0), rebuilt with the definitions. */
     private static Map<Identifier, TendingDefinition> tendingByBuilding = Map.of();
+
+    /** The settings a machine starts with when a player tags it (since 1.14.0), keyed by block id. */
+    private static Map<Identifier, MachinePreset.Machine> machinePresets = Map.of();
 
     /** Each wonder phase blueprint's wonder (since 1.0.0), rebuilt with the definitions. */
     private static Map<Identifier, WonderDefinition> wonderByPhase = Map.of();
@@ -338,6 +342,15 @@ public final class ColonyDefinitions {
         return tending;
     }
 
+    /** The preset for a machine a player tags, or null when no file names the block (since 1.14.0). */
+    public static MachinePreset.@org.jetbrains.annotations.Nullable Machine machinePreset(MinecraftServer server,
+            Identifier block) {
+        synchronized (ColonyDefinitions.class) {
+            ensureLoaded(server);
+            return machinePresets.get(block);
+        }
+    }
+
     /** The tending file for a building, if its machines are tended (since 1.0.0). */
     public static Optional<TendingDefinition> tendingFor(@org.jetbrains.annotations.Nullable Identifier blueprint) {
         return blueprint == null ? Optional.empty() : Optional.ofNullable(tendingByBuilding.get(blueprint));
@@ -441,6 +454,7 @@ public final class ColonyDefinitions {
         Map<Identifier, ColonyStyle> loadedStyles = Map.of();
         Map<Identifier, WonderDefinition> loadedWonders = Map.of();
         Map<Identifier, TendingDefinition> loadedTending = Map.of();
+        Map<Identifier, MachinePreset.Machine> loadedPresets = Map.of();
         Map<Identifier, CropDefinition> loadedCrops = Map.of();
         Map<Identifier, ExportSaleDefinition> loadedExportSales = Map.of();
         Map<Identifier, MoraleBonusDefinition> loadedMoraleBonuses = Map.of();
@@ -482,6 +496,10 @@ public final class ColonyDefinitions {
                     TendingDefinition::withId, "tending file", collected), loadedBlueprints, collected,
                     ColonyDefinitions::modLoaded);
             loadedBlueprints = withEngineer(loadedBlueprints, loadedTending);
+            loadedPresets = MachinePresetRules.index(read(resources, PRESET_DIRECTORY, MachinePreset.CODEC,
+                    MachinePreset::withId, "machine preset file", collected).values(),
+                    net.minecraft.core.registries.BuiltInRegistries.BLOCK::containsKey,
+                    (id, reason) -> warn(collected, id, reason, true));
             // Colony crops (1.0.0) after blueprints: every building a file names must be a loaded mod building.
             loadedCrops = validateCrops(read(resources, CROPS_DIRECTORY, CropDefinition.CODEC,
                     CropDefinition::withId, "crops file", collected), loadedBlueprints, loadedModBuildings, collected,
@@ -520,6 +538,7 @@ public final class ColonyDefinitions {
             loadedStyles = Map.of();
             loadedWonders = Map.of();
             loadedTending = Map.of();
+            loadedPresets = Map.of();
             loadedCrops = Map.of();
             loadedExportSales = Map.of();
             loadedMoraleBonuses = Map.of();
@@ -545,6 +564,7 @@ public final class ColonyDefinitions {
         wonderByPhase = indexWonderPhases(loadedWonders);
         tending = loadedTending;
         tendingByBuilding = indexTending(loadedTending);
+        machinePresets = loadedPresets;
         crops = loadedCrops;
         cropsByBuilding = indexCrops(loadedCrops);
         exportSales = loadedExportSales;
@@ -558,10 +578,10 @@ public final class ColonyDefinitions {
                 "[NeroColonies] Loaded {} job(s), {} research node(s), {} housing tier(s), "
                         + "{} export entr(ies), {} blueprint(s) ({} from other mods), {} profession(s), "
                         + "{} style(s), {} wonder(s), {} tending file(s), {} crops file(s), {} export sales file(s), "
-                        + "{} building morale file(s){}.",
+                        + "{} building morale file(s), {} machine preset(s){}.",
                 jobs.size(), research.size(), housing.size(), exports.size(), blueprints.size(),
                 modBuildings.size(), professions.size(), styles.size(), wonders.size(), tending.size(), crops.size(),
-                exportSales.size(), moraleBonuses.size(),
+                exportSales.size(), moraleBonuses.size(), machinePresets.size(),
                 issues.isEmpty() ? "" : " with " + issues.size() + " validation issue(s)");
     }
 

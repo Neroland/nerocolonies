@@ -71,6 +71,8 @@ public final class TendingRules {
     public static final String UP = "up";
     public static final String DOWN = "down";
     public static final String SIDE = "side";
+    /** Every side of the machine, in turn (since 1.14.0): for machines that sort items by themselves. */
+    public static final String ANY = "any";
 
     public static final String DEFAULT_INPUT_FACE = UP;
     public static final String DEFAULT_FUEL_FACE = SIDE;
@@ -89,14 +91,14 @@ public final class TendingRules {
         return WonderRules.namespaceLoads(namespace, modLoaded);
     }
 
-    /** A face name normalised to {@code up}, {@code down} or {@code side}, or null when it is none of those. */
+    /** A face name normalised to {@code up}, {@code down}, {@code side} or {@code any}, or null when it is none. */
     @Nullable
     public static String face(@Nullable String text) {
         if (text == null) {
             return null;
         }
         String face = text.trim().toLowerCase(Locale.ROOT);
-        return UP.equals(face) || DOWN.equals(face) || SIDE.equals(face) ? face : null;
+        return UP.equals(face) || DOWN.equals(face) || SIDE.equals(face) || ANY.equals(face) ? face : null;
     }
 
     /** A budget clamped to {@code 1..}{@value #MAX_BUDGET}. */

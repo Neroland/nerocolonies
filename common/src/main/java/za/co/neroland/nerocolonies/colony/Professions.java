@@ -16,11 +16,15 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
 
 import za.co.neroland.nerocolonies.NeroColoniesCommon;
+import za.co.neroland.nerocolonies.colony.machines.MachineRules;
+import za.co.neroland.nerocolonies.colony.machines.TaggedMachine;
+import za.co.neroland.nerocolonies.colony.machines.TaggedMachines;
 import za.co.neroland.nerocolonies.config.NeroColoniesConfig;
 import za.co.neroland.nerocolonies.content.ColonyDefinitions;
 import za.co.neroland.nerocolonies.content.ItemAmount;
 import za.co.neroland.nerocolonies.content.ItemTarget;
 import za.co.neroland.nerocolonies.content.ProfessionDefinition;
+import za.co.neroland.nerocolonies.content.TendingRules;
 import za.co.neroland.nerocolonies.entity.ColonistEntity;
 import za.co.neroland.nerocolonies.entity.ai.DayCycle;
 import za.co.neroland.nerocolonies.entity.ai.profession.ToolWork;
@@ -94,10 +98,21 @@ public final class Professions {
     public static Map<Identifier, Integer> places(ServerLevel level, Colony colony) {
         Map<Identifier, ProfessionDefinition> trades = ColonyDefinitions.professionsForServer(level.getServer());
         Map<Identifier, Integer> places = new HashMap<>();
+        int tagEngineers = MachineRules.engineers(
+                (int) TaggedMachines.active(level.getServer(), colony.colonyId()).stream()
+                        .filter(TaggedMachine::tended).count());
         for (ColonyBuildings.Placed placed : ColonyBuildings.placed(level, colony)) {
             for (Identifier unlock : placed.blueprint().unlocks()) {
                 ProfessionDefinition trade = trades.get(unlock);
-                if (trade != null) {
+                if (trade == null) {
+                    continue;
+                }
+                if (TendingRules.ENGINEER.equals(unlock)
+                        && ColonyDefinitions.tendingFor(placed.structure().blueprint()).isEmpty()) {
+                    // Nothing of its own to tend (the Planning Hall): the machines players tagged give the work.
+                    places.merge(unlock, tagEngineers, Integer::sum);
+                    tagEngineers = 0;
+                } else {
                     places.merge(unlock, trade.perBuilding(), Integer::sum);
                 }
             }

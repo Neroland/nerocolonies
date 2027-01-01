@@ -964,7 +964,7 @@ def gratitude_cache_pavilion():
 
 
 @bp("planning_hall", category="civic", stage="settled", priority=43, max=1, roles=["planning"],
-    unlocks=["lamplighter"], capacity={"jobs": 1})
+    unlocks=["lamplighter", "engineer"], capacity={"jobs": 1})
 def planning_hall():
     b = B()
     cottage(b, 1, 0, 9, 7, 4, wall="oak_planks", base="stone_bricks", roof="dark_oak",

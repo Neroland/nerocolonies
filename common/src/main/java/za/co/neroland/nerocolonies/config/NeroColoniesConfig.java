@@ -598,6 +598,17 @@ public final class NeroColoniesConfig {
                     + "that touch one of its Storage Crates or Colony Depots, once its own storage runs out. "
                     + "false makes it use its own storage only.");
 
+    // --- Tagged machines (server-authoritative, since 1.14.0) --------------------
+
+    public static final ConfigValue<Boolean> PLAYER_MACHINES = SCHEMA.bool(
+            "playerMachines", true, true,
+            "Whether a colony looks after machines that players built inside the claim and put a Machine Tag on. "
+                    + "false leaves every tag in place but moves nothing in or out of those machines.");
+
+    public static final ConfigValue<Integer> MAX_TAGGED_MACHINES = SCHEMA.intRange(
+            "maxTaggedMachines", 32, 1, 256, true,
+            "The most machines players may tag in one colony. Lowering it takes no tag off.");
+
     // --- Living colony: defence and gratitude (server-authoritative) -------------
 
     public static final ConfigValue<Boolean> GUARDS_ATTACK_ENEMY_PLAYERS = SCHEMA.bool(

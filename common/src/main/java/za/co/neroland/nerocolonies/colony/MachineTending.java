@@ -23,6 +23,9 @@ import net.minecraft.world.level.block.state.BlockState;
 
 import org.jetbrains.annotations.Nullable;
 
+import za.co.neroland.nerocolonies.colony.machines.MachineRules;
+import za.co.neroland.nerocolonies.colony.machines.TaggedMachine;
+import za.co.neroland.nerocolonies.colony.machines.TaggedMachines;
 import za.co.neroland.nerocolonies.config.NeroColoniesConfig;
 import za.co.neroland.nerocolonies.content.Blueprint;
 import za.co.neroland.nerocolonies.content.ColonyDefinitions;
@@ -59,8 +62,14 @@ import za.co.neroland.nerocolonies.content.TendingRules;
  */
 public final class MachineTending {
 
-    /** One tended machine: where it is, its rule, and the building it belongs to. */
-    public record Machine(BlockPos pos, TendingDefinition.Machine rule, ColonyConstruction.Structure structure) {
+    /**
+     * One tended machine: where it is and its rule.
+     *
+     * @param tagged    whether a player built it and put a Machine Tag on it (since 1.14.0), rather than a
+     *                  building of the colony
+     * @param takesOut  whether products are taken out of it
+     */
+    public record Machine(BlockPos pos, TendingDefinition.Machine rule, boolean tagged, boolean takesOut) {
     }
 
     /** One line of the needs list a machine adds: storage is at its reserve and the machine wants more. */
@@ -77,7 +86,7 @@ public final class MachineTending {
         int moved;
     }
 
-    private record Cached(List<ColonyBuildings.Placed> source, List<Machine> machines) {
+    private record Cached(List<ColonyBuildings.Placed> source, List<TaggedMachine> tags, List<Machine> machines) {
     }
 
     private static final Map<Key, Slot> MEMORY = new HashMap<>();
@@ -86,23 +95,30 @@ public final class MachineTending {
     private static final Direction[] UP = {Direction.UP};
     private static final Direction[] DOWN = {Direction.DOWN};
     private static final Direction[] SIDE = {Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST};
+    private static final Direction[] ANY = {Direction.UP, Direction.NORTH, Direction.EAST, Direction.SOUTH,
+            Direction.WEST, Direction.DOWN};
 
     private MachineTending() {
     }
 
     // --- finding machines ----------------------------------------------------------------
 
-    /** Every tended machine of the colony's finished buildings. Cached with the building list. */
+    /**
+     * Every tended machine of the colony: those of its finished buildings, then those a player tagged (since
+     * 1.14.0). Cached with the building list and the list of tags.
+     */
     public static List<Machine> machinesOf(ServerLevel level, Colony colony) {
-        if (!ColonyDefinitions.anyTending()) {
+        List<TaggedMachine> tags = TaggedMachines.active(level.getServer(), colony.colonyId());
+        if (!ColonyDefinitions.anyTending() && tags.isEmpty()) {
             return List.of();
         }
         List<ColonyBuildings.Placed> placed = ColonyBuildings.placed(level, colony);
         Cached cached = MACHINES.get(colony.colonyId());
-        if (cached != null && cached.source() == placed) {
+        if (cached != null && cached.source() == placed && cached.tags() == tags) {
             return cached.machines();
         }
         List<Machine> out = new ArrayList<>();
+        java.util.Set<BlockPos> seen = new java.util.HashSet<>();
         for (ColonyBuildings.Placed building : placed) {
             ColonyConstruction.Structure structure = building.structure();
             TendingDefinition file = ColonyDefinitions.tendingFor(structure.blueprint()).orElse(null);
@@ -115,13 +131,19 @@ public final class MachineTending {
                     continue; // a power source only (1.0.0): ColonyPower draws from it, nothing tends it
                 }
                 for (BlockPos cell : look.cellsOf(rule.block())) {
-                    out.add(new Machine(structure.origin().offset(look.rotate(cell, structure.rotation())), rule,
-                            structure));
+                    BlockPos pos = structure.origin().offset(look.rotate(cell, structure.rotation()));
+                    seen.add(pos);
+                    out.add(new Machine(pos, rule, false, true));
                 }
             }
         }
+        for (TaggedMachine tag : tags) {
+            if (tag.tended() && !seen.contains(tag.pos())) {
+                out.add(new Machine(tag.pos(), tag.rule(), true, tag.output()));
+            }
+        }
         List<Machine> frozen = List.copyOf(out);
-        MACHINES.put(colony.colonyId(), new Cached(placed, frozen));
+        MACHINES.put(colony.colonyId(), new Cached(placed, tags, frozen));
         return frozen;
     }
 
@@ -213,6 +235,9 @@ public final class MachineTending {
         }
         if (TendingRules.SIDE.equals(normal)) {
             return SIDE;
+        }
+        if (TendingRules.ANY.equals(normal)) {
+            return ANY;
         }
         return UP;
     }
@@ -349,6 +374,49 @@ public final class MachineTending {
         return TendingRules.isOutput(!rule.outputs().isEmpty(), listed, stocked(rule, stack));
     }
 
+    /** Whether the stack in one slot of the machine is something to take out. */
+    private static boolean output(Machine machine, Container container, int slot, ItemStack stack) {
+        if (!machine.takesOut()) {
+            return false;
+        }
+        if (!machine.tagged()) {
+            return output(machine.rule(), stack);
+        }
+        boolean input = false;
+        for (TendingDefinition.Stock stock : machine.rule().inputs()) {
+            input |= stock.target().matches(stack);
+        }
+        boolean fuel = false;
+        for (TendingDefinition.Stock stock : machine.rule().fuel()) {
+            fuel |= stock.target().matches(stack);
+        }
+        return MachineRules.product(input, fuel, container.canPlaceItem(slot, stack));
+    }
+
+    /**
+     * What to take from storage for a stocked line. A tag line that already has some of one kind in the machine
+     * asks for more of that kind, because a slot holds one kind only; otherwise anything the line names.
+     */
+    public static ItemTarget wanted(Container container, ItemTarget target, String face) {
+        if (target.item().isPresent()) {
+            return target;
+        }
+        for (Direction direction : directions(face)) {
+            for (int slot : slotsFor(container, direction)) {
+                if (slot < 0 || slot >= container.getContainerSize()) {
+                    continue;
+                }
+                ItemStack stack = container.getItem(slot);
+                if (target.matches(stack) && stack.getCount() < stack.getMaxStackSize()
+                        && mayPlace(container, slot, stack, direction)) {
+                    return new ItemTarget(Optional.of(BuiltInRegistries.ITEM.getKey(stack.getItem())),
+                            Optional.empty(), 1);
+                }
+            }
+        }
+        return target;
+    }
+
     /** Whether the machine has an output it would give up through its output face. */
     public static boolean hasOutput(Container container, Machine machine) {
         for (Direction direction : directions(machine.rule().outputFaceOrDefault())) {
@@ -357,7 +425,7 @@ public final class MachineTending {
                     continue;
                 }
                 ItemStack stack = container.getItem(slot);
-                if (!stack.isEmpty() && output(machine.rule(), stack) && mayTake(container, slot, stack, direction)) {
+                if (!stack.isEmpty() && output(machine, container, slot, stack) && mayTake(container, slot, stack, direction)) {
                     return true;
                 }
             }
@@ -384,7 +452,8 @@ public final class MachineTending {
                     continue;
                 }
                 ItemStack stack = container.getItem(slot);
-                if (stack.isEmpty() || !output(machine.rule(), stack) || !mayTake(container, slot, stack, direction)) {
+                if (stack.isEmpty() || !output(machine, container, slot, stack)
+                        || !mayTake(container, slot, stack, direction)) {
                     continue;
                 }
                 int take = Math.min(left, stack.getCount());
@@ -487,7 +556,7 @@ public final class MachineTending {
         if (want <= 0) {
             return 0;
         }
-        ItemStack taken = ColonyStorage.take(server, colony.colonyId(), stock.target(), want);
+        ItemStack taken = ColonyStorage.take(server, colony.colonyId(), wanted(container, stock.target(), face), want);
         if (taken.isEmpty()) {
             return 0;
         }
