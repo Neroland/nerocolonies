@@ -180,6 +180,9 @@ public final class Construction {
      */
     private static final java.util.Map<SiteKey, Long> HAND_WORK = new java.util.concurrent.ConcurrentHashMap<>();
 
+    /** Own designs that stand still because storage lacks their next block (since 1.16.0). Session-only. */
+    private static final java.util.Set<SiteKey> WAITING = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
     /** One build site of one colony, by the build's minimum corner. Session memory only. */
     private record SiteKey(UUID colony, long origin) {
     }
@@ -248,8 +251,6 @@ public final class Construction {
         @Nullable
         private List<BlockPos> takeDown;
         private int takeDownCursor;
-        /** A colony's own design that stands still because storage lacks its next block (since 1.16.0). */
-        private boolean waiting;
 
         SiteMemory(Identifier blueprint) {
             this.blueprint = blueprint;
@@ -323,7 +324,7 @@ public final class Construction {
         List<ColonyConstruction.Plan.Build> builds = plan.builds();
         IdleReason startStatus = null;
         // A design that waits for somebody to bring a block never holds up the rest of the colony.
-        List<ColonyConstruction.Plan.Build> moving = builds.stream().filter(build -> !state.site(build).waiting)
+        List<ColonyConstruction.Plan.Build> moving = builds.stream().filter(build -> !waiting(colony.colonyId(), build))
                 .toList();
         int sites = allowedSites(level, colony);
         if (ConcurrentBuilds.mayStartAnother(startedFlags(moving), sites)
@@ -472,8 +473,9 @@ public final class Construction {
         if (build.cursor() >= build.total() && mayFinish && memory.takenDown()) {
             return new SiteTick(IdleReason.BUILDING, finish(level, colony, blueprint, build, index, state));
         }
-        memory.waiting = unpaid[0] && used + placed == 0;
-        return new SiteTick(memory.waiting ? IdleReason.AWAITING_MATERIALS : IdleReason.BUILDING,
+        boolean waiting = unpaid[0] && used + placed == 0;
+        setWaiting(colony.colonyId(), build, waiting);
+        return new SiteTick(waiting ? IdleReason.AWAITING_MATERIALS : IdleReason.BUILDING,
                 null);
     }
 
@@ -486,6 +488,7 @@ public final class Construction {
         index.touch();
         state.forgetSite(origin);
         HAND_WORK.remove(new SiteKey(colony.colonyId(), origin.asLong()));
+        WAITING.remove(new SiteKey(colony.colonyId(), origin.asLong()));
         ensureEntrance(level, colony, blueprint, origin, rotation);
         NeroColoniesCommon.LOGGER.debug(
                 "[NeroColonies] A colony finished building {} ({} structure(s) total).",
@@ -576,6 +579,9 @@ public final class Construction {
         if (blueprint == null) {
             return false;
         }
+        if (waiting(colony.colonyId(), build)) {
+            return false; // the colony cycle tries the next block again and ends the wait
+        }
         HAND_WORK.put(new SiteKey(colony.colonyId(), build.origin().asLong()), level.getGameTime());
         List<BlockPos> order = blueprint.buildOrder();
         if (order.size() != build.total() || build.cursor() >= build.total() || build.credit() < 1.0D) {
@@ -591,8 +597,13 @@ public final class Construction {
             return false;
         }
         int before = build.cursor();
-        int placed = place(level, colony, blueprint, build, order, 1, new boolean[1]);
+        boolean[] unpaid = new boolean[1];
+        int placed = place(level, colony, blueprint, build, order, 1, unpaid);
         if (placed <= 0) {
+            if (unpaid[0]) {
+                setWaiting(colony.colonyId(), build, true);
+                HAND_WORK.remove(new SiteKey(colony.colonyId(), build.origin().asLong()));
+            }
             return false;
         }
         build.spendCredit(placed);
@@ -602,6 +613,21 @@ public final class Construction {
         }
         index.touch();
         return true;
+    }
+
+    /** Whether this build stands still until somebody brings its next block, so its Builders do other work. */
+    public static boolean waiting(UUID colonyId, ColonyConstruction.Plan.Build build) {
+        return DesignBlueprints.isOwn(build.active())
+                && WAITING.contains(new SiteKey(colonyId, build.origin().asLong()));
+    }
+
+    private static void setWaiting(UUID colonyId, ColonyConstruction.Plan.Build build, boolean waiting) {
+        SiteKey key = new SiteKey(colonyId, build.origin().asLong());
+        if (waiting) {
+            WAITING.add(key);
+        } else {
+            WAITING.remove(key);
+        }
     }
 
     /**
@@ -1146,6 +1172,7 @@ public final class Construction {
         za.co.neroland.nerocolonies.colony.designs.DesignDesk.forget(server, colonyId);
         Wonders.forget(server, colonyId); // and rolls back their overlays
         HAND_WORK.keySet().removeIf(key -> key.colony().equals(colonyId));
+        WAITING.removeIf(key -> key.colony().equals(colonyId));
     }
 
     /**

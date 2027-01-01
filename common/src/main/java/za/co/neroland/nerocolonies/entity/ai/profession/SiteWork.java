@@ -93,8 +93,8 @@ final class SiteWork {
     private static BlockPos nextCell(ServerLevel level, Colony colony, WorkMemory memory, BlockPos anchor) {
         MinecraftServer server = level.getServer();
         ColonyConstruction.Plan.Build plan = Construction.buildFor(server, colony.colonyId(), anchor);
-        if (plan == null) {
-            return null;
+        if (plan == null || Construction.waiting(colony.colonyId(), plan)) {
+            return null; // nothing to lay now: repairs and paths come first
         }
         Blueprint blueprint = ColonyStyles.look(server, plan.active(), plan.activeStyle());
         if (blueprint == null) {

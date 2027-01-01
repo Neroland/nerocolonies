@@ -209,6 +209,7 @@ public final class DesignFiles {
     }
 
     static List<Plan> load(MinecraftServer server, @Nullable String name, PlanLimits limits) {
-        return load(folder(server), name, limits);
+        // A player may type the name of the design instead of the name of its file.
+        return load(folder(server), name == null || safe(name) ? name : nameOf(name), limits);
     }
 }

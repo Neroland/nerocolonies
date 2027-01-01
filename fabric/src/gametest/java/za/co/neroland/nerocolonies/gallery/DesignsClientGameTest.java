@@ -178,6 +178,10 @@ public final class DesignsClientGameTest implements FabricClientGameTest {
         check(world.getServer().computeOnServer(server -> level(server).getBlockEntity(this.site.offset(3, 1, 1))
                 instanceof Container chest && chest.isEmpty()), "its chest is empty");
 
+        // From here on the colony starts nothing by itself, and nobody hovers where it builds.
+        world.getServer().runOnServer(server -> set(NeroColoniesConfig.MAX_AUTO_STRUCTURES, "0"));
+        look(context, world, new Vec3(0.5D, this.y + 24.5D, 24.5D), Vec3.atCenterOf(this.site.offset(3, 3, 3)));
+
         // Its beds are homes.
         await(context, world, id, "somebody who lives in the cottage", 4000, server -> {
             return Population.colonistsOf(level(server), colony(server, id)).stream().anyMatch(neran -> neran.homePos() != null
