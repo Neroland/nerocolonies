@@ -27,7 +27,7 @@ registered and no event is ever published.
 | Section | `trade` | Trade Dock, sister colonies, lanes, orders and loads on their way (schema 4) |
 | Section | `expeditions` | Who is away, when they are back, and what could leave now (schema 4) |
 | Section | `orders` | Orders, what each one lacks, and what the colony can make (schema 5) |
-| Section | `machines` | The machines players tagged, what each keeps and how it is doing (schema 6) |
+| Section | `machines` | The machines players tagged, what each keeps and how it is doing (schema 5) |
 | Action | `toggle_export` | Route a job's output to the export buffer, or back to storage |
 | Action | `acknowledge_alert` | Acknowledge one of your own NeroColonies alerts |
 | Action | `prioritise_need` | Ask a colony to gather one need first, or clear that (schema 2) |
@@ -57,17 +57,12 @@ registered and no event is ever published.
 | Alert | the colony needs your help | Raised for each colony member |
 | Alert | the Gratitude Cache is full | Raised for each colony member |
 
-Module id `nerocolonies`, **schema version 7**. The schema version is bumped whenever the shape of a
+Module id `nerocolonies`, **schema version 5**. The schema version is bumped whenever the shape of a
 section changes, so an app can tell what it is parsing.
 
-Version 5 (1.13.0) **added** the `orders` section and the `order_place` and `order_cancel` actions, for
-[colony orders](Colony-Orders.md), and the reason `orders` in the `needs` section. Nothing else changed.
-
-Version 6 (1.14.0) **added** the `machines` section, for [machines players tagged](Your-Own-Machines.md). The
-older sections did not change.
-
-Version 7 (1.15.0) **added** the `building_jobs` section, for [building jobs](Building-Jobs.md). The older sections did
-not change.
+Version 5 (2.0.0) **added** three sections: `orders`, with the `order_place` and `order_cancel` actions, for
+[colony orders](Colony-Orders.md); `machines`, for [machines players tagged](Your-Own-Machines.md); and `building_jobs`,
+for [building jobs](Building-Jobs.md). The `needs` section has the new reason `orders`. Nothing else changed.
 
 Version 4 (1.10.0) **added** the `trade` and `expeditions` sections, the `lane_pause`, `order_set` and
 `expedition_send` actions, and the `load_arrived` and `expedition_home` events, for
@@ -331,7 +326,7 @@ stopped work or has lost life support, how many need attention.
 (materials for [repairs](Repairs.md), since 1.0.0), `wonder` (the bill of the next [wonder](Wonders.md) phase,
 since 1.0.0), `machines` (an input or fuel a [tended machine](Machine-Tending.md) wants while storage is at its
 reserve, since 1.0.0), `crops` (seeds for a [colony crop](Colony-Crops.md) while storage holds none and none is
-growing, since 1.0.0) or `orders` (a part of an [order](Colony-Orders.md) that the colony cannot make, since 1.13.0). A new `reason` value is not a shape change, so it does not raise the schema version.
+growing, since 1.0.0) or `orders` (a part of an [order](Colony-Orders.md) that the colony cannot make, since 2.0.0). A new `reason` value is not a shape change, so it does not raise the schema version.
 
 `eta_solo_minutes` is how long the colony's own gatherers will take at their present rate. It is
 omitted when the need will not arrive without help — nothing in the colony gathers that item, it is

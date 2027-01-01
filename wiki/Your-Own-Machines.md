@@ -1,6 +1,6 @@
 # Your own machines
 
-Since 1.14.0 a colony can look after machines **you** built. Put a **Machine Tag** on a furnace, and the
+Since 2.0.0 a colony can look after machines **you** built. Put a **Machine Tag** on a furnace, and the
 colony brings it ore and coal and carries the iron to its storage. Any machine that holds items will do, from
 Minecraft or from another mod.
 

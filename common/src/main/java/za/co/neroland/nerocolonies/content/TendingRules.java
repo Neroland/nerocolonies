@@ -71,7 +71,7 @@ public final class TendingRules {
     public static final String UP = "up";
     public static final String DOWN = "down";
     public static final String SIDE = "side";
-    /** Every side of the machine, in turn (since 1.14.0): for machines that sort items by themselves. */
+    /** Every side of the machine, in turn (since 2.0.0): for machines that sort items by themselves. */
     public static final String ANY = "any";
 
     public static final String DEFAULT_INPUT_FACE = UP;

@@ -29,7 +29,7 @@ public final class WorkLedger {
         BUILDING("building"),
         IDLE("idle"),
         ORDER("order"),
-        // One for each job of a building, named like its Duty (since 1.15.0).
+        // One for each job of a building, named like its Duty (since 2.0.0).
         RELICS("relics"),
         WATCH("watch"),
         NOTICES("notices"),

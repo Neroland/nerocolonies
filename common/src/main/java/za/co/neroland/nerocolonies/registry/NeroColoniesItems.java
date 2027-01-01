@@ -85,11 +85,11 @@ public final class NeroColoniesItems {
     public static final RegistryEntry<Item> COLONY_PLANNER = register("colony_planner",
             key -> new ColonyPlannerItem(new Item.Properties().setId(key).stacksTo(1)));
 
-    /** Marks a machine a player built, so the colony looks after it (since 1.14.0). */
+    /** Marks a machine a player built, so the colony looks after it (since 2.0.0). */
     public static final RegistryEntry<Item> MACHINE_TAG = register("machine_tag",
             key -> new za.co.neroland.nerocolonies.item.MachineTagItem(new Item.Properties().setId(key).stacksTo(1)));
 
-    /** Hands a building a player built to the colony as a design of its own (since 1.16.0). */
+    /** Hands a building a player built to the colony as a design of its own (since 2.0.0). */
     public static final RegistryEntry<Item> DESIGN_BOOK = register("design_book",
             key -> new za.co.neroland.nerocolonies.item.DesignBookItem(new Item.Properties().setId(key).stacksTo(1)));
 

@@ -39,13 +39,13 @@ Building styles, which give a colony's buildings a different look, have their ow
 [Colony styles](Colony-Styles.md). So do wonders, great buildings raised in phases (since 1.0.0):
 [Wonders](Wonders.md#the-wonder-file). So does machine tending, which tells a colony how to keep the
 machines inside a mod building fed (since 1.0.0): [Machine tending](Machine-Tending.md#the-tending-file).
-Since 1.13.0 a making file says what a building can make for a colony's orders:
+Since 2.0.0 a making file says what a building can make for a colony's orders:
 [Colony orders](Colony-Orders.md#the-making-file).
 
-Since 1.15.0 a duty file gives the buildings of a mod a real job for Nerans:
+Since 2.0.0 a duty file gives the buildings of a mod a real job for Nerans:
 [Building jobs](Building-Jobs.md#the-duty-file).
 
-Since 1.14.0 a machine preset file gives the usual settings of a machine players tag themselves:
+Since 2.0.0 a machine preset file gives the usual settings of a machine players tag themselves:
 [Your own machines](Your-Own-Machines.md#the-preset-file).
 Since 1.0.0 a tending rule may carry a `power` field that makes its block a power source:
 [Colony power](Colony-Power.md#marking-a-power-source).
@@ -510,7 +510,7 @@ falls back to standing at the workplace.
 
 A profession is opened by any blueprint that lists it in `unlocks`. One that no blueprint unlocks
 loads, is reported, and is never assigned. The exceptions are `nerocolonies:engineer`, which
-[tending files](Machine-Tending.md) open rather than a blueprint's own `unlocks`, and since 1.15.0 the
+[tending files](Machine-Tending.md) open rather than a blueprint's own `unlocks`, and since 2.0.0 the
 nine trades that [duty files](Building-Jobs.md#the-duty-file) open.
 
 **The special trades are tied to the profession's id, not to its behaviour.** Fighting belongs to

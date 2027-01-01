@@ -81,7 +81,7 @@ public final class Expeditions {
                 : send(level, store, account, colony, kind, size, account.dock == null ? 0 : account.dock.level());
     }
 
-    /** As above, from a building of {@code buildingLevel} instead of the dock (since 1.15.0). */
+    /** As above, from a building of {@code buildingLevel} instead of the dock (since 2.0.0). */
     public static String send(ServerLevel level, ColonyTrade store, ColonyTrade.Account account, Colony colony,
             ExpeditionKind kind, int size, int buildingLevel) {
         MinecraftServer server = level.getServer();

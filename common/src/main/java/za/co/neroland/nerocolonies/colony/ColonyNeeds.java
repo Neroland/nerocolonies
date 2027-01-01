@@ -39,7 +39,7 @@ import za.co.neroland.nerocolonies.entity.ColonistEntity;
  *   <li><b>Tools</b> — tradespeople without their trade's tool.</li>
  *   <li><b>Repairs</b>, <b>wonders</b> and <b>machines</b> — what the repair queue, the next wonder phase and
  *       the tended machines (since 1.0.0) are short of.</li>
- *   <li><b>Orders</b> — parts for what the players ordered (since 1.13.0).</li>
+ *   <li><b>Orders</b> — parts for what the players ordered (since 2.0.0).</li>
  * </ol>
  *
  * <p>Each need shows two times. <em>Alone</em> is how long the colony's own gatherers will take at
@@ -75,11 +75,11 @@ public final class ColonyNeeds {
          */
         CROPS,
         /**
-         * Parts an order lacks and nobody here can make (since 1.13.0). Never a morale penalty, and last: an
+         * Parts an order lacks and nobody here can make (since 2.0.0). Never a morale penalty, and last: an
          * order is something the player asked for, not something the colony needs.
          */
         ORDERS,
-        /** What a building's job lacks (since 1.15.0). Never a morale penalty, and last: the colony lives without. */
+        /** What a building's job lacks (since 2.0.0). Never a morale penalty, and last: the colony lives without. */
         JOBS;
 
         public String key() {
@@ -169,7 +169,7 @@ public final class ColonyNeeds {
             }
         }
 
-        // 1b. What a colony's own design waits for before it is begun (since 1.16.0).
+        // 1b. What a colony's own design waits for before it is begun (since 2.0.0).
         for (ItemTarget material : Construction.awaitingDesign(server, colony.colonyId())) {
             int have = ColonyStorage.count(server, colony.colonyId(), material);
             if (have < material.count() && needs.stream().noneMatch(need -> need.target().item()
@@ -238,14 +238,14 @@ public final class ColonyNeeds {
                     priorityTag));
         }
 
-        // 8. Parts for orders (since 1.13.0). No morale effect.
+        // 8. Parts for orders (since 2.0.0). No morale effect.
         for (za.co.neroland.nerocolonies.colony.orders.OrderCycle.Shortfall shortfall
                 : za.co.neroland.nerocolonies.colony.orders.OrderCycle.shortfalls(level, colony)) {
             needs.add(need(shortfall.target(), shortfall.needed(), shortfall.have(), Reason.ORDERS, rates, priority,
                     priorityTag));
         }
 
-        // 9. What a building's job lacks (since 1.15.0). No morale effect.
+        // 9. What a building's job lacks (since 2.0.0). No morale effect.
         for (za.co.neroland.nerocolonies.colony.duty.Duties.Shortfall lack : za.co.neroland.nerocolonies.colony.duty.Duties.shortfalls(level, colony)) {
             needs.add(need(lack.target(), lack.needed(), lack.have(), Reason.JOBS, rates, priority, priorityTag));
         }

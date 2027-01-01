@@ -63,7 +63,7 @@ public final class NeroColoniesEntityTypes {
                     /*.build(key.location().toString()));
                     *///?}
 
-    /** The tag over a tagged machine (since 1.14.0): a picture, only saved when it stands on show. */
+    /** The tag over a tagged machine (since 2.0.0): a picture, only saved when it stands on show. */
     public static final RegistryEntry<EntityType<za.co.neroland.nerocolonies.entity.MachineTagEntity>> MACHINE_TAG = ENTITY_TYPES.register(
             "machine_tag",
             key -> EntityType.Builder.<za.co.neroland.nerocolonies.entity.MachineTagEntity>of(za.co.neroland.nerocolonies.entity.MachineTagEntity::new, MobCategory.MISC)

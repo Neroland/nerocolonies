@@ -191,7 +191,7 @@ final class GalleryCourt {
 
     /** The stall a trade gets, from its behaviour id. */
     private static String kind(ProfessionDefinition trade) {
-        // The trades of 1.15.0 share one behaviour, so their stalls go by the trade's own name.
+        // The trades of 2.0.0 share one behaviour, so their stalls go by the trade's own name.
         Identifier behaviour = "duty".equals(trade.behaviour().getPath()) ? trade.id() : trade.behaviour();
         return NeroColoniesCommon.MOD_ID.equals(behaviour.getNamespace()) && KINDS.contains(behaviour.getPath())
                 ? behaviour.getPath() : "default";
@@ -445,7 +445,7 @@ final class GalleryCourt {
                 GalleryKit.put(site, tally, x0 + 1, 0, z0 + 2, "minecraft:torch");
             }
             case "porter" -> dress(site, tally, x0, z0, "barrel", "hay_block", "barrel");
-            // Two machines with a Machine Tag over them (1.14.0), one well and one waiting.
+            // Two machines with a Machine Tag over them (2.0.0), one well and one waiting.
             case "engineer" -> {
                 dress(site, tally, x0, z0, "furnace[facing=south,lit=true]", "barrel", "smoker[facing=south]");
                 GalleryKit.machineTag(site, x0 + 3, 0, z0 + 1, MachineRules.Light.GREEN);
@@ -751,7 +751,7 @@ final class GalleryCourt {
         designsExhibit(site, tally, GalleryWorks.designZ(z0));
     }
 
-    /** A player's own design (1.16.0): a house as its level I, and the one a colony turns it into. */
+    /** A player's own design (2.0.0): a house as its level I, and the one a colony turns it into. */
     private static void designsExhibit(Site site, Tally tally, int z0) {
         for (int level = 1; level <= 2; level++) {
             int x0 = GalleryWorks.designX(level);

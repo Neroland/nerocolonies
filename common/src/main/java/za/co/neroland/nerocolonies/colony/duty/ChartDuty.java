@@ -18,7 +18,7 @@ import za.co.neroland.nerocolonies.content.ItemTarget;
 import za.co.neroland.nerocolonies.entity.ColonistEntity;
 
 /**
- * Charts (since 1.15.0): draws a NeroMaps chart of the colony's own claim, with the beacon marked, from paper in
+ * Charts (since 2.0.0): draws a NeroMaps chart of the colony's own claim, with the beacon marked, from paper in
  * storage. Anybody who may take things out of storage can carry it away. It names no player and no builder.
  */
 final class ChartDuty {

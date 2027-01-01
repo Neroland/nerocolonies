@@ -180,7 +180,7 @@ public final class Construction {
      */
     private static final java.util.Map<SiteKey, Long> HAND_WORK = new java.util.concurrent.ConcurrentHashMap<>();
 
-    /** Own designs that stand still because storage lacks their next block (since 1.16.0). Session-only. */
+    /** Own designs that stand still because storage lacks their next block (since 2.0.0). Session-only. */
     private static final java.util.Set<SiteKey> WAITING = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     /** One build site of one colony, by the build's minimum corner. Session memory only. */
@@ -428,7 +428,7 @@ public final class Construction {
             return new SiteTick(IdleReason.NO_STORAGE, null);
         }
         // Prepaid (a build started before materials were drawn as they are used) or stocked now.
-        // A colony's own design (since 1.16.0) pays for each block as it is laid, so it only waits for the next one.
+        // A colony's own design (since 2.0.0) pays for each block as it is laid, so it only waits for the next one.
         boolean prepaid = build.supplied();
         boolean own = DesignBlueprints.isOwn(blueprint.id());
         boolean stocked = prepaid || own || ColonyStorage.hasAll(server, colony.colonyId(),
@@ -917,7 +917,7 @@ public final class Construction {
     }
 
     /**
-     * What the next of a colony's own designs still waits for before it is begun (since 1.16.0): the first one in the
+     * What the next of a colony's own designs still waits for before it is begun (since 2.0.0): the first one in the
      * planning queue, or else the first standing one that has a next level. Empty when none waits.
      */
     public static List<ItemTarget> awaitingDesign(MinecraftServer server, UUID colonyId) {

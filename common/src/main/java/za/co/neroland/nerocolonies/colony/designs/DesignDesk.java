@@ -38,7 +38,7 @@ import za.co.neroland.nerocolonies.content.ColonyDefinitions;
 import za.co.neroland.nerocolonies.platform.VersionCompat;
 
 /**
- * Everything a player can do with a colony's own designs (since 1.16.0): the Design Book, its screen and the commands
+ * Everything a player can do with a colony's own designs (since 2.0.0): the Design Book, its screen and the commands
  * all come here, so they cannot disagree. Every answer is a translation key that says what happened.
  */
 public final class DesignDesk {

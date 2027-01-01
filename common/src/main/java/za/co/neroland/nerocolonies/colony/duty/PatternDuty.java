@@ -22,7 +22,7 @@ import za.co.neroland.nerocolonies.colony.orders.RecipeBook;
 import za.co.neroland.nerocolonies.entity.ColonistEntity;
 
 /**
- * Crafting from Pattern Cards (since 1.15.0). Every card of a crafting recipe in colony storage, linked crates
+ * Crafting from Pattern Cards (since 2.0.0). Every card of a crafting recipe in colony storage, linked crates
  * included, teaches the building what it shows, and colony orders do the rest: planning, parts, batches, the
  * counter. Only the result is read from a card. What it costs is the server's own recipe.
  */

@@ -22,7 +22,7 @@ import za.co.neroland.nerolandcore.plan.PlanLimits;
 import za.co.neroland.nerolandcore.plan.PlanResult;
 
 /**
- * Designs as files in {@code <world>/nerocolonies/designs} (since 1.16.0), so that a server's owner can hand them
+ * Designs as files in {@code <world>/nerocolonies/designs} (since 2.0.0), so that a server's owner can hand them
  * out. A file holds one level as Neroland Core packs a plan: {@code name.plan}, and {@code name-2.plan} and
  * {@code name-3.plan} for the levels above it. A name has small letters, digits and underscores only, so it cannot
  * lead out of the folder, and a file is looked at only after its size is.

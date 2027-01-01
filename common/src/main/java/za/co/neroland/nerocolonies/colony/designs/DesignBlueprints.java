@@ -25,7 +25,7 @@ import za.co.neroland.nerocolonies.content.Blueprint;
 import za.co.neroland.nerocolonies.content.ProfessionDefinition;
 
 /**
- * Turns the buildings colonies designed themselves (since 1.16.0) into ordinary {@link Blueprint}s, so the colony
+ * Turns the buildings colonies designed themselves (since 2.0.0) into ordinary {@link Blueprint}s, so the colony
  * builds, lives in, works in, repairs and upgrades them through the very same code as its own. A workplace takes
  * everything but its blocks (stage, research, roles, jobs) from the building of the datapacks that its trade belongs
  * to, and {@link #actsAs} names that building for whatever is looked up by building id.

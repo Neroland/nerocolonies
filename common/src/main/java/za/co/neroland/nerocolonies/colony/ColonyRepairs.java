@@ -443,7 +443,7 @@ public final class ColonyRepairs {
     /**
      * What a repaired block takes: one of the blueprint's material that the block's item matches, else one of the
      * block's own item, else null (the block has no item; the cell is left). Two for a double slab and one for each
-     * candle since 1.16.0: with one for all of them, a repaired slab could be broken again for more than it cost.
+     * candle since 2.0.0: with one for all of them, a repaired slab could be broken again for more than it cost.
      */
     @Nullable
     static ItemTarget materialFor(Blueprint look, BlockState expected) {

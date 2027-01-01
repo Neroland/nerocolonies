@@ -34,7 +34,7 @@ import za.co.neroland.nerocolonies.content.ProfessionDefinition;
 import za.co.neroland.nerolandcore.command.CommandArguments;
 
 /**
- * {@code /nerocolonies designs …} (since 1.16.0): what the Design Book's screen does, for the colony the player
+ * {@code /nerocolonies designs …} (since 2.0.0): what the Design Book's screen does, for the colony the player
  * stands in. {@link DesignDesk} decides who may do what, exactly as it does for the screen. Share codes are too long
  * for a chat line, so copying and pasting them stays with the book.
  */

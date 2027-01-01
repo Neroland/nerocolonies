@@ -6,7 +6,7 @@ import java.util.EnumMap;
 import java.util.Map;
 
 /**
- * Whether Nerans can live or work in a drawing (since 1.16.0). Pure: it sees a grid of cells with flags and knows no
+ * Whether Nerans can live or work in a drawing (since 2.0.0). Pure: it sees a grid of cells with flags and knows no
  * Minecraft class. The front faces {@code +z}, and the bottom layer stands on the ground like the floor of any other
  * building of a colony, so a Neran outside has its feet at layer 0.
  */

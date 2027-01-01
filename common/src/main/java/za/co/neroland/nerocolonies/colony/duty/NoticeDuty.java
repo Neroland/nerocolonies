@@ -12,7 +12,7 @@ import za.co.neroland.nerocolonies.content.DutyDefinition;
 import za.co.neroland.nerocolonies.entity.ColonistEntity;
 
 /**
- * The day's notices (since 1.15.0): a few things the Nerans ask for, drawn from the building's list by the day
+ * The day's notices (since 2.0.0): a few things the Nerans ask for, drawn from the building's list by the day
  * number, each to be done once a day by any member. What was done today is a count of the colony's, never whose.
  */
 public final class NoticeDuty {

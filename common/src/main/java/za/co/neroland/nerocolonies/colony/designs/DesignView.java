@@ -7,7 +7,7 @@ import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * What the Design Book shows (since 1.16.0): the colony's designs, what the reader has marked, and the drawing that
+ * What the Design Book shows (since 2.0.0): the colony's designs, what the reader has marked, and the drawing that
  * is not in the catalogue yet. Blocks, sizes and counts; never a player and never a place.
  *
  * @param name     the colony's name

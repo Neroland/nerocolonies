@@ -13,7 +13,7 @@ public enum ExpeditionKind {
     PROSPECT(18_000L, 3, "minecraft:pickaxes", true),
     /** The long one: things worth keeping. */
     SURVEY(24_000L, 4, "minecraft:compass", false),
-    /** Relics from old places (since 1.15.0). Sent by a building with that job, not by the dock. */
+    /** Relics from old places (since 2.0.0). Sent by a building with that job, not by the dock. */
     RELICS(24_000L, 4, "minecraft:lantern", false);
 
     private final long ticks;

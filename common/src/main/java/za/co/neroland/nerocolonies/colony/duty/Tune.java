@@ -8,7 +8,7 @@ import java.util.Map;
 import com.mojang.serialization.Dynamic;
 
 /**
- * Notes ready to play (since 1.15.0). Pure, and a stranger's disk may be read into it, so every size and number is
+ * Notes ready to play (since 2.0.0). Pure, and a stranger's disk may be read into it, so every size and number is
  * bounded here.
  *
  * @param notes in the order they sound

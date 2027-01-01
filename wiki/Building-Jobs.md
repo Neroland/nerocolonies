@@ -1,6 +1,6 @@
 # Building jobs
 
-Since 1.15.0 a building of another Nero mod can give your Nerans a **real job**: a band plays at the NeroNotes
+Since 2.0.0 a building of another Nero mod can give your Nerans a **real job**: a band plays at the NeroNotes
 bandstand, a Cartographer draws charts in the NeroMaps survey office, an Envoy takes goods to a faction. Somebody in the
 building does each job, where you can watch. If nobody has the trade yet, or you are somewhere else, the colony does it by
 itself, so no job waits for a Neran or for you.

@@ -12,7 +12,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.component.ItemContainerContents;
 //?}
 
-/** Tells a block item that carries something with it from an empty one (since 1.16.0). */
+/** Tells a block item that carries something with it from an empty one (since 2.0.0). */
 public final class StackContents {
 
     private StackContents() {

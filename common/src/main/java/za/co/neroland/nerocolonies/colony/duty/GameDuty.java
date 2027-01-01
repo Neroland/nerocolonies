@@ -16,7 +16,7 @@ import za.co.neroland.nerocolonies.colony.Population;
 import za.co.neroland.nerocolonies.entity.ColonistEntity;
 
 /**
- * Tournaments between Nerans (since 1.15.0): up to eight grown-ups play a knockout. Practice in a trade helps,
+ * Tournaments between Nerans (since 2.0.0): up to eight grown-ups play a knockout. Practice in a trade helps,
  * luck decides, the winner learns something for it and the whole colony is happier. No player takes part.
  */
 final class GameDuty {

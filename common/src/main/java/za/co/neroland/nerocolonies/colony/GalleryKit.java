@@ -296,7 +296,7 @@ final class GalleryKit {
     }
 
     /**
-     * Hangs a machine's tag (1.14.0) over the block at the offset, a picture that stays. Nothing goes into the
+     * Hangs a machine's tag (2.0.0) over the block at the offset, a picture that stays. Nothing goes into the
      * tag store: no colony looks after the block under it.
      */
     @Nullable

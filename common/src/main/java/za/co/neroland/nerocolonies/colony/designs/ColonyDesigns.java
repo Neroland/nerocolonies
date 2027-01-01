@@ -21,7 +21,7 @@ import za.co.neroland.nerocolonies.NeroColoniesCommon;
 import za.co.neroland.nerocolonies.data.LenientCodecs;
 
 /**
- * Every building the colonies of this server designed themselves (since 1.16.0), by its number. A side store, so the
+ * Every building the colonies of this server designed themselves (since 2.0.0), by its number. A side store, so the
  * {@link za.co.neroland.nerocolonies.colony.Colony} record does not grow. {@link DesignBlueprints} turns it into
  * ordinary blueprints; {@link DesignDesk} is the one place a player changes it.
  *

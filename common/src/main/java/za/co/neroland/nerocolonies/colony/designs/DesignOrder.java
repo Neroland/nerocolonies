@@ -17,7 +17,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import za.co.neroland.nerocolonies.content.Blueprint;
 
 /**
- * The order the blocks of a colony's own building are laid in (since 1.16.0): first everything that stands by itself,
+ * The order the blocks of a colony's own building are laid in (since 2.0.0): first everything that stands by itself,
  * then what leans on it (torches, doors, ladders, flowers), then, from the top down, what hangs. A player puts a
  * torch on any wall, and a torch that is laid before its wall falls off.
  */

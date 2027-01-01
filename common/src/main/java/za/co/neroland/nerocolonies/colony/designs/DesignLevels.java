@@ -12,7 +12,7 @@ import org.jetbrains.annotations.Nullable;
 import za.co.neroland.nerolandcore.plan.Plan;
 
 /**
- * Fits a drawing onto the level below it (since 1.16.0). A colony sets a higher level so that the one below stands in
+ * Fits a drawing onto the level below it (since 2.0.0). A colony sets a higher level so that the one below stands in
  * the middle from left to right and both have the same front. A player just marks the bigger house, so this finds
  * where the old one is in it, by the blocks both have, and widens the drawing with empty ground until that is true.
  * Pure: it compares block texts and knows no Minecraft class.

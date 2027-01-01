@@ -12,7 +12,7 @@ import net.minecraft.resources.Identifier;
 
 import org.jetbrains.annotations.Nullable;
 
-/** The rules a {@link MakingDefinition} must keep (since 1.13.0). Pure: no world, no registry. */
+/** The rules a {@link MakingDefinition} must keep (since 2.0.0). Pure: no world, no registry. */
 public final class MakingRules {
 
     public static final int MAX_BUILDINGS = 32;

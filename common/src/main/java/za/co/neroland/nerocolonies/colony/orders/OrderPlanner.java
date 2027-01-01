@@ -14,7 +14,7 @@ import java.util.function.Function;
 import net.minecraft.resources.Identifier;
 
 /**
- * Works out the steps that fill a colony's orders (since 1.13.0). Pure: item ids and counts in, steps and missing
+ * Works out the steps that fill a colony's orders (since 2.0.0). Pure: item ids and counts in, steps and missing
  * parts out. A plan is never kept: it is worked out again from what the colony has now, so nothing goes stale
  * when goods come, go or are used by somebody else.
  *

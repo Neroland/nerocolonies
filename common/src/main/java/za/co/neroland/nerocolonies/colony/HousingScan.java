@@ -272,7 +272,7 @@ public final class HousingScan {
     }
 
     /**
-     * Counts the beds of the colony's own homes (since 1.16.0). A design is made of whatever the player built with,
+     * Counts the beds of the colony's own homes (since 2.0.0). A design is made of whatever the player built with,
      * so in it an ordinary bed is a home for one Neran, wherever it stands. A bed a housing file names has been
      * counted already.
      */

@@ -23,7 +23,7 @@ import za.co.neroland.nerocolonies.colony.designs.DesignDesk;
 import za.co.neroland.nerocolonies.menu.DesignBookMenu;
 
 /**
- * The Design Book (since 1.16.0): how a player hands a building of their own to the colony.
+ * The Design Book (since 2.0.0): how a player hands a building of their own to the colony.
  *
  * <ul>
  *   <li>Use on a block: the marked box grows to hold it, so two opposite corners are enough.</li>

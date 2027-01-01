@@ -16,7 +16,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Reads and writes one named piece of data on another mod's item by its id (since 1.15.0), so no class of that mod
+ * Reads and writes one named piece of data on another mod's item by its id (since 2.0.0), so no class of that mod
  * is ever needed. Whoever reads it must trust nothing in it.
  */
 final class ForeignData {

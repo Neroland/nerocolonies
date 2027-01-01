@@ -5,7 +5,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Random;
 
-/** The arithmetic of the jobs (since 1.15.0), free of the world so it can be unit-tested. */
+/** The arithmetic of the jobs (since 2.0.0), free of the world so it can be unit-tested. */
 public final class JobRules {
 
     /** Cycles the colony waits for the Neran before it does the job itself. */

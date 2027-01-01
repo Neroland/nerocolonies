@@ -611,7 +611,7 @@ public final class NeroColoniesConfig {
                     + "that touch one of its Storage Crates or Colony Depots, once its own storage runs out. "
                     + "false makes it use its own storage only.");
 
-    // --- Tagged machines (server-authoritative, since 1.14.0) --------------------
+    // --- Tagged machines (server-authoritative, since 2.0.0) --------------------
 
     public static final ConfigValue<Boolean> PLAYER_MACHINES = SCHEMA.bool(
             "playerMachines", true, true,
@@ -647,7 +647,7 @@ public final class NeroColoniesConfig {
             "neranNamesEnabled", true, true,
             "Whether new Nerans get a generated display name from the language file's name pool.");
 
-    // --- colony orders (1.13.0) ------------------------------------------------
+    // --- colony orders (2.0.0) ------------------------------------------------
 
     public static final ConfigValue<Boolean> COLONY_ORDERS = SCHEMA.bool(
             "colonyOrders", true, true,

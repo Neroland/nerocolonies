@@ -22,7 +22,7 @@ import za.co.neroland.nerocolonies.NeroColoniesCommon;
 import za.co.neroland.nerocolonies.colony.Colony;
 
 /**
- * A building a colony designed itself (since 1.16.0): what it is for and one to three levels of blocks, each a packed
+ * A building a colony designed itself (since 2.0.0): what it is for and one to three levels of blocks, each a packed
  * Neroland Core plan turned so that its front faces south. A level never changes once it is saved, because a colony
  * may be building it.
  *

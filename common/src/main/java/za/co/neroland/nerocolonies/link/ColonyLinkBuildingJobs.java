@@ -19,7 +19,7 @@ import za.co.neroland.nerocolonies.content.ItemAmount;
 import za.co.neroland.nerocolonies.content.ItemTarget;
 
 /**
- * The {@code building_jobs} section (schema 7, 1.15.0): the jobs each colony's buildings give, how they go, the
+ * The {@code building_jobs} section (schema 5, 2.0.0): the jobs each colony's buildings give, how they go, the
  * day's notices and the events the watch knows of. It never says which faction the owner chose, whose trophies or
  * companions a job looks at, who handed something in, or where anything is.
  */

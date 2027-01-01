@@ -62,7 +62,7 @@ final class GalleryWorks {
         return southWithRow - DESIGN_SIZE - GAP - GAP - depth() + 1;
     }
 
-    /** The exhibit of a player's own design (1.16.0): how wide and deep each of its two houses is. */
+    /** The exhibit of a player's own design (2.0.0): how wide and deep each of its two houses is. */
     static final int DESIGN_SIZE = ExampleHouse.SIZE;
 
     /** The north edge of that exhibit's row, south of the work sites, given the north edge of theirs. */

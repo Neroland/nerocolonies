@@ -57,9 +57,8 @@ import za.co.neroland.nerocolonies.content.ResearchNode;
  * <p>Schema version 4 added two sections, built by {@link ColonyLinkTrade}: {@code trade} and
  * {@code expeditions}. Every older section is unchanged.
  *
- * <p>Schema version 5 added one section, {@code orders}, built by {@link ColonyLinkOrders}.
- * <p>Schema version 6 added {@code machines}, built by {@link ColonyLinkMachines}.
- * <p>Schema version 7 added {@code building_jobs}, built by {@link ColonyLinkBuildingJobs}.
+ * <p>Schema version 5 added {@code orders}, built by {@link ColonyLinkOrders}, {@code machines}, built by
+ * {@link ColonyLinkMachines}, and {@code building_jobs}, built by {@link ColonyLinkBuildingJobs}.
  *
  * <p>Any other section name yields an empty object, as Core's contract prescribes. Every section
  * accepts an optional {@code colony} parameter to narrow to one of them.

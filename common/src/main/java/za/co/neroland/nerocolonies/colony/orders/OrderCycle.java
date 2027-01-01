@@ -41,7 +41,7 @@ import za.co.neroland.nerocolonies.entity.ai.DayCycle;
 import za.co.neroland.nerocolonies.progression.ColonyGates;
 
 /**
- * The world side of colony orders (since 1.13.0): keeps every colony's plan, hands out batches of work, and takes
+ * The world side of colony orders (since 2.0.0): keeps every colony's plan, hands out batches of work, and takes
  * the results in.
  *
  * <p><b>Goods are in exactly one place.</b> {@link #start} takes a batch's parts out of storage, and from then on

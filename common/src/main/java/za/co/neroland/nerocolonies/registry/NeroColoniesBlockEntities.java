@@ -63,7 +63,7 @@ public final class NeroColoniesBlockEntities {
                             za.co.neroland.nerocolonies.block.entity.StorageCrateBlockEntity::new,
                             NeroColoniesBlocks.STORAGE_CRATE.get()));
 
-    /** Shows what waits on a Pickup Counter; it holds nothing (since 1.13.0). */
+    /** Shows what waits on a Pickup Counter; it holds nothing (since 2.0.0). */
     public static final RegistryEntry<BlockEntityType<za.co.neroland.nerocolonies.block.entity.PickupCounterBlockEntity>> PICKUP_COUNTER =
             BLOCK_ENTITIES.register("pickup_counter",
                     key -> BlockEntityTypeCompat.create(

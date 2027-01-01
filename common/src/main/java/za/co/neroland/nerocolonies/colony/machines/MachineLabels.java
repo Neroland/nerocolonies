@@ -17,7 +17,7 @@ import za.co.neroland.nerocolonies.entity.MachineTagEntity;
 import za.co.neroland.nerocolonies.registry.NeroColoniesItems;
 
 /**
- * Shows the tags over the tagged machines near a player who holds a Machine Tag (since 1.14.0). Nothing of it is
+ * Shows the tags over the tagged machines near a player who holds a Machine Tag (since 2.0.0). Nothing of it is
  * saved: the pictures go by themselves once nobody near holds the tag.
  */
 public final class MachineLabels {

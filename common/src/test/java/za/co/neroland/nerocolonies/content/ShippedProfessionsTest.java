@@ -84,8 +84,8 @@ class ShippedProfessionsTest {
             assertTrue(behaviour.startsWith("nerocolonies:"), id);
             assertTrue(behaviours.contains(behaviour.substring("nerocolonies:".length())),
                     id + ": behaviour " + behaviour + " is registered");
-            // The Engineer too since 1.14.0: the Planning Hall sends them to the machines players tagged.
-            // The trades that do a building's job (1.15.0) get their places from the job's file.
+            // The Engineer too since 2.0.0: the Planning Hall sends them to the machines players tagged.
+            // The trades that do a building's job (2.0.0) get their places from the job's file.
             if (!"nerocolonies:duty".equals(behaviour)) {
                 assertTrue(employed.contains("nerocolonies:" + id), id + ": some shipped blueprint unlocks it");
             }

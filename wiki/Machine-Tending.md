@@ -5,7 +5,7 @@ own machines (an ore processor, a generator, anything with an inventory), and a 
 the colony what goes into each machine, what fuel it burns and what comes out. The colony's
 **Engineer** carries the items, and the colony cycle moves them directly when no Engineer is at work.
 
-Since 1.14.0 you can have machines you built yourself looked after as well: see
+Since 2.0.0 you can have machines you built yourself looked after as well: see
 [Your own machines](Your-Own-Machines.md).
 
 This page is for players who see an Engineer in their colony, and for mod and pack authors who want a

@@ -5,7 +5,7 @@ import org.jetbrains.annotations.Nullable;
 import za.co.neroland.nerocolonies.network.DesignCodePayload;
 import za.co.neroland.nerocolonies.network.DesignViewPayload;
 
-/** The client's copy of the designs the open Design Book shows (since 1.16.0), with the last answer. */
+/** The client's copy of the designs the open Design Book shows (since 2.0.0), with the last answer. */
 public final class ClientDesignView {
 
     private record Held(DesignViewPayload payload, String message, boolean good, long messageAt) {

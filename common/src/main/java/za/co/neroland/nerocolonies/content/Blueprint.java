@@ -435,7 +435,7 @@ public record Blueprint(
 
     /**
      * Every cell that receives a block, in the order they are laid: bottom layer first, in unrotated blueprint
-     * coordinates. In a colony's own design (since 1.16.0) what leans on other blocks comes after them.
+     * coordinates. In a colony's own design (since 2.0.0) what leans on other blocks comes after them.
      */
     public List<BlockPos> buildOrder() {
         List<BlockPos> cells = new ArrayList<>();

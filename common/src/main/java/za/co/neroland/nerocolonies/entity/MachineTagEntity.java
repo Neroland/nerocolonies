@@ -16,7 +16,7 @@ import za.co.neroland.nerocolonies.colony.machines.MachineRules;
 import za.co.neroland.nerocolonies.registry.NeroColoniesEntityTypes;
 
 /**
- * The little tag that turns above a tagged machine while somebody near it holds a Machine Tag (since 1.14.0). It is
+ * The little tag that turns above a tagged machine while somebody near it holds a Machine Tag (since 2.0.0). It is
  * only a picture: it is never saved, cannot be touched, and goes by itself a moment after nobody looks for it.
  * Its light shows how the machine is doing.
  */

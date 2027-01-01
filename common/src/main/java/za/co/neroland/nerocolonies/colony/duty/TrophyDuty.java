@@ -15,7 +15,7 @@ import za.co.neroland.nerocolonies.entity.ColonistEntity;
 import za.co.neroland.nerolandcore.trophy.TrophyApi;
 
 /**
- * The Hall of Fame (since 1.15.0): the more trophies the colony's owner has earned, the more it lifts morale. The
+ * The Hall of Fame (since 2.0.0): the more trophies the colony's owner has earned, the more it lifts morale. The
  * number is read through Neroland Core when it is needed and not kept; which trophies they are is told to the
  * owner alone.
  */

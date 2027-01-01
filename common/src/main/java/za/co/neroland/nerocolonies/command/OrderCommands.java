@@ -30,7 +30,7 @@ import za.co.neroland.nerocolonies.config.NeroColoniesConfig;
 import za.co.neroland.nerolandcore.command.CommandArguments;
 
 /**
- * {@code /nerocolonies orders …} (since 1.13.0): everything the Order Board's screen does, for the colony the
+ * {@code /nerocolonies orders …} (since 2.0.0): everything the Order Board's screen does, for the colony the
  * player stands in. {@link OrderDesk} decides who may do what, exactly as it does for the screen.
  */
 final class OrderCommands {

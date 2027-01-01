@@ -7,42 +7,35 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [1.16.0] - Unreleased
+## [2.0.0] - Unreleased
 
 ### Added
 
-- **Your own buildings.** Build a house once, mark two corners and the front door with the new **Design Book**, and say what it
-  is for: a home, a workplace for a trade, or a meeting place. The colony checks it, lists its materials and adds it to the Colony
-  Planner. Nerans live or work in it, repair it and upgrade it like any other building.
-- Up to three levels for a design. The colony upgrades from one to the next; what stays costs nothing, and what is taken
-  out goes back to storage.
-- Share a design as a code, or save it as a file on the server. Both hold blocks, a name and a use: never what was in a
-  chest, who made it or where it stood.
-- `/nerocolonies designs` for everything the book does.
-- Settings `ownDesigns`, `designsPerColony` and `designMaxSize`.
-- For pack makers: the block tag `nerocolonies:never_in_designs`.
-- The gallery shows a design and its second level.
-
-### Changed
-
-- Requires Neroland Core 1.42.0.
-
-### Fixed
-
-- Repairing a double slab, several candles or another block that holds more than one of its item costs as many as it gives
-  back. It used to cost one.
-- A broken door or bed is repaired whole and paid for once.
-- A long list of repairs that wait for materials no longer hides a repair that could be done now.
-- A Neran no longer stands in the very gap it has to close, such as a missing door, and waits for itself. The repair was then
-  never done.
-- Nerans without a tool keep walking to far work when `untooledWorkPace` is set above 3.
-- Blocks that change with time, like copper, are no longer replaced again and again.
-- Items that hold something, like a filled Shulker Box, are never used up as material for repairs, orders or jobs.
-
-## [1.15.0] - Unreleased
-
-### Added
-
+- **Colony orders.** Ask your colony to make things at the new **Order Board**: a number once, or a number to keep in stock.
+  The colony works out every step, Nerans of the right trades fetch the parts and make them, and finished goods wait at the
+  new **Pickup Counter**, which shows what is on it. What is missing goes on the needs list, and orders go on when nobody
+  is nearby.
+- Nine kinds of workshop make things for orders, from the Mill and the Lumber Yard to the Toolsmith's Forge. They read the
+  server's own recipes, so changed recipes work too.
+- Commands under `/nerocolonies orders`.
+- Settings `colonyOrders`, `ordersPerColony` and `orderMaxCount`.
+- For mod and pack authors: a **making file** (`data/<namespace>/nerocolonies/making/`) says what a building can make,
+  including machine recipes that use the colony's power. The record gate `nerocolonies:first_order` is there for quests.
+- The gallery and the demo world show the new blocks.
+- **Your own machines.** Put a **Machine Tag** on a machine you built inside the claim, and the colony keeps it supplied,
+  fuelled and emptied. Choose what to keep in it, how much stays in storage, which side is used, whether its
+  products are carried away and whether colony power feeds it.
+- Suggested settings for Minecraft's furnaces and brewing stand, and for machines of NeroTech, NeroPower, NeroAgriculture
+  and Nerospace. Any other machine that holds items can be set up by hand.
+- A small tag turns above every tagged machine near you while you hold a Machine Tag. Its light shows whether the
+  machine has what it needs.
+- The Planning Hall opens places for Engineers, one for every eight tagged machines. Without an Engineer the colony
+  does the work by itself.
+- `/nerocolonies machines` for everything the tag does.
+- Settings `playerMachines` and `maxTaggedMachines`.
+- For mod and pack makers: machine presets in `data/<namespace>/nerocolonies/machine_presets/`, the block tag
+  `nerocolonies:not_machines`, and the item tags `nerocolonies:raw_ores` and `nerocolonies:raw_food`.
+- The gallery and the demo world show tagged machines at work.
 - **Real jobs in the buildings of other Nero mods.** Nerans do them where you can watch, and the colony does them by itself
   when nobody has the trade yet:
   - the NeroNotes Bandstand plays the disks in colony storage;
@@ -55,63 +48,44 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `/nerocolonies jobs` shows how every job is going and what it lacks, and switches jobs off and on. What a job lacks is on
   the needs list too.
 - Settings `neranJobs`, `jobMoraleCap`, `relicAutoTrips` and one for each kind of job.
-- The companion app gets a `building_jobs` section (link schema 7).
 - For mod and pack makers: duty files in `data/<namespace>/nerocolonies/duties/` and the entity type tag
   `nerocolonies:repairable`.
 - The gallery shows the nine new trades at work.
-
-## [1.14.0] - Unreleased
-
-### Added
-
-- **Your own machines.** Put a **Machine Tag** on a machine you built inside the claim, and the colony keeps it supplied,
-  fuelled and emptied. Choose what to keep in it, how much stays in storage, which side is used, whether its
-  products are carried away and whether colony power feeds it.
-- Suggested settings for Minecraft's furnaces and brewing stand, and for machines of NeroTech, NeroPower, NeroAgriculture
-  and Nerospace. Any other machine that holds items can be set up by hand.
-- A small tag turns above every tagged machine near you while you hold a Machine Tag. Its light shows whether the
-  machine has what it needs.
-- The Planning Hall opens places for Engineers, one for every eight tagged machines. Without an Engineer the colony
-  does the work by itself.
-- `/nerocolonies machines` for everything the tag does.
-- Settings `playerMachines` and `maxTaggedMachines`.
-- The companion app gets a `machines` section (link schema 6).
-- For mod and pack makers: machine presets in `data/<namespace>/nerocolonies/machine_presets/`, the block tag
-  `nerocolonies:not_machines`, and the item tags `nerocolonies:raw_ores` and `nerocolonies:raw_food`.
-- The gallery and the demo world show tagged machines at work.
-
-### Fixed
-
-- Engineers no longer stand idle beside a machine that the colony also supplies by itself. In some colonies they were
-  almost never allowed to take it over.
-
-## [1.13.0] - Unreleased
-
-### Added
-
-- **Colony orders.** Ask your colony to make things at the new **Order Board**: a number once, or a number to keep in stock.
-  The colony works out every step, Nerans of the right trades fetch the parts and make them, and finished goods wait at the
-  new **Pickup Counter**, which shows what is on it. What is missing goes on the needs list, and orders go on when nobody
-  is nearby.
-- Nine kinds of workshop make things for orders, from the Mill and the Lumber Yard to the Toolsmith's Forge. They read the
-  server's own recipes, so changed recipes work too.
-- Commands under `/nerocolonies orders`, and an `orders` section with two actions for the companion app (link schema 5).
-- Settings `colonyOrders`, `ordersPerColony` and `orderMaxCount`.
-- For mod and pack authors: a **making file** (`data/<namespace>/nerocolonies/making/`) says what a building can make,
-  including machine recipes that use the colony's power. The record gate `nerocolonies:first_order` is there for quests.
-- The gallery and the demo world show the new blocks.
+- **Your own buildings.** Build a house once, mark two corners and the front door with the new **Design Book**, and say what it
+  is for: a home, a workplace for a trade, or a meeting place. The colony checks it, lists its materials and adds it to the Colony
+  Planner. Nerans live or work in it, repair it and upgrade it like any other building.
+- Up to three levels for a design. The colony upgrades from one to the next; what stays costs nothing, and what is taken
+  out goes back to storage.
+- Share a design as a code, or save it as a file on the server. Both hold blocks, a name and a use: never what was in a
+  chest, who made it or where it stood.
+- `/nerocolonies designs` for everything the book does.
+- Settings `ownDesigns`, `designsPerColony` and `designMaxSize`.
+- For pack makers: the block tag `nerocolonies:never_in_designs`.
+- The gallery shows a design and its second level.
+- The companion app gets `orders`, `machines` and `building_jobs` sections and two actions for orders (link schema 5).
 
 ### Changed
 
-- Requires Neroland Core 1.41.1.
 - Built against Nerospace 2.25.3, and tested with NeroShips 0.5.0.
 - Updated NeoForge and Forge for the newest Minecraft versions.
+- Requires Neroland Core 1.42.0.
 
 ### Fixed
 
 - A Neran bringing goods from far storage to its own workplace (tools and food for others, goods for the Trade Dock)
   could turn back halfway, put them down and begin again, without end.
 - For contributors: `tools/launch.py`, which the Run, Debug and Server tasks use, also starts on Python 3.8.
+- Engineers no longer stand idle beside a machine that the colony also supplies by itself. In some colonies they were
+  almost never allowed to take it over.
+- Repairing a double slab, several candles or another block that holds more than one of its item costs as many as it gives
+  back. It used to cost one.
+- A broken door or bed is repaired whole and paid for once.
+- A long list of repairs that wait for materials no longer hides a repair that could be done now.
+- A Neran no longer stands in the very gap it has to close, such as a missing door, and waits for itself. The repair was then
+  never done.
+- Nerans without a tool keep walking to far work when `untooledWorkPace` is set above 3.
+- Blocks that change with time, like copper, are no longer replaced again and again.
+- Items that hold something, like a filled Shulker Box, are never used up as material for repairs, orders or jobs.
 
 ## [1.12.0] - 2026-12-29
 

@@ -3,7 +3,7 @@ package za.co.neroland.nerocolonies.colony.machines;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The pure rules of tagged machines (since 1.14.0): who may be tagged, how many Engineers they need and what a
+ * The pure rules of tagged machines (since 2.0.0): who may be tagged, how many Engineers they need and what a
  * machine says about itself. Unit-tested.
  */
 public final class MachineRules {

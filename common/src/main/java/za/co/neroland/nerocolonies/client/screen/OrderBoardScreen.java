@@ -30,7 +30,7 @@ import za.co.neroland.nerocolonies.network.OrderViewPayload;
 import za.co.neroland.nerocolonies.platform.Services;
 
 /**
- * The Order Board's screen (since 1.13.0): the colony's orders, a page to pick what it shall make, and a page for how
+ * The Order Board's screen (since 2.0.0): the colony's orders, a page to pick what it shall make, and a page for how
  * many. Like the Trade Dock's screen it draws the server's last {@link OrderViewPayload}, sends what is clicked back
  * as an {@link OrderIntentPayload} and decides nothing. A control registers its click area as it is drawn.
  */

@@ -17,7 +17,8 @@
   stay `*Colonist*`, so existing worlds and configs load. Never rename any of them.
 - Mod id: **`nerocolonies`** (matches the registry namespace + every loader manifest). Package root:
   `za.co.neroland.nerocolonies`. Author: **Neroland**.
-- Version: **1.16.0** (`mod_version`; 1.16.0 lets players design buildings, in `colony/designs/`. The Design Book (`item/DesignBookItem`, through
+- Version: **2.0.0** (`mod_version`), the release of the ten big features. New state of a feature goes in its own package and side store.
+- **Own buildings (2.0.0)** let players design buildings, in `colony/designs/`. The Design Book (`item/DesignBookItem`, through
   `ServerPlayerGameModeMixin`) marks a house, Core's `plan` package reads it (never write a plan or code format here), and a `Design`
   (one to three immutable plans, facing south) goes into the side store `ColonyDesigns`. `DesignBlueprints` turns each level into an
   ordinary `Blueprint` with the id `nerocolonies:own/<number>/<level>`, which `ColonyDefinitions` adds to what the pack brings: ask
@@ -25,24 +26,28 @@
   to build). `DesignDesk` is the one place that checks and changes a design for a player; `DesignRules` and `DesignLevels` are pure.
   A design pays for each block as it is laid, for what `DesignCosts` says (`PlanBlocks.materials`): what a block gives when broken
   must never be worth more than it cost. Codes and files are hostile input: cap before decoding, and check them like a marked
-  house. A deleted design in use is only retired, and its blueprints stay until the last building is gone. 1.15.0 gives buildings of other mods a real job, in `colony/duty/`. A duty file
+  house. A deleted design in use is only retired, and its blueprints stay until the last building is gone.
+- **Building jobs (2.0.0)** give buildings of other mods a real job, in `colony/duty/`. A duty file
   (`data/<ns>/nerocolonies/duties/`, `content/DutyDefinition`, pure `DutyRules`) names buildings and one kind of `Duty`; loading adds
   the trade to their `unlocks`. `Duties` keeps when each is due and `Duties.perform` is the one place a job is done, by `DutyWork`
   (behaviour `nerocolonies:duty`) or, two cycles later, by the colony cycle. A sibling is reached by data, Core or an item's own saved
   data (`ForeignData`), never a class. Whatever concerns a player (trophies, standing) is for the owner only, read when used, never kept.
-  `JobDesk` checks and changes everything for a player. 1.14.0 lets the colony look after machines players built, in `colony/machines/`: a
+  `JobDesk` checks and changes everything for a player.
+- **Tagged machines (2.0.0)** let the colony look after machines players built, in `colony/machines/`: a
   Machine Tag (`item/MachineTagItem`, through `ServerPlayerGameModeMixin`) puts a `TaggedMachine` into the side store `MachineTags`
   (`nerocolonies:machines`, no player in it). `MachineDesk` is the one place that checks and changes one for a player: the screen,
   `MachineCommands` and the tag all go through it; `MachineView` is what screen, commands and the link section `machines` show;
   `MachineRules` is pure. The items are moved by `MachineTending` and `TendWork` like those of mod buildings. Suggested settings are
   data (`content/MachinePreset`, `machine_presets/`). Ask `ClaimChecks` and the container itself before tagging; never reach into
-  storage blocks (`nerocolonies:not_machines`). `entity/MachineTagEntity` is only a picture, kept by `MachineLabels`. 1.13.0 adds colony orders in `colony/orders/`: an Order Board takes "make N once" or "keep
+  storage blocks (`nerocolonies:not_machines`). `entity/MachineTagEntity` is only a picture, kept by `MachineLabels`.
+- **Colony orders (2.0.0)** live in `colony/orders/`: an Order Board takes "make N once" or "keep
   N in stock", and a Pickup Counter hands out what is done. Making files (`data/<ns>/nerocolonies/making/`, `MakingDefinition`,
   pure `MakingRules`) say what a building's trade can make, `RecipeBook` turns them into `MakingRecipe`s from the server's own
   recipes, the pure `OrderPlanner` splits orders into steps (stock first, minus `OrderReserves`), and `OrderCycle` hands out
   batches to `OrderWork` or does them itself once a trade's Nerans had their turn. `OrderDesk` is the one place that checks and
   changes orders for a player. `OrderCycle.stepFinished` is the one moment a step is done: anything about who made what
-  belongs there. A tool a Neran works with is made by the colony cycle only. 1.12.0 spares living trees: ask `Construction.offLimits(state)` (block tags `protected` and
+  belongs there. A tool a Neran works with is made by the colony cycle only.
+- **Older releases** (1.12.0 spares living trees: ask `Construction.offLimits(state)` (block tags `protected` and
   `living_trees`) before anything the colony breaks or replaces, never the `PROTECTED` tag alone (`LivingTreesTest`). 1.11.0 finishes the block textures with the Neroland block style (`tools/neroland_style.py`).
   1.10.1 files claims per world in `colony/ClaimIndex`: colonies on two worlds may stand at the
   same coordinates, so never key anything by position or chunk alone. 1.10.0 adds trade lanes and expeditions in `colony/trade/`, and the Trade Dock
@@ -298,7 +303,7 @@
   work sites, path routes and repairs go, Nerans only lose a trade, blocks are never touched, and a
   `nerocolonies:` id or a failed load is never orphaned.
 - **The link module is registered LAST in `NeroColoniesCommon.init()`, wholly inside a `try/catch`.**
-  Bump `ColonyLinkModule.SCHEMA_VERSION` (now 7) whenever a section's shape changes.
+  Bump `ColonyLinkModule.SCHEMA_VERSION` (now 5) whenever a section's shape changes.
 
 ## Build & verify
 

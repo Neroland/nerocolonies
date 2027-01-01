@@ -38,7 +38,7 @@ public final class WorkMemory {
         GOODS,
         /** A trade lane's goods, on their way to the Trade Dock (since 1.10.0). */
         DOCK,
-        /** Parts or products of a colony order (since 1.13.0). */
+        /** Parts or products of a colony order (since 2.0.0). */
         ORDER
     }
 
@@ -140,7 +140,7 @@ public final class WorkMemory {
     /** Lamplighter: where the walk along the laid path cells has got to. */
     int lampCursor;
 
-    /** Trades of a building's job (since 1.15.0): where it works now, strokes there, and calls without arriving. */
+    /** Trades of a building's job (since 2.0.0): where it works now, strokes there, and calls without arriving. */
     @Nullable
     BlockPos dutySpot;
     int dutyStrokes;

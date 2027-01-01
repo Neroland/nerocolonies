@@ -25,7 +25,7 @@ import za.co.neroland.nerocolonies.config.NeroColoniesConfig;
 import za.co.neroland.nerocolonies.platform.VersionCompat;
 
 /**
- * Everything a person can do about colony orders (since 1.13.0), in one place for the Order Board's screen, the
+ * Everything a person can do about colony orders (since 2.0.0), in one place for the Order Board's screen, the
  * commands and the link actions. Each call checks the permission itself and answers with the language key of what
  * happened. Orders are changed by the owner and Chiefs; goods are collected by every member.
  */

@@ -26,7 +26,7 @@ import za.co.neroland.nerolandcore.link.LinkSnapshotProvider;
 import za.co.neroland.nerolandcore.link.NeroLinkRegistry;
 
 /**
- * The watch (since 1.15.0): reads the events an event mod announces to everybody, through Neroland Core, and tells
+ * The watch (since 2.0.0): reads the events an event mod announces to everybody, through Neroland Core, and tells
  * the colony's members who are online about each one once. It asks as nobody (an all-zero id), so it can only ever
  * see what is public, and it drops the place the event mod gives. Session memory only.
  */

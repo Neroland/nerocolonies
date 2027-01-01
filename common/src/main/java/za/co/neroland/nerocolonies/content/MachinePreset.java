@@ -8,7 +8,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.resources.Identifier;
 
 /**
- * One <b>machine preset</b> file (since 1.14.0), loaded from
+ * One <b>machine preset</b> file (since 2.0.0), loaded from
  * {@code data/<ns>/nerocolonies/machine_presets/<path>.json}: the settings a machine gets when a player puts a
  * Machine Tag on it, so one click is usually enough. The player can change every setting afterwards.
  *

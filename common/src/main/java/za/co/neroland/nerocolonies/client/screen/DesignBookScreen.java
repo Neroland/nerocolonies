@@ -30,7 +30,7 @@ import za.co.neroland.nerocolonies.network.DesignViewPayload;
 import za.co.neroland.nerocolonies.platform.Services;
 
 /**
- * The Design Book's screen (since 1.16.0): the colony's own designs, a page to make a new one from the marked box, a
+ * The Design Book's screen (since 2.0.0): the colony's own designs, a page to make a new one from the marked box, a
  * page with what one takes, and lists to pick a trade or a file from. Like the Order Board's screen it draws the
  * server's last {@link DesignViewPayload}, sends what is clicked back as a {@link DesignIntentPayload} and decides
  * nothing. A control registers its click area as it is drawn.

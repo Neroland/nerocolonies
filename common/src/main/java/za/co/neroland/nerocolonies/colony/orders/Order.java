@@ -6,7 +6,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.resources.Identifier;
 
 /**
- * One order of a colony (since 1.13.0): make {@code count} once, or keep {@code count} in storage. Who placed it is
+ * One order of a colony (since 2.0.0): make {@code count} once, or keep {@code count} in storage. Who placed it is
  * never stored.
  *
  * @param made how many of a one-off order are finished

@@ -36,7 +36,7 @@ If the colony is not loaded when a party is due, they wait and walk in as soon a
 
 ## Relic trips
 
-Since 1.15.0 a building of another mod can send parties out for **relics**, without a Trade Dock. It takes a day, a
+Since 2.0.0 a building of another mod can send parties out for **relics**, without a Trade Dock. It takes a day, a
 lantern and 4 food for each Neran. Parties set off by themselves. See [Building jobs](Building-Jobs.md#relic-trips).
 
 ## What they find

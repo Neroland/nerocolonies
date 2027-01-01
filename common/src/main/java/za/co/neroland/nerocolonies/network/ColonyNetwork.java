@@ -116,14 +116,14 @@ public final class ColonyNetwork {
         // Since 1.10.0: the Trade Dock's screen.
         clientbound(TradeViewPayload.TYPE, TradeViewPayload.STREAM_CODEC, ClientTradeView::accept);
         serverbound(TradeIntentPayload.TYPE, TradeIntentPayload.STREAM_CODEC, TradeIntents::handle);
-        // Since 1.13.0: the Order Board's screen.
+        // Since 2.0.0: the Order Board's screen.
         clientbound(OrderViewPayload.TYPE, OrderViewPayload.STREAM_CODEC, ClientOrderView::accept);
         serverbound(OrderIntentPayload.TYPE, OrderIntentPayload.STREAM_CODEC, OrderIntents::handle);
-        // Since 1.14.0: the settings of a tagged machine.
+        // Since 2.0.0: the settings of a tagged machine.
         clientbound(MachineViewPayload.TYPE, MachineViewPayload.STREAM_CODEC,
                 za.co.neroland.nerocolonies.client.ClientMachineView::accept);
         serverbound(MachineIntentPayload.TYPE, MachineIntentPayload.STREAM_CODEC, MachineIntents::handle);
-        // Since 1.16.0: the Design Book.
+        // Since 2.0.0: the Design Book.
         clientbound(DesignViewPayload.TYPE, DesignViewPayload.STREAM_CODEC,
                 za.co.neroland.nerocolonies.client.ClientDesignView::accept);
         clientbound(DesignCodePayload.TYPE, DesignCodePayload.STREAM_CODEC,

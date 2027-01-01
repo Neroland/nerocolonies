@@ -24,7 +24,7 @@ import za.co.neroland.nerocolonies.colony.Colony;
 import za.co.neroland.nerocolonies.data.LenientCodecs;
 
 /**
- * The machines players tagged, by colony (since 1.14.0): a side store, so the {@link Colony} record does not grow.
+ * The machines players tagged, by colony (since 2.0.0): a side store, so the {@link Colony} record does not grow.
  * Forgotten with its colony.
  *
  * <p>Each colony's list is immutable and replaced on every change, so a caller may compare it by identity to see

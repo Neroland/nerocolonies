@@ -24,7 +24,7 @@ import za.co.neroland.nerocolonies.entity.ColonistEntity;
 import za.co.neroland.nerocolonies.platform.VersionCompat;
 
 /**
- * Concerts (since 1.15.0): plays a NeroNotes disk from colony storage at the bandstand, or a short song of the
+ * Concerts (since 2.0.0): plays a NeroNotes disk from colony storage at the bandstand, or a short song of the
  * band's own when there is none, and lifts morale. The disk stays in storage and is never changed. Concerts at
  * night count, but nobody has to hear them.
  */

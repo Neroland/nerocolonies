@@ -53,7 +53,7 @@ import za.co.neroland.nerocolonies.registry.NeroColoniesBlocks;
 import za.co.neroland.nerolandcore.reputation.ReputationApi;
 
 /**
- * DEV ONLY: every building job (since 1.15.0) with the mods it belongs to in one game: first by the colony alone, then
+ * DEV ONLY: every building job (since 2.0.0) with the mods it belongs to in one game: first by the colony alone, then
  * by Nerans of the trades. Run it with
  * {@code ./gradlew :fabric:26.4.1:checkJobs -PjobMods=<folder with their jars>}; the pictures go to
  * {@code build/jobs-check}. Buildings that do not exist yet are stood in for by NeroColonies' own, see

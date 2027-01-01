@@ -24,7 +24,7 @@ import za.co.neroland.nerocolonies.registry.NeroColoniesItems;
 import za.co.neroland.nerocolonies.registry.NeroColoniesMenus;
 
 /**
- * The colony's own designs (since 1.16.0). It has no slots. The server sends the viewer a {@link DesignViewPayload}
+ * The colony's own designs (since 2.0.0). It has no slots. The server sends the viewer a {@link DesignViewPayload}
  * once a second and after every change, for as long as they stand in the colony with the Design Book in a hand.
  */
 public class DesignBookMenu extends AbstractContainerMenu {

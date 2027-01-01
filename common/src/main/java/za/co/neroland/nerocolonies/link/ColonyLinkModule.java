@@ -64,9 +64,8 @@ import za.co.neroland.nerocolonies.platform.Services;
  * Version 3 (0.7) added the {@code colony_type} field to the {@code colonies} rows, additively.
  * Version 4 (1.10.0) added the {@code trade} and {@code expeditions} sections, three actions and the
  * {@code load_arrived} and {@code expedition_home} topics; nothing older changed.
- * Version 5 (1.13.0) added the {@code orders} section and two actions; nothing older changed.
- * Version 6 (1.14.0) added the {@code machines} section; nothing older changed.
- * Version 7 (1.15.0) added the {@code building_jobs} section; nothing older changed.
+ * Version 5 (2.0.0) added the {@code orders}, {@code machines} and {@code building_jobs} sections and the two order
+ * actions; nothing older changed.
  */
 public final class ColonyLinkModule {
 
@@ -74,7 +73,7 @@ public final class ColonyLinkModule {
     public static final String MODULE_ID = NeroColoniesCommon.MOD_ID;
 
     /** The snapshot schema revision. Bump on any change to a section's shape. */
-    public static final int SCHEMA_VERSION = 7;
+    public static final int SCHEMA_VERSION = 5;
 
     /** Section: the colonies the requesting player owns or belongs to, with their state. */
     public static final String SECTION_COLONIES = "colonies";
@@ -117,10 +116,10 @@ public final class ColonyLinkModule {
 
     /** Section (schema 5): what each colony is asked to make, and what waits at its Pickup Counter. */
     public static final String SECTION_ORDERS = "orders";
-    /** Section (schema 6): the machines tagged for the colony, how they do and what is kept in them. No position. */
+    /** Section (schema 5): the machines tagged for the colony, how they do and what is kept in them. No position. */
     public static final String SECTION_MACHINES = "machines";
 
-    /** Section (schema 7): the jobs the colony's buildings give, today's notices and the watch's events. */
+    /** Section (schema 5): the jobs the colony's buildings give, today's notices and the watch's events. */
     public static final String SECTION_BUILDING_JOBS = "building_jobs";
 
     /** Action: route a job's output to the export buffer, or back to colony storage. */

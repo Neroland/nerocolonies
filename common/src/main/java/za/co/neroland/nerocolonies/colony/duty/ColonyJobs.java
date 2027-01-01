@@ -24,7 +24,7 @@ import za.co.neroland.nerocolonies.colony.Colony;
 import za.co.neroland.nerocolonies.data.LenientCodecs;
 
 /**
- * What a colony's jobs must remember over a restart (since 1.15.0): a side store keyed by colony id, so the
+ * What a colony's jobs must remember over a restart (since 2.0.0): a side store keyed by colony id, so the
  * {@link Colony} record does not grow. Forgotten with its colony by {@link Duties#forget}.
  *
  * <p><b>Privacy (POPIA/GDPR):</b> no player data. It keeps a faction id, counts and numbers of the day, and which

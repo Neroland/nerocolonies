@@ -27,7 +27,7 @@ import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-/** Machine presets (1.14.0): the file rules, whose preset wins, and the files NeroColonies ships. */
+/** Machine presets (2.0.0): the file rules, whose preset wins, and the files NeroColonies ships. */
 class MachinePresetRulesTest {
 
     private static final Path DATA = Path.of("common/src/main/resources/data/nerocolonies/nerocolonies");

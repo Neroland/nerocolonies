@@ -191,7 +191,7 @@ retention sweep drops an entry whose colony has gone.
 
 ### 10. The order store: `nerocolonies:orders`
 
-Since 1.13.0, the colony's [orders](Colony-Orders.md), keyed by colony id:
+Since 2.0.0, the colony's [orders](Colony-Orders.md), keyed by colony id:
 
 | Field | What it is |
 | --- | --- |
@@ -205,7 +205,7 @@ and the retention sweep drops an entry whose colony has gone.
 
 ### 11. The tagged machines: `nerocolonies:machines`
 
-Since 1.14.0, the [machines players tagged](Your-Own-Machines.md), keyed by colony id:
+Since 2.0.0, the [machines players tagged](Your-Own-Machines.md), keyed by colony id:
 
 | Field | What it is |
 | --- | --- |
@@ -220,7 +220,7 @@ forgotten with the colony, and the retention sweep drops an entry whose colony h
 
 ### 12. The building jobs: `nerocolonies:jobs`
 
-Since 1.15.0, what a colony remembers about its [building jobs](Building-Jobs.md), keyed by colony id:
+Since 2.0.0, what a colony remembers about its [building jobs](Building-Jobs.md), keyed by colony id:
 
 | Field | What it is |
 | --- | --- |
@@ -236,7 +236,7 @@ entry whose colony has gone.
 
 ### 13. The own buildings: `nerocolonies:designs`
 
-Since 1.16.0, the [buildings a colony's players designed](Your-Own-Buildings.md), keyed by colony id:
+Since 2.0.0, the [buildings a colony's players designed](Your-Own-Buildings.md), keyed by colony id:
 
 | Field | What it is |
 | --- | --- |
@@ -306,7 +306,7 @@ Which goods a Porter is carrying to a Trade Dock, which lanes are being loaded a
 leaves alone for a while (since 1.10.0) are memory only too. The caravans and travellers you see on the road
 are a picture of a trip and are never saved.
 
-What a Neran is making for an [order](Colony-Orders.md), and the plan of the steps (since 1.13.0), are memory only. After a
+What a Neran is making for an [order](Colony-Orders.md), and the plan of the steps (since 2.0.0), are memory only. After a
 restart the parts a Neran carried go back to storage and the plan is worked out again.
 
 Per [tended machine](Machine-Tending.md) (since 1.0.0), when an Engineer last tended it, which colony

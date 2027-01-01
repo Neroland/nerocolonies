@@ -43,7 +43,7 @@ import za.co.neroland.nerocolonies.content.ItemTarget;
 import za.co.neroland.nerocolonies.content.MakingDefinition;
 
 /**
- * Every recipe the making files name, by what it makes (since 1.13.0). Costs come from the server's own crafting
+ * Every recipe the making files name, by what it makes (since 2.0.0). Costs come from the server's own crafting
  * and smelting recipes, so they are always what a player would pay. Built once for a content load and thrown away
  * with it; session memory.
  */
@@ -80,7 +80,7 @@ public final class RecipeBook {
     }
 
     /**
-     * The crafting recipes for {@code outputs}, as work for one trade in one set of buildings (since 1.15.0): what
+     * The crafting recipes for {@code outputs}, as work for one trade in one set of buildings (since 2.0.0): what
      * Pattern Cards teach. Costs come from the server's recipes, never from a card.
      */
     public static Map<Identifier, List<MakingRecipe>> crafts(ServerLevel level, Collection<Item> outputs,

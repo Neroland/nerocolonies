@@ -24,7 +24,7 @@ import za.co.neroland.nerocolonies.content.ItemTarget;
 import za.co.neroland.nerocolonies.entity.ColonistEntity;
 
 /**
- * The jobs that finished buildings give a colony (since 1.15.0). A job is done once when it is due: by the Neran
+ * The jobs that finished buildings give a colony (since 2.0.0). A job is done once when it is due: by the Neran
  * whose trade it is, or by the colony cycle when nobody came in time, so it never depends on a Neran or a player
  * being there and is never done twice.
  *

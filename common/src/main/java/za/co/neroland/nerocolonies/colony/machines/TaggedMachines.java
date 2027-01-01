@@ -17,7 +17,7 @@ import za.co.neroland.nerocolonies.colony.MachineTending;
 import za.co.neroland.nerocolonies.config.NeroColoniesConfig;
 
 /**
- * The world side of tagged machines (since 1.14.0): which ones count right now, and the upkeep that takes a tag
+ * The world side of tagged machines (since 2.0.0): which ones count right now, and the upkeep that takes a tag
  * off once its machine is gone. Moving the items is {@link MachineTending}'s work, the same as for the colony's
  * own machines.
  */

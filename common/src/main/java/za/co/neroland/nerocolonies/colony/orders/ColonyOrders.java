@@ -25,7 +25,7 @@ import za.co.neroland.nerocolonies.colony.Colony;
 import za.co.neroland.nerocolonies.data.LenientCodecs;
 
 /**
- * What colonies have been asked to make, and the goods waiting for pickup (since 1.13.0): a side store keyed by
+ * What colonies have been asked to make, and the goods waiting for pickup (since 2.0.0): a side store keyed by
  * colony id, so the {@link Colony} record does not grow. Steps under way are not here: their goods are in a
  * Neran's hands, which are saved with the Neran, and the plan is worked out again from what is there.
  *

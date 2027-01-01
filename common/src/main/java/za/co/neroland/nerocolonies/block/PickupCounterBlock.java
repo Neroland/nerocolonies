@@ -41,7 +41,7 @@ import za.co.neroland.nerocolonies.colony.orders.OrderDesk;
 import za.co.neroland.nerocolonies.platform.VersionCompat;
 
 /**
- * The Pickup Counter (since 1.13.0): where finished orders wait for a player. Using it hands over what waits. The
+ * The Pickup Counter (since 2.0.0): where finished orders wait for a player. Using it hands over what waits. The
  * goods belong to the colony and every counter gives out the same ones; the block only shows what there is.
  */
 public class PickupCounterBlock extends BaseEntityBlock {

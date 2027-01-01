@@ -10,7 +10,7 @@ import org.jetbrains.annotations.Nullable;
 import za.co.neroland.nerocolonies.NeroColoniesCommon;
 import za.co.neroland.nerocolonies.config.NeroColoniesConfig;
 
-/** The kinds of job a building can give (since 1.15.0). Append only. */
+/** The kinds of job a building can give (since 2.0.0). Append only. */
 public enum Duty {
     /** Sends parties out to find relics, without a Trade Dock. */
     RELICS("scout", 12, 0, "minecraft:lantern", () -> NeroColoniesConfig.JOB_RELICS.get()),

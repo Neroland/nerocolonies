@@ -20,7 +20,7 @@ import za.co.neroland.nerocolonies.content.ItemTarget;
 import za.co.neroland.nerocolonies.entity.ColonistEntity;
 
 /**
- * Relic trips (since 1.15.0): an ordinary expedition that leaves from a building instead of the Trade Dock and
+ * Relic trips (since 2.0.0): an ordinary expedition that leaves from a building instead of the Trade Dock and
  * brings home what that building's loot table gives. A small party sets off by itself when there is food to spare;
  * the owner and Chiefs may send a bigger one.
  */

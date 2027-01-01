@@ -12,7 +12,7 @@ import za.co.neroland.nerocolonies.colony.Colony;
 import za.co.neroland.nerocolonies.config.NeroColoniesConfig;
 
 /**
- * A colony's orders as its members see them (since 1.13.0): the same picture for the Order Board's screen, the
+ * A colony's orders as its members see them (since 2.0.0): the same picture for the Order Board's screen, the
  * commands and the companion app. Items and counts only; never a player and never a place.
  *
  * @param manage  whether the viewer may place and change orders

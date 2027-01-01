@@ -24,7 +24,7 @@ import za.co.neroland.nerocolonies.content.ItemTarget;
 import za.co.neroland.nerocolonies.entity.ColonistEntity;
 
 /**
- * Repairs (since 1.15.0): mends damaged robots that stand near the workshop, one piece of material each. What
+ * Repairs (since 2.0.0): mends damaged robots that stand near the workshop, one piece of material each. What
  * counts as one is the entity type tag {@code nerocolonies:repairable}. Whose robot it is is never asked.
  */
 public final class RobotDuty {

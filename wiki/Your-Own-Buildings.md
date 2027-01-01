@@ -1,6 +1,6 @@
 # Your own buildings
 
-Since 1.16.0 your colony can build houses **you** designed. Build a house once, mark it with a **Design Book**, and
+Since 2.0.0 your colony can build houses **you** designed. Build a house once, mark it with a **Design Book**, and
 the colony can build it again. Nerans live or work in it, repair it and upgrade it like any other building.
 
 ![A house the player built, and the same house going up again beside it](https://raw.githubusercontent.com/Neroland/nerocolonies/main/art/designs/nerocolonies_designs_building.png)

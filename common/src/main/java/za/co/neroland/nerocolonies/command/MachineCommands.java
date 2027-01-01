@@ -33,7 +33,7 @@ import za.co.neroland.nerocolonies.network.MachineIntents;
 import za.co.neroland.nerolandcore.command.CommandArguments;
 
 /**
- * {@code /nerocolonies machines …} (since 1.14.0): everything a Machine Tag and its screen do.
+ * {@code /nerocolonies machines …} (since 2.0.0): everything a Machine Tag and its screen do.
  * {@link MachineDesk} decides who may do what, exactly as it does for the screen.
  */
 final class MachineCommands {

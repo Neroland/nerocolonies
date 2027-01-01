@@ -20,7 +20,7 @@ import za.co.neroland.nerocolonies.menu.MachineTagMenu;
 import za.co.neroland.nerocolonies.platform.VersionCompat;
 
 /**
- * The Machine Tag (since 1.14.0). Used on a machine inside the claim, it tags it and opens its settings; used on a
+ * The Machine Tag (since 2.0.0). Used on a machine inside the claim, it tags it and opens its settings; used on a
  * tagged machine, it opens them again; used while sneaking, it takes the tag off. The server decides all of it.
  *
  * <p>The use is caught before the block sees it, so a furnace does not open its own screen. That is why the work

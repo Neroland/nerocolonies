@@ -175,7 +175,7 @@ mod's `morale` folder as well.
 
 ## Jobs
 
-A duty file (since 1.15.0) gives some of a mod's buildings a real job for Nerans: concerts, charts, relic trips,
+A duty file (since 2.0.0) gives some of a mod's buildings a real job for Nerans: concerts, charts, relic trips,
 deliveries and more. A Neran of the right trade does it, and the colony does it by itself when there is none. See
 [Building jobs](Building-Jobs.md#the-duty-file).
 

@@ -156,16 +156,16 @@ places in every trade it unlocks, up to the trade's maximum for one colony.
 | Quartermaster | Gratitude Cache Pavilion | — | — | 1 | 2 |
 | Lamplighter | Planning Hall | — | `minecraft:torch` (5% chance) | 1 | 2 |
 | Medic | Med Bay | — | — | 2 | 8 |
-| Engineer | A [mod building](Mod-Buildings.md) whose machines are [tended](Machine-Tending.md) (since 1.0.0); Planning Hall, one for every eight [tagged machines](Your-Own-Machines.md) (since 1.14.0) | — | — | 1 | 4 |
-| Scout | A building with the job [relic trips](Building-Jobs.md) (since 1.15.0) | — | — | 1 | 2 |
-| Lookout | A building with the job [the watch](Building-Jobs.md) (since 1.15.0) | — | — | 1 | 2 |
-| Clerk | A building with the job [notices](Building-Jobs.md) (since 1.15.0) | — | — | 1 | 2 |
-| Cartographer | A building with the job [charts](Building-Jobs.md) (since 1.15.0) | — | — | 1 | 2 |
-| Musician | A building with the job [concerts](Building-Jobs.md) (since 1.15.0) | — | — | 1 | 2 |
-| Envoy | A building with the job [deliveries](Building-Jobs.md) (since 1.15.0) | — | — | 1 | 2 |
-| Curator | A building with the job [trophies](Building-Jobs.md) (since 1.15.0) | — | — | 1 | 2 |
-| Host | A building with the job [tournaments](Building-Jobs.md) (since 1.15.0) | — | — | 1 | 2 |
-| Mechanic | A building with the job [robots](Building-Jobs.md) (since 1.15.0) | — | — | 1 | 2 |
+| Engineer | A [mod building](Mod-Buildings.md) whose machines are [tended](Machine-Tending.md) (since 1.0.0); Planning Hall, one for every eight [tagged machines](Your-Own-Machines.md) (since 2.0.0) | — | — | 1 | 4 |
+| Scout | A building with the job [relic trips](Building-Jobs.md) (since 2.0.0) | — | — | 1 | 2 |
+| Lookout | A building with the job [the watch](Building-Jobs.md) (since 2.0.0) | — | — | 1 | 2 |
+| Clerk | A building with the job [notices](Building-Jobs.md) (since 2.0.0) | — | — | 1 | 2 |
+| Cartographer | A building with the job [charts](Building-Jobs.md) (since 2.0.0) | — | — | 1 | 2 |
+| Musician | A building with the job [concerts](Building-Jobs.md) (since 2.0.0) | — | — | 1 | 2 |
+| Envoy | A building with the job [deliveries](Building-Jobs.md) (since 2.0.0) | — | — | 1 | 2 |
+| Curator | A building with the job [trophies](Building-Jobs.md) (since 2.0.0) | — | — | 1 | 2 |
+| Host | A building with the job [tournaments](Building-Jobs.md) (since 2.0.0) | — | — | 1 | 2 |
+| Mechanic | A building with the job [robots](Building-Jobs.md) (since 2.0.0) | — | — | 1 | 2 |
 
 The table is in the order places are filled. Every colony cycle:
 
@@ -419,7 +419,7 @@ Trades are datapack content. The file format is on
 
 ### Making things to order
 
-Since 1.13.0 Nerans also make what the colony has [orders](Colony-Orders.md) for. A Builder, Forester, Miller, Farmer, Cook,
+Since 2.0.0 Nerans also make what the colony has [orders](Colony-Orders.md) for. A Builder, Forester, Miller, Farmer, Cook,
 Mason, Toolsmith or Researcher whose building can make a part fetches what it needs, works at its workplace and carries
 the result to the Pickup Counter or to storage. It counts as productive work.
 

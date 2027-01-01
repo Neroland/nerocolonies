@@ -98,7 +98,7 @@ public final class ColonyDefinitions {
     /** What the datapacks hold. */
     private static Map<Identifier, Blueprint> packBlueprints = Map.of();
 
-    /** The datapacks' blueprints and the designs of this server's colonies (since 1.16.0) in one map. */
+    /** The datapacks' blueprints and the designs of this server's colonies (since 2.0.0) in one map. */
     private static Map<Identifier, Blueprint> blueprints = Map.of();
 
     /** The colonies' own designs changed, or were never read: worked out again on the next question. */
@@ -110,7 +110,7 @@ public final class ColonyDefinitions {
     /** The loaded tending files (since 1.0.0), keyed by id. */
     private static Map<Identifier, TendingDefinition> tending = Map.of();
 
-    /** What each trade can make for an order (since 1.13.0), keyed by file id. */
+    /** What each trade can make for an order (since 2.0.0), keyed by file id. */
     private static Map<Identifier, MakingDefinition> making = Map.of();
     private static Map<Identifier, DutyDefinition> duties = Map.of();
     private static Map<Identifier, List<DutyDefinition>> dutiesByBuilding = Map.of();
@@ -118,7 +118,7 @@ public final class ColonyDefinitions {
     /** Each tended building's tending file (since 1.0.0), rebuilt with the definitions. */
     private static Map<Identifier, TendingDefinition> tendingByBuilding = Map.of();
 
-    /** The settings a machine starts with when a player tags it (since 1.14.0), keyed by block id. */
+    /** The settings a machine starts with when a player tags it (since 2.0.0), keyed by block id. */
     private static Map<Identifier, MachinePreset.Machine> machinePresets = Map.of();
 
     /** Each wonder phase blueprint's wonder (since 1.0.0), rebuilt with the definitions. */
@@ -265,7 +265,7 @@ public final class ColonyDefinitions {
         designsStale = true;
     }
 
-    /** A colony changed its own designs (since 1.16.0): reads them again and lets every cache know. */
+    /** A colony changed its own designs (since 2.0.0): reads them again and lets every cache know. */
     public static synchronized void designsChanged(MinecraftServer server) {
         designsStale = true;
         ensureLoaded(server);
@@ -389,7 +389,7 @@ public final class ColonyDefinitions {
         return tending;
     }
 
-    /** The loaded duties files, keyed by id (since 1.15.0). */
+    /** The loaded duties files, keyed by id (since 2.0.0). */
     public static Map<Identifier, DutyDefinition> duties() {
         return duties;
     }
@@ -399,12 +399,12 @@ public final class ColonyDefinitions {
         return dutiesByBuilding.getOrDefault(building, List.of());
     }
 
-    /** The loaded making files, keyed by id (since 1.13.0). */
+    /** The loaded making files, keyed by id (since 2.0.0). */
     public static Map<Identifier, MakingDefinition> making() {
         return making;
     }
 
-    /** The preset for a machine a player tags, or null when no file names the block (since 1.14.0). */
+    /** The preset for a machine a player tags, or null when no file names the block (since 2.0.0). */
     public static MachinePreset.@org.jetbrains.annotations.Nullable Machine machinePreset(MinecraftServer server,
             Identifier block) {
         synchronized (ColonyDefinitions.class) {
@@ -560,12 +560,12 @@ public final class ColonyDefinitions {
                     TendingDefinition::withId, "tending file", collected), loadedBlueprints, collected,
                     ColonyDefinitions::modLoaded);
             loadedBlueprints = withEngineer(loadedBlueprints, loadedTending);
-            // Making (1.13.0) the same way: a building that makes things opens places for the trade that does it.
+            // Making (2.0.0) the same way: a building that makes things opens places for the trade that does it.
             loadedMaking = validateMaking(read(resources, MAKING_DIRECTORY, MakingDefinition.CODEC,
                     MakingDefinition::withId, "making file", collected), loadedBlueprints, collected,
                     ColonyDefinitions::modLoaded);
             loadedBlueprints = MakingRules.withMakers(loadedBlueprints, loadedMaking.values());
-            // Duties (1.15.0) the same way: a building with a job opens places for the trade that does it.
+            // Duties (2.0.0) the same way: a building with a job opens places for the trade that does it.
             loadedDuties = validateDuties(read(resources, DUTIES_DIRECTORY, DutyDefinition.CODEC,
                     DutyDefinition::withId, "duties file", collected), loadedBlueprints, collected,
                     ColonyDefinitions::modLoaded);
@@ -1139,7 +1139,7 @@ public final class ColonyDefinitions {
     }
 
     /**
-     * Checks every making file against {@link MakingRules} (since 1.13.0). A building that is not loaded is left
+     * Checks every making file against {@link MakingRules} (since 2.0.0). A building that is not loaded is left
      * out with a note, so a file can name buildings of a newer version; a file left with none loads nothing.
      */
     static Map<Identifier, MakingDefinition> validateMaking(Map<Identifier, MakingDefinition> parsed,
@@ -1181,7 +1181,7 @@ public final class ColonyDefinitions {
     }
 
     /**
-     * Checks every duties file against {@link DutyRules} (since 1.15.0). A building that is not loaded is left out.
+     * Checks every duties file against {@link DutyRules} (since 2.0.0). A building that is not loaded is left out.
      * NeroColonies' own files name other mods' buildings, so with those nothing is said about a missing one.
      */
     static Map<Identifier, DutyDefinition> validateDuties(Map<Identifier, DutyDefinition> parsed,

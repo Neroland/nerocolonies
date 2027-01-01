@@ -15,7 +15,7 @@ import org.junit.jupiter.api.Test;
 
 import za.co.neroland.nerocolonies.colony.machines.MachineView;
 
-/** The {@code machines} section (1.14.0): what one machine says, and that it never says where it stands. */
+/** The {@code machines} section (2.0.0): what one machine says, and that it never says where it stands. */
 class ColonyLinkMachinesTest {
 
     @Test

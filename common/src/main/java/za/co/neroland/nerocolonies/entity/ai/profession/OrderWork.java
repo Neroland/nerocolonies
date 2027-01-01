@@ -22,7 +22,7 @@ import za.co.neroland.nerocolonies.entity.ColonistEntity;
 import za.co.neroland.nerocolonies.entity.NeranStatus;
 
 /**
- * What a Neran does for the colony's orders (since 1.13.0), whatever its trade: fetch the parts from a box, work
+ * What a Neran does for the colony's orders (since 2.0.0), whatever its trade: fetch the parts from a box, work
  * them at its building, and carry the product to the Pickup Counter or back to a box. Between two batches it does
  * its usual work for a while, so an order never stops the kitchen or the forge.
  */

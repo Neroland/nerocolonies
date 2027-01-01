@@ -34,7 +34,7 @@ import za.co.neroland.nerocolonies.content.BlockStateText;
 import za.co.neroland.nerocolonies.content.ColonyDefinitions;
 import za.co.neroland.nerocolonies.content.ProfessionDefinition;
 
-/** Checks a drawing against this server's blocks, trades and settings (since 1.16.0). */
+/** Checks a drawing against this server's blocks, trades and settings (since 2.0.0). */
 public final class DesignCheck {
 
     /** Blocks no design may hold, for example storage blocks that keep their contents. */

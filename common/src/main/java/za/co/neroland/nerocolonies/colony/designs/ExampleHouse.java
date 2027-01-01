@@ -9,7 +9,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import za.co.neroland.nerocolonies.content.BlockStateText;
 
 /**
- * The cottage of the gallery's exhibit of a player's own design, block by block (since 1.16.0): a wooden one, and the
+ * The cottage of the gallery's exhibit of a player's own design, block by block (since 2.0.0): a wooden one, and the
  * brick one it grows into. Made of vanilla blocks, seven by seven blocks wide, with its door to the south.
  */
 public final class ExampleHouse {

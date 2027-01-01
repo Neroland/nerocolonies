@@ -677,7 +677,7 @@ public final class NeroColoniesCommands {
         if (linked > 0) {
             source.sendSuccess(() -> Component.translatable("command.nerocolonies.info.linked_crates", linked), false);
         }
-        // Tagged machines (1.14.0): how many; the list is under /nerocolonies machines.
+        // Tagged machines (2.0.0): how many; the list is under /nerocolonies machines.
         int tagged = za.co.neroland.nerocolonies.colony.machines.MachineTags.get(server).of(id).size();
         if (tagged > 0) {
             source.sendSuccess(() -> Component.translatable("message.nerocolonies.machines.list", tagged,

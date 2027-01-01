@@ -277,7 +277,7 @@ public final class ColonyTicker {
                     "[NeroColonies] Colony repair survey failed this cycle; the colony tick continued.", e);
         }
 
-        // 4b-tags. Tagged machines (1.14.0): a tag whose machine was broken or changed goes.
+        // 4b-tags. Tagged machines (2.0.0): a tag whose machine was broken or changed goes.
         try {
             za.co.neroland.nerocolonies.colony.machines.TaggedMachines.upkeep(level, updated);
         } catch (RuntimeException e) {
@@ -320,7 +320,7 @@ public final class ColonyTicker {
                     "[NeroColonies] Colony trade failed this cycle; the colony tick continued.", e);
         }
 
-        // 4b-iv. Orders (1.13.0): plan them again from what is in stock, and do what no Neran got to.
+        // 4b-iv. Orders (2.0.0): plan them again from what is in stock, and do what no Neran got to.
         try {
             za.co.neroland.nerocolonies.colony.orders.OrderCycle.tick(level, updated);
         } catch (RuntimeException e) {
@@ -328,7 +328,7 @@ public final class ColonyTicker {
                     "[NeroColonies] Colony orders failed this cycle; the colony tick continued.", e);
         }
 
-        // 4b-v. Jobs of buildings (1.15.0): do what no Neran got to.
+        // 4b-v. Jobs of buildings (2.0.0): do what no Neran got to.
         try {
             za.co.neroland.nerocolonies.colony.duty.Duties.tick(level, updated);
         } catch (RuntimeException e) {

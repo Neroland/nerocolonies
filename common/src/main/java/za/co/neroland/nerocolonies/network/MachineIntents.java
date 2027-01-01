@@ -14,7 +14,7 @@ import za.co.neroland.nerocolonies.content.ItemTarget;
 import za.co.neroland.nerocolonies.menu.MachineTagMenu;
 
 /**
- * What the server does with a {@link MachineIntentPayload} (since 1.14.0). The sender must have a tagged machine
+ * What the server does with a {@link MachineIntentPayload} (since 2.0.0). The sender must have a tagged machine
  * open and still be near it. Who may do what is {@link MachineDesk}'s decision.
  */
 public final class MachineIntents {

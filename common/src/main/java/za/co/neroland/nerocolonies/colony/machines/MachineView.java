@@ -21,7 +21,7 @@ import za.co.neroland.nerocolonies.content.ItemAmount;
 import za.co.neroland.nerocolonies.content.TendingDefinition;
 
 /**
- * A tagged machine as its screen, the commands and the companion app show it (since 1.14.0). No player and no
+ * A tagged machine as its screen, the commands and the companion app show it (since 2.0.0). No player and no
  * position.
  *
  * @param block     the machine's block

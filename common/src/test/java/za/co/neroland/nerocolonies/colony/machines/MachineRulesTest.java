@@ -24,7 +24,7 @@ import za.co.neroland.nerocolonies.content.TendingDefinition;
 import za.co.neroland.nerocolonies.content.TendingRules;
 import za.co.neroland.nerocolonies.network.MachineIntents;
 
-/** Tagged machines (1.14.0): who may tag what, how a machine is doing, and its settings. */
+/** Tagged machines (2.0.0): who may tag what, how a machine is doing, and its settings. */
 class MachineRulesTest {
 
     private static final Identifier FURNACE = Identifier.fromNamespaceAndPath("minecraft", "furnace");

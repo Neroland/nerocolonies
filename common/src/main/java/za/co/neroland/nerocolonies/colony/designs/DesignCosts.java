@@ -26,7 +26,7 @@ import za.co.neroland.nerocolonies.content.Blueprint;
 import za.co.neroland.nerocolonies.content.ItemTarget;
 
 /**
- * What a colony's own building costs, block by block (since 1.16.0). NeroColonies' buildings have a hand-written bill
+ * What a colony's own building costs, block by block (since 2.0.0). NeroColonies' buildings have a hand-written bill
  * that is used up evenly; a player's design must cost exactly what it is made of, or it would be a way to make items
  * out of nothing. So each block is paid for with its own item just before it is laid: one item, two for a double slab,
  * one for each candle. A door or a bed is paid for once, with the half that is laid first, and its other half is laid

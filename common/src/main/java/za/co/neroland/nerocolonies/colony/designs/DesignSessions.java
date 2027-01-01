@@ -22,7 +22,7 @@ import za.co.neroland.nerocolonies.platform.VersionCompat;
 import za.co.neroland.nerocolonies.registry.NeroColoniesItems;
 
 /**
- * What a player has marked with the Design Book and not added yet (since 1.16.0).
+ * What a player has marked with the Design Book and not added yet (since 2.0.0).
  *
  * <p><b>Privacy (POPIA/GDPR):</b> in memory only, under the player's id, for as long as they are on the server.
  * Never saved, logged or shown to anybody else.

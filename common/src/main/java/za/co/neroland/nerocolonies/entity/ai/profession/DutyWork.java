@@ -24,7 +24,7 @@ import za.co.neroland.nerocolonies.content.ProfessionDefinition;
 import za.co.neroland.nerocolonies.entity.ColonistEntity;
 
 /**
- * The trades whose work is a building's job (since 1.15.0): Scout, Lookout, Clerk, Cartographer, Musician, Envoy,
+ * The trades whose work is a building's job (since 2.0.0): Scout, Lookout, Clerk, Cartographer, Musician, Envoy,
  * Curator, Host and Mechanic. The Neran walks from place to place in its building and works there; when the job is
  * due it does it ({@link Duties#perform}). In between it keeps busy, so the building always looks used.
  */

@@ -35,7 +35,7 @@ import za.co.neroland.nerocolonies.platform.VersionCompat;
 import za.co.neroland.nerolandcore.command.CommandArguments;
 
 /**
- * {@code /nerocolonies jobs …} (since 1.15.0) and what a Neran with such a job tells a member who talks to it.
+ * {@code /nerocolonies jobs …} (since 2.0.0) and what a Neran with such a job tells a member who talks to it.
  * {@link JobDesk} decides who may do what.
  */
 public final class JobCommands {

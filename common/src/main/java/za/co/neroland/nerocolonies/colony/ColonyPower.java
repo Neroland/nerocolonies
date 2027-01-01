@@ -191,7 +191,7 @@ public final class ColonyPower {
                 == PowerRules.Access.OK ? found : null;
     }
 
-    /** Whether a loaded block takes or gives energy at all (since 1.14.0): what makes it worth a Machine Tag. */
+    /** Whether a loaded block takes or gives energy at all (since 2.0.0): what makes it worth a Machine Tag. */
     public static boolean hasEnergy(ServerLevel level, BlockPos pos) {
         return view(level, pos, false) != null;
     }
@@ -295,7 +295,7 @@ public final class ColonyPower {
         }
     }
 
-    /** How much energy the colony's power sources could give right now (since 1.13.0, for orders). */
+    /** How much energy the colony's power sources could give right now (since 2.0.0, for orders). */
     public static long available(ServerLevel level, Colony colony) {
         long sum = 0L;
         for (Source source : sourcesOf(level, colony)) {
@@ -305,7 +305,7 @@ public final class ColonyPower {
         return sum;
     }
 
-    /** Draws {@code amount} of energy from the colony's power sources, all of it or none (since 1.13.0). */
+    /** Draws {@code amount} of energy from the colony's power sources, all of it or none (since 2.0.0). */
     public static boolean draw(ServerLevel level, Colony colony, long amount) {
         if (available(level, colony) < amount) {
             return false;

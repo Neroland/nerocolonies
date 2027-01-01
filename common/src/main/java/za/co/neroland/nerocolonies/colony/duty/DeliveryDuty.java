@@ -18,7 +18,7 @@ import za.co.neroland.nerocolonies.entity.ColonistEntity;
 import za.co.neroland.nerolandcore.reputation.ReputationApi;
 
 /**
- * Deliveries to a faction (since 1.15.0): goods from colony storage, never below each line's reserve, for standing
+ * Deliveries to a faction (since 2.0.0): goods from colony storage, never below each line's reserve, for standing
  * that goes to the colony's owner through Neroland Core. Nothing is delivered until the owner has chosen a faction.
  * The owner's standing is changed at that moment and never read, kept or shown.
  */

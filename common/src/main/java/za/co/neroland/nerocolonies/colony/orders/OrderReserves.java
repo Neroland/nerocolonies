@@ -21,7 +21,7 @@ import za.co.neroland.nerocolonies.colony.FoodSupply;
 import za.co.neroland.nerocolonies.content.ItemTarget;
 
 /**
- * What orders may use (since 1.13.0): the colony's stock without what it needs itself. The materials of the
+ * What orders may use (since 2.0.0): the colony's stock without what it needs itself. The materials of the
  * buildings under construction, the repair queue, the food of the next colony cycles and a little seed and fuel
  * for the other trades stay where they are.
  */

@@ -15,7 +15,7 @@ import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The rules of machine presets (since 1.14.0), pure and unit-tested. A preset that breaks one is left out with a
+ * The rules of machine presets (since 2.0.0), pure and unit-tested. A preset that breaks one is left out with a
  * reason; the rest of its file still counts. A preset for a block that is not in the game says nothing, because
  * a preset for an absent mod is normal.
  */

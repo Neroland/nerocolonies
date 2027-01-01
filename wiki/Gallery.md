@@ -86,7 +86,7 @@ colony never sells anything.
 
 - the colony **beacon**;
 - a **Gratitude Cache** holding one roll of every stage's gift table, a **Needs Board**, a
-  **Chief's Planning Table**, a **Trade Dock**, and since 1.13.0 an [Order Board and a Pickup Counter](Colony-Orders.md)
+  **Chief's Planning Table**, a **Trade Dock**, and since 2.0.0 an [Order Board and a Pickup Counter](Colony-Orders.md)
   with finished goods on it, each labelled;
 - **the trade road** (since 1.10.0): a full [Trade Dock](Trade-Lanes.md) beside a dirt road, with a loaded caravan and
   its two walkers heading out and a party of three leaving on an [expedition](Expeditions.md). They stand still;
@@ -96,7 +96,7 @@ colony never sells anything.
   Fisher, a fenced sheep for the Rancher, a grindstone and hay for the Miller, a stonecutter and
   cobblestone for the Mason, a short lit path for the Lamplighter, barrels for the Porter and, for the
   Engineer, a furnace and a smoker with [tags](Your-Own-Machines.md) turning above them and a barrel. The nine trades of
-  [building jobs](Building-Jobs.md) (since 1.15.0) have stalls too;
+  [building jobs](Building-Jobs.md) (since 2.0.0) have stalls too;
 - **the door house**: a Neran whose home is inside and whose workplace is outside, so it uses the
   door at dawn and dusk;
 - **the maze**: a workplace sealed behind glass at the end of a maze. The Neran walks the maze, fails
@@ -115,7 +115,7 @@ colony never sells anything.
   blocks missing, the damage a colony's Builders and Masons put back from storage. They show
   how these look; nobody works them. The quarry stands on the floor, so nothing is dug into the ground
   below it.
-- **your own buildings** (since 1.16.0), two small houses south of the quarry: one [design](Your-Own-Buildings.md) as its
+- **your own buildings** (since 2.0.0), two small houses south of the quarry: one [design](Your-Own-Buildings.md) as its
   owner drew it, and its second level in brick.
 
 ![A design of a colony's own and its second level](https://raw.githubusercontent.com/Neroland/nerocolonies/main/art/gallery/nerocolonies_gallery_14_own_designs.png)

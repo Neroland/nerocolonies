@@ -10,7 +10,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.resources.Identifier;
 
 /**
- * One <b>making</b> file (since 1.13.0), loaded from {@code data/<ns>/nerocolonies/making/<path>.json}: what the
+ * One <b>making</b> file (since 2.0.0), loaded from {@code data/<ns>/nerocolonies/making/<path>.json}: what the
  * Nerans of one trade can make in some buildings when a colony has an order for it.
  *
  * <pre>{@code

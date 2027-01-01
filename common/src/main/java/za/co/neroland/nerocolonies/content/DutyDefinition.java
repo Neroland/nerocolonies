@@ -12,7 +12,7 @@ import net.minecraft.resources.Identifier;
 import za.co.neroland.nerocolonies.colony.duty.Duty;
 
 /**
- * A job that a building gives the colony (since 1.15.0): which buildings, which {@link Duty kind} of job, and what
+ * A job that a building gives the colony (since 2.0.0): which buildings, which {@link Duty kind} of job, and what
  * that job works with. Loaded from {@code data/<namespace>/nerocolonies/duties/<path>.json}, so a mod gives its
  * building a job with one file and no code. The trade that does the job opens places in the building by itself.
  *

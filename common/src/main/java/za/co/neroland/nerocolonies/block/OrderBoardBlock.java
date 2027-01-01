@@ -22,7 +22,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import za.co.neroland.nerocolonies.menu.OrderBoardMenu;
 
 /**
- * The Order Board (since 1.13.0): a notice board where a player tells the colony what to make. The orders belong to
+ * The Order Board (since 2.0.0): a notice board where a player tells the colony what to make. The orders belong to
  * the colony, so every board in its claim shows the same ones and the block keeps nothing.
  */
 public class OrderBoardBlock extends Block {

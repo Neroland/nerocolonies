@@ -1,6 +1,6 @@
 # Colony orders
 
-Since 1.13.0 you can ask a colony to make things. Place an order at an **Order Board**: make 16 iron pickaxes, or keep 64
+Since 2.0.0 you can ask a colony to make things. Place an order at an **Order Board**: make 16 iron pickaxes, or keep 64
 planks in stock. The colony works out every step, Nerans of the right trades fetch the parts and make them, and finished
 goods wait for you at a **Pickup Counter**.
 

@@ -15,7 +15,7 @@ import org.jetbrains.annotations.Nullable;
 
 import za.co.neroland.nerocolonies.colony.duty.Duty;
 
-/** The rules a {@link DutyDefinition} must keep (since 1.15.0). Pure: no world, no registry. */
+/** The rules a {@link DutyDefinition} must keep (since 2.0.0). Pure: no world, no registry. */
 public final class DutyRules {
 
     public static final int MAX_BUILDINGS = 32;

@@ -19,7 +19,7 @@ import za.co.neroland.nerocolonies.content.TendingDefinition;
 import za.co.neroland.nerocolonies.content.TendingRules;
 
 /**
- * A machine a player built inside the claim and put a Machine Tag on (since 1.14.0), with the settings that say
+ * A machine a player built inside the claim and put a Machine Tag on (since 2.0.0), with the settings that say
  * how the colony looks after it. Immutable: every change makes a new one.
  *
  * <p><b>Privacy (POPIA/GDPR):</b> a block in the world and item ids. Who tagged it is never kept.

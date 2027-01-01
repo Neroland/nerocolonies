@@ -23,7 +23,7 @@ import org.junit.jupiter.api.Test;
 
 import za.co.neroland.nerocolonies.colony.duty.Duty;
 
-/** Duty files (1.15.0): the format, its rules, and the four that NeroColonies ships. */
+/** Duty files (2.0.0): the format, its rules, and the four that NeroColonies ships. */
 public class ShippedDutiesTest {
 
     /** {@code common/src/main}, from whichever directory the tests run in. */

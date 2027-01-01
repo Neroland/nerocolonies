@@ -47,7 +47,7 @@ public final class ColonyBuildings {
 
         /**
          * The building of the datapacks this one works as: itself, or for a colony's own design the building its
-         * trade belongs to (since 1.16.0). What a building can make or do is looked up by this.
+         * trade belongs to (since 2.0.0). What a building can make or do is looked up by this.
          */
         public Identifier kind() {
             return za.co.neroland.nerocolonies.colony.designs.DesignBlueprints.actsAs(this.structure.blueprint());

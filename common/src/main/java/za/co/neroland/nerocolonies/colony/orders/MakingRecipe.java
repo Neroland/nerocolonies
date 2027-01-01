@@ -7,7 +7,7 @@ import java.util.Set;
 import net.minecraft.resources.Identifier;
 
 /**
- * One way to make something: what goes in, what comes out, which trade does it and where (since 1.13.0). Read from
+ * One way to make something: what goes in, what comes out, which trade does it and where (since 2.0.0). Read from
  * the making files and the server's recipes by {@link RecipeBook}. Pure.
  *
  * @param kind      crafted, smelted or made as the file says

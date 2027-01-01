@@ -65,7 +65,7 @@ public final class MachineTending {
     /**
      * One tended machine: where it is and its rule.
      *
-     * @param tagged    whether a player built it and put a Machine Tag on it (since 1.14.0), rather than a
+     * @param tagged    whether a player built it and put a Machine Tag on it (since 2.0.0), rather than a
      *                  building of the colony
      * @param takesOut  whether products are taken out of it
      */
@@ -104,7 +104,7 @@ public final class MachineTending {
 
     /**
      * Every tended machine of the colony: those of its finished buildings, then those a player tagged (since
-     * 1.14.0). Cached with the building list and the list of tags.
+     * 2.0.0). Cached with the building list and the list of tags.
      */
     public static List<Machine> machinesOf(ServerLevel level, Colony colony) {
         List<TaggedMachine> tags = TaggedMachines.active(level.getServer(), colony.colonyId());

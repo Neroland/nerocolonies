@@ -27,7 +27,7 @@ import za.co.neroland.nerocolonies.content.ItemTarget;
 import za.co.neroland.nerocolonies.platform.VersionCompat;
 
 /**
- * Everything a player may change about a colony's jobs (since 1.15.0), and the one place that checks it. Every
+ * Everything a player may change about a colony's jobs (since 2.0.0), and the one place that checks it. Every
  * method answers with the language key of what happened.
  */
 public final class JobDesk {

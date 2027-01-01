@@ -324,7 +324,7 @@ public final class ColonyStorage {
         return take(server, colonyId, target::matches, max);
     }
 
-    /** {@link #take(MinecraftServer, UUID, ItemTarget, int)} for any test of a stack (since 1.13.0). */
+    /** {@link #take(MinecraftServer, UUID, ItemTarget, int)} for any test of a stack (since 2.0.0). */
     public static ItemStack take(MinecraftServer server, UUID colonyId,
             java.util.function.Predicate<ItemStack> test, int max) {
         if (max <= 0) {

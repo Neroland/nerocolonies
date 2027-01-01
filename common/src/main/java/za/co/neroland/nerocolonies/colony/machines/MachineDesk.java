@@ -32,7 +32,7 @@ import za.co.neroland.nerocolonies.content.TendingRules;
 import za.co.neroland.nerocolonies.platform.VersionCompat;
 
 /**
- * Everything a person can do with a tagged machine (since 1.14.0), in one place for the tag, its screen and the
+ * Everything a person can do with a tagged machine (since 2.0.0), in one place for the tag, its screen and the
  * commands. Each call checks the permission and the block itself, and answers with the language key of what
  * happened. Who asked is never kept.
  */

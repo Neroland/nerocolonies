@@ -39,7 +39,7 @@ import za.co.neroland.nerocolonies.network.MachineViewPayload;
 import za.co.neroland.nerocolonies.platform.Services;
 
 /**
- * The settings of a tagged machine (since 1.14.0): how it is doing, what the colony keeps in it, the sides its
+ * The settings of a tagged machine (since 2.0.0): how it is doing, what the colony keeps in it, the sides its
  * goods go in and out, and whether the colony takes its products and gives it power. Everything shown comes from
  * {@link ClientMachineView}; every click is a {@link MachineIntentPayload} the server checks again.
  */

@@ -24,7 +24,7 @@ import za.co.neroland.nerocolonies.platform.VersionCompat;
 import za.co.neroland.nerocolonies.registry.NeroColoniesMenus;
 
 /**
- * The settings of a tagged machine (since 1.14.0). It has no slots: it only says what the colony does with the
+ * The settings of a tagged machine (since 2.0.0). It has no slots: it only says what the colony does with the
  * machine. The server sends the viewer a {@link MachineViewPayload} once a second and after every change.
  */
 public class MachineTagMenu extends AbstractContainerMenu {

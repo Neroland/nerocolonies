@@ -69,22 +69,22 @@ comes from the pool below, or is what a member wrote on a name tag. It is keyed 
 id**, and does not record who linked two colonies, wrote an order, set a price or sent a party. It is forgotten
 with the colony.
 
-`nerocolonies:orders` (since 1.13.0) holds each colony's orders: what to make, how many and how many are done, the finished
+`nerocolonies:orders` (since 2.0.0) holds each colony's orders: what to make, how many and how many are done, the finished
 goods that wait at the Pickup Counter, where the colony's counters stand, and how many orders it has finished. It is keyed
 by colony id, contains **no player data**, and does not record who placed an order or who took the goods. It is forgotten
 with the colony.
 
-`nerocolonies:machines` (since 1.14.0) holds the machines players tagged for the colony to look after: where each
+`nerocolonies:machines` (since 2.0.0) holds the machines players tagged for the colony to look after: where each
 stands, which block it is, and its settings (items, amounts, sides and two switches). It is keyed by colony id, contains
 **no player id**, and does not record who tagged a machine or changed a setting. It is forgotten with the colony.
 
-`nerocolonies:jobs` (since 1.15.0) holds what a colony remembers about its building jobs: the faction its goods go to, how
+`nerocolonies:jobs` (since 2.0.0) holds what a colony remembers about its building jobs: the faction its goods go to, how
 many deliveries went out today, which of today's notices were done, which jobs are switched off, and when the next relic
 party may leave. It is keyed by colony id, contains **no player data**, and does not record who did a notice, chose the
 faction or switched a job. The owner's trophies and faction standing are read or changed through Neroland Core at the
 moment a job needs them and are never stored, logged or shown to anybody else. It is forgotten with the colony.
 
-`nerocolonies:designs` (since 1.16.0) holds the buildings a colony's players designed: a name for the building, what it is for and
+`nerocolonies:designs` (since 2.0.0) holds the buildings a colony's players designed: a name for the building, what it is for and
 up to three building plans. A plan holds blocks only. It is keyed by colony id, contains **no player id and no place**, never what
 was in a chest or on a sign, and does not record who made a design. The name is whatever a player typed, so please
 don't put a person's name in it. It is forgotten with the colony. Share codes and the files in `nerocolonies/designs` of the world
@@ -364,9 +364,9 @@ to a UUID arriving over a bridge. The module can be switched off entirely with `
 
 Concretely, for **schema version 5** (this release):
 
-- **Fourteen read sections** — `colonies`, `colonists`, `jobs`, `research` and `exports` from version
+- **Sixteen read sections** — `colonies`, `colonists`, `jobs`, `research` and `exports` from version
   1, unchanged, `summary`, `needs`, `buildings`, `professions`, `roles` and `cache` from version 2, `trade` and
-  `expeditions` from version 4, and `orders` from version 5 — all
+  `expeditions` from version 4, and `orders`, `machines` and `building_jobs` from version 5 — all
   filtered to the requester's own colonies. People are **counts**: the `roles` section carries the
   requester's **own** role and how many Allies, Chiefs and Enemies the colony has, and there is no
   roster field. The only coordinates in any payload are the requester's own colony beacons;

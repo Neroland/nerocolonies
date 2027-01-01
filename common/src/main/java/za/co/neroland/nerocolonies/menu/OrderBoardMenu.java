@@ -30,7 +30,7 @@ import za.co.neroland.nerocolonies.registry.NeroColoniesBlocks;
 import za.co.neroland.nerocolonies.registry.NeroColoniesMenus;
 
 /**
- * The open Order Board (since 1.13.0). It has no slots. On the server it knows which colony the player is looking
+ * The open Order Board (since 2.0.0). It has no slots. On the server it knows which colony the player is looking
  * at, sends them an {@link OrderViewPayload} about once a second and after every action, and keeps their clicks to a
  * human pace.
  */

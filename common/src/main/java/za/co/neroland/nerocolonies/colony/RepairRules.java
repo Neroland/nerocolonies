@@ -64,7 +64,7 @@ public final class RepairRules {
 
     /**
      * Whether a block only turned into another by itself, so there is nothing to repair: copper that weathers, grass
-     * that fades under a roof, concrete powder that got wet, coral that dried (since 1.16.0; before, weathered copper
+     * that fades under a roof, concrete powder that got wet, coral that dried (since 2.0.0; before, weathered copper
      * was replaced for ever).
      *
      * @param found    the path of the id of the block that is there
