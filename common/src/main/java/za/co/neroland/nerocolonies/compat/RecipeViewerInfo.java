@@ -41,6 +41,8 @@ public final class RecipeViewerInfo {
                 new Page(NeroColoniesItems.GRATITUDE_CACHE::get, "info.nerocolonies.gratitude_cache"),
                 new Page(NeroColoniesItems.PLANNING_TABLE::get, "info.nerocolonies.planning_table"),
                 new Page(NeroColoniesItems.TRADE_DOCK::get, "info.nerocolonies.trade_dock"),
+                new Page(NeroColoniesItems.ORDER_BOARD::get, "info.nerocolonies.order_board"),
+                new Page(NeroColoniesItems.PICKUP_COUNTER::get, "info.nerocolonies.pickup_counter"),
                 new Page(NeroColoniesItems.COLONY_PLANNER::get, "info.nerocolonies.colony_planner"));
     }
 }

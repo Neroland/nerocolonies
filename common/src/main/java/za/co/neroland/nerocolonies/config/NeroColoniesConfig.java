@@ -634,8 +634,11 @@ public final class NeroColoniesConfig {
             "ordersPerColony", 16, 1, 64, true,
             "The most orders one colony may have at a time.");
 
+    /** The most any server can allow for one order. */
+    public static final int LARGEST_ORDER = 100_000;
+
     public static final ConfigValue<Integer> ORDER_MAX_COUNT = SCHEMA.intRange(
-            "orderMaxCount", 1024, 1, 100000, true,
+            "orderMaxCount", 1024, 1, LARGEST_ORDER, true,
             "The most items one order may ask for or keep in stock.");
 
     // --- trade lanes and expeditions (1.10.0) ---------------------------------

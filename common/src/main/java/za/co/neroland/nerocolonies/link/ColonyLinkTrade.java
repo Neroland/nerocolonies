@@ -78,7 +78,7 @@ final class ColonyLinkTrade {
     }
 
     /** Whether this player's stored role here may change trade: owner or Chief. */
-    private static boolean manages(MinecraftServer server, Colony colony, UUID playerId) {
+    static boolean manages(MinecraftServer server, Colony colony, UUID playerId) {
         return ColonyPermissions.allows(ColonyLinkAccess.roleOf(server, colony, playerId),
                 ColonyPermissions.Action.PLAN, false);
     }
@@ -272,7 +272,7 @@ final class ColonyLinkTrade {
     }
 
     /** Who asked about which colony, or why they may not. */
-    private record Request(@Nullable ServerPlayer player, @Nullable Colony colony,
+    record Request(@Nullable ServerPlayer player, @Nullable Colony colony,
             @Nullable LinkActionResult refusal) {
 
         static Request of(MinecraftServer server, UUID playerId, @Nullable JsonObject params, String what) {
@@ -297,7 +297,7 @@ final class ColonyLinkTrade {
         }
     }
 
-    private static LinkActionResult invalid(String message) {
+    static LinkActionResult invalid(String message) {
         return LinkActionResult.error(LinkActionResult.Error.VALIDATION, message);
     }
 

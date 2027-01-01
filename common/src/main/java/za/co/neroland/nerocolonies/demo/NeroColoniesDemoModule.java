@@ -4,6 +4,7 @@ package za.co.neroland.nerocolonies.demo;
 import java.util.List;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
@@ -18,6 +19,8 @@ import za.co.neroland.nerolandcore.demo.DemoModule;
 import za.co.neroland.nerolandcore.demo.DemoRegistry;
 
 import za.co.neroland.nerocolonies.NeroColoniesCommon;
+import za.co.neroland.nerocolonies.block.OrderBoardBlock;
+import za.co.neroland.nerocolonies.block.PickupCounterBlock;
 import za.co.neroland.nerocolonies.colony.GalleryExhibit;
 import za.co.neroland.nerocolonies.registry.NeroColoniesBlocks;
 
@@ -119,6 +122,11 @@ public final class NeroColoniesDemoModule implements DemoModule {
         colony.building("needs_board_pavilion", ctx.at(16, 0, 10), Rotation.NONE);
         colony.building("gratitude_cache_pavilion", ctx.at(24, 0, 10), Rotation.NONE);
         ctx.set(ctx.at(19, 1, 18), NeroColoniesBlocks.PLANNING_TABLE.get().defaultBlockState());
+        ctx.set(ctx.at(21, 1, 18), NeroColoniesBlocks.ORDER_BOARD.get().defaultBlockState()
+                .setValue(OrderBoardBlock.FACING, Direction.SOUTH));
+        ctx.set(ctx.at(23, 1, 18), NeroColoniesBlocks.PICKUP_COUNTER.get().defaultBlockState()
+                .setValue(PickupCounterBlock.FACING, Direction.SOUTH));
+        colony.fillCounter(ctx.at(23, 1, 18));
         colony.crate(ctx.at(25, 1, 18));
         colony.crate(ctx.at(26, 1, 18));
         colony.crate(ctx.at(26, 1, 17));

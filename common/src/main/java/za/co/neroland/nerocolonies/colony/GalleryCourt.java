@@ -306,6 +306,9 @@ final class GalleryCourt {
         block(site, tally, 5, NeroColoniesBlocks.NEEDS_BOARD.get(), "gallery.nerocolonies.demo.needs_board");
         block(site, tally, 7, NeroColoniesBlocks.PLANNING_TABLE.get(), "gallery.nerocolonies.demo.planning_table");
         block(site, tally, 9, NeroColoniesBlocks.TRADE_DOCK.get(), "gallery.nerocolonies.demo.trade_dock");
+        block(site, tally, 11, NeroColoniesBlocks.ORDER_BOARD.get(), "gallery.nerocolonies.demo.order_board");
+        block(site, tally, 13, NeroColoniesBlocks.PICKUP_COUNTER.get(), "gallery.nerocolonies.demo.pickup_counter");
+        GalleryKit.fillCounter(site.level(), site.at(13, 0, -2));
     }
 
     /**
