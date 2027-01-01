@@ -63,6 +63,12 @@ public final class NeroColoniesMenus {
                     key -> new MenuType<>(za.co.neroland.nerocolonies.menu.MachineTagMenu::new,
                             FeatureFlags.VANILLA_SET));
 
+    /** Since 1.16.0. */
+    public static final RegistryEntry<MenuType<za.co.neroland.nerocolonies.menu.DesignBookMenu>> DESIGN_BOOK =
+            MENUS.register("design_book",
+                    key -> new MenuType<>(za.co.neroland.nerocolonies.menu.DesignBookMenu::new,
+                            FeatureFlags.VANILLA_SET));
+
     private NeroColoniesMenus() {
     }
 

@@ -123,6 +123,12 @@ public final class ColonyNetwork {
         clientbound(MachineViewPayload.TYPE, MachineViewPayload.STREAM_CODEC,
                 za.co.neroland.nerocolonies.client.ClientMachineView::accept);
         serverbound(MachineIntentPayload.TYPE, MachineIntentPayload.STREAM_CODEC, MachineIntents::handle);
+        // Since 1.16.0: the Design Book.
+        clientbound(DesignViewPayload.TYPE, DesignViewPayload.STREAM_CODEC,
+                za.co.neroland.nerocolonies.client.ClientDesignView::accept);
+        clientbound(DesignCodePayload.TYPE, DesignCodePayload.STREAM_CODEC,
+                za.co.neroland.nerocolonies.client.ClientDesignView::code);
+        serverbound(DesignIntentPayload.TYPE, DesignIntentPayload.STREAM_CODEC, DesignIntents::handle);
     }
 
     /**
@@ -137,5 +143,6 @@ public final class ColonyNetwork {
         ClientTradeView.clear();
         ClientOrderView.clear();
         za.co.neroland.nerocolonies.client.ClientMachineView.clear();
+        za.co.neroland.nerocolonies.client.ClientDesignView.clear();
     }
 }

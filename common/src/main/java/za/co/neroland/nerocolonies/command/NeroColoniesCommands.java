@@ -1345,7 +1345,7 @@ public final class NeroColoniesCommands {
         int research = ColonyDefinitions.researchForServer(server).size();
         int housing = ColonyDefinitions.housingForServer(server).size();
         int exports = ColonyDefinitions.exportsForServer(server).size();
-        int blueprints = ColonyDefinitions.blueprintsForServer(server).size();
+        int blueprints = ColonyDefinitions.packBlueprints(server).size();
         int professions = ColonyDefinitions.professionsForServer(server).size();
 
         source.sendSuccess(() -> Component.translatable("command.nerocolonies.reload_check.header",

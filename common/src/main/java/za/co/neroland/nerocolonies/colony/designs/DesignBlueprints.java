@@ -97,6 +97,7 @@ public final class DesignBlueprints {
         }
         actsAs = Map.copyOf(works);
         DesignCosts.clear();
+        DesignOrder.clear();
         return out;
     }
 

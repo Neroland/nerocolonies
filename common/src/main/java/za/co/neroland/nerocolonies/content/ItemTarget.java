@@ -51,11 +51,18 @@ public record ItemTarget(Optional<Identifier> item, Optional<Identifier> tag, in
 
     public static final Codec<ItemTarget> CODEC = MAP_CODEC.codec();
 
-    /** Whether {@code stack} is one of the items this target selects. Empty stacks never match. */
+    /**
+     * Whether {@code stack} is one of the items this target selects. Empty stacks never match, and neither does a
+     * block that holds something, like a filled shulker box: what is in it would be lost.
+     */
     public boolean matches(ItemStack stack) {
-        if (stack.isEmpty()) {
+        if (stack.isEmpty() || !selects(stack)) {
             return false;
         }
+        return !za.co.neroland.nerocolonies.platform.StackContents.holdsSomething(stack);
+    }
+
+    private boolean selects(ItemStack stack) {
         if (this.item.isPresent()) {
             return stack.typeHolder().is(this.item.get());
         }

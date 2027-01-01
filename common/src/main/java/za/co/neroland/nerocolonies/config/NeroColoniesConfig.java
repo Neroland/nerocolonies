@@ -410,6 +410,19 @@ public final class NeroColoniesConfig {
             "maxBlueprintHeight", 40, 4, 64, true,
             "Tallest blueprint the colony will build. Taller ones are skipped.");
 
+    public static final ConfigValue<Boolean> OWN_DESIGNS = SCHEMA.bool(
+            "ownDesigns", true, true,
+            "Whether owners and Chiefs can add their own buildings to the colony's catalogue with a Design Book. "
+                    + "Buildings that already stand keep working when this is off.");
+
+    public static final ConfigValue<Integer> DESIGNS_PER_COLONY = SCHEMA.intRange(
+            "designsPerColony", 16, 1, 64, true,
+            "Most own designs a colony can have.");
+
+    public static final ConfigValue<Integer> DESIGN_MAX_SIZE = SCHEMA.intRange(
+            "designMaxSize", 24, 5, 48, true,
+            "Longest side of an own design, in blocks. maxBlueprintFootprint and maxBlueprintHeight count as well.");
+
     public static final ConfigValue<Boolean> LAND_CLEARING_ENABLED = SCHEMA.bool(
             "landClearingEnabled", true, true,
             "Whether Nerans clear natural blocks (tag nerocolonies:clearable) from a building site. "

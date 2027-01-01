@@ -13,9 +13,13 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 
+import za.co.neroland.nerocolonies.item.DesignBookItem;
 import za.co.neroland.nerocolonies.item.MachineTagItem;
 
-/** A Machine Tag used on a machine tags it, instead of opening the machine's own screen. Since 1.14.0. */
+/**
+ * A Machine Tag used on a machine tags it, instead of opening the machine's own screen. Since 1.14.0. A Design Book
+ * marks any block, also one that would answer itself, like a door. Since 1.16.0.
+ */
 @Mixin(ServerPlayerGameMode.class)
 public abstract class ServerPlayerGameModeMixin {
 
@@ -27,6 +31,9 @@ public abstract class ServerPlayerGameModeMixin {
             BlockHitResult hit, CallbackInfoReturnable<InteractionResult> cir) {
         if (stack.getItem() instanceof MachineTagItem && !user.isSpectator()
                 && MachineTagItem.used(user, hit.getBlockPos())) {
+            cir.setReturnValue(InteractionResult.SUCCESS);
+        } else if (stack.getItem() instanceof DesignBookItem && !user.isSpectator()) {
+            DesignBookItem.used(user, hit.getBlockPos());
             cir.setReturnValue(InteractionResult.SUCCESS);
         }
     }

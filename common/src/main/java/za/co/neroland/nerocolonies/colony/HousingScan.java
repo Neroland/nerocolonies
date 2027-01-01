@@ -11,6 +11,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 
+import za.co.neroland.nerocolonies.colony.designs.DesignBlueprints;
+import za.co.neroland.nerocolonies.colony.designs.DesignRules;
 import za.co.neroland.nerocolonies.config.NeroColoniesConfig;
 import za.co.neroland.nerocolonies.content.ColonyDefinitions;
 import za.co.neroland.nerocolonies.content.HousingTier;
@@ -64,6 +66,9 @@ public final class HousingScan {
 
     /** Hard cap on remembered housing positions — enough to seat any colony under the population cap. */
     private static final int MAX_HOME_POSITIONS = 256;
+
+    /** How comfortable an ordinary bed in an own design is. */
+    private static final double BED_COMFORT = 0.5D;
 
     private HousingScan() {
     }
@@ -170,15 +175,6 @@ public final class HousingScan {
             return false;
         }
         Map<Identifier, HousingTier> byBlock = ColonyDefinitions.housingByBlock(level.getServer());
-        if (byBlock.isEmpty()) {
-            // No housing content at all (an empty datapack): commit zero and rest.
-            state.capacity = 0;
-            state.comfortRatio = 1.0D;
-            state.homes = List.of();
-            state.committed = true;
-            state.countdown = NeroColoniesConfig.housingScanInterval();
-            return true;
-        }
 
         int radius = colony.claimRadius();
         int minChunkX = (colony.beaconPos().getX() - radius) >> 4;
@@ -186,7 +182,8 @@ public final class HousingScan {
         int minChunkZ = (colony.beaconPos().getZ() - radius) >> 4;
         int maxChunkZ = (colony.beaconPos().getZ() + radius) >> 4;
         int width = maxChunkX - minChunkX + 1;
-        int total = width * (maxChunkZ - minChunkZ + 1);
+        // No housing content at all (an empty datapack): nothing to look for, only beds in own designs count.
+        int total = byBlock.isEmpty() ? 0 : width * (maxChunkZ - minChunkZ + 1);
 
         int perSlice = Math.clamp((total + TARGET_SLICES - 1) / TARGET_SLICES, CHUNKS_PER_SLICE,
                 MAX_CHUNKS_PER_SLICE);
@@ -207,6 +204,7 @@ public final class HousingScan {
         // The sweep only looks at a band around the beacon's height; homes in the colony's own
         // finished buildings count wherever they stand, so a cottage built on lower ground counts.
         addStructureHomes(level, colony, byBlock, state);
+        addDesignBeds(level, colony, byBlock, state);
 
         // Cycle closed: commit, reset the cursor, rest.
         state.capacity = state.runningCapacity;
@@ -273,7 +271,48 @@ public final class HousingScan {
         }
     }
 
-    /** Whether the state is the upper half of a two-block-tall block (a door-like housing block). */
+    /**
+     * Counts the beds of the colony's own homes (since 1.16.0). A design is made of whatever the player built with,
+     * so in it an ordinary bed is a home for one Neran, wherever it stands. A bed a housing file names has been
+     * counted already.
+     */
+    private static void addDesignBeds(ServerLevel level, Colony colony, Map<Identifier, HousingTier> byBlock,
+            State state) {
+        for (ColonyBuildings.Placed placed : ColonyBuildings.placed(level, colony)) {
+            za.co.neroland.nerocolonies.content.Blueprint blueprint = placed.blueprint();
+            if (!DesignBlueprints.isOwn(blueprint.id())
+                    || blueprint.category() != za.co.neroland.nerocolonies.content.Blueprint.Category.HOUSING) {
+                continue;
+            }
+            ColonyConstruction.Structure structure = placed.structure();
+            int beds = 0;
+            for (BlockPos cell : blueprint.buildOrder()) {
+                BlockState wanted = blueprint.stateAt(cell.getX(), cell.getY(), cell.getZ(), structure.rotation());
+                if (!isBed(wanted) || byBlock.containsKey(
+                        net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(wanted.getBlock()))) {
+                    continue;
+                }
+                BlockPos pos = structure.origin().offset(blueprint.rotate(cell, structure.rotation()));
+                if (beds >= DesignRules.MAX_BEDS || !level.isLoaded(pos) || !colony.contains(pos)
+                        || !isBed(level.getBlockState(pos))) {
+                    continue;
+                }
+                beds++;
+                state.runningCapacity++;
+                state.runningComfort += BED_COMFORT;
+                if (state.runningHomes.size() < MAX_HOME_POSITIONS) {
+                    state.runningHomes.add(pos.immutable());
+                }
+            }
+        }
+    }
+
+    private static boolean isBed(@org.jetbrains.annotations.Nullable BlockState state) {
+        return state != null && state.getBlock() instanceof net.minecraft.world.level.block.BedBlock
+                && state.getValue(BlockStateProperties.BED_PART)
+                        == net.minecraft.world.level.block.state.properties.BedPart.FOOT;
+    }
+
     /**
      * Counts the housing blocks of the colony's finished buildings that lie outside the sweep's
      * height band (inside it, the sweep has already counted them). Each is checked in the world: a

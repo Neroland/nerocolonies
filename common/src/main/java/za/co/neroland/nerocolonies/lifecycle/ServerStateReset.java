@@ -86,6 +86,7 @@ public final class ServerStateReset {
         za.co.neroland.nerocolonies.colony.trade.TradeTraffic.clearCaches();
         za.co.neroland.nerocolonies.colony.ColonyDefence.reset();
         za.co.neroland.nerocolonies.colony.ColonyPlanner.reset();
+        za.co.neroland.nerocolonies.colony.designs.DesignSessions.reset();
         za.co.neroland.nerocolonies.colony.GratitudeCache.reset();
         LifeSupport.reset();
         ColonySync.forgetServer();
@@ -111,6 +112,7 @@ public final class ServerStateReset {
      */
     public static void playerLeft(java.util.UUID player) {
         za.co.neroland.nerocolonies.colony.ColonyPlanner.forget(player);
+        za.co.neroland.nerocolonies.colony.designs.DesignSessions.forget(player);
         za.co.neroland.nerocolonies.network.NeedsHud.forget(player);
     }
 }

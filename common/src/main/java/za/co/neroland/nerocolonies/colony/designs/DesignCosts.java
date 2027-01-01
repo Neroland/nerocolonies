@@ -128,6 +128,16 @@ public final class DesignCosts {
         return other.getY() != 0 ? other.getY() > 0 : other.getZ() != 0 ? other.getZ() > 0 : other.getX() > 0;
     }
 
+    /** What a level takes that grows out of {@code before}, or that is built from the ground up when it is null. */
+    static Map<Item, Integer> forLevel(Blueprint blueprint, @Nullable Blueprint before) {
+        return add(blueprint, 0, before);
+    }
+
+    /** How many blocks a design has, a door or a bed counted once. */
+    static int blocks(Blueprint blueprint) {
+        return total(blueprint).values().stream().mapToInt(Integer::intValue).sum();
+    }
+
     /** What the whole building takes. */
     public static Map<Item, Integer> total(Blueprint blueprint) {
         return add(blueprint, 0, null);

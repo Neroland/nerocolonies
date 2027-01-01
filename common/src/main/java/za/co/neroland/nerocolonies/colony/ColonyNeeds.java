@@ -169,6 +169,15 @@ public final class ColonyNeeds {
             }
         }
 
+        // 1b. What a colony's own design waits for before it is begun (since 1.16.0).
+        for (ItemTarget material : Construction.awaitingDesign(server, colony.colonyId())) {
+            int have = ColonyStorage.count(server, colony.colonyId(), material);
+            if (have < material.count() && needs.stream().noneMatch(need -> need.target().item()
+                    .equals(material.item()))) {
+                needs.add(need(material, material.count(), have, Reason.CONSTRUCTION, rates, priority, priorityTag));
+            }
+        }
+
         // 2. Food.
         long demand = FoodSupply.demandPerCycle(colony) * FOOD_BUFFER_CYCLES;
         if (demand > 0 && colony.foodStock() + (long) FoodSupply.storedFood(server, colony.colonyId()) < demand) {

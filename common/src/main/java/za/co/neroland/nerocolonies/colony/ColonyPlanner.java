@@ -120,6 +120,16 @@ public final class ColonyPlanner {
                 options.add(blueprint);
             }
         }
+        if (NeroColoniesConfig.OWN_DESIGNS.get()) {
+            Map<Identifier, Blueprint> all = ColonyDefinitions.blueprintsForServer(server);
+            for (za.co.neroland.nerocolonies.colony.designs.Design design
+                    : za.co.neroland.nerocolonies.colony.designs.ColonyDesigns.get(server).of(colony.colonyId())) {
+                Blueprint blueprint = all.get(design.id(1));
+                if (blueprint != null && plannable(colony, stage, plan, blueprint)) {
+                    options.add(blueprint);
+                }
+            }
+        }
         return options;
     }
 

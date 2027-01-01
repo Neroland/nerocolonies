@@ -63,6 +63,40 @@ public final class RepairRules {
     }
 
     /**
+     * Whether a block only turned into another by itself, so there is nothing to repair: copper that weathers, grass
+     * that fades under a roof, concrete powder that got wet, coral that dried (since 1.16.0; before, weathered copper
+     * was replaced for ever).
+     *
+     * @param found    the path of the id of the block that is there
+     * @param expected the path of the id of the block that was laid
+     */
+    public static boolean aged(String found, String expected) {
+        return switch (expected) {
+            case "grass_block", "mycelium", "podzol" -> found.equals("dirt");
+            case "crimson_nylium", "warped_nylium" -> found.equals("netherrack");
+            default -> {
+                int age = copperAge(expected);
+                yield expected.endsWith("_concrete_powder") && expected.startsWith(found) && found.endsWith("_concrete")
+                        || found.equals("dead_" + expected)
+                        || age >= 0 && copperAge(found) > age && plainCopper(found).equals(plainCopper(expected));
+            }
+        };
+    }
+
+    private static int copperAge(String path) {
+        return !path.contains("copper") && !path.contains("lightning_rod") || path.startsWith("waxed_") ? -1
+                : path.startsWith("exposed_") ? 1 : path.startsWith("weathered_") ? 2
+                : path.startsWith("oxidized_") ? 3 : 0;
+    }
+
+    private static String plainCopper(String path) {
+        String plain = path.startsWith("exposed_") ? path.substring(8)
+                : path.startsWith("weathered_") ? path.substring(10)
+                : path.startsWith("oxidized_") ? path.substring(9) : path;
+        return plain.equals("copper_block") ? "copper" : plain;
+    }
+
+    /**
      * What a cell holds, from what the world side read of it, checked in this order. The block is compared
      * first and alone: a cell holding the expected block is {@link Found#SAME} whatever its state, orientation or
      * block entity, so a machine a colony tends (its {@code lit} or {@code facing} changing as it runs, its

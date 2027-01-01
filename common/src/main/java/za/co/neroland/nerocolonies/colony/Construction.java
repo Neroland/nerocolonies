@@ -3,6 +3,7 @@ package za.co.neroland.nerocolonies.colony;
 import java.util.ArrayDeque;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Predicate;
@@ -876,13 +877,44 @@ public final class Construction {
     private static boolean awaitingBill(MinecraftServer server, UUID colonyId, Blueprint blueprint,
             @Nullable Blueprint before) {
         if (DesignBlueprints.isOwn(blueprint.id())) {
-            List<ItemTarget> first = DesignCosts.list(DesignCosts.left(blueprint, 0, before)).stream()
-                    .map(material -> new ItemTarget(material.item(), material.tag(),
-                            Math.min(material.count(), DESIGN_START_ITEMS))).toList();
-            return !ColonyStorage.hasAll(server, colonyId, first);
+            return !ColonyStorage.hasAll(server, colonyId, startBill(blueprint, before));
         }
         boolean billOnly = billOnly(blueprint.id());
         return billOnly && awaitingBill(true, ColonyStorage.hasAll(server, colonyId, blueprint.materials()));
+    }
+
+    /** What storage must hold before a colony's own design is begun. */
+    private static List<ItemTarget> startBill(Blueprint blueprint, @Nullable Blueprint before) {
+        return DesignCosts.list(DesignCosts.left(blueprint, 0, before)).stream()
+                .map(material -> new ItemTarget(material.item(), material.tag(),
+                        Math.min(material.count(), DESIGN_START_ITEMS))).toList();
+    }
+
+    /**
+     * What the next of a colony's own designs still waits for before it is begun (since 1.16.0): the first one in the
+     * planning queue, or else the first standing one that has a next level. Empty when none waits.
+     */
+    public static List<ItemTarget> awaitingDesign(MinecraftServer server, UUID colonyId) {
+        ColonyConstruction.Plan plan = ColonyConstruction.get(server).peek(colonyId);
+        if (plan == null) {
+            return List.of();
+        }
+        Map<Identifier, Blueprint> all = ColonyDefinitions.blueprintsForServer(server);
+        for (ColonyConstruction.Planned planned : plan.queue()) {
+            Blueprint blueprint = DesignBlueprints.isOwn(planned.blueprint()) ? all.get(planned.blueprint()) : null;
+            if (blueprint != null && awaitingBill(server, colonyId, blueprint)) {
+                return startBill(blueprint, null);
+            }
+        }
+        for (int i = 0; i < plan.structures().size(); i++) {
+            Identifier built = plan.structures().get(i).blueprint();
+            Blueprint before = DesignBlueprints.isOwn(built) && !plan.upgrading(i) ? all.get(built) : null;
+            Blueprint next = before == null ? null : before.upgradeTo().map(all::get).orElse(null);
+            if (next != null && awaitingBill(server, colonyId, next, before)) {
+                return startBill(next, before);
+            }
+        }
+        return List.of();
     }
 
     /**
@@ -1733,6 +1765,11 @@ public final class Construction {
         return state.is(PROTECTED) || state.is(LIVING_TREES);
     }
 
+    /** Whether an upgrade leaves this block where it is: it is protected or holds something. */
+    public static boolean staysInUpgrades(BlockState state) {
+        return state.is(PROTECTED) || state.hasBlockEntity();
+    }
+
     /** Whether a new block may simply take this one's place. The hanging parts of a living tree may not go. */
     private static boolean givesWay(BlockState state) {
         return state.canBeReplaced() && !state.is(LIVING_TREES);
@@ -2121,7 +2158,8 @@ public final class Construction {
                 DesignCosts.Share share = DesignCosts.share(level, pos, target,
                         blueprint.stateAt(cell.getX(), cell.getY(), cell.getZ()));
                 DesignCosts.Cost cost = DesignCosts.of(target);
-                if (share == DesignCosts.Share.SKIP || cost == null) {
+                if (share == DesignCosts.Share.SKIP || cost == null
+                        || share == DesignCosts.Share.PAY && !target.canSurvive(level, pos)) {
                     continue;
                 }
                 if (share == DesignCosts.Share.PAY && !ColonyStorage.consume(level.getServer(), colony.colonyId(),

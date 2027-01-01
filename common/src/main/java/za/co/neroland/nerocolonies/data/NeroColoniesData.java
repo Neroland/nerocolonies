@@ -71,6 +71,7 @@ public final class NeroColoniesData {
 
     /** Core's {@code PlayerDataEraser} body: purge one player from the colony store. */
     public static void erasePlayer(MinecraftServer server, UUID player) {
+        za.co.neroland.nerocolonies.colony.designs.DesignSessions.forget(player);
         if (server == null || player == null) {
             return;
         }
@@ -137,6 +138,7 @@ public final class NeroColoniesData {
                     za.co.neroland.nerocolonies.colony.ColonyWonders.NAME);
             za.co.neroland.nerocolonies.colony.trade.ColonyTrade.backupNow(server);
             za.co.neroland.nerocolonies.colony.orders.ColonyOrders.backupNow(server);
+            za.co.neroland.nerocolonies.colony.designs.ColonyDesigns.backupNow(server);
             za.co.neroland.nerocolonies.colony.duty.ColonyJobs.backupNow(server);
             za.co.neroland.nerocolonies.colony.machines.MachineTags.backupNow(server);
         }

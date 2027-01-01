@@ -433,7 +433,10 @@ public record Blueprint(
         return CLEAR.equals(id) || "air".equals(id);
     }
 
-    /** Every cell that receives a block, bottom layer first, in unrotated blueprint coordinates. */
+    /**
+     * Every cell that receives a block, in the order they are laid: bottom layer first, in unrotated blueprint
+     * coordinates. In a colony's own design (since 1.16.0) what leans on other blocks comes after them.
+     */
     public List<BlockPos> buildOrder() {
         List<BlockPos> cells = new ArrayList<>();
         for (int y = 0; y < this.height; y++) {
@@ -445,7 +448,8 @@ public record Blueprint(
                 }
             }
         }
-        return cells;
+        return za.co.neroland.nerocolonies.colony.designs.DesignBlueprints.isOwn(this.id)
+                ? za.co.neroland.nerocolonies.colony.designs.DesignOrder.of(this, cells) : cells;
     }
 
     /**

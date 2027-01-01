@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.UUID;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
@@ -428,7 +429,8 @@ public final class ColonyRepairs {
 
     /** What a cell holds, as {@link RepairRules} sees it. */
     static RepairRules.Found classify(ServerLevel level, BlockPos pos, BlockState found, BlockState expected) {
-        if (found.is(expected.getBlock())) {
+        if (found.is(expected.getBlock()) || RepairRules.aged(BuiltInRegistries.BLOCK.getKey(found.getBlock())
+                .getPath(), BuiltInRegistries.BLOCK.getKey(expected.getBlock()).getPath())) {
             return RepairRules.Found.SAME; // any state: a tended machine running is never damage
         }
         boolean guarded = Construction.offLimits(found) || found.hasBlockEntity()
@@ -739,7 +741,7 @@ public final class ColonyRepairs {
             return Result.WAIT; // never place a block into anybody
         }
         ItemTarget material = materialFor(target.look(), target.expected());
-        if (material == null) {
+        if (material == null || !target.expected().canSurvive(level, pos)) { // found again once it has a hold
             st.drop(key);
             return Result.DROPPED;
         }
