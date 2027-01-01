@@ -111,7 +111,7 @@ public final class ColonyNeeds {
     public static final String STORAGE_FULL_NAME_KEY = "need.nerocolonies.storage_full";
 
     /** Cycles of food the colony likes to keep in hand. */
-    private static final int FOOD_BUFFER_CYCLES = 10;
+    public static final int FOOD_BUFFER_CYCLES = 10;
 
     /** Extra gathering speed for the prioritised need. */
     public static final double PRIORITY_BOOST = 1.5D;

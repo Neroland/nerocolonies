@@ -276,6 +276,30 @@ public final class ColonyPower {
         }
     }
 
+    /** How much energy the colony's power sources could give right now (since 1.13.0, for orders). */
+    public static long available(ServerLevel level, Colony colony) {
+        long sum = 0L;
+        for (Source source : sourcesOf(level, colony)) {
+            NeroEnergyStorage view = resolve(level, colony, source.pos(), source.rule().block(), true);
+            sum += view == null ? 0L : Math.max(0L, view.extract(view.getAmount(), true));
+        }
+        return sum;
+    }
+
+    /** Draws {@code amount} of energy from the colony's power sources, all of it or none (since 1.13.0). */
+    public static boolean draw(ServerLevel level, Colony colony, long amount) {
+        if (available(level, colony) < amount) {
+            return false;
+        }
+        long left = amount;
+        for (Source source : sourcesOf(level, colony)) {
+            NeroEnergyStorage view = left <= 0L ? null
+                    : resolve(level, colony, source.pos(), source.rule().block(), true);
+            left -= view == null ? 0L : view.extract(left, false);
+        }
+        return true;
+    }
+
     /** What each reachable power source shared last cycle (empty before the first cycle or with none). */
     public static List<Report> lastCycle(UUID colonyId) {
         List<Report> reports = LAST.get(colonyId);

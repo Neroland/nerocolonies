@@ -158,6 +158,10 @@ public final class GoodsWork {
             DockWork.putBack(level, neran, colony); // a trade lane's stack goes back the same way
             return;
         }
+        if (colony != null && memory.carry == WorkMemory.Carry.ORDER) {
+            OrderWork.putBack(level, neran, colony); // and so do the parts of an order
+            return;
+        }
         if (colony == null || memory.carry != WorkMemory.Carry.GOODS) {
             return;
         }

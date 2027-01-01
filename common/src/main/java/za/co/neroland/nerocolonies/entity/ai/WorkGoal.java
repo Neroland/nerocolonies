@@ -21,6 +21,7 @@ import za.co.neroland.nerocolonies.entity.ai.profession.GoodsWork;
 import za.co.neroland.nerocolonies.entity.ai.profession.WorkSupport;
 import za.co.neroland.nerocolonies.entity.ai.profession.WorkBreak;
 import za.co.neroland.nerocolonies.entity.ai.profession.JobSchedule;
+import za.co.neroland.nerocolonies.entity.ai.profession.OrderWork;
 import za.co.neroland.nerocolonies.entity.ai.profession.PenWork;
 import za.co.neroland.nerocolonies.entity.ai.profession.ProfessionBehaviours;
 import za.co.neroland.nerocolonies.entity.ai.profession.ToolSupply;
@@ -292,8 +293,10 @@ public class WorkGoal extends Goal {
             WorkLedger.note(this.colonist, WorkLedger.taskFor(profession.behaviour().getPath()),
                     WorkLedger.Result.NONE, false);
         }
-        if (ProfessionBehaviours.get(profession.behaviour()).work(level, this.colonist, colony, profession, anchor)
-                && this.colonist.professionId() != null) {
+        Boolean order = OrderWork.carryOn(level, this.colonist, colony, profession, anchor);
+        boolean worked = order != null ? order : ProfessionBehaviours.get(profession.behaviour())
+                .work(level, this.colonist, colony, profession, anchor);
+        if (worked && this.colonist.professionId() != null) {
             this.colonist.addProfessionXp(1);
         }
         if (!ToolSupply.carries(this.colonist, profession)
