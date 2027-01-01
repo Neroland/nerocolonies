@@ -56,7 +56,7 @@ public class MineLiftEntity extends Entity {
     /** From the shaft's ground block up to the beam the ropes hang from. */
     private static final int TOP = 5;
     /** How far from the middle of the shaft somebody may board from. */
-    public static final double BOARD_REACH = 3.2D;
+    public static final double BOARD_REACH = 3.9D;
     private static final double CALL_REACH = 4.0D;
     private static final double SEAT_SIDE = 0.62D;
     private static final double SEAT_ALONG = 0.48D;
