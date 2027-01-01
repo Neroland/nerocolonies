@@ -17,6 +17,7 @@ public final class ServerTicks {
     public static void tick(MinecraftServer server) {
         TradeTraffic.tick(server);
         DesignSessions.tick(server);
+        za.co.neroland.nerocolonies.colony.mine.MineTraffic.tick(server);
         if (server.getTickCount() % SWEEP_TICKS == 0) {
             DesignDesk.sweep(server);
         }

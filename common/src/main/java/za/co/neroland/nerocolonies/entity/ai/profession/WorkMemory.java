@@ -170,6 +170,9 @@ public final class WorkMemory {
     BlockPos breakPos;
     int breakStage;
 
+    /** Deep Mine: strokes on a cell that has no block to crack. Session only. */
+    int mineStrokes;
+
     /** Whether this Neran stands at its workplace right now with the parts of an order in hand. */
     public boolean makingOrder() {
         return this.carry == Carry.ORDER && this.orderStrokes > 0 && !this.orderDone;

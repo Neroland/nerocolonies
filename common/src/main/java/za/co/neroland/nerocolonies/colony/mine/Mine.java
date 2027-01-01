@@ -104,6 +104,12 @@ public final class Mine {
             return this.section == 0 && Arrays.stream(this.ends).allMatch(end -> end == 0);
         }
 
+        /** Pieces of a tunnel that are finished, with their track. */
+        public int laid(int direction) {
+            int done = (this.section - 1 - direction + MineLayout.DIRECTIONS - 1) / MineLayout.DIRECTIONS;
+            return this.section == 0 ? 0 : Math.min(done, endSegment(direction));
+        }
+
         int endSegment(int direction) {
             return this.ends[direction] < 0 ? Integer.MAX_VALUE : this.ends[direction] / 1000;
         }
@@ -260,6 +266,9 @@ public final class Mine {
             if (level.reachable()) {
                 out.add(level.depth);
             }
+        }
+        if (shaftDepth() >= this.depth && !out.contains(this.depth)) {
+            out.add(this.depth); // the Miners dig its station from the lift
         }
         int bottom = this.shaftSection * MineLayout.STEP + openRows();
         if (bottom >= 3 && !out.contains(bottom)) {

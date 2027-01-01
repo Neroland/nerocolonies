@@ -79,6 +79,10 @@ final class QuarryWork {
         if (trip != null) {
             return trip; // walking a load to storage
         }
+        Boolean mine = MineWork.work(level, neran, colony);
+        if (mine != null) {
+            return mine;
+        }
         if (WorkSiteWork.enabled(level, colony)) {
             WorkSiteWork.Owner owner = WorkSiteWork.ownerOf(level, colony, anchor);
             if (owner != null) {
@@ -365,7 +369,9 @@ final class QuarryWork {
 
     private static boolean diggable(ServerLevel level, Colony colony, BlockPos pos, BlockState state) {
         return !state.isAir() && state.is(QUARRYABLE) && WorkSupport.mayBreak(level, colony, pos, state)
-                && !WorkSupport.nearFluid(level, pos) && !WorkSupport.builtUp(level, colony, pos, 0);
+                && !WorkSupport.nearFluid(level, pos) && !WorkSupport.builtUp(level, colony, pos, 0)
+                && !za.co.neroland.nerocolonies.colony.mine.MineSites.touches(level.getServer(), colony.colonyId(),
+                        pos);
     }
 
     @Nullable

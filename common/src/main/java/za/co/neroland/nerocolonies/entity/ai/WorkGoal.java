@@ -21,6 +21,7 @@ import za.co.neroland.nerocolonies.entity.ai.profession.GoodsWork;
 import za.co.neroland.nerocolonies.entity.ai.profession.WorkSupport;
 import za.co.neroland.nerocolonies.entity.ai.profession.WorkBreak;
 import za.co.neroland.nerocolonies.entity.ai.profession.JobSchedule;
+import za.co.neroland.nerocolonies.entity.ai.profession.MineWork;
 import za.co.neroland.nerocolonies.entity.ai.profession.OrderWork;
 import za.co.neroland.nerocolonies.entity.ai.profession.PenWork;
 import za.co.neroland.nerocolonies.entity.ai.profession.ProfessionBehaviours;
@@ -139,6 +140,9 @@ public class WorkGoal extends Goal {
         }
         if (neran.workMemory().carriesLoad() && colony.contains(neran.blockPosition())) {
             return true; // on the way with goods: turning back here would put them down again and again
+        }
+        if (MineWork.below(neran, colony)) {
+            return true; // down in the Deep Mine, which may reach further than the leash
         }
         BlockPos target = neran.workMemory().activeTarget(neran.level().getGameTime());
         if (target == null || !colony.contains(target) || !colony.contains(neran.blockPosition())) {
@@ -296,7 +300,7 @@ public class WorkGoal extends Goal {
             WorkLedger.note(this.colonist, WorkLedger.taskFor(profession.behaviour().getPath()),
                     WorkLedger.Result.NONE, false);
         }
-        Boolean order = OrderWork.carryOn(level, this.colonist, colony, profession, anchor);
+        Boolean order = MineWork.below(this.colonist, colony) ? null : OrderWork.carryOn(level, this.colonist, colony, profession, anchor);
         if (order != null) {
             WorkLedger.note(this.colonist, WorkLedger.Task.ORDER, WorkLedger.Result.NONE, false);
         }

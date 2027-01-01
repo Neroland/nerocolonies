@@ -533,6 +533,7 @@ public final class ColonyState extends SavedData {
                 za.co.neroland.nerocolonies.colony.trade.TradeCycle.forget(server, colony.colonyId());
                 za.co.neroland.nerocolonies.colony.orders.OrderCycle.forget(server, colony.colonyId());
                 za.co.neroland.nerocolonies.colony.duty.Duties.forget(server, colony.colonyId());
+                za.co.neroland.nerocolonies.colony.mine.MineCycle.forget(server, colony.colonyId());
                 orphans++;
             }
         }

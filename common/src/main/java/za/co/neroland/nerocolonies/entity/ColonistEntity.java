@@ -208,6 +208,7 @@ public class ColonistEntity extends PathfinderMob {
     @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
+        this.goalSelector.addGoal(0, new za.co.neroland.nerocolonies.entity.ai.LeaveMineGoal(this));
         this.goalSelector.addGoal(1, new OpenDoorGoal(this, true));
         this.goalSelector.addGoal(1, new GuardMeleeGoal(this));
         // Work is 1, travel is 2. On 26.3 a goal takes a flag only from a strictly higher number,
