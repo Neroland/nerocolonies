@@ -115,6 +115,8 @@ colony never sells anything.
   blocks missing, the damage a colony's Builders and Masons put back from storage. They show
   how these look; nobody works them. The quarry stands on the floor, so nothing is dug into the ground
   below it.
+- **a street with a tram** (since 2.0.0): a [street](Streets-and-Trams.md) with kerbs, lamps and a sign, a bridge over a strip
+  of water, a Porter with a handcart, and a tram at its stop. The tram stands still.
 - **your own buildings** (since 2.0.0), two small houses south of the quarry: one [design](Your-Own-Buildings.md) as its
   owner drew it, and its second level in brick.
 

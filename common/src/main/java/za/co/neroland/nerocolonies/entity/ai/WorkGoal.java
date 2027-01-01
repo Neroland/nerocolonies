@@ -5,6 +5,8 @@ import java.util.EnumSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.ai.util.LandRandomPos;
+import net.minecraft.world.phys.Vec3;
 
 import net.minecraft.resources.Identifier;
 
@@ -304,6 +306,13 @@ public class WorkGoal extends Goal {
                 .work(level, this.colonist, colony, profession, anchor);
         if (worked && this.colonist.professionId() != null) {
             this.colonist.addProfessionXp(1);
+        }
+        if (!worked && this.colonist.isInWater() && this.colonist.getNavigation().isDone()) {
+            // Nothing to do here and now: nobody waits for work while treading water.
+            Vec3 dry = LandRandomPos.getPos(this.colonist, 15, 7);
+            if (dry != null) {
+                this.colonist.getNavigation().moveTo(dry.x, dry.y, dry.z, 0.8D);
+            }
         }
         if (order == null && !ToolSupply.carries(this.colonist, profession)
                 && this.colonist.status() != NeranStatus.HAULING

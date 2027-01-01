@@ -241,6 +241,8 @@ public final class StreetsClientGameTest implements FabricClientGameTest {
 
         // A handcart. The player only watches, and picks nothing up.
         world.getServer().runCommand("gamemode spectator @a");
+        this.commute = false;
+        world.getServer().runCommand("time set 1000");
         world.getServer().runOnServer(server -> {
             ColonistEntity porter = Population.colonistsOf(level(server), colony(server, id)).stream()
                     .filter(neran -> !neran.isChildNeran()).findFirst().orElseThrow();
@@ -250,6 +252,7 @@ public final class StreetsClientGameTest implements FabricClientGameTest {
         world.getServer().runOnServer(server -> {
             for (int i = 0; i < 8; i++) {
                 ItemEntity loose = new ItemEntity(level(server), -8 + i * 0.5D, this.y + 1, 8.5D, new ItemStack(Items.COPPER_INGOT, 64));
+                loose.setUnlimitedLifetime();
                 level(server).addFreshEntity(loose);
             }
         });
