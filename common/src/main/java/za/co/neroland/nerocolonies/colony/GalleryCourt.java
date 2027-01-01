@@ -37,6 +37,8 @@ import za.co.neroland.nerocolonies.colony.streets.StreetWork;
 import za.co.neroland.nerocolonies.colony.streets.TrackShape;
 import za.co.neroland.nerocolonies.colony.streets.TramRules;
 import za.co.neroland.nerocolonies.colony.mine.MineExhibit;
+import za.co.neroland.nerocolonies.colony.walls.WallExhibit;
+import za.co.neroland.nerocolonies.colony.walls.WallGrade;
 import za.co.neroland.nerocolonies.content.Blueprint;
 import za.co.neroland.nerocolonies.content.ColonyDefinitions;
 import za.co.neroland.nerocolonies.content.ProfessionDefinition;
@@ -762,6 +764,7 @@ final class GalleryCourt {
         designsExhibit(site, tally, GalleryWorks.designZ(z0));
         streetExhibit(site, tally, GalleryWorks.streetX(), GalleryWorks.designZ(z0) + 1);
         mineExhibit(site, tally, GalleryWorks.lastRowZ(z0));
+        wallExhibit(site, tally, GalleryWorks.wallZ(z0));
     }
 
     /**
@@ -844,6 +847,29 @@ final class GalleryCourt {
         GalleryKit.label(site, tally, x, 6.4D, z + MineExhibit.REACH, titled("gallery.nerocolonies.demo.mine"), 0.8F);
         GalleryKit.label(site, tally, x + MineExhibit.TUNNEL - 3, 4.0D, z,
                 titled("gallery.nerocolonies.demo.mine_tunnel"), 0.8F);
+    }
+
+    /** Walls of wood, stone and alloy (2.0.0), each with two towers and a gate, a Guard on watch and an alarm bell. */
+    private static void wallExhibit(Site site, Tally tally, int z0) {
+        for (WallGrade grade : WallGrade.values()) {
+            int x0 = GalleryWorks.wallX(grade.ordinal());
+            BlockPos corner = site.at(x0, 0, z0);
+            WallExhibit.build(site.level().getServer(), site.colonyId(), corner, grade, grade == WallGrade.ALLOY,
+                    (pos, state) -> GalleryKit.put(site, tally, x0 + pos.getX() - corner.getX(),
+                            pos.getY() - corner.getY(), z0 + pos.getZ() - corner.getZ(), state));
+            GalleryKit.label(site, tally, x0 + WallExhibit.LENGTH / 2, 6.0D, z0 + 1,
+                    titled("gallery.nerocolonies.demo.wall_" + grade.id()), 0.8F);
+        }
+        int x = GalleryWorks.wallX(1) + 5;
+        GalleryKit.put(site, tally, x, 0, z0, NeroColoniesBlocks.ALARM_BELL.get().defaultBlockState());
+        GalleryKit.label(site, tally, x, 2.4D, z0, titled("gallery.nerocolonies.demo.alarm_bell"), 0.7F);
+        BlockPos corner = site.at(GalleryWorks.wallX(1), 0, z0);
+        ColonistEntity guard = GalleryKit.neran(site, tally, 0, z0 - 1, ColonyDefinitions.professionsForServer(
+                site.level().getServer()).get(Identifier.fromNamespaceAndPath(NeroColoniesCommon.MOD_ID, "guard")));
+        if (guard != null) {
+            BlockPos post = WallExhibit.tower(corner);
+            guard.teleportTo(post.getX() + 0.5D, post.getY(), post.getZ() + 0.5D);
+        }
     }
 
     /** A player's own design (2.0.0): a house as its level I, and the one a colony turns it into. */

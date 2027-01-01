@@ -6,6 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import za.co.neroland.nerocolonies.colony.walls.WallExhibit;
+
 /** The gallery's work-site and path row: full reserves, in order, apart, inside the court. */
 class GalleryWorksTest {
 
@@ -46,8 +48,10 @@ class GalleryWorksTest {
             int designs = GalleryWorks.designZ(north);
             assertEquals(GalleryWorks.GAP, designs - (north + GalleryWorks.depth()), "the designs south of the sites");
             int last = GalleryWorks.lastRowZ(north);
-            assertEquals(GalleryWorks.GAP, last - (designs + GalleryWorks.DESIGN_SIZE), "the last row south of the designs");
-            assertEquals(south, last + GalleryWorks.DESIGN_SIZE - 1 + GalleryWorks.GAP, "and inside the court");
+            assertEquals(GalleryWorks.GAP, last - (designs + GalleryWorks.DESIGN_SIZE), "the mine south of the designs");
+            int walls = GalleryWorks.wallZ(north);
+            assertEquals(GalleryWorks.GAP, walls - (last + GalleryWorks.DESIGN_SIZE), "the walls south of the mine");
+            assertEquals(south, walls + WallExhibit.DEPTH - 1 + GalleryWorks.GAP, "and inside the court");
         }
     }
 
@@ -100,5 +104,12 @@ class GalleryWorksTest {
         assertEquals(GalleryWorks.WEST, GalleryWorks.mineX() - reach);
         assertTrue(GalleryWorks.mineX() + za.co.neroland.nerocolonies.colony.mine.MineExhibit.TUNNEL <= GalleryWorks.east());
         assertTrue(2 * reach + 1 <= GalleryWorks.DESIGN_SIZE);
+    }
+
+    @Test
+    @DisplayName("Three walls stand side by side in a row of their own, inside the court")
+    void walls() {
+        assertTrue(GalleryWorks.wallX(2) + WallExhibit.LENGTH - 1 <= 34);
+        assertEquals(GalleryWorks.GAP, GalleryWorks.wallX(1) - GalleryWorks.wallX(0) - WallExhibit.LENGTH);
     }
 }

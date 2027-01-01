@@ -133,7 +133,7 @@ public final class WallWork {
         };
     }
 
-    private static BlockState stateFor(MinecraftServer server, UUID colony, WallPiece piece) {
+    static BlockState stateFor(MinecraftServer server, UUID colony, WallPiece piece) {
         BlockState state = blockFor(server, colony, piece).defaultBlockState();
         Direction facing = Direction.from2DDataValue(piece.turn());
         return switch (piece.part()) {
