@@ -77,10 +77,14 @@ public final class WorkNotices {
             return;
         }
         stamps[kind] = now;
+        tellMembers(level, colony, Component.translatable(key));
+    }
+
+    /** Tells every member near the colony something, in chat. */
+    public static void tellMembers(ServerLevel level, Colony colony, Component text) {
         int radius = NeroColoniesConfig.AI_ACTIVE_RADIUS.get();
         int reach = radius <= 0 ? 64 : radius;
         double reachSqr = (double) reach * reach;
-        Component text = Component.translatable(key);
         for (ServerPlayer player : level.players()) {
             if (!colony.isMember(player.getUUID())) {
                 continue;

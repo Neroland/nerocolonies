@@ -126,6 +126,10 @@
     {
       "id": "nerocolonies:pickup_counter",
       "required": false
+    },
+    {
+      "id": "nerocolonies:mine_desk",
+      "required": false
     }
   ]
 }

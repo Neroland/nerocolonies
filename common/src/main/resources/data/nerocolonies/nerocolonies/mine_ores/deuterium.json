@@ -1,0 +1,6 @@
+{
+  "icon": "nerospace:deuterium_ice",
+  "blocks": [
+    "#c:ores/deuterium"
+  ]
+}

@@ -213,6 +213,12 @@ public final class Mine {
         return this.dug;
     }
 
+    /** How far down the shaft is open, also through a piece that is not done. */
+    public int deepest() {
+        List<Integer> stops = stops();
+        return Math.max(shaftDepth(), stops.get(stops.size() - 1));
+    }
+
     /** How deep the shaft is open, in blocks. */
     public int shaftDepth() {
         return this.shaftSection * MineLayout.STEP;

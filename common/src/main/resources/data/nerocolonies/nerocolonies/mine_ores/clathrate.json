@@ -1,0 +1,6 @@
+{
+  "icon": "nerolandcore:clathrate_ore",
+  "blocks": [
+    "#c:ores/clathrate"
+  ]
+}

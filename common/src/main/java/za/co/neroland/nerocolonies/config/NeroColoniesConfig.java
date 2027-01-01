@@ -665,6 +665,22 @@ public final class NeroColoniesConfig {
             "orderMaxCount", 1024, 1, LARGEST_ORDER, true,
             "The most items one order may ask for or keep in stock.");
 
+    // --- the Deep Mine (2.0.0) -------------------------------------------------
+
+    public static final ConfigValue<Boolean> DEEP_MINE = SCHEMA.bool(
+            "deepMine", true, true,
+            "Whether a colony with a Mine Head can dig a Deep Mine. false stops all digging in it and Miners use their "
+                    + "quarries again; the lift keeps running.");
+
+    public static final ConfigValue<Integer> DEEP_MINE_BLOCKS = SCHEMA.intRange(
+            "deepMineBlocksPerCycle", 48, 1, 256, true,
+            "The most blocks one Deep Mine digs in a colony cycle, all its Miners together.");
+
+    public static final ConfigValue<Integer> DEEP_MINE_MAX_DEPTH = SCHEMA.intRange(
+            "deepMineMaxDepth", 160, 16, 320, true,
+            "The deepest level any Deep Mine may open, in blocks below the ground. A Mine Head allows 48, 96 or 160 by "
+                    + "its level, never more than this.");
+
     // --- trade lanes and expeditions (1.10.0) ---------------------------------
 
     public static final ConfigValue<Boolean> TRADE_LANES = SCHEMA.bool(

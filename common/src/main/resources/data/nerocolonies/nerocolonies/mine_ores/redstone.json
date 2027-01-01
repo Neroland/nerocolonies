@@ -1,0 +1,6 @@
+{
+  "icon": "minecraft:redstone",
+  "blocks": [
+    "#minecraft:redstone_ores"
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "icon": "nerolandcore:voidglass_ore",
+  "blocks": [
+    "#c:ores/voidglass"
+  ]
+}

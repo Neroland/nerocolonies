@@ -1169,6 +1169,7 @@ public final class Construction {
         za.co.neroland.nerocolonies.colony.trade.TradeCycle.forget(server, colonyId);
         za.co.neroland.nerocolonies.colony.orders.OrderCycle.forget(server, colonyId);
         za.co.neroland.nerocolonies.colony.duty.Duties.forget(server, colonyId);
+        za.co.neroland.nerocolonies.colony.mine.MineCycle.forget(server, colonyId);
         za.co.neroland.nerocolonies.colony.designs.DesignDesk.forget(server, colonyId);
         Wonders.forget(server, colonyId); // and rolls back their overlays
         HAND_WORK.keySet().removeIf(key -> key.colony().equals(colonyId));
@@ -1731,7 +1732,7 @@ public final class Construction {
     }
 
     /** The ground surface at a column, ignoring vegetation (trees, plants, snow). */
-    static int groundAt(ServerLevel level, int x, int z) {
+    public static int groundAt(ServerLevel level, int x, int z) {
         int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos(x, y - 1, z);
         int floor = level.getMinY();

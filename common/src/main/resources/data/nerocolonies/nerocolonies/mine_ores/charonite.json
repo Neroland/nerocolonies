@@ -1,0 +1,6 @@
+{
+  "icon": "nerolandcore:charonite_ore",
+  "blocks": [
+    "#c:ores/charonite"
+  ]
+}

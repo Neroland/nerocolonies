@@ -243,13 +243,41 @@ public final class NeroColoniesBlocks {
                     /*.sound(SoundType.WOOD)));
                     *///?}
 
+    /** Where the Deep Mine is opened and steered (since 2.0.0). */
+    public static final RegistryEntry<Block> MINE_DESK = BLOCKS.register("mine_desk",
+            key -> new za.co.neroland.nerocolonies.block.MineDeskBlock(BlockBehaviour.Properties.of()
+                    .setId(key)
+                    .mapColor(MapColor.WOOD)
+                    .strength(2.0F, 3.0F)
+                    .noOcclusion()
+                    //? if >=26.4 {
+                    .sound(BlockSoundSets.WOOD)));
+                    //?} else {
+                    /*.sound(SoundType.WOOD)));
+                    *///?}
+
+    /** The timber, lamps and rails of a Deep Mine (since 2.0.0). */
+    public static final RegistryEntry<Block> MINE_SUPPORT = BLOCKS.register("mine_support",
+            key -> new za.co.neroland.nerocolonies.block.MineSupportBlock(BlockBehaviour.Properties.of()
+                    .setId(key)
+                    .mapColor(MapColor.WOOD)
+                    .strength(1.5F, 3.0F)
+                    .noOcclusion()
+                    .lightLevel(state -> state.getValue(za.co.neroland.nerocolonies.block.MineSupportBlock.PART)
+                            == za.co.neroland.nerocolonies.block.MineSupportBlock.Part.LAMP ? 14 : 0)
+                    //? if >=26.4 {
+                    .sound(BlockSoundSets.WOOD)));
+                    //?} else {
+                    /*.sound(SoundType.WOOD)));
+                    *///?}
+
     /** Every block that gets a plain {@code BlockItem} and a creative-tab entry. */
     public static final List<RegistryEntry<? extends Block>> ALL = List.of(
             COLONY_BEACON, OUTPOST_BEACON, OXYGEN_GENERATOR, COLONY_DEPOT, STORAGE_CRATE, RESEARCH_STATION,
             HABITAT_POD, HABITAT_MODULE, HABITAT_BLOCK,
             FARM_STATION, HYDROPONICS_STATION, REFINERY_STATION, FABRICATOR_STATION,
             NEEDS_BOARD, GRATITUDE_CACHE, PLANNING_TABLE, TRADE_DOCK, ORDER_BOARD,
-            PICKUP_COUNTER);
+            PICKUP_COUNTER, MINE_DESK, MINE_SUPPORT);
 
     /** Every housing block, in tier order — the shipped {@code HousingTier} content names these. */
     public static final List<RegistryEntry<? extends Block>> HOUSING =

@@ -1,0 +1,6 @@
+{
+  "icon": "nerospace:methane_ice",
+  "blocks": [
+    "#c:ores/methane"
+  ]
+}

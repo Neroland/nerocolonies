@@ -1,0 +1,6 @@
+{
+  "icon": "nerolandcore:vent_sulfide_ore",
+  "blocks": [
+    "#c:ores/sulfide"
+  ]
+}

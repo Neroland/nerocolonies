@@ -1,0 +1,6 @@
+{
+  "icon": "nerolandcore:iridium_ore",
+  "blocks": [
+    "#c:ores/iridium"
+  ]
+}

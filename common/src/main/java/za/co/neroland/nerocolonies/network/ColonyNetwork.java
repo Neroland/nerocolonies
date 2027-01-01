@@ -129,6 +129,10 @@ public final class ColonyNetwork {
         clientbound(DesignCodePayload.TYPE, DesignCodePayload.STREAM_CODEC,
                 za.co.neroland.nerocolonies.client.ClientDesignView::code);
         serverbound(DesignIntentPayload.TYPE, DesignIntentPayload.STREAM_CODEC, DesignIntents::handle);
+        // Since 2.0.0: the Mine Desk's screen.
+        clientbound(MineViewPayload.TYPE, MineViewPayload.STREAM_CODEC,
+                za.co.neroland.nerocolonies.client.ClientMineView::accept);
+        serverbound(MineIntentPayload.TYPE, MineIntentPayload.STREAM_CODEC, MineIntents::handle);
     }
 
     /**
@@ -144,5 +148,6 @@ public final class ColonyNetwork {
         ClientOrderView.clear();
         za.co.neroland.nerocolonies.client.ClientMachineView.clear();
         za.co.neroland.nerocolonies.client.ClientDesignView.clear();
+        za.co.neroland.nerocolonies.client.ClientMineView.clear();
     }
 }

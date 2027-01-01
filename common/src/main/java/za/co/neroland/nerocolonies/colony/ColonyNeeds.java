@@ -80,7 +80,9 @@ public final class ColonyNeeds {
          */
         ORDERS,
         /** What a building's job lacks (since 2.0.0). Never a morale penalty, and last: the colony lives without. */
-        JOBS;
+        JOBS,
+        /** What the Deep Mine lacks to dig on (since 2.0.0). Never a morale penalty, and last. */
+        MINE;
 
         public String key() {
             return name().toLowerCase(java.util.Locale.ROOT);
@@ -250,13 +252,19 @@ public final class ColonyNeeds {
             needs.add(need(lack.target(), lack.needed(), lack.have(), Reason.JOBS, rates, priority, priorityTag));
         }
 
+        // 10. What the Deep Mine lacks (since 2.0.0). No morale effect.
+        for (za.co.neroland.nerocolonies.colony.mine.MineCycle.Shortfall lack
+                : za.co.neroland.nerocolonies.colony.mine.MineCycle.shortfalls(level, colony)) {
+            needs.add(need(lack.target(), lack.needed(), lack.have(), Reason.MINE, rates, priority, priorityTag));
+        }
+
         needs.sort(ORDER);
         return needs;
     }
 
     /**
      * Priority first, then by reason (storage, starter, construction, food, tools, repair, wonder, machines, crops,
-     * orders, jobs),
+     * orders, jobs, mine),
      * then by most missing.
      */
     static final Comparator<Need> ORDER = Comparator

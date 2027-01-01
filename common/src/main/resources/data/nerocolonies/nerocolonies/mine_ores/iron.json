@@ -1,0 +1,6 @@
+{
+  "icon": "minecraft:raw_iron",
+  "blocks": [
+    "#minecraft:iron_ores"
+  ]
+}

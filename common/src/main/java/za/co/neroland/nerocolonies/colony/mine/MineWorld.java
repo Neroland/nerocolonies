@@ -32,7 +32,7 @@ public interface MineWorld {
 
     Kind kind(Cell cell);
 
-    /** Whether somebody seems to live right behind this open cell: something built touches it. */
+    /** Whether this open or flooded cell must be left alone: something built touches it, or it can't be closed. */
     boolean livedIn(Cell cell);
 
     /** Whether the cell and everything around it lies in the colony's own ground. */

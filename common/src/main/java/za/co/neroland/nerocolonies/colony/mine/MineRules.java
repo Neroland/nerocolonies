@@ -264,7 +264,12 @@ public final class MineRules {
                 case UNKNOWN -> {
                     return Result.WAIT;
                 }
-                case FLUID -> close.add(next);
+                case FLUID -> {
+                    if (world.livedIn(next)) {
+                        return Result.FINISHED;
+                    }
+                    close.add(next);
+                }
                 case FALLING -> {
                     if (side[1] > 0) {
                         close.add(next);

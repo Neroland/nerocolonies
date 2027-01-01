@@ -1,0 +1,75 @@
+{
+  "replace": false,
+  "values": [
+    "#minecraft:crystal_sound_blocks",
+    "minecraft:budding_amethyst",
+    "minecraft:amethyst_cluster",
+    "minecraft:large_amethyst_bud",
+    "minecraft:medium_amethyst_bud",
+    "minecraft:small_amethyst_bud",
+    {
+      "id": "#nerospace:nyxara_crystal",
+      "required": false
+    },
+    {
+      "id": "nerospace:alien_crystal_block",
+      "required": false
+    },
+    {
+      "id": "nerospace:budding_nyx_crystal",
+      "required": false
+    },
+    {
+      "id": "nerospace:nyx_crystal_cluster",
+      "required": false
+    },
+    {
+      "id": "nerospace:nyx_prism",
+      "required": false
+    },
+    {
+      "id": "nerospace:crystal_spire",
+      "required": false
+    },
+    {
+      "id": "nerospace:void_crystal",
+      "required": false
+    },
+    {
+      "id": "nerospace:twilight_crystal",
+      "required": false
+    },
+    {
+      "id": "nerospace:smoke_crystal",
+      "required": false
+    },
+    {
+      "id": "nerospace:sunglass_crystal",
+      "required": false
+    },
+    {
+      "id": "nerospace:rose_crystal",
+      "required": false
+    },
+    {
+      "id": "nerospace:mirror_crystal",
+      "required": false
+    },
+    {
+      "id": "nerospace:crazed_crystal",
+      "required": false
+    },
+    {
+      "id": "nerospace:frost_crystal_cluster",
+      "required": false
+    },
+    {
+      "id": "nerospace:gravity_shard_block",
+      "required": false
+    },
+    {
+      "id": "nerospace:shard_drift",
+      "required": false
+    }
+  ]
+}

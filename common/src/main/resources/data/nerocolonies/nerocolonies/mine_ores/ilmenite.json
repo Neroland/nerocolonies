@@ -1,0 +1,6 @@
+{
+  "icon": "nerolandcore:ilmenite_ore",
+  "blocks": [
+    "#c:ores/ilmenite"
+  ]
+}
