@@ -32,6 +32,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Repairing a double slab, several candles or another block that holds more than one of its item costs as many as it gives
   back. It used to cost one.
 - A broken door or bed is repaired whole and paid for once.
+- A long list of repairs that wait for materials no longer hides a repair that could be done now.
 - Blocks that change with time, like copper, are no longer replaced again and again.
 - Items that hold something, like a filled Shulker Box, are never used up as material for repairs, orders or jobs.
 

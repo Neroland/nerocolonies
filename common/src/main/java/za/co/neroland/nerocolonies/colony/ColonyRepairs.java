@@ -664,7 +664,7 @@ public final class ColonyRepairs {
 
     /**
      * The queued cell nearest {@code near} that may be repaired now (loaded, its material in store), among the
-     * first {@value #NEXT_CELL_SCAN} queued; or null.
+     * first {@value #NEXT_CELL_SCAN} queued that are; or null.
      */
     @Nullable
     public static BlockPos nextCell(ServerLevel level, Colony colony, BlockPos near) {
@@ -677,7 +677,9 @@ public final class ColonyRepairs {
         }
         BlockPos best = null;
         double bestDistance = Double.MAX_VALUE;
-        for (Long packed : st.queue.first(NEXT_CELL_SCAN)) {
+        int ready = 0;
+        // Cells that wait for a material do not count, or a long list of them would hide one that could be done.
+        for (Long packed : st.queue.first(MAX_QUEUE)) {
             ItemTarget material = st.materials.get(packed);
             boolean fluid = st.fluids.contains(packed); // nothing to pay with: water and lava are taken away
             if (!fluid && (material == null || st.empty.contains(material.label()))) {
@@ -686,6 +688,9 @@ public final class ColonyRepairs {
             BlockPos cell = BlockPos.of(packed);
             if (!level.isLoaded(cell)) {
                 continue;
+            }
+            if (++ready > NEXT_CELL_SCAN) {
+                break;
             }
             double distance = cell.distSqr(near);
             if (distance < bestDistance) {

@@ -65,7 +65,7 @@ it is the same on every loader.
 | `/nerocolonies machines power <machine> <on or off>` | owner or Chief | Whether colony power feeds it |
 | `/nerocolonies machines suggest <machine>` | owner or Chief | Puts the suggested settings back |
 | `/nerocolonies designs info` | member | The [own buildings](Your-Own-Buildings.md) of the colony you stand in: number, name, use, levels and how many stand |
-| `/nerocolonies designs materials <design> [level]` | member | What one of them takes, and how much of it is in storage |
+| `/nerocolonies designs materials <design> [level]` | owner or Chief | What one of them takes, and how much of it is in storage |
 | `/nerocolonies designs read` | owner or Chief | Reads the building you marked with a Design Book and says what is wrong with it |
 | `/nerocolonies designs load <file>` | owner or Chief | Takes a design from a file on the server instead |
 | `/nerocolonies designs add home <name>` and `designs add social <name>` | owner or Chief | Adds what was read as a home or a meeting place |

@@ -286,7 +286,7 @@ public final class DesignsClientGameTest implements FabricClientGameTest {
         if (level.getBlockEntity(this.house.offset(3, 1, 1)) instanceof Container chest) {
             chest.setItem(0, new ItemStack(Items.DIAMOND, 64));
         }
-        give(server, id, Items.BREAD, 1024);
+        give(server, id, Items.BREAD, 1536);
         Population.spawnFounders(level, colony(server, id));
         Population.invalidate(id);
         Population.spawnFounders(level, colony(server, id));
@@ -435,6 +435,9 @@ public final class DesignsClientGameTest implements FabricClientGameTest {
         plan.builds().forEach(build -> text.append("| ").append(build.active()).append(' ')
                 .append(build.progressPercent()).append("% "));
         plan.structures().forEach(built -> text.append("| has ").append(built.blueprint()).append(' '));
+        text.append("| repairs ").append(za.co.neroland.nerocolonies.colony.ColonyRepairs.counts(id)).append(' ');
+        text.append(za.co.neroland.nerocolonies.colony.ColonyRepairs.shortfalls(id)).append(' ');
+        text.append("morale ").append(colony(server, id).morale()).append("| ");
         ColonyStorage.stacks(server, id).forEach(stack -> text.append(stack).append(' '));
         return text.toString();
     }
