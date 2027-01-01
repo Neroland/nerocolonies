@@ -26,6 +26,8 @@ import za.co.neroland.nerocolonies.block.OxygenGeneratorBlock;
 import za.co.neroland.nerocolonies.block.PlanningTableBlock;
 import za.co.neroland.nerocolonies.block.ResearchStationBlock;
 import za.co.neroland.nerocolonies.colony.ColonyState;
+import za.co.neroland.nerocolonies.block.OrderBoardBlock;
+import za.co.neroland.nerocolonies.block.PickupCounterBlock;
 import za.co.neroland.nerocolonies.block.TradeDockBlock;
 
 /**
@@ -215,12 +217,39 @@ public final class NeroColoniesBlocks {
                     /*.sound(SoundType.METAL)));
                     *///?}
 
+    /** Where a player orders what the colony shall make. */
+    public static final RegistryEntry<Block> ORDER_BOARD = BLOCKS.register("order_board",
+            key -> new OrderBoardBlock(BlockBehaviour.Properties.of()
+                    .setId(key)
+                    .mapColor(MapColor.WOOD)
+                    .strength(2.0F, 3.0F)
+                    .noOcclusion()
+                    //? if >=26.4 {
+                    .sound(BlockSoundSets.WOOD)));
+                    //?} else {
+                    /*.sound(SoundType.WOOD)));
+                    *///?}
+
+    /** Where finished orders wait for a player. */
+    public static final RegistryEntry<Block> PICKUP_COUNTER = BLOCKS.register("pickup_counter",
+            key -> new PickupCounterBlock(BlockBehaviour.Properties.of()
+                    .setId(key)
+                    .mapColor(MapColor.WOOD)
+                    .strength(2.0F, 3.0F)
+                    .noOcclusion()
+                    //? if >=26.4 {
+                    .sound(BlockSoundSets.WOOD)));
+                    //?} else {
+                    /*.sound(SoundType.WOOD)));
+                    *///?}
+
     /** Every block that gets a plain {@code BlockItem} and a creative-tab entry. */
     public static final List<RegistryEntry<? extends Block>> ALL = List.of(
             COLONY_BEACON, OUTPOST_BEACON, OXYGEN_GENERATOR, COLONY_DEPOT, STORAGE_CRATE, RESEARCH_STATION,
             HABITAT_POD, HABITAT_MODULE, HABITAT_BLOCK,
             FARM_STATION, HYDROPONICS_STATION, REFINERY_STATION, FABRICATOR_STATION,
-            NEEDS_BOARD, GRATITUDE_CACHE, PLANNING_TABLE, TRADE_DOCK);
+            NEEDS_BOARD, GRATITUDE_CACHE, PLANNING_TABLE, TRADE_DOCK, ORDER_BOARD,
+            PICKUP_COUNTER);
 
     /** Every housing block, in tier order — the shipped {@code HousingTier} content names these. */
     public static final List<RegistryEntry<? extends Block>> HOUSING =

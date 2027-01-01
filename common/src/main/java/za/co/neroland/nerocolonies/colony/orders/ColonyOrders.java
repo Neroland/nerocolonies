@@ -53,7 +53,7 @@ public final class ColonyOrders extends SavedData {
                 Colony.UUID_CODEC.fieldOf("colony").forGetter(Account::colony),
                 LenientCodecs.list(Order.CODEC, "order").optionalFieldOf("orders", List.of())
                         .forGetter(a -> a.orders),
-                LenientCodecs.list(ItemStack.CODEC, "goods at the counter").optionalFieldOf("goods", List.of())
+                LenientCodecs.list(() -> ItemStack.CODEC, "goods at the counter").optionalFieldOf("goods", List.of())
                         .forGetter(a -> a.goods),
                 LenientCodecs.list(GlobalPos.CODEC, "pickup counter").optionalFieldOf("counters", List.of())
                         .forGetter(a -> a.counters),

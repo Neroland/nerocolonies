@@ -21,6 +21,7 @@ import net.minecraft.resources.Identifier;
 import za.co.neroland.nerocolonies.NeroColoniesCommon;
 import za.co.neroland.nerocolonies.client.ClientNeedsHud;
 
+import za.co.neroland.nerocolonies.client.ClientBlockEntityRenderers;
 import za.co.neroland.nerocolonies.client.ClientEntityRenderers;
 import za.co.neroland.nerocolonies.client.ScreenBindings;
 import za.co.neroland.nerocolonies.network.ColonyNetwork;
@@ -106,6 +107,9 @@ public final class NeoForgeClientSetup {
                                 provider);
                     }
                 }));
+        event.register(net.minecraft.client.core.registries.ClientRegistries.BLOCK_ENTITY_RENDERER, helper ->
+                helper.register(net.minecraft.core.registries.BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(
+                        ClientBlockEntityRenderers.counter()), ClientBlockEntityRenderers.counterRenderer()));
     }
     //?} else if >=1.20.4 {
     /*private static void onRegisterScreens(RegisterMenuScreensEvent event) {
@@ -130,6 +134,8 @@ public final class NeoForgeClientSetup {
                 event.registerEntityRenderer(type, provider);
             }
         });
+        event.registerBlockEntityRenderer(ClientBlockEntityRenderers.counter(),
+                ClientBlockEntityRenderers.counterRenderer());
     }
     *///?}
 }
