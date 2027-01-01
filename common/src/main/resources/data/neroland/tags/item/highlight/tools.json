@@ -8,6 +8,10 @@
     {
       "id": "nerocolonies:machine_tag",
       "required": false
+    },
+    {
+      "id": "nerocolonies:design_book",
+      "required": false
     }
   ]
 }

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:book",
+    "minecraft:compass",
+    "minecraft:scaffolding"
+  ],
+  "result": {
+    "id": "nerocolonies:design_book",
+    "count": 1
+  }
+}

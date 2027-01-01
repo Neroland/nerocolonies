@@ -348,6 +348,7 @@ public final class NeroColoniesCommands {
                                 () -> purgeStale(ctx.getSource()))))
                 .then(TradeCommands.node())
                 .then(OrderCommands.node())
+                .then(DesignCommands.node())
                 .then(MachineCommands.node())
                 .then(JobCommands.node())
                 .then(GalleryCommand.node()));

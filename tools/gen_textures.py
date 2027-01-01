@@ -889,6 +889,29 @@ def gen_colony_planner() -> Canvas:
     return c
 
 
+BLUEPRINT: Colour = (38, 84, 150, 255)
+
+
+def gen_design_book() -> Canvas:
+    """A blueprint-blue book with a white house drawn on its cover and an amber ribbon."""
+    c = Canvas(SIZE)
+    dark = _mix(BLUEPRINT, INK, 0.45)
+    c.rect(2, 1, 12, 14, BLUEPRINT)
+    c.outline(2, 1, 12, 14, INK)
+    c.rect(3, 2, 3, 13, dark)                                                # the spine
+    c.rect(4, 2, 11, 2, _mix(BLUEPRINT, HAB_LIGHT, 0.35))
+    c.rect(13, 2, 13, 14, HAB_LIGHT)                                         # the pages
+    c.rect(4, 15, 13, 15, INK)
+    c.rect(14, 2, 14, 14, INK)
+    c.rect(3, 14, 12, 14, HAB[0])
+    for (x, y) in ((7, 4), (8, 4), (6, 5), (9, 5), (5, 6), (10, 6)):         # the roof
+        c.set(x, y, HAB_LIGHT)
+    c.outline(5, 7, 10, 11, HAB_LIGHT)
+    c.rect(7, 9, 8, 11, AMBER)                                               # the front door
+    c.rect(11, 12, 11, 15, AMBER)                                            # the ribbon
+    return c
+
+
 HULL_TAG: Colour = (52, 70, 92, 255)
 
 
@@ -1294,6 +1317,7 @@ BLOCK_MOTIFS = {
 ITEM_MOTIFS = {
     "colony_planner": gen_colony_planner,
     "machine_tag": gen_machine_tag,
+    "design_book": gen_design_book,
     "thank_you_note": gen_thank_you_note,
 }
 
