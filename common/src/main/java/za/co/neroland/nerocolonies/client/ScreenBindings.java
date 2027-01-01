@@ -49,5 +49,7 @@ public final class ScreenBindings {
         registrar.register(NeroColoniesMenus.RESEARCH_STATION.get(), ResearchScreen::new);
         registrar.register(NeroColoniesMenus.OUTPOST_BEACON.get(), OutpostScreen::new);
         registrar.register(NeroColoniesMenus.TRADE_DOCK.get(), TradeDockScreen::new);
+        registrar.register(NeroColoniesMenus.MACHINE_TAG.get(),
+                za.co.neroland.nerocolonies.client.screen.MachineTagScreen::new);
     }
 }

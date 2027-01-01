@@ -81,6 +81,10 @@ public final class NeroColoniesItems {
     public static final RegistryEntry<Item> COLONY_PLANNER = register("colony_planner",
             key -> new ColonyPlannerItem(new Item.Properties().setId(key).stacksTo(1)));
 
+    /** Marks a machine a player built, so the colony looks after it (since 1.14.0). */
+    public static final RegistryEntry<Item> MACHINE_TAG = register("machine_tag",
+            key -> new za.co.neroland.nerocolonies.item.MachineTagItem(new Item.Properties().setId(key).stacksTo(1)));
+
     /** A keepsake the Quartermaster sometimes leaves in the Gratitude Cache. Does nothing. */
     public static final RegistryEntry<Item> THANK_YOU_NOTE = register("thank_you_note",
             key -> new Item(new Item.Properties().setId(key).stacksTo(16)));

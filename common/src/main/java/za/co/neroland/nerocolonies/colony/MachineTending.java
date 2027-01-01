@@ -419,6 +419,11 @@ public final class MachineTending {
 
     /** Whether the machine has an output it would give up through its output face. */
     public static boolean hasOutput(Container container, Machine machine) {
+        return !firstOutput(container, machine).isEmpty();
+    }
+
+    /** The first stack {@link #extract} would take out, or an empty one. Still the machine's own: never change it. */
+    public static ItemStack firstOutput(Container container, Machine machine) {
         for (Direction direction : directions(machine.rule().outputFaceOrDefault())) {
             for (int slot : slotsFor(container, direction)) {
                 if (slot < 0 || slot >= container.getContainerSize()) {
@@ -426,11 +431,11 @@ public final class MachineTending {
                 }
                 ItemStack stack = container.getItem(slot);
                 if (!stack.isEmpty() && output(machine, container, slot, stack) && mayTake(container, slot, stack, direction)) {
-                    return true;
+                    return stack;
                 }
             }
         }
-        return false;
+        return ItemStack.EMPTY;
     }
 
     /**

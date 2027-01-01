@@ -31,7 +31,7 @@ public final class TaggedMachines {
      * is returned until something changes.
      */
     public static List<TaggedMachine> active(@Nullable MinecraftServer server, UUID colonyId) {
-        return server == null || !NeroColoniesConfig.playerMachines() ? List.of() : MachineTags.get(server).of(colonyId);
+        return server == null || !NeroColoniesConfig.PLAYER_MACHINES.get() ? List.of() : MachineTags.get(server).of(colonyId);
     }
 
     /** How many machines wear a tag, switched off or not. */

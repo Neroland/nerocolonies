@@ -51,6 +51,12 @@ public final class NeroColoniesMenus {
             MENUS.register("trade_dock",
                     key -> new MenuType<>(TradeDockMenu::new, FeatureFlags.VANILLA_SET));
 
+    /** Since 1.14.0. */
+    public static final RegistryEntry<MenuType<za.co.neroland.nerocolonies.menu.MachineTagMenu>> MACHINE_TAG =
+            MENUS.register("machine_tag",
+                    key -> new MenuType<>(za.co.neroland.nerocolonies.menu.MachineTagMenu::new,
+                            FeatureFlags.VANILLA_SET));
+
     private NeroColoniesMenus() {
     }
 

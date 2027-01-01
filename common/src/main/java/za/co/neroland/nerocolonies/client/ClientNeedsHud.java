@@ -235,7 +235,11 @@ public final class ClientNeedsHud {
         if (Language.getInstance().has(line.nameKey())) {
             return Component.translatable(line.nameKey());
         }
-        String label = line.label();
+        return tagName(line.label());
+    }
+
+    /** The name of a {@code #tag}, spelled out from its own id; anything else comes back as it is. */
+    public static Component tagName(String label) {
         if (label.length() > 1 && label.charAt(0) == '#') {
             String path = label.substring(label.indexOf(':') + 1);
             if (path.startsWith("#")) {

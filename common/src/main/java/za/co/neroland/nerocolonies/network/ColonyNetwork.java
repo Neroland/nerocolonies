@@ -115,6 +115,10 @@ public final class ColonyNetwork {
         // Since 1.10.0: the Trade Dock's screen.
         clientbound(TradeViewPayload.TYPE, TradeViewPayload.STREAM_CODEC, ClientTradeView::accept);
         serverbound(TradeIntentPayload.TYPE, TradeIntentPayload.STREAM_CODEC, TradeIntents::handle);
+        // Since 1.14.0: the settings of a tagged machine.
+        clientbound(MachineViewPayload.TYPE, MachineViewPayload.STREAM_CODEC,
+                za.co.neroland.nerocolonies.client.ClientMachineView::accept);
+        serverbound(MachineIntentPayload.TYPE, MachineIntentPayload.STREAM_CODEC, MachineIntents::handle);
     }
 
     /**
@@ -127,5 +131,6 @@ public final class ColonyNetwork {
         ClientColonySnapshot.clear();
         ClientNeedsHud.disconnected();
         ClientTradeView.clear();
+        za.co.neroland.nerocolonies.client.ClientMachineView.clear();
     }
 }
