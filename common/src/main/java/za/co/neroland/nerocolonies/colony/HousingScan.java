@@ -278,6 +278,7 @@ public final class HousingScan {
      */
     private static void addDesignBeds(ServerLevel level, Colony colony, Map<Identifier, HousingTier> byBlock,
             State state) {
+        List<BlockPos> beds = new ArrayList<>();
         for (ColonyBuildings.Placed placed : ColonyBuildings.placed(level, colony)) {
             za.co.neroland.nerocolonies.content.Blueprint blueprint = placed.blueprint();
             if (!DesignBlueprints.isOwn(blueprint.id())
@@ -285,7 +286,7 @@ public final class HousingScan {
                 continue;
             }
             ColonyConstruction.Structure structure = placed.structure();
-            int beds = 0;
+            int inside = 0;
             for (BlockPos cell : blueprint.buildOrder()) {
                 BlockState wanted = blueprint.stateAt(cell.getX(), cell.getY(), cell.getZ(), structure.rotation());
                 if (!isBed(wanted) || byBlock.containsKey(
@@ -293,17 +294,20 @@ public final class HousingScan {
                     continue;
                 }
                 BlockPos pos = structure.origin().offset(blueprint.rotate(cell, structure.rotation()));
-                if (beds >= DesignRules.MAX_BEDS || !level.isLoaded(pos) || !colony.contains(pos)
+                if (inside >= DesignRules.MAX_BEDS || !level.isLoaded(pos) || !colony.contains(pos)
                         || !isBed(level.getBlockState(pos))) {
                     continue;
                 }
-                beds++;
+                inside++;
                 state.runningCapacity++;
                 state.runningComfort += BED_COMFORT;
-                if (state.runningHomes.size() < MAX_HOME_POSITIONS) {
-                    state.runningHomes.add(pos.immutable());
-                }
+                beds.add(pos.immutable());
             }
+        }
+        // First in the list, so that a house somebody built by hand is the first to be lived in.
+        state.runningHomes.addAll(0, beds);
+        if (state.runningHomes.size() > MAX_HOME_POSITIONS) {
+            state.runningHomes.subList(MAX_HOME_POSITIONS, state.runningHomes.size()).clear();
         }
     }
 

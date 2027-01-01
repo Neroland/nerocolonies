@@ -189,6 +189,24 @@ if (nerolandNode.mc == "26.4.1") {
         }
     }
 
+    // A player's own design, from the marked house to the third time it stands; same rules as captureGallery.
+    //   ./gradlew :fabric:26.4.1:checkDesigns         (pictures go to build/design-check/)
+    val designOutDir = layout.buildDirectory.dir("design-check")
+    tasks.register("checkDesigns") {
+        group = "verification"
+        description = "Opens the game (Fabric 26.4.1) and has a colony build a player's own design. Local only."
+        dependsOn(prepareGalleryRun, "runClientGameTest")
+    }
+    val checkDesignsPath = "${project.path}:checkDesigns"
+    gradle.taskGraph.whenReady {
+        if (hasTask(checkDesignsPath)) {
+            tasks.named<JavaExec>("runClientGameTest").configure {
+                systemProperty("neroland.design.check", "true")
+                systemProperty("neroland.design.outDir", designOutDir.get().asFile.absolutePath)
+            }
+        }
+    }
+
     // A player's own machines under the Machine Tag; same rules as captureGallery.
     //   ./gradlew :fabric:26.4.1:checkMachines        (pictures go to build/machines-check/)
     val machinesOutDir = layout.buildDirectory.dir("machines-check")

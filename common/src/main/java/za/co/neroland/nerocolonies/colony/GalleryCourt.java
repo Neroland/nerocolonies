@@ -27,6 +27,7 @@ import za.co.neroland.nerocolonies.block.PickupCounterBlock;
 import za.co.neroland.nerocolonies.block.TradeDockBlock;
 import za.co.neroland.nerocolonies.colony.GalleryKit.Site;
 import za.co.neroland.nerocolonies.colony.GalleryKit.Tally;
+import za.co.neroland.nerocolonies.colony.designs.ExampleHouse;
 import za.co.neroland.nerocolonies.colony.machines.MachineRules;
 import za.co.neroland.nerocolonies.content.Blueprint;
 import za.co.neroland.nerocolonies.content.ColonyDefinitions;
@@ -747,6 +748,18 @@ final class GalleryCourt {
                 "gallery.nerocolonies.demo.path_paved");
         litPathExhibit(site, tally, GalleryWorks.litX(), z0);
         repairsExhibit(site, tally, z0);
+        designsExhibit(site, tally, GalleryWorks.designZ(z0));
+    }
+
+    /** A player's own design (1.16.0): a house as its level I, and the one a colony turns it into. */
+    private static void designsExhibit(Site site, Tally tally, int z0) {
+        for (int level = 1; level <= 2; level++) {
+            int x0 = GalleryWorks.designX(level);
+            ExampleHouse.cells(level).forEach((cell, state) -> GalleryKit.put(site, tally, x0 + cell.getX(),
+                    cell.getY(), z0 + cell.getZ(), state));
+            GalleryKit.label(site, tally, x0 + ExampleHouse.DOOR.getX(), ExampleHouse.HEIGHT + 1.0D,
+                    z0 + ExampleHouse.DOOR.getZ(), titled("gallery.nerocolonies.demo.design_" + level), 0.8F);
+        }
     }
 
     /**

@@ -1,5 +1,7 @@
 package za.co.neroland.nerocolonies.colony;
 
+import za.co.neroland.nerocolonies.colony.designs.ExampleHouse;
+
 /**
  * Where the gallery's <b>work-site and path exhibits</b> go: one row along the south of the court, west
  * to east, a level-3 quarry, a level-3 field, a level-3 animal pen, then a strip of trodden path, a
@@ -52,12 +54,25 @@ final class GalleryWorks {
 
     /** How far south the court reaches once the row is in. */
     static int south(int courtSouth) {
-        return north(courtSouth) + depth() - 1 + GAP;
+        return north(courtSouth) + depth() - 1 + GAP + DESIGN_SIZE + GAP;
     }
 
     /** The row's north edge, given how far south the court reaches with the row in ({@link #south}). */
     static int northOfRow(int southWithRow) {
-        return southWithRow - GAP - depth() + 1;
+        return southWithRow - DESIGN_SIZE - GAP - GAP - depth() + 1;
+    }
+
+    /** The exhibit of a player's own design (1.16.0): how wide and deep each of its two houses is. */
+    static final int DESIGN_SIZE = ExampleHouse.SIZE;
+
+    /** The north edge of that exhibit's row, south of the work sites, given the north edge of theirs. */
+    static int designZ(int northOfRow) {
+        return northOfRow + depth() + GAP;
+    }
+
+    /** West edge of the design exhibit's house of a level, 1 or 2. */
+    static int designX(int level) {
+        return WEST + (level - 1) * (DESIGN_SIZE + GAP);
     }
 
     /** West edge of the quarry's reserve. */

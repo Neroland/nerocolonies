@@ -43,6 +43,9 @@ class GalleryWorksTest {
             assertEquals(GalleryWorks.north(before), north);
             assertTrue(north > before, "a gap after the rest of the court");
             assertTrue(north + GalleryWorks.depth() - 1 < south, "a gap before the court's edge");
+            int designs = GalleryWorks.designZ(north);
+            assertEquals(GalleryWorks.GAP, designs - (north + GalleryWorks.depth()), "the designs south of the sites");
+            assertEquals(south, designs + GalleryWorks.DESIGN_SIZE - 1 + GalleryWorks.GAP, "and inside the court");
         }
     }
 

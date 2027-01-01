@@ -113,6 +113,14 @@ public final class DesignCheck {
                 forbidden++;
             }
         }
+        for (Plan.Cell cell : plan.cells()) { // a door or a bed that is cut in half by the edge
+            BlockState state = states.get(cell.block());
+            for (PlanBlocks.Part part : state == null ? List.<PlanBlocks.Part>of() : PlanBlocks.parts(state)) {
+                if (!inside(plan, cell, part.offset())) {
+                    forbidden++;
+                }
+            }
+        }
         if (forbidden > missing) {
             problems.put(DesignProblem.FORBIDDEN_BLOCKS, forbidden - missing);
         }
@@ -137,6 +145,13 @@ public final class DesignCheck {
         return problems;
     }
 
+    private static boolean inside(Plan plan, Plan.Cell cell, BlockPos offset) {
+        int x = cell.x() + offset.getX();
+        int y = cell.y() + offset.getY();
+        int z = cell.z() + offset.getZ();
+        return x >= 0 && y >= 0 && z >= 0 && x < plan.sizeX() && y < plan.sizeY() && z < plan.sizeZ();
+    }
+
     /** The drawing as {@link DesignRules} sees it. */
     private static DesignRules.Grid grid(MinecraftServer server, Plan plan, List<@Nullable BlockState> states,
             Set<Identifier> stations) {
@@ -158,9 +173,6 @@ public final class DesignCheck {
                 int x = cell.x() + part.offset().getX();
                 int y = cell.y() + part.offset().getY();
                 int z = cell.z() + part.offset().getZ();
-                if (x < 0 || y < 0 || z < 0 || x >= width || y >= height || z >= depth) {
-                    continue;
-                }
                 int index = (y * depth + z) * width + x;
                 int flags = known.computeIfAbsent(part.state(), state -> flags(state, homes, stations));
                 if (i > 0) {
