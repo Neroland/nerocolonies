@@ -22,6 +22,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
 import za.co.neroland.nerocolonies.NeroColoniesCommon;
+import za.co.neroland.nerocolonies.block.BeaconLight;
+import za.co.neroland.nerocolonies.block.ColonyBeaconBlock;
 import za.co.neroland.nerocolonies.block.MineDeskBlock;
 import za.co.neroland.nerocolonies.block.OrderBoardBlock;
 import za.co.neroland.nerocolonies.block.PickupCounterBlock;
@@ -109,6 +111,8 @@ final class GalleryCourt {
     // --- trade road ---------------------------------------------------------------
 
     /** The road west of the beacon, where a caravan and an expedition party stand. */
+    private static final int BEACONS_X = -3;
+    private static final int BEACONS_Z = -5;
     private static final int ROAD_WEST = -18;
     private static final int ROAD_EAST = -4;
     private static final int ROAD_Z = 0;
@@ -323,6 +327,7 @@ final class GalleryCourt {
                 Component.translatable("gallery.nerocolonies.title").withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD),
                 Component.translatable("gallery.nerocolonies.title.text")), 2.0F);
 
+        beacons(site, tally);
         block(site, tally, 3, NeroColoniesBlocks.GRATITUDE_CACHE.get(), "gallery.nerocolonies.demo.cache");
         block(site, tally, 5, NeroColoniesBlocks.NEEDS_BOARD.get(), "gallery.nerocolonies.demo.needs_board");
         block(site, tally, 7, NeroColoniesBlocks.PLANNING_TABLE.get(), "gallery.nerocolonies.demo.planning_table");
@@ -338,6 +343,24 @@ final class GalleryCourt {
                 .setValue(SchoolBoardBlock.FACING, Direction.SOUTH), "gallery.nerocolonies.demo.school_board");
         block(site, tally, 19, NeroColoniesBlocks.RECEPTION_DESK.get().defaultBlockState()
                 .setValue(ReceptionDeskBlock.FACING, Direction.SOUTH), "gallery.nerocolonies.demo.reception_desk");
+    }
+
+    /** How a beacon looks at every stage, and with each of its lights (2.0.0). They belong to no colony. */
+    private static void beacons(Site site, Tally tally) {
+        BlockState beacon = NeroColoniesBlocks.COLONY_BEACON.get().defaultBlockState();
+        for (ColonyStage stage : ColonyStage.values()) {
+            int dx = BEACONS_X - 2 * stage.ordinal();
+            GalleryKit.place(site, tally, dx, 0, BEACONS_Z, beacon.setValue(ColonyBeaconBlock.STAGE, stage.ordinal()));
+            GalleryKit.label(site, tally, dx, 2.5D, BEACONS_Z, lines(Component.translatable("stage.nerocolonies." + stage.key())
+                    .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)), 0.7F);
+        }
+        for (BeaconLight light : new BeaconLight[] {BeaconLight.HELP, BeaconLight.ALARM}) {
+            int dx = BEACONS_X - 2 * (ColonyStage.values().length - 1 + light.ordinal());
+            GalleryKit.place(site, tally, dx, 0, BEACONS_Z, beacon.setValue(ColonyBeaconBlock.STAGE, 2)
+                    .setValue(ColonyBeaconBlock.LIGHT, light));
+            GalleryKit.label(site, tally, dx, 2.5D, BEACONS_Z, lines(
+                    Component.translatable("gallery.nerocolonies.demo.beacon_" + light.getSerializedName())), 0.7F);
+        }
     }
 
     /**

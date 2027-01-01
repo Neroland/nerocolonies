@@ -73,6 +73,7 @@ public final class NeroColoniesData {
     public static void erasePlayer(MinecraftServer server, UUID player) {
         za.co.neroland.nerocolonies.colony.designs.DesignSessions.forget(player);
         za.co.neroland.nerocolonies.colony.tour.Tours.forget(player);
+        za.co.neroland.nerocolonies.colony.ClaimBorder.forget(player);
         if (server == null || player == null) {
             return;
         }

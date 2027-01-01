@@ -84,7 +84,7 @@ colony never sells anything.
 
 **The court**, in the middle:
 
-- the colony **beacon**;
+- the colony **beacon**, in all five of its looks and with its amber and red light (since 2.0.0);
 - a **Gratitude Cache** holding one roll of every stage's gift table, a **Needs Board**, a
   **Chief's Planning Table**, a **Trade Dock**, and since 2.0.0 an [Order Board and a Pickup Counter](Colony-Orders.md)
   with finished goods on it, each labelled;

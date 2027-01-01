@@ -90,7 +90,10 @@ public record ColonyIntentPayload(int op, BlockPos pos, String argument) impleme
      */
     public static final int OP_RENAME = 12;
 
-    private static final int OP_COUNT = 13;
+    /** Show this player the claim's border for a minute, or hide it again. Since 2.0.0. */
+    public static final int OP_SHOW_BORDER = 13;
+
+    private static final int OP_COUNT = 14;
 
     /** A generous cap on the one free-text field — a player name or an id, never a sentence. */
     public static final int MAX_ARGUMENT_CHARS = 256;
@@ -165,6 +168,10 @@ public record ColonyIntentPayload(int op, BlockPos pos, String argument) impleme
     /** @param label the need's label from the snapshot, or empty to clear the priority */
     public static ColonyIntentPayload prioritiseNeed(BlockPos pos, String label) {
         return new ColonyIntentPayload(OP_PRIORITISE_NEED, pos, label);
+    }
+
+    public static ColonyIntentPayload showBorder(BlockPos pos) {
+        return new ColonyIntentPayload(OP_SHOW_BORDER, pos, "");
     }
 
     public static ColonyIntentPayload deliver(BlockPos pos) {

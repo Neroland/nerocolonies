@@ -381,6 +381,9 @@
 - Height check: `./gradlew :fabric:26.4.1:checkHeights` has a colony on a hill build in the valley and one below a cliff build on top of it
   (`HeightsClientGameTest`). `SiteHeights` says how far up and down a site may be and which sites need a way to the beacon. Run it after a
   change to `Construction`'s search for a site or to `LongWay` (how a Neran who sees no way finds the stairway); its pictures are the source of `art/heights/`.
+- Beacon check: `./gradlew :fabric:26.4.1:checkBeacon` shows every stage and light of the beacon and clicks the border button in a real
+  game (`BeaconClientGameTest`). The pure `block/BeaconLight` and `colony/BorderLayout` hold the rules, `colony/ClaimBorder` is session memory.
+  The models come from `tools/gen_beacon_models.py` (`--check`; edit the Python, never the JSON); its pictures are the source of `art/beacon/`.
 - Mine check: `./gradlew :fabric:26.4.1:checkMine` has a colony dig a shaft and a whole level in a real game, rides the lift, opens the finds,
   stops and closes the mine (`MineClientGameTest`), counting every block. Run it after a change in `colony/mine/` or to the lift; its pictures
   are the source of `art/mine/`.

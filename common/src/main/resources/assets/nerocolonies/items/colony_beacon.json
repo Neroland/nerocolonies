@@ -1,1 +1,6 @@
-{ "model": { "type": "minecraft:model", "model": "nerocolonies:block/colony_beacon" } }
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "nerocolonies:block/colony_beacon_0"
+  }
+}

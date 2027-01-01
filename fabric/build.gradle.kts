@@ -352,6 +352,24 @@ if (nerolandNode.mc == "26.4.1") {
         }
     }
 
+    // The Colony Beacon at every stage, its lights and the claim border; same rules as captureGallery.
+    //   ./gradlew :fabric:26.4.1:checkBeacon          (pictures go to build/beacon-check/)
+    val beaconOutDir = layout.buildDirectory.dir("beacon-check")
+    tasks.register("checkBeacon") {
+        group = "verification"
+        description = "Opens the game (Fabric 26.4.1) and has a Colony Beacon grow, call for help and show its claim. Local only."
+        dependsOn(prepareGalleryRun, "runClientGameTest")
+    }
+    val checkBeaconPath = "${project.path}:checkBeacon"
+    gradle.taskGraph.whenReady {
+        if (hasTask(checkBeaconPath)) {
+            tasks.named<JavaExec>("runClientGameTest").configure {
+                systemProperty("neroland.beacon.check", "true")
+                systemProperty("neroland.beacon.outDir", beaconOutDir.get().asFile.absolutePath)
+            }
+        }
+    }
+
     // A colony with walls, gates and an alarm bell; same rules as captureGallery.
     //   ./gradlew :fabric:26.4.1:checkWalls          (pictures go to build/walls-check/)
     val wallsOutDir = layout.buildDirectory.dir("walls-check")

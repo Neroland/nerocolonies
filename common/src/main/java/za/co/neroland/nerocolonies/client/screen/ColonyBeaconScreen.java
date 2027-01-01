@@ -274,6 +274,9 @@ public class ColonyBeaconScreen extends NeroColoniesScreen<ColonyBeaconMenu> {
     private int styleButtonX;
     private int styleButtonY = -1;
     private int styleButtonWidth;
+    private int borderButtonX;
+    private int borderButtonY;
+    private int borderButtonWidth;
 
     private final Inventory playerInventory;
 
@@ -941,11 +944,22 @@ public class ColonyBeaconScreen extends NeroColoniesScreen<ColonyBeaconMenu> {
         y = row(g, y, "gui.nerocolonies.row.life_support", Component.translatable(lifeKey),
                 state == LIFE_OK ? GOOD : (state == LIFE_DEGRADED ? WARN : BAD));
         y = row(g, y, "gui.nerocolonies.row.generators", number(this.menu.generatorCount()), TITLE);
-        y = row(g, y, "gui.nerocolonies.row.claim_radius",
-                Component.translatable("gui.nerocolonies.value.blocks", this.menu.claimRadius()), TITLE);
+        y = drawBorder(g, y);
         y = drawStyle(g, y);
 
         drawConstruction(g, y + 2);
+    }
+
+    /** The claim's size, as a button that shows its border in the world for a minute. */
+    private int drawBorder(GuiGraphicsExtractor g, int y) {
+        Component text = Component.translatable("gui.nerocolonies.border.show", this.menu.claimRadius());
+        this.borderButtonWidth = Math.min(this.cw * 2 / 3, this.font.width(text.getString()) + ROLE_BUTTON_PADDING);
+        this.borderButtonX = this.cx + this.cw - this.borderButtonWidth;
+        this.borderButtonY = y - 1;
+        clampedLabel(g, Component.translatable("gui.nerocolonies.row.claim_radius"), this.cx, y,
+                this.cw - this.borderButtonWidth - 6, SUBTLE);
+        button(g, this.borderButtonX, this.borderButtonY, this.borderButtonWidth, ROW - 1, text, true);
+        return y + ROW;
     }
 
     /**
@@ -1614,6 +1628,12 @@ public class ColonyBeaconScreen extends NeroColoniesScreen<ColonyBeaconMenu> {
                 return true;
             }
             if (this.tab == TAB_ROLES && clickRoles(event, localX, localY, snapshot)) {
+                return true;
+            }
+            if (this.tab == TAB_COLONY && within(localX, localY, this.borderButtonX, this.borderButtonY,
+                    this.borderButtonWidth, ROW - 1)) {
+                Services.NETWORK.sendToServer(ColonyIntentPayload.showBorder(snapshot.anchor()));
+                this.onClose();
                 return true;
             }
             if (this.tab == TAB_COLONY && this.styleButtonY >= 0 && !snapshot.life().styles().isEmpty()

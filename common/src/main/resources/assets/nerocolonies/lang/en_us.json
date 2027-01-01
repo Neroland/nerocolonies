@@ -804,6 +804,8 @@
   "gallery.nerocolonies.behaviour.engineer": "Walks inputs and fuel from storage to the colony's tended machines and carries what they make to a box. Put a Machine Tag on your own furnace or machine and Engineers look after it too.",
   "gallery.nerocolonies.behaviour.default": "Stands at its post during working hours.",
 
+  "gallery.nerocolonies.demo.beacon_help": "Amber: no food, no air or nobody works",
+  "gallery.nerocolonies.demo.beacon_alarm": "Red: the alarm is ringing",
   "gallery.nerocolonies.demo.cache": "Stocked with one roll of every stage's gift table.",
   "gallery.nerocolonies.demo.needs_board": "Shows what the colony is short of.",
   "gallery.nerocolonies.demo.planning_table": "Lists what the colony can plan. Everything is unlocked here.",
@@ -884,6 +886,9 @@
   "gui.nerocolonies.row.life_support": "Life support",
   "gui.nerocolonies.row.generators": "Oxygen generators",
   "gui.nerocolonies.row.claim_radius": "Claim radius",
+  "gui.nerocolonies.border.show": "%s · show border",
+  "message.nerocolonies.border.shown": "The lights mark the edge of the claim for %s seconds",
+  "message.nerocolonies.border.hidden": "The border is hidden again",
   "gui.nerocolonies.row.style": "Building style",
   "gui.nerocolonies.row.nerans": "Nerans",
   "gui.nerocolonies.row.children": "Children",

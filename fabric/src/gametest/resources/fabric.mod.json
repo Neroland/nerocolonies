@@ -17,6 +17,7 @@
       "za.co.neroland.nerocolonies.gallery.JobsClientGameTest",
       "za.co.neroland.nerocolonies.gallery.StreetsClientGameTest",
       "za.co.neroland.nerocolonies.gallery.HeightsClientGameTest",
+      "za.co.neroland.nerocolonies.gallery.BeaconClientGameTest",
       "za.co.neroland.nerocolonies.gallery.WallsClientGameTest",
       "za.co.neroland.nerocolonies.gallery.MineClientGameTest",
       "za.co.neroland.nerocolonies.gallery.SchoolClientGameTest",

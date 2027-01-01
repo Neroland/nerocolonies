@@ -92,6 +92,7 @@ public final class ServerStateReset {
         za.co.neroland.nerocolonies.colony.school.SchoolCycle.clear();
         za.co.neroland.nerocolonies.colony.visitors.VisitorCycle.clear();
         za.co.neroland.nerocolonies.colony.tour.Tours.clear();
+        za.co.neroland.nerocolonies.colony.ClaimBorder.clear();
         za.co.neroland.nerocolonies.colony.ColonyDefence.reset();
         za.co.neroland.nerocolonies.colony.ColonyPlanner.reset();
         za.co.neroland.nerocolonies.colony.designs.DesignSessions.reset();
@@ -123,5 +124,6 @@ public final class ServerStateReset {
         za.co.neroland.nerocolonies.colony.designs.DesignSessions.forget(player);
         za.co.neroland.nerocolonies.network.NeedsHud.forget(player);
         za.co.neroland.nerocolonies.colony.tour.Tours.forget(player);
+        za.co.neroland.nerocolonies.colony.ClaimBorder.forget(player);
     }
 }

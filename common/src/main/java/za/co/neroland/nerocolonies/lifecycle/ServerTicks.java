@@ -2,6 +2,7 @@ package za.co.neroland.nerocolonies.lifecycle;
 
 import net.minecraft.server.MinecraftServer;
 
+import za.co.neroland.nerocolonies.colony.ClaimBorder;
 import za.co.neroland.nerocolonies.colony.designs.DesignDesk;
 import za.co.neroland.nerocolonies.colony.designs.DesignSessions;
 import za.co.neroland.nerocolonies.colony.trade.TradeTraffic;
@@ -16,6 +17,7 @@ public final class ServerTicks {
 
     public static void tick(MinecraftServer server) {
         TradeTraffic.tick(server);
+        ClaimBorder.tick(server);
         DesignSessions.tick(server);
         za.co.neroland.nerocolonies.colony.streets.Trams.tick(server);
         za.co.neroland.nerocolonies.colony.walls.Alarm.tick(server);

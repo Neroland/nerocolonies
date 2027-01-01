@@ -130,6 +130,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A Neran who sees no way to where they want to go, such as their bed on top of a cliff, now looks for the long way round over the
   colony's ground, up its stairways and across its bridges. Before, they stood below and waited.
 - Settings `buildHeightAbove` and `buildHeightBelow`.
+- **The Colony Beacon grows with its colony.** It has a new model for each of the five stages, from a small lamp on a foot to a
+  gold-trimmed lantern, and shines brighter at each one. Existing beacons take their new look by themselves.
+- The beacon's light says how the colony is doing: blue when all is well, amber when it is out of food, short of air or has
+  stopped working, and red while the alarm rings.
+- **Show border**, a button on the beacon's Colony tab, marks the edge of the claim with lights for a minute. Only you see them.
 
 ### Changed
 

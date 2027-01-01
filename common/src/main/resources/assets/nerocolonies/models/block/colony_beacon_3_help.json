@@ -1,0 +1,6 @@
+{
+  "parent": "nerocolonies:block/colony_beacon_3",
+  "textures": {
+    "lens": "nerocolonies:block/colony_beacon_glow_help"
+  }
+}

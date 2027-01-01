@@ -59,7 +59,7 @@ public final class NeroColoniesBlocks {
                     .mapColor(MapColor.COLOR_LIGHT_BLUE)
                     .strength(4.0F, 12.0F)
                     .requiresCorrectToolForDrops()
-                    .lightLevel(state -> 7)
+                    .lightLevel(state -> 7 + state.getValue(ColonyBeaconBlock.STAGE))
                     //? if >=26.4 {
                     .sound(BlockSoundSets.METAL)
                     //?} else {

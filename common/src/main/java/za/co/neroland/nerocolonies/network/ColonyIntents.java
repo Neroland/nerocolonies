@@ -17,6 +17,7 @@ import za.co.neroland.nerocolonies.block.entity.ColonyBeaconBlockEntity;
 import za.co.neroland.nerocolonies.block.entity.ColonyDepotBlockEntity;
 import za.co.neroland.nerocolonies.block.entity.JobStationBlockEntity;
 import za.co.neroland.nerocolonies.block.entity.ResearchStationBlockEntity;
+import za.co.neroland.nerocolonies.colony.ClaimBorder;
 import za.co.neroland.nerocolonies.colony.Colony;
 import za.co.neroland.nerocolonies.colony.ColonyClaims;
 import za.co.neroland.nerocolonies.colony.ColonyMembership;
@@ -110,6 +111,7 @@ public final class ColonyIntents {
             case ColonyIntentPayload.OP_RENAME -> rename(server, player, colony, payload.argument());
             case ColonyIntentPayload.OP_SELL_EXPORTS -> sell(server, player, colony);
             case ColonyIntentPayload.OP_TOGGLE_EXPORT -> toggleExport(level, player, pos);
+            case ColonyIntentPayload.OP_SHOW_BORDER -> ClaimBorder.toggle(server, player, colony);
             default -> {
                 // OP_REFRESH: the snapshot below is the whole of the response.
             }

@@ -52,6 +52,33 @@ Claims are permissive by design. NeroColonies claims exist so that a colony can 
 the world can be fenced off: **unclaimed ground is always buildable by anyone**, and a claim only
 ever refuses somebody inside it.
 
+### Showing the border
+
+On the beacon's **Colony** tab, **show border** marks the edge of the claim with a row of lights for one minute. Press it again
+to put them out sooner. Only you see the lights, and only the stretch within about 40 blocks of you, so walk along it to see the
+rest.
+
+![The Colony tab with the show border button](https://raw.githubusercontent.com/Neroland/nerocolonies/main/art/beacon/nerocolonies_beacon_screen.png)
+
+![Lights along the corner of a claim](https://raw.githubusercontent.com/Neroland/nerocolonies/main/art/beacon/nerocolonies_beacon_border.png)
+
+## What the beacon shows
+
+Since 2.0.0 the beacon grows with its colony. It has a model for each of the
+[five stages](Progression.md#the-five-stages), and shines brighter at each one.
+
+![The five looks of the beacon, from a new colony to a Metropolis](https://raw.githubusercontent.com/Neroland/nerocolonies/main/art/beacon/nerocolonies_beacon_stages.png)
+
+The colour of its light says how the colony is doing:
+
+| Light | Meaning |
+| --- | --- |
+| Blue | All is well |
+| Amber | The colony needs you: it has no food, is short of air or has stopped working. The Needs tab says more |
+| Red | The [alarm](Walls-and-Bell.md) is ringing |
+
+![The three lights: blue, amber and red](https://raw.githubusercontent.com/Neroland/nerocolonies/main/art/beacon/nerocolonies_beacon_lights.png)
+
 ## Upgrade modules
 
 The beacon, the job stations, the research station, the Colony Oxygen Generator, the Colony Depot and

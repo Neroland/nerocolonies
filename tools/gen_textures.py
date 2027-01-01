@@ -276,16 +276,48 @@ def _job_strip(c: Canvas) -> None:
 
 
 def gen_colony_beacon() -> Canvas:
-    """The colony's heart: a broad emitter lens ringed by cyan status LEDs."""
+    """The colony's heart: dark hull plate; its lights are parts of the model (gen_beacon_models.py)."""
     c = hull_base("colony_beacon")
-    c.recess(3, 3, 12, 12)
-    c.diamond(7.5, 7.5, 4.4, deep(CYAN))
-    c.diamond(7.5, 7.5, 3.2, _mix(CYAN, H_DARK, 0.35))
-    c.diamond(7.5, 7.5, 1.8, CYAN)
-    c.rect(7, 7, 8, 8, glow(CYAN))
-    for (lx, ly) in ((4, 4), (11, 4), (4, 11), (11, 11)):
-        c.set(lx, ly, CYAN)
+    c.rect(1, 8, 14, 8, H_DARK)
+    c.rect(1, 9, 14, 9, H_MID)
     return c
+
+
+def gen_colony_beacon_trim() -> Canvas:
+    """Brushed light metal for the posts, rings and the cage."""
+    c = Canvas(SIZE)
+    c.noise_fill([H_MID, _mix(H_MID, H_LIGHT, 0.35), H_LIGHT], rng_for("colony_beacon_trim"))
+    for y in range(3, SIZE, 4):
+        c.rect(0, y, 15, y, H_MID)
+    return c
+
+
+def gen_colony_beacon_gold() -> Canvas:
+    """The gold a Metropolis puts on its beacon."""
+    c = Canvas(SIZE)
+    c.noise_fill([(206, 160, 62, 255), (222, 178, 78, 255), (238, 198, 98, 255)], rng_for("colony_beacon_gold"))
+    return c
+
+
+def _beacon_light(colour) -> Canvas:
+    """A lens: bright in the middle, with fine lines across it like a lighthouse's glass."""
+    c = Canvas(SIZE)
+    c.rect(0, 0, 15, 15, colour)
+    for y in range(0, SIZE, 3):
+        c.rect(0, y, 15, y, glow(colour))
+    return c
+
+
+def gen_colony_beacon_glow_calm() -> Canvas:
+    return _beacon_light(CYAN)
+
+
+def gen_colony_beacon_glow_help() -> Canvas:
+    return _beacon_light((255, 176, 48, 255))
+
+
+def gen_colony_beacon_glow_alarm() -> Canvas:
+    return _beacon_light((240, 58, 48, 255))
 
 
 def gen_outpost_beacon() -> Canvas:
@@ -2202,6 +2234,11 @@ def gen_ore_cart() -> Canvas:
 
 BLOCK_MOTIFS = {
     "colony_beacon": gen_colony_beacon,
+    "colony_beacon_trim": gen_colony_beacon_trim,
+    "colony_beacon_gold": gen_colony_beacon_gold,
+    "colony_beacon_glow_calm": gen_colony_beacon_glow_calm,
+    "colony_beacon_glow_help": gen_colony_beacon_glow_help,
+    "colony_beacon_glow_alarm": gen_colony_beacon_glow_alarm,
     "outpost_beacon": gen_outpost_beacon,
     "oxygen_generator": gen_oxygen_generator,
     "colony_depot": gen_colony_depot,
