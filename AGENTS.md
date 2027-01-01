@@ -23,7 +23,13 @@
   `MachineCommands` and the tag all go through it; `MachineView` is what screen, commands and the link section `machines` show;
   `MachineRules` is pure. The items are moved by `MachineTending` and `TendWork` like those of mod buildings. Suggested settings are
   data (`content/MachinePreset`, `machine_presets/`). Ask `ClaimChecks` and the container itself before tagging; never reach into
-  storage blocks (`nerocolonies:not_machines`). `entity/MachineTagEntity` is only a picture, kept by `MachineLabels`. 1.12.0 spares living trees: ask `Construction.offLimits(state)` (block tags `protected` and
+  storage blocks (`nerocolonies:not_machines`). `entity/MachineTagEntity` is only a picture, kept by `MachineLabels`. 1.13.0 adds colony orders in `colony/orders/`: an Order Board takes "make N once" or "keep
+  N in stock", and a Pickup Counter hands out what is done. Making files (`data/<ns>/nerocolonies/making/`, `MakingDefinition`,
+  pure `MakingRules`) say what a building's trade can make, `RecipeBook` turns them into `MakingRecipe`s from the server's own
+  recipes, the pure `OrderPlanner` splits orders into steps (stock first, minus `OrderReserves`), and `OrderCycle` hands out
+  batches to `OrderWork` or does them itself once a trade's Nerans had their turn. `OrderDesk` is the one place that checks and
+  changes orders for a player. `OrderCycle.stepFinished` is the one moment a step is done: anything about who made what
+  belongs there. A tool a Neran works with is made by the colony cycle only. 1.12.0 spares living trees: ask `Construction.offLimits(state)` (block tags `protected` and
   `living_trees`) before anything the colony breaks or replaces, never the `PROTECTED` tag alone (`LivingTreesTest`). 1.11.0 finishes the block textures with the Neroland block style (`tools/neroland_style.py`).
   1.10.1 files claims per world in `colony/ClaimIndex`: colonies on two worlds may stand at the
   same coordinates, so never key anything by position or chunk alone. 1.10.0 adds trade lanes and expeditions in `colony/trade/`, and the Trade Dock
@@ -139,7 +145,7 @@
   Forge has not released), and Fabric** → **60 cells**, the same matrix as Neroland Core (old-version code lives in `//?` blocks and the rename list in
   `stonecutter.gradle.kts`; the source stays in the 26.x state).
   **Java 25.** Mappings = official Mojang names (26.x ships de-obfuscated; no Parchment).
-- **Neroland Core is the only hard dependency** (floor 1.40.0, the `nerolandcore_version` pin). Nerospace, NeroAgriculture,
+- **Neroland Core is the only hard dependency** (floor 1.41.1, the `nerolandcore_version` pin). Nerospace, NeroAgriculture,
   NeroLogistics, NeroEconomy and Energized Power are optional, detected once at init, and interop
   runs through tags and capabilities. No third-party mod is a dependency in any build script.
 - **NeroQuests is never a dependency, in any form** — no import, no manifest entry, no `compileOnly`.
@@ -195,15 +201,16 @@
   `ColonyConstruction` (builds, finished structures, plans), `ColonyRoles` (Chiefs and Enemies),
   `ColonyLife` (stage, counters, Gratitude Cache, prioritised need, sandbox flag), `ColonyPaths`
   (routed buildings, queued path cells), `ColonyWorkSites` (work sites), `ColonyWonders`
-  (wonders) and `trade/ColonyTrade` (`nerocolonies:trade`: sister colonies, lanes, loads, parcels, expeditions) and
-  `machines/MachineTags` (`nerocolonies:machines`: tagged machines). Machine tending, colony power, colony crops, export sales and building morale add no store: `MachineTending`, `ColonyPower`, `ColonyCrops`, `ExportAutoSale` and `ColonyMoraleBonus` are session memory. Every dissolve
+  (wonders) and `trade/ColonyTrade` (`nerocolonies:trade`: sister colonies, lanes, loads, parcels, expeditions), `orders/ColonyOrders` (`nerocolonies:orders`: orders, goods at the counter, counter
+  positions; never who ordered) and `machines/MachineTags` (`nerocolonies:machines`: tagged machines). Machine tending, colony power, colony crops, export sales and building morale add no store: `MachineTending`, `ColonyPower`, `ColonyCrops`, `ExportAutoSale` and `ColonyMoraleBonus` are session memory. Every dissolve
   path, erasure under the `dissolve` policy included, must forget all of them at once:
   `Construction.forget` drops the build record, the role lists, the life record, the path
-  network, the work sites, the wonders (rolling their overlays back) and trade (`TradeCycle.forget`), and the goods
-  go through `ColonyStores`. Where a colony is given up in play, `TradeCycle.goodsHome` runs first, so goods on the dock
+  network, the work sites, the wonders (rolling their overlays back) trade (`TradeCycle.forget`) and orders (`OrderCycle.forget`), and the goods
+  go through `ColonyStores`. Where a colony is given up in play, `TradeCycle.goodsHome` runs first, and `OrderCycle.goodsHome`, so goods on the dock
   come back with the rest.
 - **Goods are in exactly one place.** A traded item is in colony storage, in a Porter's hands, on a lane as waiting
-  cargo, in a carrier's care, or in a parcel on the receiving dock. Move it, never copy it, and take it out before
+  cargo, in a carrier's care, or in a parcel on the receiving dock. The parts of an order are in storage, in a Neran's hands
+  or done and on the counter. Move it, never copy it, and take it out before
   putting it down. Carriers are reached only through Core's `Freight`; `CaravanFreight` is NeroColonies' own carrier, and
   `entity/TradeCartEntity` is only its picture: it holds no goods, and only a cart told to `standStill()` is saved.
 - **Expeditions always come home.** The Nerans who are away live in the trade store and count as residents; nothing
@@ -248,7 +255,7 @@
 - **No Core gate is ever required.** `progression/ColonyGates` *writes* gates for other mods to
   read and never reads one for access. The two soft gates (`established`, `self_sufficient`) honour
   their `requires` (`tryOpen`, or the offline UUID path that checks `GateDefinitions` first); the
-  **record gates** (`stage_*`, `life_support_online`, `food_secure`, `first_trade`, `first_expedition`, `first_research`,
+  **record gates** (`stage_*`, `life_support_online`, `food_secure`, `first_trade`, `first_expedition`, `first_order`, `first_research`,
   `first_export`, `first_outpost`) have no `requires` and go through `ColonyGates.record`. Only
   gates that ship a file under `data/nerocolonies/neroland_gates/` may ever be written: Core resolves
   an undefined gate to server scope. Colony stages are the mod's own progression: they live in
@@ -276,7 +283,7 @@
   work sites, path routes and repairs go, Nerans only lose a trade, blocks are never touched, and a
   `nerocolonies:` id or a failed load is never orphaned.
 - **The link module is registered LAST in `NeroColoniesCommon.init()`, wholly inside a `try/catch`.**
-  Bump `ColonyLinkModule.SCHEMA_VERSION` (now 5) whenever a section's shape changes.
+  Bump `ColonyLinkModule.SCHEMA_VERSION` (now 6) whenever a section's shape changes.
 
 ## Build & verify
 
@@ -292,6 +299,9 @@
 - Trade check: `./gradlew :fabric:26.4.1:checkTrade` opens the game, founds two colonies, runs one lane and one
   expedition (`TradeClientGameTest`) and fails if an item or a Neran goes missing. Run it after a change in `colony/trade/`;
   its pictures are the source of `art/trade/`.
+- Order check: `./gradlew :fabric:26.4.1:checkOrders` has a colony make tools, keep planks in stock and work with an empty forge
+  (`OrderClientGameTest`), counting every item. Run it after a change in `colony/orders/`; its pictures are the source of
+  `art/orders/`.
 - Machine check: `./gradlew :fabric:26.4.1:checkMachines` tags a furnace, a smoker and a brewing stand in a real game, lets the
   colony and then an Engineer work them (`MachinesClientGameTest`) and fails if an item goes missing. Run it after a change to
   tending or `colony/machines/`; its pictures are the source of `art/machines/`.
@@ -351,11 +361,14 @@ za.co.neroland.nerocolonies
 │                                 session only), ColonyCrops (colony crops; session only),
 │                                 ExportAutoSale (export sales; session only),
 │                                 ColonyMoraleBonus (building morale; session only)
-│   └── trade/                    TradeRules + ExpeditionRules (pure), TradeLane, Load, Parcel, Expedition,
+│   ├── trade/                    TradeRules + ExpeditionRules (pure), TradeLane, Load, Parcel, Expedition,
 │                                 ColonyTrade (side store), TradeCycle (planning, sending, arrivals),
 │                                 TradeDesk (every player change), TradeView (what screens and the app
 │                                 show), TradeDocks, CaravanFreight, TradeTraffic (the carts in the
 │                                 world), Expeditions + ExpeditionKind
+│   ├── orders/                   OrderPlanner + MakingRecipe + Order (pure), RecipeBook, OrderReserves,
+│                                 ColonyOrders (side store), OrderCycle (plan, batches, fallback),
+│                                 OrderDesk (every player change), OrderView
 │   └── machines/                 MachineRules (pure), TaggedMachine, MachineTags (side store), TaggedMachines (reading
 │                                 and moving), MachineDesk (every player change), MachineView, MachineLabels
 ├── content/                      ColonyDefinitions + the six datapack record types + effects;
@@ -367,7 +380,8 @@ za.co.neroland.nerocolonies
 │                                 PowerRules (pure) (colony power sharing),
 │                                 CropDefinition + CropRules (pure) (colony crops),
 │                                 ExportSaleDefinition + ExportSaleRules (pure) (export sales),
-│                                 MoraleBonusDefinition + MoraleBonusRules (pure) (building morale)
+│                                 MoraleBonusDefinition + MoraleBonusRules (pure) (building morale),
+│                                 MakingDefinition + MakingRules (pure) (colony orders)
 ├── registry/ block/ item/ menu/  registration, blocks and block entities, menus (via MenuOpener)
 ├── entity/                       ColonistEntity (the Neran), NeranStatus
 │   │                             TradeCartEntity (the caravan's picture)
@@ -384,8 +398,8 @@ za.co.neroland.nerocolonies
 │                                 repairs), TendWork (the Engineer)
 ├── client/                       client caches, screens, renderers
 ├── command/                      NeroColoniesCommands (the /nerocolonies tree, built once in
-│                                 common) + GalleryCommand, TradeCommands, MachineCommands
-├── link/                         ColonyLinkModule/Snapshots/Sections/Trade/Machines/Actions/Events/Access
+│                                 common) + GalleryCommand, TradeCommands, OrderCommands, MachineCommands
+├── link/                         ColonyLinkModule/Snapshots/Sections/Trade/Orders/Machines/Actions/Events/Access
 ├── progression/                  ColonyGates (soft + record gates, written and never read),
 │                                 QuestHooks (the two mod_hook reward gates)
 └── compat/                       CompatRegistry, the NerospaceCompat façade, the compile-time

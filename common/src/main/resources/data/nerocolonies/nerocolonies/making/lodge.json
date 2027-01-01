@@ -1,0 +1,15 @@
+{
+  "buildings": [
+    "nerocolonies:founders_lodge"
+  ],
+  "trade": "nerocolonies:builder",
+  "crafts": [
+    "minecraft:torch",
+    "minecraft:stick",
+    "minecraft:chest",
+    "minecraft:crafting_table",
+    "minecraft:ladder",
+    "minecraft:furnace",
+    "minecraft:campfire"
+  ]
+}

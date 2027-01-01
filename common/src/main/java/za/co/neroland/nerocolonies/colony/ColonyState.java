@@ -531,6 +531,7 @@ public final class ColonyState extends SavedData {
                 ColonyWorkSites.get(server).forget(colony.colonyId());
                 za.co.neroland.nerocolonies.colony.machines.MachineTags.get(server).forget(colony.colonyId());
                 za.co.neroland.nerocolonies.colony.trade.TradeCycle.forget(server, colony.colonyId());
+                za.co.neroland.nerocolonies.colony.orders.OrderCycle.forget(server, colony.colonyId());
                 orphans++;
             }
         }

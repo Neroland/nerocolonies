@@ -14,6 +14,7 @@ import za.co.neroland.nerocolonies.menu.JobStationMenu;
 import za.co.neroland.nerocolonies.menu.OutpostMenu;
 import za.co.neroland.nerocolonies.menu.OxygenGeneratorMenu;
 import za.co.neroland.nerocolonies.menu.ResearchMenu;
+import za.co.neroland.nerocolonies.menu.OrderBoardMenu;
 import za.co.neroland.nerocolonies.menu.TradeDockMenu;
 
 /** Menu types, through Neroland Core's {@link RegistrationProvider} over the vanilla MENU registry. */
@@ -50,6 +51,11 @@ public final class NeroColoniesMenus {
     public static final RegistryEntry<MenuType<TradeDockMenu>> TRADE_DOCK =
             MENUS.register("trade_dock",
                     key -> new MenuType<>(TradeDockMenu::new, FeatureFlags.VANILLA_SET));
+
+    /** Since 1.13.0. */
+    public static final RegistryEntry<MenuType<OrderBoardMenu>> ORDER_BOARD =
+            MENUS.register("order_board",
+                    key -> new MenuType<>(OrderBoardMenu::new, FeatureFlags.VANILLA_SET));
 
     /** Since 1.14.0. */
     public static final RegistryEntry<MenuType<za.co.neroland.nerocolonies.menu.MachineTagMenu>> MACHINE_TAG =

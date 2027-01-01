@@ -204,13 +204,13 @@ final class TradeCommands {
     }
 
     @Nullable
-    private static Colony here(CommandSourceStack source) {
+    static Colony here(CommandSourceStack source) {
         ServerLevel level = source.getLevel();
         return level == null || source.getServer() == null ? null : ColonyState.get(source.getServer())
                 .colonyAt(level.dimension(), BlockPos.containing(source.getPosition()));
     }
 
-    private static boolean mayLook(ServerPlayer player, Colony colony) {
+    static boolean mayLook(ServerPlayer player, Colony colony) {
         return VersionCompat.isGamemaster(player)
                 || ColonyPermissions.effectiveRole(player, colony).member();
     }

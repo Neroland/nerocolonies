@@ -162,6 +162,11 @@ public final class GalleryExhibit {
         }
     }
 
+    /** Lays finished goods on the Pickup Counter at {@code pos}. No order is behind them: this colony makes nothing. */
+    public void fillCounter(BlockPos pos) {
+        GalleryKit.fillCounter(this.site.level(), pos);
+    }
+
     /** Stands a caravan ({@code party} false) or an expedition party at {@code spot}, looking along {@code yaw}. */
     public void travellers(BlockPos spot, float yaw, boolean party, int walkers, int load) {
         BlockPos centre = this.site.centre();

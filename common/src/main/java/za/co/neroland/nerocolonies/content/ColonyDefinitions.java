@@ -66,6 +66,7 @@ public final class ColonyDefinitions {
     private static final String STYLE_DIRECTORY = "nerocolonies/styles";
     private static final String WONDER_DIRECTORY = "nerocolonies/wonders";
     private static final String TENDING_DIRECTORY = "nerocolonies/tending";
+    private static final String MAKING_DIRECTORY = "nerocolonies/making";
     private static final String PRESET_DIRECTORY = "nerocolonies/machine_presets";
     private static final String CROPS_DIRECTORY = "nerocolonies/crops";
     private static final String EXPORT_SALES_DIRECTORY = "nerocolonies/export_sales";
@@ -100,6 +101,9 @@ public final class ColonyDefinitions {
 
     /** The loaded tending files (since 1.0.0), keyed by id. */
     private static Map<Identifier, TendingDefinition> tending = Map.of();
+
+    /** What each trade can make for an order (since 1.13.0), keyed by file id. */
+    private static Map<Identifier, MakingDefinition> making = Map.of();
 
     /** Each tended building's tending file (since 1.0.0), rebuilt with the definitions. */
     private static Map<Identifier, TendingDefinition> tendingByBuilding = Map.of();
@@ -342,6 +346,11 @@ public final class ColonyDefinitions {
         return tending;
     }
 
+    /** The loaded making files, keyed by id (since 1.13.0). */
+    public static Map<Identifier, MakingDefinition> making() {
+        return making;
+    }
+
     /** The preset for a machine a player tags, or null when no file names the block (since 1.14.0). */
     public static MachinePreset.@org.jetbrains.annotations.Nullable Machine machinePreset(MinecraftServer server,
             Identifier block) {
@@ -454,6 +463,7 @@ public final class ColonyDefinitions {
         Map<Identifier, ColonyStyle> loadedStyles = Map.of();
         Map<Identifier, WonderDefinition> loadedWonders = Map.of();
         Map<Identifier, TendingDefinition> loadedTending = Map.of();
+        Map<Identifier, MakingDefinition> loadedMaking = Map.of();
         Map<Identifier, MachinePreset.Machine> loadedPresets = Map.of();
         Map<Identifier, CropDefinition> loadedCrops = Map.of();
         Map<Identifier, ExportSaleDefinition> loadedExportSales = Map.of();
@@ -496,6 +506,11 @@ public final class ColonyDefinitions {
                     TendingDefinition::withId, "tending file", collected), loadedBlueprints, collected,
                     ColonyDefinitions::modLoaded);
             loadedBlueprints = withEngineer(loadedBlueprints, loadedTending);
+            // Making (1.13.0) the same way: a building that makes things opens places for the trade that does it.
+            loadedMaking = validateMaking(read(resources, MAKING_DIRECTORY, MakingDefinition.CODEC,
+                    MakingDefinition::withId, "making file", collected), loadedBlueprints, collected,
+                    ColonyDefinitions::modLoaded);
+            loadedBlueprints = MakingRules.withMakers(loadedBlueprints, loadedMaking.values());
             loadedPresets = MachinePresetRules.index(read(resources, PRESET_DIRECTORY, MachinePreset.CODEC,
                     MachinePreset::withId, "machine preset file", collected).values(),
                     net.minecraft.core.registries.BuiltInRegistries.BLOCK::containsKey,
@@ -538,6 +553,7 @@ public final class ColonyDefinitions {
             loadedStyles = Map.of();
             loadedWonders = Map.of();
             loadedTending = Map.of();
+            loadedMaking = Map.of();
             loadedPresets = Map.of();
             loadedCrops = Map.of();
             loadedExportSales = Map.of();
@@ -563,6 +579,7 @@ public final class ColonyDefinitions {
         wonders = loadedWonders;
         wonderByPhase = indexWonderPhases(loadedWonders);
         tending = loadedTending;
+        making = loadedMaking;
         tendingByBuilding = indexTending(loadedTending);
         machinePresets = loadedPresets;
         crops = loadedCrops;
@@ -577,11 +594,11 @@ public final class ColonyDefinitions {
         NeroColoniesCommon.LOGGER.info(
                 "[NeroColonies] Loaded {} job(s), {} research node(s), {} housing tier(s), "
                         + "{} export entr(ies), {} blueprint(s) ({} from other mods), {} profession(s), "
-                        + "{} style(s), {} wonder(s), {} tending file(s), {} crops file(s), {} export sales file(s), "
+                        + "{} style(s), {} wonder(s), {} tending file(s), {} making file(s), {} crops file(s), {} export sales file(s), "
                         + "{} building morale file(s), {} machine preset(s){}.",
                 jobs.size(), research.size(), housing.size(), exports.size(), blueprints.size(),
-                modBuildings.size(), professions.size(), styles.size(), wonders.size(), tending.size(), crops.size(),
-                exportSales.size(), moraleBonuses.size(), machinePresets.size(),
+                modBuildings.size(), professions.size(), styles.size(), wonders.size(), tending.size(), making.size(),
+                crops.size(), exportSales.size(), moraleBonuses.size(), machinePresets.size(),
                 issues.isEmpty() ? "" : " with " + issues.size() + " validation issue(s)");
     }
 
@@ -1049,6 +1066,48 @@ public final class ColonyDefinitions {
             }
             claimed.addAll(file.buildings());
             accepted.put(id, file);
+        }
+        return Collections.unmodifiableMap(accepted);
+    }
+
+    /**
+     * Checks every making file against {@link MakingRules} (since 1.13.0). A building that is not loaded is left
+     * out with a note, so a file can name buildings of a newer version; a file left with none loads nothing.
+     */
+    static Map<Identifier, MakingDefinition> validateMaking(Map<Identifier, MakingDefinition> parsed,
+            Map<Identifier, Blueprint> validBlueprints, List<ValidationIssue> collected,
+            java.util.function.Predicate<String> modLoaded) {
+        List<Identifier> ids = new ArrayList<>(parsed.keySet());
+        ids.sort(java.util.Comparator.comparing(Identifier::toString));
+        Map<Identifier, MakingDefinition> accepted = new LinkedHashMap<>();
+        for (Identifier id : ids) {
+            MakingDefinition file = parsed.get(id);
+            if (!TendingRules.namespaceLoads(id.getNamespace(), modLoaded)) {
+                if (ModBuildingRules.VANILLA.equals(id.getNamespace())) {
+                    warn(collected, id,
+                            "is in the minecraft namespace (a making file belongs to NeroColonies or a mod)", true);
+                }
+                continue;
+            }
+            String reason = MakingRules.violation(file);
+            if (reason != null) {
+                warn(collected, id, reason, true);
+                continue;
+            }
+            List<Identifier> buildings = new ArrayList<>();
+            for (Identifier building : file.buildings()) {
+                if (validBlueprints.containsKey(building)) {
+                    buildings.add(building);
+                } else {
+                    warn(collected, id, "names building " + building + ", which is not loaded (left out)", false);
+                }
+            }
+            if (buildings.isEmpty()) {
+                warn(collected, id, "none of its buildings is loaded", true);
+                continue;
+            }
+            accepted.put(id, new MakingDefinition(id, buildings, file.trade(), file.crafts(), file.smelts(),
+                    file.makes()));
         }
         return Collections.unmodifiableMap(accepted);
     }

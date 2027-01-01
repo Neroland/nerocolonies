@@ -180,9 +180,10 @@ time anyone looks, from these things.
 | **Repairs** | Materials for damaged blocks of finished buildings that colony storage cannot cover (since 1.0.0, see [Repairs](Repairs.md)). Never a morale effect |
 | **Machines** | Inputs and fuel a [tended machine](Machine-Tending.md) wants while colony storage is at or below the line's reserve (since 1.0.0). Never a morale effect |
 | **Crops** | The `keep` of each [colony crop](Colony-Crops.md) the colony's fields may grow while storage holds none of their seeds and none is growing (since 1.0.0). Never a morale effect |
+| **Orders** | Parts of an [order](Colony-Orders.md) that the colony lacks and cannot make (since 1.13.0). Never a morale effect |
 
 A need you have prioritised comes first; after that, Starter Works materials, other construction
-materials, food, tools, repairs, machines, then crops.
+materials, food, tools, repairs, machines, crops, then parts for [orders](Colony-Orders.md).
 
 ### Two estimates
 

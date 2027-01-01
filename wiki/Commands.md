@@ -47,6 +47,14 @@ it is the same on every loader.
 | `/nerocolonies trade pay <name> <credits>` | owner or Chief | The most you pay per item on the lane that comes from that colony |
 | `/nerocolonies trade pause <name>` and `trade resume <name>` | owner or Chief | Stops a lane for a while, and starts it again |
 | `/nerocolonies trade expedition <forage, prospect or survey> <party>` | owner or Chief | Sends that many Nerans on an expedition |
+| `/nerocolonies orders info` | member | The [orders](Colony-Orders.md) of the colony you stand in, and what each one lacks |
+| `/nerocolonies orders makes` | member | Everything that colony can make right now |
+| `/nerocolonies orders make <item> <amount>` | owner or Chief | Orders that many new ones, once |
+| `/nerocolonies orders keep <item> <amount>` | owner or Chief | Keeps that many in stock |
+| `/nerocolonies orders change <order> <amount>` | owner or Chief | Sets another number for an order |
+| `/nerocolonies orders sooner <order>` and `orders later <order>` | owner or Chief | Moves an order up or down the list |
+| `/nerocolonies orders cancel <order>` | owner or Chief | Cancels an order |
+| `/nerocolonies orders collect` | member | Takes what waits at the Pickup Counter |
 | `/nerocolonies machines list` | member | The tagged machines of the colony you stand in, and how each is doing |
 | `/nerocolonies machines tag <machine>` and `machines untag <machine>` | owner or Chief | Puts a Machine Tag on the machine at that position, or takes it off |
 | `/nerocolonies machines untag all` | owner or Chief | Takes every tag in the colony off |
@@ -258,6 +266,20 @@ otherwise its Owner or a Chief has to agree. When several colonies share a name,
 yours is meant, then one you manage; if that still leaves more than one, none is picked.
 
 `price` and `pay` only matter on a server with an economy mod.
+
+### `orders ...`
+
+Everything the [Order Board](Colony-Orders.md#the-order-board)'s own screen does, for the colony you are standing in.
+`<order>` is the number that `orders info` shows in front of each order. Tab-completion offers only what the colony can
+make.
+
+```text
+/nerocolonies orders make minecraft:iron_pickaxe 3
+/nerocolonies orders keep minecraft:oak_planks 64
+/nerocolonies orders info
+```
+
+`collect` puts the goods in your inventory; what does not fit stays at the counter.
 
 ### `machines ...`
 

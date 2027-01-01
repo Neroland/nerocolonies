@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "S": "#minecraft:wooden_slabs",
+    "L": "#minecraft:planks",
+    "C": "minecraft:barrel",
+    "I": "minecraft:iron_ingot"
+  },
+  "pattern": [
+    "SSS",
+    "LCL",
+    "LIL"
+  ],
+  "result": {
+    "id": "nerocolonies:pickup_counter",
+    "count": 1
+  }
+}

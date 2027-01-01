@@ -1,0 +1,31 @@
+{
+  "buildings": [
+    "nerocolonies:lumber_yard",
+    "nerocolonies:lumber_yard_2",
+    "nerocolonies:lumber_yard_3"
+  ],
+  "trade": "nerocolonies:forester",
+  "crafts": [
+    "#minecraft:planks",
+    "minecraft:stick",
+    "#minecraft:wooden_stairs",
+    "#minecraft:wooden_slabs",
+    "#minecraft:wooden_fences",
+    "#minecraft:fence_gates",
+    "#minecraft:wooden_doors",
+    "#minecraft:wooden_trapdoors",
+    "#minecraft:wooden_buttons",
+    "#minecraft:wooden_pressure_plates",
+    "#minecraft:signs",
+    "#minecraft:boats",
+    "minecraft:chest",
+    "minecraft:barrel",
+    "minecraft:crafting_table",
+    "minecraft:ladder",
+    "minecraft:bowl",
+    "minecraft:composter"
+  ],
+  "smelts": [
+    "minecraft:charcoal"
+  ]
+}

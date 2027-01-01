@@ -1,6 +1,8 @@
 {
   "replace": false,
   "values": [
-    "nerocolonies:storage_crate"
+    "nerocolonies:storage_crate",
+    "nerocolonies:order_board",
+    "nerocolonies:pickup_counter"
   ]
 }

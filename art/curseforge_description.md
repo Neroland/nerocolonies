@@ -12,6 +12,7 @@ Your people are called Nerans. They have names, jobs, homes and a daily routine.
 - 👷 **Nineteen trades, really worked.** Farmers till fields, Miners dig quarries, Fishers fish, Ranchers shear sheep, and the goods are carried to storage on foot.
 - 🎁 **They say thank you.** A happy colony fills its Gratitude Cache with gifts for you. The bigger the colony, the better the gifts.
 - 🌆 **From campsite to Metropolis.** Grow through five stages with 63 building plans, including upgrades, in the standard, sandstone or deepslate look.
+- 🔨 **Made to order.** Ask for 16 pickaxes, or keep 64 planks in stock. The colony works out the steps, its workshops make the parts, and the goods wait for you on the counter.
 - 🐎 **Colonies that trade.** Link two colonies and they keep each other stocked. Caravans walk the goods over, and trains, ships and rockets from other Nero mods can carry them too.
 - 🏷️ **Your machines, their work.** Put a Machine Tag on a furnace or another mod's machine, and Engineers fill it, fuel it and carry what it makes to storage.
 - 🧭 **Expeditions.** Send a few Nerans out to forage, prospect or survey. They always come home, sometimes with something rare.

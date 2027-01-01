@@ -143,6 +143,16 @@
       "yaw": 180.0,
       "pitch": 13.0,
       "settleTicks": 60
+    },
+    {
+      "slug": "colony_orders",
+      "camera": [
+        12.5,
+        201.0,
+        -1.9
+      ],
+      "yaw": 180.0,
+      "pitch": 20.0
     }
   ]
 }

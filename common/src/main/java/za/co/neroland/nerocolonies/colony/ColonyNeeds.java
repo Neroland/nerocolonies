@@ -39,6 +39,7 @@ import za.co.neroland.nerocolonies.entity.ColonistEntity;
  *   <li><b>Tools</b> — tradespeople without their trade's tool.</li>
  *   <li><b>Repairs</b>, <b>wonders</b> and <b>machines</b> — what the repair queue, the next wonder phase and
  *       the tended machines (since 1.0.0) are short of.</li>
+ *   <li><b>Orders</b> — parts for what the players ordered (since 1.13.0).</li>
  * </ol>
  *
  * <p>Each need shows two times. <em>Alone</em> is how long the colony's own gatherers will take at
@@ -72,7 +73,12 @@ public final class ColonyNeeds {
          * Seed for the colony's resource crops, when storage holds none and none is growing (since 1.0.0). Never
          * a morale penalty, and last: a resource crop never comes before food or a machine.
          */
-        CROPS;
+        CROPS,
+        /**
+         * Parts an order lacks and nobody here can make (since 1.13.0). Never a morale penalty, and last: an
+         * order is something the player asked for, not something the colony needs.
+         */
+        ORDERS;
 
         public String key() {
             return name().toLowerCase(java.util.Locale.ROOT);
@@ -105,7 +111,7 @@ public final class ColonyNeeds {
     public static final String STORAGE_FULL_NAME_KEY = "need.nerocolonies.storage_full";
 
     /** Cycles of food the colony likes to keep in hand. */
-    private static final int FOOD_BUFFER_CYCLES = 10;
+    public static final int FOOD_BUFFER_CYCLES = 10;
 
     /** Extra gathering speed for the prioritised need. */
     public static final double PRIORITY_BOOST = 1.5D;
@@ -221,12 +227,20 @@ public final class ColonyNeeds {
                     priorityTag));
         }
 
+        // 8. Parts for orders (since 1.13.0). No morale effect.
+        for (za.co.neroland.nerocolonies.colony.orders.OrderCycle.Shortfall shortfall
+                : za.co.neroland.nerocolonies.colony.orders.OrderCycle.shortfalls(level, colony)) {
+            needs.add(need(shortfall.target(), shortfall.needed(), shortfall.have(), Reason.ORDERS, rates, priority,
+                    priorityTag));
+        }
+
         needs.sort(ORDER);
         return needs;
     }
 
     /**
-     * Priority first, then by reason (storage, starter, construction, food, tools, repair, wonder, machines, crops),
+     * Priority first, then by reason (storage, starter, construction, food, tools, repair, wonder, machines, crops,
+     * orders),
      * then by most missing.
      */
     static final Comparator<Need> ORDER = Comparator

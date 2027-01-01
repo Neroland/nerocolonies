@@ -21,6 +21,7 @@ import za.co.neroland.nerocolonies.entity.ai.profession.GoodsWork;
 import za.co.neroland.nerocolonies.entity.ai.profession.WorkSupport;
 import za.co.neroland.nerocolonies.entity.ai.profession.WorkBreak;
 import za.co.neroland.nerocolonies.entity.ai.profession.JobSchedule;
+import za.co.neroland.nerocolonies.entity.ai.profession.OrderWork;
 import za.co.neroland.nerocolonies.entity.ai.profession.PenWork;
 import za.co.neroland.nerocolonies.entity.ai.profession.ProfessionBehaviours;
 import za.co.neroland.nerocolonies.entity.ai.profession.ToolSupply;
@@ -135,6 +136,9 @@ public class WorkGoal extends Goal {
         int reach = profession.workRadius() + LEASH;
         if (neran.blockPosition().distSqr(anchor) <= (double) reach * reach) {
             return true;
+        }
+        if (neran.workMemory().carriesLoad() && colony.contains(neran.blockPosition())) {
+            return true; // on the way with goods: turning back here would put them down again and again
         }
         BlockPos target = neran.workMemory().activeTarget(neran.level().getGameTime());
         if (target == null || !colony.contains(target) || !colony.contains(neran.blockPosition())) {
@@ -292,11 +296,16 @@ public class WorkGoal extends Goal {
             WorkLedger.note(this.colonist, WorkLedger.taskFor(profession.behaviour().getPath()),
                     WorkLedger.Result.NONE, false);
         }
-        if (ProfessionBehaviours.get(profession.behaviour()).work(level, this.colonist, colony, profession, anchor)
-                && this.colonist.professionId() != null) {
+        Boolean order = OrderWork.carryOn(level, this.colonist, colony, profession, anchor);
+        if (order != null) {
+            WorkLedger.note(this.colonist, WorkLedger.Task.ORDER, WorkLedger.Result.NONE, false);
+        }
+        boolean worked = order != null ? order : ProfessionBehaviours.get(profession.behaviour())
+                .work(level, this.colonist, colony, profession, anchor);
+        if (worked && this.colonist.professionId() != null) {
             this.colonist.addProfessionXp(1);
         }
-        if (!ToolSupply.carries(this.colonist, profession)
+        if (order == null && !ToolSupply.carries(this.colonist, profession)
                 && this.colonist.status() != NeranStatus.HAULING
                 && this.colonist.status() != NeranStatus.HERDING
                 && this.colonist.status() != NeranStatus.FISHING) {

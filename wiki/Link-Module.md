@@ -26,7 +26,8 @@ registered and no event is ever published.
 | Section | `cache` | How full the Gratitude Cache is (schema 2) |
 | Section | `trade` | Trade Dock, sister colonies, lanes, orders and loads on their way (schema 4) |
 | Section | `expeditions` | Who is away, when they are back, and what could leave now (schema 4) |
-| Section | `machines` | The machines players tagged, what each keeps and how it is doing (schema 5) |
+| Section | `orders` | Orders, what each one lacks, and what the colony can make (schema 5) |
+| Section | `machines` | The machines players tagged, what each keeps and how it is doing (schema 6) |
 | Action | `toggle_export` | Route a job's output to the export buffer, or back to storage |
 | Action | `acknowledge_alert` | Acknowledge one of your own NeroColonies alerts |
 | Action | `prioritise_need` | Ask a colony to gather one need first, or clear that (schema 2) |
@@ -34,6 +35,8 @@ registered and no event is ever published.
 | Action | `lane_pause` | Pause a trade lane, or start it again (schema 4) |
 | Action | `order_set` | Set how many of an item a lane keeps at the other colony (schema 4) |
 | Action | `expedition_send` | Send an expedition (schema 4) |
+| Action | `order_place` | Ask a colony to make something, or to keep it in stock (schema 5) |
+| Action | `order_cancel` | Cancel an order (schema 5) |
 | Event | `life_support` | One of your colonies changed life-support state |
 | Event | `morale` | One of your colonies crossed the work-stop threshold |
 | Event | `food` | One of your colonies ran out of rations, or started eating again |
@@ -54,10 +57,13 @@ registered and no event is ever published.
 | Alert | the colony needs your help | Raised for each colony member |
 | Alert | the Gratitude Cache is full | Raised for each colony member |
 
-Module id `nerocolonies`, **schema version 5**. The schema version is bumped whenever the shape of a
+Module id `nerocolonies`, **schema version 6**. The schema version is bumped whenever the shape of a
 section changes, so an app can tell what it is parsing.
 
-Version 5 (1.14.0) **added** the `machines` section, for [machines players tagged](Your-Own-Machines.md). The
+Version 5 (1.13.0) **added** the `orders` section and the `order_place` and `order_cancel` actions, for
+[colony orders](Colony-Orders.md), and the reason `orders` in the `needs` section. Nothing else changed.
+
+Version 6 (1.14.0) **added** the `machines` section, for [machines players tagged](Your-Own-Machines.md). The
 older sections did not change.
 
 Version 4 (1.10.0) **added** the `trade` and `expeditions` sections, the `lane_pause`, `order_set` and
@@ -321,8 +327,8 @@ stopped work or has lost life support, how many need attention.
 (a Starter Works material, which only you can supply), `construction`, `food`, `tools`, `repair`
 (materials for [repairs](Repairs.md), since 1.0.0), `wonder` (the bill of the next [wonder](Wonders.md) phase,
 since 1.0.0), `machines` (an input or fuel a [tended machine](Machine-Tending.md) wants while storage is at its
-reserve, since 1.0.0) or `crops` (seeds for a [colony crop](Colony-Crops.md) while storage holds none and none is
-growing, since 1.0.0). A new `reason` value is not a shape change, so the schema stays at 3.
+reserve, since 1.0.0), `crops` (seeds for a [colony crop](Colony-Crops.md) while storage holds none and none is
+growing, since 1.0.0) or `orders` (a part of an [order](Colony-Orders.md) that the colony cannot make, since 1.13.0). A new `reason` value is not a shape change, so it does not raise the schema version.
 
 `eta_solo_minutes` is how long the colony's own gatherers will take at their present rate. It is
 omitted when the need will not arrive without help — nothing in the colony gathers that item, it is
@@ -557,6 +563,41 @@ they linked. No position, no owner and no player appears.
 how many Nerans could leave at this moment, and 0 when too few are at home, there is no dock or the colony is not
 loaded. A `tool` starting with `#` is an item tag. The Nerans who are away are a count, never named.
 
+## Section: `orders`
+
+One row for each of your colonies. Pass `colony` to get one colony only, and with it the `can_make` list.
+
+```json
+{
+  "colony": "1f4f7a52-…",
+  "can_manage": true,
+  "enabled": true,
+  "order_limit": 16,
+  "largest_count": 1024,
+  "has_counter": true,
+  "items_waiting": 3,
+  "orders_finished": 12,
+  "orders": [
+    {
+      "order": 41,
+      "item": "minecraft:iron_pickaxe",
+      "count": 3,
+      "keep": false,
+      "made": 1,
+      "state": "missing",
+      "missing": [ { "item": "minecraft:iron_ingot", "or_similar": false, "count": 6 } ]
+    }
+  ],
+  "can_make_count": 87,
+  "can_make": [ { "item": "minecraft:oak_planks", "in_stock": 64, "trade": "nerocolonies:forester" } ]
+}
+```
+
+An order with `keep` has `in_stock` in place of `made`. `state` is `making`, `waiting`, `missing`, `stocked`, `unknown`,
+`counter_full`, `no_power` or `off`; what each one means is on
+[Colony orders](Colony-Orders.md#how-an-order-stands). `or_similar` says that other items of the same kind do as well.
+The section never says who placed an order or where a counter stands.
+
 ## Section: `machines`
 
 The [machines players tagged](Your-Own-Machines.md) in each of your colonies, in the order they were tagged.
@@ -700,6 +741,28 @@ Ally; `PLAYER_OFFLINE_REQUIRED`; `ACTION_DISABLED` when the server has turned ex
 with a reason for the rest: an unknown lane, item or kind, no Trade Dock, too many orders, a party already away,
 too few Nerans at home, or not enough food or no tool in storage.
 
+## Action: `order_place`
+
+Asks a colony to make something.
+
+```json
+{ "colony": "1f4f7a52-…", "item": "minecraft:iron_pickaxe", "count": 3, "keep": false }
+```
+
+`keep` is `false` when it is left out: make that many new ones, once. With `true` the colony keeps that many in stock.
+
+## Action: `order_cancel`
+
+Cancels an order. Parts that were laid out go back to storage.
+
+```json
+{ "colony": "1f4f7a52-…", "order": 41 }
+```
+
+Both order actions follow the rules of the trade actions: owner or Chief, and online. Refusals: `NOT_OWNER`,
+`PLAYER_OFFLINE_REQUIRED`, `ACTION_DISABLED` when the server has turned orders off, and `VALIDATION` with a reason for the
+rest: an item the colony cannot make, a count that is too large, too many orders, or an unknown order number.
+
 ## Why so few actions
 
 Everything else a companion client might want to do to a colony — founding one, dissolving one,
@@ -711,7 +774,7 @@ The actions that are here are settings. Flipping where a job's output goes chang
 anything and is reversible with the same tap. Prioritising a need moves nothing and spends nothing;
 it tells the colony's own gatherers what to work on first. Sharing the cache is the owner's own
 switch and adds nobody to the colony. The trade actions change a standing order or send out a party under exactly
-the rules the dock itself applies, and only while you are in the game.
+the rules the dock itself applies, and only while you are in the game. The order actions write or strike a line on the Order Board in the same way.
 
 **`set_job_priority` is deliberately absent.** The job board has no priority model in 0.1.0 — slots
 are allocated first-fit in a stable order — so an action by that name would either do nothing or

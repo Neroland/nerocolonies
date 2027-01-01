@@ -98,8 +98,12 @@ public record ProfessionDefinition(
     /** Translation key for the trade's name. */
     public String nameKey() {
         return this.name.isBlank()
-                ? "profession." + this.id.getNamespace() + "." + this.id.getPath().replace('/', '.')
-                : this.name;
+                ? nameKey(this.id) : this.name;
+    }
+
+    /** Translation key for the name of a trade that does not give one itself. */
+    public static String nameKey(Identifier id) {
+        return "profession." + id.getNamespace() + "." + id.getPath().replace('/', '.');
     }
 
     /** The tool a Neran of this trade holds, or empty if none or not registered. */

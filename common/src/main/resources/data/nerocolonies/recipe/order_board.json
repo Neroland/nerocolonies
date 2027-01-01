@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": "minecraft:paper",
+    "L": "#minecraft:planks",
+    "I": "minecraft:iron_ingot"
+  },
+  "pattern": [
+    "IPI",
+    "LPL",
+    "I I"
+  ],
+  "result": {
+    "id": "nerocolonies:order_board",
+    "count": 1
+  }
+}

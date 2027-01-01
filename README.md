@@ -61,14 +61,16 @@ Minecraft 1.20.5 on NeoForge requires loader 20.5.21-beta.
 - **Planetary outposts** — small remote claims parented to a colony, feeding its storage.
 - **Trade lanes** — sister colonies keep each other supplied from standing orders. Goods leave from a
   **Trade Dock** by caravan, or by NeroLogistics train, NeroShips ship or Nerospace cargo rocket.
+- **Colony orders**: ask for something at an **Order Board**, once or to keep in stock. The colony works out the steps,
+  Nerans make the parts, and finished goods wait at a **Pickup Counter**.
 - **Expeditions** — send a few Nerans out to forage, prospect or survey. They always come home.
 - **Offline catch-up** — colonies tick only while loaded; on return, elapsed time is applied at a
   reduced rate and capped, so there is no reason to chunk-load a planet for free yield.
 - **Commands** — a player tree (including roles, plans and needs), an operator tree, a datapack
   `reload-check`, the two data-protection commands, and `/nerocolonies gallery`, a creative-mode
   showcase of every building and trade.
-- **Companion app support** — thirteen read sections and seven actions through Core's link API (schema
-  version 4), scoped to the colonies the requesting player owns or is a member of. People are
+- **Companion app support** — fourteen read sections and nine actions through Core's link API (schema
+  version 5), scoped to the colonies the requesting player owns or is a member of. People are
   counts, never names.
 - **A quest chapter** — *Colony Chronicle*, 25 quests that follow a colony from its beacon to a
   Metropolis, shipped as a NeroQuests quest pack inside this jar. It appears in the quest book when
@@ -78,7 +80,7 @@ Minecraft 1.20.5 on NeoForge requires loader 20.5.21-beta.
   structure blueprints, the Gratitude Cache loot tables and the land-clearing block tags are all
   data.
 
-Neroland Core (1.40.0 or later) is the only hard dependency. Nerospace, NeroAgriculture,
+Neroland Core (1.41.1 or later) is the only hard dependency. Nerospace, NeroAgriculture,
 NeroLogistics, NeroShips, NeroEconomy, NeroQuests and Energized Power are optional; remove them all and the mod
 still runs.
 
@@ -87,7 +89,7 @@ still runs.
 - [Wiki](wiki/Home.md) — player and operator documentation, including
   [Progression](wiki/Progression.md), [Nerans and Professions](wiki/Nerans-and-Professions.md),
   [Buildings](wiki/Buildings.md), [Roles and Defence](wiki/Roles-and-Defence.md),
-  [Gratitude Cache](wiki/Gratitude-Cache.md), [Trade Lanes](wiki/Trade-Lanes.md),
+  [Gratitude Cache](wiki/Gratitude-Cache.md), [Trade Lanes](wiki/Trade-Lanes.md), [Colony Orders](wiki/Colony-Orders.md),
   [Expeditions](wiki/Expeditions.md), [Gallery](wiki/Gallery.md),
   [Demo World](wiki/Demo-World.md) and
   [NeroQuests integration](wiki/NeroQuests-Integration.md)

@@ -13,6 +13,7 @@ import net.minecraft.server.level.ServerPlayer;
 import za.co.neroland.nerocolonies.client.ClientColonyDefinitions;
 import za.co.neroland.nerocolonies.client.ClientColonySnapshot;
 import za.co.neroland.nerocolonies.client.ClientNeedsHud;
+import za.co.neroland.nerocolonies.client.ClientOrderView;
 import za.co.neroland.nerocolonies.client.ClientTradeView;
 import za.co.neroland.nerocolonies.platform.Services;
 
@@ -115,6 +116,9 @@ public final class ColonyNetwork {
         // Since 1.10.0: the Trade Dock's screen.
         clientbound(TradeViewPayload.TYPE, TradeViewPayload.STREAM_CODEC, ClientTradeView::accept);
         serverbound(TradeIntentPayload.TYPE, TradeIntentPayload.STREAM_CODEC, TradeIntents::handle);
+        // Since 1.13.0: the Order Board's screen.
+        clientbound(OrderViewPayload.TYPE, OrderViewPayload.STREAM_CODEC, ClientOrderView::accept);
+        serverbound(OrderIntentPayload.TYPE, OrderIntentPayload.STREAM_CODEC, OrderIntents::handle);
         // Since 1.14.0: the settings of a tagged machine.
         clientbound(MachineViewPayload.TYPE, MachineViewPayload.STREAM_CODEC,
                 za.co.neroland.nerocolonies.client.ClientMachineView::accept);
@@ -131,6 +135,7 @@ public final class ColonyNetwork {
         ClientColonySnapshot.clear();
         ClientNeedsHud.disconnected();
         ClientTradeView.clear();
+        ClientOrderView.clear();
         za.co.neroland.nerocolonies.client.ClientMachineView.clear();
     }
 }

@@ -347,6 +347,7 @@ public final class NeroColoniesCommands {
                         .executes(ctx -> runSafely(ctx.getSource(), "purge-stale",
                                 () -> purgeStale(ctx.getSource()))))
                 .then(TradeCommands.node())
+                .then(OrderCommands.node())
                 .then(MachineCommands.node())
                 .then(GalleryCommand.node()));
     }

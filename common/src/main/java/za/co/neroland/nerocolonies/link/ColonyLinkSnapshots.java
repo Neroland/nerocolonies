@@ -57,7 +57,8 @@ import za.co.neroland.nerocolonies.content.ResearchNode;
  * <p>Schema version 4 added two sections, built by {@link ColonyLinkTrade}: {@code trade} and
  * {@code expeditions}. Every older section is unchanged.
  *
- * <p>Schema version 5 added {@code machines}, built by {@link ColonyLinkMachines}.
+ * <p>Schema version 5 added one section, {@code orders}, built by {@link ColonyLinkOrders}.
+ * <p>Schema version 6 added {@code machines}, built by {@link ColonyLinkMachines}.
  *
  * <p>Any other section name yields an empty object, as Core's contract prescribes. Every section
  * accepts an optional {@code colony} parameter to narrow to one of them.
@@ -95,7 +96,7 @@ public final class ColonyLinkSnapshots implements LinkSnapshotProvider {
             ColonyLinkModule.SECTION_CACHE,
             ColonyLinkModule.SECTION_TRADE,
             ColonyLinkModule.SECTION_EXPEDITIONS,
-            ColonyLinkModule.SECTION_MACHINES);
+            ColonyLinkModule.SECTION_ORDERS, ColonyLinkModule.SECTION_MACHINES);
 
     @Override
     public String moduleId() {
@@ -140,6 +141,8 @@ public final class ColonyLinkSnapshots implements LinkSnapshotProvider {
                 case ColonyLinkModule.SECTION_TRADE -> ColonyLinkTrade.trade(server, playerId, colonies);
                 case ColonyLinkModule.SECTION_EXPEDITIONS ->
                         ColonyLinkTrade.expeditions(server, playerId, colonies);
+                case ColonyLinkModule.SECTION_ORDERS -> ColonyLinkOrders.orders(server, playerId, colonies,
+                        params != null && params.containsKey("colony"));
                 case ColonyLinkModule.SECTION_MACHINES ->
                         ColonyLinkMachines.machines(server, playerId, colonies);
                 // Unknown section: nothing to say.

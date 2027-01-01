@@ -418,6 +418,145 @@ def gen_needs_board() -> Canvas:
     return c
 
 
+# ---- shop wood: the warm boards of the Order Board and the Pickup Counter ----
+SHOP_WOOD = [(138, 100, 62, 255), (148, 108, 68, 255), (130, 93, 57, 255), (142, 104, 65, 255)]
+SHOP_SEAM: Colour = (84, 57, 34, 255)
+SHOP_LIGHT: Colour = (182, 140, 92, 255)
+PAPER: Colour = (226, 219, 198, 255)
+PAPER_SHADE: Colour = (186, 176, 152, 255)
+
+
+def shop_boards(name: str, seams, upright: bool = False) -> Canvas:
+    """Planks with a few grain streaks; the seams are rows, or columns when the boards stand upright."""
+    c = Canvas(SIZE)
+    rng = rng_for(name)
+    starts = [0] + [s + 1 for s in seams]
+    ends = list(seams) + [SIZE]
+    for start, end in zip(starts, ends):
+        shade = rng.choice(SHOP_WOOD)
+        for a in range(start, end):
+            run = 0
+            tone = shade
+            for b in range(SIZE):
+                if run == 0:
+                    run = rng.randint(3, 7)
+                    tone = _mix(shade, rng.choice(SHOP_WOOD), 0.8)
+                run -= 1
+                c.set(a if upright else b, b if upright else a, tone)
+    for s in seams:
+        for b in range(SIZE):
+            c.set(s if upright else b, b if upright else s, SHOP_SEAM)
+    return c
+
+
+def gen_order_board_front() -> Canvas:
+    """A board of pinned order slips under a lit header; rows 13 to 15 are never seen."""
+    c = shop_boards("order_board_front", (6, 10))
+    c.outline(0, 0, 15, 12, H_MID)                   # steel frame
+    c.rect(0, 0, 15, 2, HULL[0])                     # header
+    c.rect(0, 0, 15, 0, H_LIGHT)
+    for x in (2, 3, 5, 6, 7, 9, 10, 12, 13):
+        c.set(x, 1, CYAN)
+    c.rect(0, 3, 15, 3, INK)
+    slips = ((2, 4, 5, 8, AMBER), (7, 4, 9, 7, GREEN), (11, 5, 13, 9, CYAN), (6, 9, 9, 11, AMBER))
+    for (x0, y0, x1, y1, pin) in slips:
+        c.rect(x0, y0, x1, y1, PAPER)
+        c.rect(x0, y1, x1, y1, PAPER_SHADE)
+        c.set(x0 + (x1 - x0) // 2, y0, pin)
+        for y in range(y0 + 1, y1):
+            c.rect(x0 + 1, y, x1 - (y - y0) % 2, y, _mix(PAPER_SHADE, INK, 0.45 if (y - y0) % 2 else 0.1))
+    c.rect(2, 10, 4, 11, PAPER_SHADE)
+    c.set(3, 10, VIOLET)
+    return c
+
+
+def gen_order_board_back() -> Canvas:
+    """The back of the board: three planks held by two steel straps."""
+    c = shop_boards("order_board_back", (4, 8))
+    c.outline(0, 0, 15, 12, H_MID)
+    for x in (3, 11):
+        c.rect(x, 1, x + 1, 11, H_MID)
+        c.rect(x, 1, x, 11, H_LIGHT)
+        for y in (2, 6, 10):
+            c.set(x + 1, y, INK)
+    return c
+
+
+def gen_order_board_post() -> Canvas:
+    """Brushed steel for the posts, the feet and the little roof."""
+    c = Canvas(SIZE)
+    rng = rng_for("order_board_post")
+    for x in range(SIZE):
+        tone = _mix(H_MID, HULL[3], rng.choice((0.0, 0.25, 0.5)))
+        for y in range(SIZE):
+            c.set(x, y, tone)
+    for x in range(0, SIZE, 4):
+        c.rect(x, 0, x, 15, _mix(H_MID, H_LIGHT, 0.45))
+    c.rect(0, 0, 15, 0, H_LIGHT)
+    c.rect(0, 15, 15, 15, H_DARK)
+    return c
+
+
+def gen_pickup_counter_top() -> Canvas:
+    """The worktop: planks in a steel rim with an amber line around the place the goods stand."""
+    c = shop_boards("pickup_counter_top", (4, 8, 12))
+    c.outline(0, 0, 15, 15, H_MID)
+    c.rect(0, 0, 15, 0, H_LIGHT)
+    line = _mix(AMBER, SHOP_WOOD[0], 0.25)
+    for (x0, y0, x1, y1) in ((2, 2, 4, 2), (11, 2, 13, 2), (2, 13, 4, 13), (11, 13, 13, 13),
+                             (2, 2, 2, 4), (13, 2, 13, 4), (2, 11, 2, 13), (13, 11, 13, 13)):
+        c.rect(x0, y0, x1, y1, line)
+    return c
+
+
+def gen_pickup_counter_front() -> Canvas:
+    """The customer's side: upright boards and a lit sign with a box and an arrow down to it. Rows 0 and 1 are the top."""
+    c = shop_boards("pickup_counter_front", (4, 11), upright=True)
+    c.rect(0, 2, 15, 2, H_LIGHT)
+    c.rect(0, 3, 15, 3, H_MID)
+    c.rect(0, 14, 15, 15, HULL[1])                   # kick plate
+    c.rect(0, 14, 15, 14, H_MID)
+    c.recess(3, 5, 12, 12, fill=HULL[0])             # sign
+    c.rect(7, 6, 8, 7, CYAN)                         # arrow
+    c.rect(6, 8, 9, 8, CYAN)
+    c.set(7, 6, glow(CYAN))
+    c.rect(7, 9, 8, 9, CYAN)
+    c.rect(4, 8, 4, 11, AMBER)                       # open box
+    c.rect(11, 8, 11, 11, AMBER)
+    c.rect(4, 11, 11, 11, AMBER)
+    c.rect(5, 10, 10, 10, deep(AMBER))
+    return c
+
+
+def gen_pickup_counter_side() -> Canvas:
+    """A side of the counter: upright boards between two steel corners."""
+    c = shop_boards("pickup_counter_side", (5, 10), upright=True)
+    c.rect(0, 2, 15, 2, H_LIGHT)
+    c.rect(0, 3, 15, 3, H_MID)
+    for x in (0, 15):
+        c.rect(x, 3, x, 15, H_MID)
+    c.rect(0, 14, 15, 15, HULL[1])
+    c.rect(0, 14, 15, 14, H_MID)
+    return c
+
+
+def gen_pickup_counter_back() -> Canvas:
+    """The Nerans' side: two open shelves with parcels on them."""
+    c = shop_boards("pickup_counter_back", (5, 10), upright=True)
+    c.rect(0, 2, 15, 2, H_LIGHT)
+    c.rect(0, 3, 15, 3, H_MID)
+    c.rect(2, 5, 13, 13, TROUGH)
+    c.rect(2, 5, 13, 5, INK)
+    c.rect(2, 9, 13, 9, SHOP_LIGHT)
+    for (x0, y0, x1, y1, tape) in ((3, 6, 5, 8, CYAN), (7, 7, 11, 8, AMBER), (4, 11, 8, 13, GREEN), (10, 10, 12, 13, AMBER)):
+        c.rect(x0, y0, x1, y1, CANVAS_CLOTH[1])
+        c.rect(x0, y1, x1, y1, CANVAS_SHADE)
+        c.rect((x0 + x1) // 2, y0, (x0 + x1) // 2, y1, tape)
+    c.rect(0, 14, 15, 15, HULL[1])
+    c.rect(0, 14, 15, 14, H_MID)
+    return c
+
+
 def gen_gratitude_cache() -> Canvas:
     """A gift chest: amber plate, violet ribbon cross, glowing clasp."""
     c = hull_base("gratitude_cache")
@@ -1138,6 +1277,13 @@ BLOCK_MOTIFS = {
     "needs_board": gen_needs_board,
     "gratitude_cache": gen_gratitude_cache,
     "planning_table": gen_planning_table,
+    "order_board_front": gen_order_board_front,
+    "order_board_back": gen_order_board_back,
+    "order_board_post": gen_order_board_post,
+    "pickup_counter_top": gen_pickup_counter_top,
+    "pickup_counter_front": gen_pickup_counter_front,
+    "pickup_counter_side": gen_pickup_counter_side,
+    "pickup_counter_back": gen_pickup_counter_back,
     "trade_dock_deck": gen_trade_dock_deck,
     "trade_dock_side": gen_trade_dock_side,
     "trade_dock_frame": gen_trade_dock_frame,

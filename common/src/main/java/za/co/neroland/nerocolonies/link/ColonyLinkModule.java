@@ -24,10 +24,12 @@ import za.co.neroland.nerocolonies.platform.Services;
  *   <li><b>Read</b> — {@link ColonyLinkSnapshots}, serving the {@code colonies}, {@code colonists},
  *       {@code jobs}, {@code research} and {@code exports} sections, and — since schema version 2 —
  *       {@code summary}, {@code needs}, {@code buildings}, {@code professions}, {@code roles} and
- *       {@code cache}, and since version 4 {@code trade} and {@code expeditions};</li>
+ *       {@code cache}, since version 4 {@code trade} and {@code expeditions}, and since version 5
+ *       {@code orders};</li>
  *   <li><b>Write</b> — {@link ColonyLinkActions}, accepting {@code toggle_export},
  *       {@code acknowledge_alert}, {@code prioritise_need}, {@code toggle_cache_sharing} and,
- *       since version 4, {@code lane_pause}, {@code order_set} and {@code expedition_send};</li>
+ *       since version 4, {@code lane_pause}, {@code order_set} and {@code expedition_send}, and since
+ *       version 5 {@code order_place} and {@code order_cancel};</li>
  *   <li><b>Live</b> — {@link ColonyLinkEvents}, publishing the member-scoped colony events and one
  *       broadcast onto Core's shared event bus, and raising the handful of alerts this mod has any
  *       business raising.</li>
@@ -62,7 +64,8 @@ import za.co.neroland.nerocolonies.platform.Services;
  * Version 3 (0.7) added the {@code colony_type} field to the {@code colonies} rows, additively.
  * Version 4 (1.10.0) added the {@code trade} and {@code expeditions} sections, three actions and the
  * {@code load_arrived} and {@code expedition_home} topics; nothing older changed.
- * Version 5 (1.14.0) added the {@code machines} section; nothing older changed.
+ * Version 5 (1.13.0) added the {@code orders} section and two actions; nothing older changed.
+ * Version 6 (1.14.0) added the {@code machines} section; nothing older changed.
  */
 public final class ColonyLinkModule {
 
@@ -70,7 +73,7 @@ public final class ColonyLinkModule {
     public static final String MODULE_ID = NeroColoniesCommon.MOD_ID;
 
     /** The snapshot schema revision. Bump on any change to a section's shape. */
-    public static final int SCHEMA_VERSION = 5;
+    public static final int SCHEMA_VERSION = 6;
 
     /** Section: the colonies the requesting player owns or belongs to, with their state. */
     public static final String SECTION_COLONIES = "colonies";
@@ -111,7 +114,9 @@ public final class ColonyLinkModule {
     /** Section (schema 4): the expedition under way and what could leave now. Never who is away. */
     public static final String SECTION_EXPEDITIONS = "expeditions";
 
-    /** Section (schema 5): the machines tagged for the colony, how they do and what is kept in them. No position. */
+    /** Section (schema 5): what each colony is asked to make, and what waits at its Pickup Counter. */
+    public static final String SECTION_ORDERS = "orders";
+    /** Section (schema 6): the machines tagged for the colony, how they do and what is kept in them. No position. */
     public static final String SECTION_MACHINES = "machines";
 
     /** Action: route a job's output to the export buffer, or back to colony storage. */
@@ -134,6 +139,12 @@ public final class ColonyLinkModule {
 
     /** Action (schema 4): send an expedition. Owner or Chief, online. */
     public static final String ACTION_EXPEDITION_SEND = "expedition_send";
+
+    /** Action (schema 5): ask the colony to make something. Owner or Chief, online. */
+    public static final String ACTION_ORDER_PLACE = "order_place";
+
+    /** Action (schema 5): cancel an order. Owner or Chief, online. */
+    public static final String ACTION_ORDER_CANCEL = "order_cancel";
 
     /** Topic: one of your colonies' life support changed state. Member-scoped (owner and access list). */
     public static final String TOPIC_LIFE_SUPPORT = "life_support";
@@ -216,10 +227,10 @@ public final class ColonyLinkModule {
                     List.of(SECTION_COLONIES, SECTION_COLONISTS, SECTION_JOBS, SECTION_RESEARCH,
                             SECTION_EXPORTS, SECTION_SUMMARY, SECTION_NEEDS, SECTION_BUILDINGS,
                             SECTION_PROFESSIONS, SECTION_ROLES, SECTION_CACHE, SECTION_TRADE,
-                            SECTION_EXPEDITIONS, SECTION_MACHINES),
+                            SECTION_EXPEDITIONS, SECTION_ORDERS, SECTION_MACHINES),
                     List.of(ACTION_TOGGLE_EXPORT, ACTION_ACKNOWLEDGE_ALERT, ACTION_PRIORITISE_NEED,
                             ACTION_TOGGLE_CACHE_SHARING, ACTION_LANE_PAUSE, ACTION_ORDER_SET,
-                            ACTION_EXPEDITION_SEND));
+                            ACTION_EXPEDITION_SEND, ACTION_ORDER_PLACE, ACTION_ORDER_CANCEL));
             // One provider and one handler cover the whole module; Core keys both on the module id.
             NeroLinkRegistry.registerSnapshotProvider(new ColonyLinkSnapshots(), info);
             NeroLinkRegistry.registerActionHandler(new ColonyLinkActions(), info);

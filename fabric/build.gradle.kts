@@ -162,6 +162,24 @@ if (nerolandNode.mc == "26.4.1") {
         }
     }
 
+    // Orders in a real colony, from the board to the counter; same rules as captureGallery.
+    //   ./gradlew :fabric:26.4.1:checkOrders          (pictures go to build/order-check/)
+    val orderOutDir = layout.buildDirectory.dir("order-check")
+    tasks.register("checkOrders") {
+        group = "verification"
+        description = "Opens the game (Fabric 26.4.1) and lets a colony work through orders. Local only."
+        dependsOn(prepareGalleryRun, "runClientGameTest")
+    }
+    val checkOrdersPath = "${project.path}:checkOrders"
+    gradle.taskGraph.whenReady {
+        if (hasTask(checkOrdersPath)) {
+            tasks.named<JavaExec>("runClientGameTest").configure {
+                systemProperty("neroland.order.check", "true")
+                systemProperty("neroland.order.outDir", orderOutDir.get().asFile.absolutePath)
+            }
+        }
+    }
+
     // A player's own machines under the Machine Tag; same rules as captureGallery.
     //   ./gradlew :fabric:26.4.1:checkMachines        (pictures go to build/machines-check/)
     val machinesOutDir = layout.buildDirectory.dir("machines-check")

@@ -86,7 +86,8 @@ colony never sells anything.
 
 - the colony **beacon**;
 - a **Gratitude Cache** holding one roll of every stage's gift table, a **Needs Board**, a
-  **Chief's Planning Table** and a **Trade Dock**, each labelled;
+  **Chief's Planning Table**, a **Trade Dock**, and since 1.13.0 an [Order Board and a Pickup Counter](Colony-Orders.md)
+  with finished goods on it, each labelled;
 - **the trade road** (since 1.10.0): a full [Trade Dock](Trade-Lanes.md) beside a dirt road, with a loaded caravan and
   its two walkers heading out and a party of three leaving on an [expedition](Expeditions.md). They stand still;
 - **a stall for every trade** (up to 24), with one Neran of that trade holding its tool at a small
@@ -160,6 +161,7 @@ record, and the beacon is what drives a colony. So the sandbox has none of the f
 | Machine tending | No machine is fed or emptied |
 | Colony power | No energy is shared |
 | Trade lanes and expeditions | No goods move and nobody leaves. The dock's screen shows an example |
+| Colony orders | Nobody works on an order, and the goods on the counter are for show |
 | Food, morale, life support | Nothing decays |
 | Gratitude Cache stocking | The cache holds its opening rolls and no more |
 | Stage advance, progression gates, threshold events | No quest or progression trigger in another mod ever fires for it |

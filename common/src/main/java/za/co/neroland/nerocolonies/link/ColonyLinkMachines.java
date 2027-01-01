@@ -16,7 +16,7 @@ import za.co.neroland.nerocolonies.colony.machines.TaggedMachine;
 import za.co.neroland.nerocolonies.config.NeroColoniesConfig;
 
 /**
- * The {@code machines} section (schema 5, 1.14.0): the machines a colony looks after because somebody tagged
+ * The {@code machines} section (schema 6, 1.14.0): the machines a colony looks after because somebody tagged
  * them. Each is named by its block and never by its place, and nothing says who tagged it.
  */
 final class ColonyLinkMachines {

@@ -76,6 +76,10 @@ public final class NeroColoniesItems {
             describedBlockItem("planning_table", NeroColoniesBlocks.PLANNING_TABLE);
     public static final RegistryEntry<BlockItem> TRADE_DOCK =
             describedBlockItem("trade_dock", NeroColoniesBlocks.TRADE_DOCK);
+    public static final RegistryEntry<BlockItem> ORDER_BOARD =
+            describedBlockItem("order_board", NeroColoniesBlocks.ORDER_BOARD);
+    public static final RegistryEntry<BlockItem> PICKUP_COUNTER =
+            describedBlockItem("pickup_counter", NeroColoniesBlocks.PICKUP_COUNTER);
 
     /** Places buildings by hand: pick, turn, preview, confirm. */
     public static final RegistryEntry<Item> COLONY_PLANNER = register("colony_planner",

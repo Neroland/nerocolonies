@@ -399,6 +399,12 @@ Some trades do more than gather.
 Trades are datapack content. The file format is on
 [Content format](Content-Format.md#professions).
 
+### Making things to order
+
+Since 1.13.0 Nerans also make what the colony has [orders](Colony-Orders.md) for. A Builder, Forester, Miller, Farmer, Cook,
+Mason, Toolsmith or Researcher whose building can make a part fetches what it needs, works at its workplace and carries
+the result to the Pickup Counter or to storage. It counts as productive work.
+
 ## See also
 
 - [Progression](Progression.md) — stages, births and the growth curve

@@ -319,6 +319,14 @@ public final class ColonyTicker {
                     "[NeroColonies] Colony trade failed this cycle; the colony tick continued.", e);
         }
 
+        // 4b-iv. Orders (1.13.0): plan them again from what is in stock, and do what no Neran got to.
+        try {
+            za.co.neroland.nerocolonies.colony.orders.OrderCycle.tick(level, updated);
+        } catch (RuntimeException e) {
+            NeroColoniesCommon.LOGGER.warn(
+                    "[NeroColonies] Colony orders failed this cycle; the colony tick continued.", e);
+        }
+
         // 4c. The colony tick's half of every trade: gathered goods, tools, meals, the cache, guardians.
         updated = Professions.produce(level, updated);
 

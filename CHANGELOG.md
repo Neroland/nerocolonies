@@ -22,7 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   does the work by itself.
 - `/nerocolonies machines` for everything the tag does.
 - Settings `playerMachines` and `maxTaggedMachines`.
-- The companion app gets a `machines` section (link schema 5).
+- The companion app gets a `machines` section (link schema 6).
 - For mod and pack makers: machine presets in `data/<namespace>/nerocolonies/machine_presets/`, the block tag
   `nerocolonies:not_machines`, and the item tags `nerocolonies:raw_ores` and `nerocolonies:raw_food`.
 - The gallery and the demo world show tagged machines at work.
@@ -34,6 +34,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [1.13.0] - Unreleased
 
+### Added
+
+- **Colony orders.** Ask your colony to make things at the new **Order Board**: a number once, or a number to keep in stock.
+  The colony works out every step, Nerans of the right trades fetch the parts and make them, and finished goods wait at the
+  new **Pickup Counter**, which shows what is on it. What is missing goes on the needs list, and orders go on when nobody
+  is nearby.
+- Nine kinds of workshop make things for orders, from the Mill and the Lumber Yard to the Toolsmith's Forge. They read the
+  server's own recipes, so changed recipes work too.
+- Commands under `/nerocolonies orders`, and an `orders` section with two actions for the companion app (link schema 5).
+- Settings `colonyOrders`, `ordersPerColony` and `orderMaxCount`.
+- For mod and pack authors: a **making file** (`data/<namespace>/nerocolonies/making/`) says what a building can make,
+  including machine recipes that use the colony's power. The record gate `nerocolonies:first_order` is there for quests.
+- The gallery and the demo world show the new blocks.
+
 ### Changed
 
 - Requires Neroland Core 1.41.1.
@@ -42,6 +56,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- A Neran bringing goods from far storage to its own workplace (tools and food for others, goods for the Trade Dock)
+  could turn back halfway, put them down and begin again, without end.
 - For contributors: `tools/launch.py`, which the Run, Debug and Server tasks use, also starts on Python 3.8.
 
 ## [1.12.0] - 2026-12-29
