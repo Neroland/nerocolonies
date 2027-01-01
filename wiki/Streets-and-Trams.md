@@ -86,6 +86,8 @@ to get off. It has 8 seats.
 
 ![Nerans riding the tram](https://raw.githubusercontent.com/Neroland/nerocolonies/main/art/streets/nerocolonies_streets_tram_nerans.png)
 
+![Riding the tram over a bridge](https://raw.githubusercontent.com/Neroland/nerocolonies/main/art/streets/nerocolonies_streets_tram_ride.png)
+
 Nerans take the tram on their way when it is quicker than walking. Nobody is ever lost or stuck on it: when a line is
 taken up, when its part of the world unloads or when trams are switched off, everybody is set down beside the track.
 

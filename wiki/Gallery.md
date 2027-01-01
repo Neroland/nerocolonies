@@ -122,6 +122,8 @@ colony never sells anything.
 
 ![A design of a colony's own and its second level](https://raw.githubusercontent.com/Neroland/nerocolonies/main/art/gallery/nerocolonies_gallery_14_own_designs.png)
 
+![The street, bridge, tram and handcart](https://raw.githubusercontent.com/Neroland/nerocolonies/main/art/gallery/nerocolonies_gallery_15_street_and_tram.png)
+
 ![Lookouts, Clerks and their neighbours at their stalls](https://raw.githubusercontent.com/Neroland/nerocolonies/main/art/gallery/nerocolonies_gallery_13_building_jobs.png)
 
 ## `gallery release`
