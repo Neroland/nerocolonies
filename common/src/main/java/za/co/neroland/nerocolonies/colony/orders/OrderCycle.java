@@ -310,7 +310,6 @@ public final class OrderCycle {
             Job job = new Job(step.order(), recipe, runs, step.last(), level.getGameTime());
             if (worker != null) {
                 session.jobs.put(worker.getUUID(), job);
-                session.worked.put(trade, level.getGameTime());
             }
             return new Batch(job, goods);
         }
@@ -516,14 +515,8 @@ public final class OrderCycle {
         Set<Identifier> ready = steps.stream().filter(step -> step.ready() > 0).map(step -> step.recipe().trade())
                 .collect(Collectors.toSet());
         for (Identifier trade : trades) {
-            if (hands.containsKey(trade)) {
-                if (!ready.contains(trade) || busy.contains(trade)) {
-                    session.worked.put(trade, now); // nothing to do yet, or still at it: that is not idleness
-                }
-                session.worked.putIfAbsent(trade, now); // its Nerans get the first try
-            }
-            Long worked = session.worked.get(trade);
-            if (worked != null && WorkAccounting.recent(worked, now, window)) {
+            if (!cycleWorks(session.worked, trade, hands.containsKey(trade), ready.contains(trade),
+                    busy.contains(trade), now, window)) {
                 continue;
             }
             for (int i = Math.max(1, hands.getOrDefault(trade, 0)); i > 0; i--) {
@@ -539,6 +532,27 @@ public final class OrderCycle {
                 deliver(level, colony, null, batch.job(), goods);
             }
         }
+    }
+
+    /**
+     * Whether the colony cycle does a trade's steps itself. Its Nerans get the first try, and only a finished step
+     * counts as work: a batch that is begun again and again and never done must not keep the cycle waiting.
+     *
+     * @param worked when each trade last finished a step, or had nothing to do
+     */
+    static boolean cycleWorks(Map<Identifier, Long> worked, Identifier trade, boolean hands, boolean ready,
+            boolean busy, long now, long window) {
+        if (busy) {
+            return false; // a batch is in somebody's hands
+        }
+        if (hands) {
+            if (!ready) {
+                worked.put(trade, now); // nothing to do yet: that is not idleness
+            }
+            worked.putIfAbsent(trade, now);
+        }
+        Long last = worked.get(trade);
+        return last == null || !WorkAccounting.recent(last, now, window);
     }
 
     // --- counters -------------------------------------------------------------------------------

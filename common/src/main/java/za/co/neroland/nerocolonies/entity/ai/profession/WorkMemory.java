@@ -166,6 +166,11 @@ public final class WorkMemory {
         return this.carry == Carry.ORDER && this.orderStrokes > 0 && !this.orderDone;
     }
 
+    /** Whether this Neran is bringing something from one place to another, so its walk may pass its leash. */
+    public boolean carriesLoad() {
+        return this.carry != Carry.NONE && this.carry != Carry.GOODS;
+    }
+
     /** Last worker-debug line logged for this Neran, so a steady state is not printed every tick. */
     @Nullable
     public String debugLogged;

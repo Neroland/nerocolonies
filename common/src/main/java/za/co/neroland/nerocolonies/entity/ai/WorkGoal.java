@@ -137,6 +137,9 @@ public class WorkGoal extends Goal {
         if (neran.blockPosition().distSqr(anchor) <= (double) reach * reach) {
             return true;
         }
+        if (neran.workMemory().carriesLoad() && colony.contains(neran.blockPosition())) {
+            return true; // on the way with goods: turning back here would put them down again and again
+        }
         BlockPos target = neran.workMemory().activeTarget(neran.level().getGameTime());
         if (target == null || !colony.contains(target) || !colony.contains(neran.blockPosition())) {
             return false;

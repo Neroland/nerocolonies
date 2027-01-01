@@ -31,6 +31,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- A Neran bringing goods from far storage to its own workplace (tools and food for others, goods for the Trade Dock)
+  could turn back halfway, put them down and begin again, without end.
 - For contributors: `tools/launch.py`, which the Run, Debug and Server tasks use, also starts on Python 3.8.
 
 ## [1.12.0] - 2026-12-29

@@ -40,6 +40,8 @@ import za.co.neroland.nerocolonies.colony.ColonyState;
 import za.co.neroland.nerocolonies.colony.ColonyStorage;
 import za.co.neroland.nerocolonies.colony.Population;
 import za.co.neroland.nerocolonies.colony.orders.ColonyOrders;
+import za.co.neroland.nerocolonies.colony.orders.Order;
+import za.co.neroland.nerocolonies.colony.orders.OrderCycle;
 import za.co.neroland.nerocolonies.content.Blueprint;
 import za.co.neroland.nerocolonies.content.ColonyDefinitions;
 import za.co.neroland.nerocolonies.entity.ColonistEntity;
@@ -310,7 +312,13 @@ public final class OrderClientGameTest implements FabricClientGameTest {
                     .append(neran.blockPosition().toShortString()).append("; ");
         }
         ColonyStorage.stacks(server, id).forEach(stack -> text.append(stack).append(' '));
-        return text + "| " + account(server, id).orders();
+        ColonyOrders.Account account = account(server, id);
+        for (Order order : account.orders()) {
+            text.append("| ").append(order).append(' ')
+                    .append(OrderCycle.state(level(server), colony(server, id), account, order)).append(' ')
+                    .append(OrderCycle.missing(level(server), colony(server, id), account, order));
+        }
+        return text.toString();
     }
 
     private static void await(ClientGameTestContext context, TestSingleplayerContext world, UUID id, String what,
