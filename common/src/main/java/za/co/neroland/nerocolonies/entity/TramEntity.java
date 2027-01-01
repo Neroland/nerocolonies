@@ -210,14 +210,14 @@ public class TramEntity extends Entity {
         return (passenger instanceof Player || passenger instanceof ColonistEntity) && hasRoom();
     }
 
-    /** Two seats in a row, four rows; two and two rows face each other. */
+    /** Two seats in a row, four rows: back to back in the middle, and facing them at either end. */
     @Override
     protected void positionRider(Entity passenger, MoveFunction move) {
         int seat = Math.max(0, getPassengers().indexOf(passenger));
         Vec3 at = seat(seat);
         move.accept(passenger, at.x, at.y, at.z);
         if (passenger instanceof ColonistEntity neran) {
-            float yaw = getYRot() + (seat / 2 % 2 == 0 ? 0.0F : 180.0F);
+            float yaw = getYRot() + (seat / 2 == 0 || seat / 2 == 3 ? 0.0F : 180.0F);
             neran.setYRot(yaw);
             neran.yBodyRot = yaw;
             neran.yHeadRot = Mth.approachDegrees(yaw, neran.yHeadRot, 45.0F);
@@ -225,12 +225,12 @@ public class TramEntity extends Entity {
     }
 
     private Vec3 seat(int seat) {
-        double side = seat % 2 == 0 ? 0.36D : -0.36D;
+        double side = seat % 2 == 0 ? 0.33D : -0.33D;
         double along = switch (seat / 2) {
-            case 0 -> -1.25D;
-            case 1 -> 1.25D;
-            case 2 -> -0.45D;
-            default -> 0.45D;
+            case 0 -> -1.58D;
+            case 1 -> 1.58D;
+            case 2 -> -0.25D;
+            default -> 0.25D;
         };
         float yaw = getYRot() * Mth.DEG_TO_RAD;
         float pitch = getXRot() * Mth.DEG_TO_RAD;
@@ -305,6 +305,15 @@ public class TramEntity extends Entity {
 
     @Override
     protected boolean canRide(Entity vehicle) {
+        return false;
+    }
+
+    /**
+     * Never true: the game would otherwise take the car, and every Neran in it, out of the world together with the
+     * last player on board when that player leaves.
+     */
+    @Override
+    public boolean hasExactlyOnePlayerPassenger() {
         return false;
     }
 

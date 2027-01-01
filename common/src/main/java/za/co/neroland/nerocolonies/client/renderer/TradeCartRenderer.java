@@ -187,13 +187,13 @@ public class TradeCartRenderer extends EntityRenderer<TradeCartEntity, TradeCart
     *///?}
 
     //? if >=1.21 && <1.21.2 {
-    /*private static void draw(net.minecraft.client.model.Model model, Identifier texture, PoseStack poseStack,
+    /*static void draw(net.minecraft.client.model.Model model, Identifier texture, PoseStack poseStack,
             net.minecraft.client.renderer.MultiBufferSource buffers, int light) {
         model.renderToBuffer(poseStack, buffers.getBuffer(model.renderType(texture)), light,
                 OverlayTexture.NO_OVERLAY, -1);
     }
     *///?} else if <1.21 {
-    /*private static void draw(net.minecraft.client.model.Model model, Identifier texture, PoseStack poseStack,
+    /*static void draw(net.minecraft.client.model.Model model, Identifier texture, PoseStack poseStack,
             net.minecraft.client.renderer.MultiBufferSource buffers, int light) {
         model.renderToBuffer(poseStack, buffers.getBuffer(model.renderType(texture)), light,
                 OverlayTexture.NO_OVERLAY, 1F, 1F, 1F, 1F);

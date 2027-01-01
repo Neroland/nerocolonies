@@ -110,7 +110,8 @@ public final class GoodsWork {
         }
         long now = level.getGameTime();
         if (!memory.goodsTrip) {
-            if (!CarryRules.deposit(carried(neran), hasFreeSlot(neran), roundOver)) {
+            if (!CarryRules.deposit(carried(neran), hasFreeSlot(neran), roundOver,
+                    PorterWork.cart(level, neran, colony) ? CarryRules.CART_LOAD : CarryRules.LOAD)) {
                 return null;
             }
             memory.goodsTrip = true;

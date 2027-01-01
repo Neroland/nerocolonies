@@ -16,6 +16,7 @@ import za.co.neroland.nerocolonies.NeroColoniesCommon;
 import za.co.neroland.nerocolonies.colony.Colony;
 import za.co.neroland.nerocolonies.colony.ColonyLife;
 import za.co.neroland.nerocolonies.colony.Population;
+import za.co.neroland.nerocolonies.colony.streets.Streets;
 import za.co.neroland.nerocolonies.config.NeroColoniesConfig;
 import za.co.neroland.nerocolonies.content.ProfessionDefinition;
 import za.co.neroland.nerocolonies.entity.ColonistEntity;
@@ -38,6 +39,10 @@ import za.co.neroland.nerocolonies.entity.ColonistEntity;
  *   <li>with nothing else to do, walks what it carries to storage, or stands at its post.</li>
  * </ol>
  *
+ * <p>In a colony with wide streets it pushes a handcart (since 2.0.0) and carries up to
+ * {@value CarryRules#CART_LOAD} items, or {@value CarryRules#CART_STACKS} stacks for the Trade Dock, in one trip.
+ * The cart is a picture: the goods are in the Porter's own pocket.
+ *
  * <p>Goods only ever move: a picked-up stack goes into the pocket, overflow straight to storage. Picking up
  * and taking over count as productive work. With {@code porterEnabled} off it stands at its post. With goods
  * on foot off (or no box standing) a picked-up item goes straight into storage and no load is taken over.
@@ -53,7 +58,16 @@ final class PorterWork {
             Identifier.fromNamespaceAndPath(NeroColoniesCommon.MOD_ID, "farmer"),
             Identifier.fromNamespaceAndPath(NeroColoniesCommon.MOD_ID, "forester"));
 
+    private static final Identifier PORTER = Identifier.fromNamespaceAndPath(NeroColoniesCommon.MOD_ID, "porter");
+
     private PorterWork() {
+    }
+
+    /** Whether this Neran is a Porter with a handcart: its colony has wide streets and handcarts are on. */
+    static boolean cart(ServerLevel level, ColonistEntity neran, @Nullable Colony colony) {
+        ProfessionDefinition trade = neran.profession();
+        return colony != null && trade != null && PORTER.equals(trade.behaviour())
+                && Streets.handcarts(level.getServer(), colony.colonyId());
     }
 
     static boolean work(ServerLevel level, ColonistEntity neran, Colony colony, ProfessionDefinition profession,

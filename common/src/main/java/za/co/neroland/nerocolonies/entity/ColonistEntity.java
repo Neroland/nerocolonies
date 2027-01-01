@@ -109,6 +109,10 @@ public class ColonistEntity extends PathfinderMob {
     private static final EntityDataAccessor<String> DATA_DEBUG =
             SynchedEntityData.defineId(ColonistEntity.class, EntityDataSerializers.STRING);
 
+    /** Whether a Porter pushes its handcart: a picture only, the goods are in its pocket (since 2.0.0). */
+    private static final EntityDataAccessor<Boolean> DATA_HANDCART =
+            SynchedEntityData.defineId(ColonistEntity.class, EntityDataSerializers.BOOLEAN);
+
     /** Carry slots. */
     public static final int INVENTORY_SLOTS = 9;
 
@@ -197,6 +201,7 @@ public class ColonistEntity extends PathfinderMob {
         builder.define(DATA_RESULT, (byte) 0);
         builder.define(DATA_GATHERED, 0);
         builder.define(DATA_DEBUG, "");
+        builder.define(DATA_HANDCART, false);
     }
 
     //? if <1.20.5 {
@@ -217,6 +222,8 @@ public class ColonistEntity extends PathfinderMob {
         this.goalSelector.addGoal(za.co.neroland.nerocolonies.entity.ai.WorkArbitration.WORK, new WorkGoal(this));
         this.goalSelector.addGoal(za.co.neroland.nerocolonies.entity.ai.WorkArbitration.TRAVEL,
                 new MoveToWorkstationGoal(this, 1.0D));
+        this.goalSelector.addGoal(za.co.neroland.nerocolonies.entity.ai.WorkArbitration.WORK,
+                new za.co.neroland.nerocolonies.entity.ai.RideTramGoal(this, 1.0D));
         this.goalSelector.addGoal(2, new EatGoal(this, 0.9D));
         this.goalSelector.addGoal(2, new SocialiseGoal(this, 0.8D));
         this.goalSelector.addGoal(3, new MoveToHomeGoal(this, 0.9D));
@@ -441,6 +448,17 @@ public class ColonistEntity extends PathfinderMob {
         }
         if (this.entityData.get(DATA_GATHERED) != gathered) {
             this.entityData.set(DATA_GATHERED, gathered);
+        }
+    }
+
+    /** Whether it pushes a loaded handcart. */
+    public boolean handcart() {
+        return this.entityData.get(DATA_HANDCART);
+    }
+
+    public void setHandcart(boolean handcart) {
+        if (handcart() != handcart) {
+            this.entityData.set(DATA_HANDCART, handcart);
         }
     }
 

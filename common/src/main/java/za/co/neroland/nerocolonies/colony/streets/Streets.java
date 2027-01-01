@@ -46,6 +46,8 @@ public final class Streets {
     /** How much longer than the straight line a walk round has to be before a bridge is thought of. */
     private static final int DETOUR = 24;
     private static final int JOIN = 3;
+    /** How much wide street a colony has before its Porters get handcarts. */
+    private static final int HANDCART_STREET = 12;
     private static final int PILLAR_EVERY = 5;
     private static final int PILLAR_DEPTH = 12;
     private static final int STAIRWAY_DEPTH = 6;
@@ -90,6 +92,13 @@ public final class Streets {
     }
 
     /** Whether blocks already planned may be laid now; unlike new plans, also while something is under construction. */
+    /** Whether this colony's Porters push handcarts: it has a wide street and handcarts are on. */
+    public static boolean handcarts(MinecraftServer server, UUID colony) {
+        ColonyStreets.Account account = NeroColoniesConfig.HANDCARTS_ENABLED.get()
+                ? ColonyStreets.get(server).peek(colony) : null;
+        return account != null && account.streets(StreetRules.WIDE) >= HANDCART_STREET;
+    }
+
     static boolean mayWork(ServerLevel level, Colony colony) {
         MinecraftServer server = level.getServer();
         return server != null && level.dimension().equals(colony.dimension())

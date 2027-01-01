@@ -58,6 +58,24 @@ final class DockWork {
         if (!rest.isEmpty()) {
             WorkSupport.store(level, colony, rest, neran.blockPosition());
         }
+        if (PorterWork.cart(level, neran, colony)) {
+            // A handcart holds more: what else this lane wants comes along.
+            for (int more = 1; more < CarryRules.CART_STACKS; more++) {
+                TradeCycle.Job next = TradeCycle.nextJob(level, colony);
+                if (next == null || next.lane() != job.lane() || !next.dock().equals(job.dock())) {
+                    break;
+                }
+                ItemStack another = TradeCycle.fetch(level.getServer(), colony, next, neran.getUUID());
+                if (another.isEmpty()) {
+                    break;
+                }
+                ItemStack left = neran.inventory().addItem(another);
+                if (!left.isEmpty()) {
+                    WorkSupport.store(level, colony, left, neran.blockPosition());
+                    break;
+                }
+            }
+        }
         memory.carry = WorkMemory.Carry.DOCK;
         memory.dockJob = job;
         memory.dockStall = 0;

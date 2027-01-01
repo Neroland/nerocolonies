@@ -299,6 +299,8 @@ public final class WorkSupport {
         } else {
             neran.updateHeldTool();
         }
+        neran.setHandcart(!carried.isEmpty() && neran.level() instanceof ServerLevel level
+                && PorterWork.cart(level, neran, neran.colony()));
     }
 
     /** Puts everything carried (not the Neran's own tool) back in colony storage. */
@@ -310,7 +312,7 @@ public final class WorkSupport {
                 store(level, colony, stack, neran.blockPosition());
             }
         }
-        neran.updateHeldTool();
+        showCarried(neran);
     }
 
     /**

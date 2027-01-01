@@ -69,7 +69,7 @@ public final class TradeCycle {
     /** When a lane last got something, or first wanted it. Session memory. */
     private static final Map<Long, Long> STIR = new HashMap<>();
     /** What Porters carry to docks, by Neran. Session memory. */
-    private static final Map<UUID, Hand> HANDS = new HashMap<>();
+    private static final Map<UUID, List<Hand>> HANDS = new HashMap<>();
     private static final Map<Avoid, Long> AVOIDED = new HashMap<>();
 
     private TradeCycle() {
@@ -332,7 +332,7 @@ public final class TradeCycle {
                     coming += load.counts().getOrDefault(order.item(), 0);
                 }
             }
-            for (Hand hand : HANDS.values()) {
+            for (Hand hand : hands()) {
                 if (hand.lane() == lane.id() && hand.item().equals(order.item()) && now - hand.since() < HAND_TICKS) {
                     coming += hand.count();
                 }
@@ -412,7 +412,10 @@ public final class TradeCycle {
         }
         for (TradeLane lane : account.lanes) {
             Integer cap = OPEN.get(lane.id());
-            if (cap == null || lane.cargoStacks() >= cap) {
+            long now = ColonyTrade.now(server);
+            long coming = hands().stream().filter(hand -> hand.lane() == lane.id() && now - hand.since() < HAND_TICKS)
+                    .count();
+            if (cap == null || lane.cargoStacks() + coming >= cap) {
                 continue;
             }
             Wants wants = wants(server, store, colony, lane);
@@ -428,7 +431,9 @@ public final class TradeCycle {
         ItemStack stack = ColonyStorage.take(server, colony.colonyId(), target(job.item()), job.count());
         if (!stack.isEmpty()) {
             long now = ColonyTrade.now(server);
-            HANDS.put(neran, new Hand(job.lane(), job.item(), stack.getCount(), now));
+            // A Porter with a handcart fetches several stacks on one trip.
+            HANDS.computeIfAbsent(neran, id -> new ArrayList<>())
+                    .add(new Hand(job.lane(), job.item(), stack.getCount(), now));
             STIR.put(job.lane(), now);
         }
         return stack;
@@ -455,8 +460,12 @@ public final class TradeCycle {
         HANDS.remove(neran);
     }
 
+    private static List<Hand> hands() {
+        return HANDS.values().stream().flatMap(List::stream).toList();
+    }
+
     private static boolean inHands(long lane, long now) {
-        return HANDS.values().stream().anyMatch(hand -> hand.lane() == lane && now - hand.since() < HAND_TICKS);
+        return hands().stream().anyMatch(hand -> hand.lane() == lane && now - hand.since() < HAND_TICKS);
     }
 
     // --- the end of a colony ----------------------------------------------------

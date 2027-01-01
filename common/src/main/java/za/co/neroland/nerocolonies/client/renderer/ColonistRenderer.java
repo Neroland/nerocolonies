@@ -50,35 +50,44 @@ public class ColonistRenderer extends MobRenderer<Mob, ArmedEntityRenderState, C
         *///?} else {
         /*this.addLayer(new ItemInHandLayer<>(this, context.getItemInHandRenderer()));
         *///?}
+        this.addLayer(new HandcartLayer(this));
     }
 
     //? if >=1.21.11 {
     @Override
     public ArmedEntityRenderState createRenderState() {
-        return new ArmedEntityRenderState();
+        return new NeranState();
     }
 
     @Override
     public void extractRenderState(Mob entity, ArmedEntityRenderState state, float partialTicks) {
         super.extractRenderState(entity, state, partialTicks);
         ArmedEntityRenderState.extractArmedEntityRenderState(entity, state, this.itemModelResolver, partialTicks);
+        NeranState.read(entity, state);
     }
     //?} else if >=1.21.4 {
     /*@Override
     public ArmedEntityRenderState createRenderState() {
-        return new ArmedEntityRenderState();
+        return new NeranState();
     }
 
     @Override
     public void extractRenderState(Mob entity, ArmedEntityRenderState state, float partialTicks) {
         super.extractRenderState(entity, state, partialTicks);
         ArmedEntityRenderState.extractArmedEntityRenderState(entity, state, this.itemModelResolver);
+        NeranState.read(entity, state);
     }
     *///?} else if >=1.21.2 {
     /*// 1.21.3: the living render state (ArmedEntityRenderState above) already carries the hand items.
     @Override
     public ArmedEntityRenderState createRenderState() {
-        return new ArmedEntityRenderState();
+        return new NeranState();
+    }
+
+    @Override
+    public void extractRenderState(Mob entity, ArmedEntityRenderState state, float partialTicks) {
+        super.extractRenderState(entity, state, partialTicks);
+        NeranState.read(entity, state);
     }
     *///?} else {
     /*// 1.21.1 has no render states and no getNameTag hook: the status range is checked against the camera

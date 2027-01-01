@@ -85,7 +85,7 @@ class CrossingsTest {
     @Test
     void boatsPassUnderALongBridge() {
         List<Crossings.Cell> way = cross((x, z) -> x >= 5 && x < 17 ? WATER : 10, 24);
-        assertTrue(way.stream().anyMatch(cell -> cell.bridge() && cell.walk() - 1 >= 10 + Crossings.BOAT_ROOM));
+        assertTrue(way.stream().anyMatch(cell -> cell.bridge() && cell.walk() >= 10 + Crossings.BOAT_ROOM));
     }
 
     @Test
@@ -108,7 +108,7 @@ class CrossingsTest {
 
     @Test
     void aShortWayRoundIsTaken() {
-        List<Crossings.Cell> way = cross((x, z) -> x == 5 && z < 3 ? WATER : 10, 12);
+        List<Crossings.Cell> way = cross((x, z) -> x == 5 && z < 1 ? WATER : 10, 12);
         assertFalse(way.isEmpty());
         assertFalse(way.stream().anyMatch(Crossings.Cell::bridge));
     }

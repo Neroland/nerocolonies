@@ -92,6 +92,11 @@ public final class WorkMemory {
     UUID recipient;
     long carryStartedAt;
 
+    /** What the Neran carries right now. */
+    public Carry carry() {
+        return this.carry;
+    }
+
     /** Porter: the trade job it is on, whether it holds the goods yet, and calls spent without moving. */
     @Nullable
     TradeCycle.Job dockJob;

@@ -7,6 +7,7 @@ import net.minecraft.world.entity.EntityType;
 import za.co.neroland.nerocolonies.client.renderer.ColonistModel;
 import za.co.neroland.nerocolonies.client.renderer.ColonistRenderer;
 import za.co.neroland.nerocolonies.client.renderer.TradeCartRenderer;
+import za.co.neroland.nerocolonies.client.renderer.TramRenderer;
 import za.co.neroland.nerocolonies.registry.NeroColoniesEntityTypes;
 
 /**
@@ -42,6 +43,7 @@ public final class ClientEntityRenderers {
         sink.register(NeroColoniesEntityTypes.COLONIST.get(), context ->
                 new ColonistRenderer(context, new ColonistModel(ColonistModel.createBodyLayer().bakeRoot())));
         sink.register(NeroColoniesEntityTypes.TRADE_CART.get(), TradeCartRenderer::new);
+        sink.register(NeroColoniesEntityTypes.TRAM.get(), TramRenderer::new);
         sink.register(NeroColoniesEntityTypes.MACHINE_TAG.get(),
                 za.co.neroland.nerocolonies.client.renderer.MachineTagRenderer::new);
     }
