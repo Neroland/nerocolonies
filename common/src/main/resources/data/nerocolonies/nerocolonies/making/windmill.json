@@ -1,0 +1,12 @@
+{
+  "buildings": [
+    "nerocolonies:windmill"
+  ],
+  "trade": "nerocolonies:farmer",
+  "crafts": [
+    "minecraft:bread",
+    "minecraft:sugar",
+    "minecraft:paper",
+    "minecraft:bone_meal"
+  ]
+}
