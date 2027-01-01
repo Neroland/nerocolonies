@@ -167,6 +167,9 @@ public class InnScreen extends NeroColoniesScreen<ReceptionDeskMenu> {
             right -= buttonWidth(text);
             press(g, right, BAR_Y, buttonWidth(text), text, this.page != page, null,
                     shift -> showSights(page == Page.SIGHTS));
+            if (this.page == page) {
+                fill(g, right, BAR_Y + 12, right + buttonWidth(text), BAR_Y + 13, GOLD); // you are here
+            }
             right -= 3;
         }
     }
@@ -354,10 +357,10 @@ public class InnScreen extends NeroColoniesScreen<ReceptionDeskMenu> {
         Component second = asks ? Component.translatable("gui.nerocolonies.inn.asks",
                 Component.translatable(one.asks()), one.skill())
                 : Component.translatable(one.way().key());
-        cut(g, second, x, y + (asks ? 2 : 0), right - 4 - x, asks ? GOOD : SUBTLE);
+        cut(g, second, x, y + (asks ? 2 : 0), IN_X + IN_W - x, asks ? GOOD : SUBTLE);
         y += 11;
         Component days = one.hours() < 24 ? Component.translatable("gui.nerocolonies.inn.hours", one.hours())
-                : Component.translatable("gui.nerocolonies.inn.days", one.hours() / 24);
+                : Component.translatable("gui.nerocolonies.inn.days", (one.hours() + 23) / 24);
         int width = Math.min(90, this.font.width(days.getString()));
         cut(g, days, IN_X + IN_W - width, y, width, ACCENT);
         cut(g, one.doing().isEmpty() ? Component.translatable("gui.nerocolonies.inn.joy", one.joy())

@@ -44,6 +44,11 @@ public final class VisitorsAccess {
         return guest.id;
     }
 
+    /** Whether the colony could take somebody in now. */
+    public static boolean bedFree(ServerLevel level, Colony colony) {
+        return VisitorCycle.bedFree(level, colony);
+    }
+
     /** Ends the stay of a guest and lets it enjoy it. */
     public static UUID leave(MinecraftServer server, UUID colony) {
         Guest guest = ColonyVisitors.get(server).peek(colony).guests.get(0);

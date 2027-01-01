@@ -834,6 +834,7 @@ final class GalleryCourt {
                 site.level().getServer()).get(Identifier.fromNamespaceAndPath(NeroColoniesCommon.MOD_ID, "porter")));
         if (porter != null) {
             porter.setHandcart(true);
+            porter.setNoAi(true);
         }
         GalleryKit.label(site, tally, x0 + 6, 3.4D, z0 + 2, titled("gallery.nerocolonies.demo.street"), 0.8F);
         GalleryKit.label(site, tally, stop, 4.4D, z0 + 2, titled("gallery.nerocolonies.demo.tram"), 0.8F);

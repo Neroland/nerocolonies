@@ -125,6 +125,8 @@ public final class InnClientGameTest implements FabricClientGameTest {
             front(context, world);
             shot(context, "inn_" + level);
         }
+        world.getServer().runCommand("gamemode creative @a");
+        context.waitTicks(5);
         context.getInput().resizeWindow(854, 480);
         await(context, world, id, "an Innkeeper", 6000, server -> count(server, id, "innkeeper") == 1);
 
@@ -157,8 +159,10 @@ public final class InnClientGameTest implements FabricClientGameTest {
         desk(context, world, "inn_desk");
 
         // The bell.
+        world.getServer().runOnServer(server -> place(level(server), player(server), new BlockPos(2, this.y, -4),
+                NeroColoniesBlocks.ALARM_BELL.get().defaultBlockState()));
         command(context, "nerocolonies bell ring");
-        await(context, world, id, "every visitor in the Inn", 2400, server -> visitors(server).stream()
+        await(context, world, id, "every visitor in the Inn", 1100, server -> visitors(server).stream()
                 .filter(v -> v.exit() == null).allMatch(v -> inside(v.blockPosition())));
         command(context, "nerocolonies bell clear");
 
@@ -176,7 +180,16 @@ public final class InnClientGameTest implements FabricClientGameTest {
         }
         world.getServer().runCommand("time set 1000");
 
-        // Somebody asks to stay, and is let in from the desk.
+        // Somebody asks to stay, and is let in from the desk: only once there is a bed for it.
+        world.getServer().runOnServer(server -> {
+            for (int i = 0; i < 8; i++) {
+                place(level(server), player(server), new BlockPos(-10 + i * 2, this.y, 15),
+                        NeroColoniesBlocks.HABITAT_POD.get().defaultBlockState());
+            }
+            give(server, id, Items.BREAD, 256);
+        });
+        await(context, world, id, "a free bed in the colony", 2000,
+                server -> VisitorsAccess.bedFree(level(server), colony(server, id)));
         UUID asks = world.getServer().computeOnServer(server -> VisitorsAccess.ask(server, id,
                 Identifier.fromNamespaceAndPath(NeroColoniesCommon.MOD_ID, "toolsmith")));
         desk(context, world, "inn_asks");
@@ -217,7 +230,9 @@ public final class InnClientGameTest implements FabricClientGameTest {
 
     private void front(ClientGameTestContext context, TestSingleplayerContext world) {
         context.getInput().resizeWindow(1920, 1080);
-        look(context, world, middle(21.0D, 6.5D, 24.0D), middle(10.0D, 4.0D, 6.0D));
+        world.getServer().runCommand("gamemode spectator @a");
+        context.waitTicks(5);
+        look(context, world, middle(-3.0D, 9.0D, 25.0D), middle(9.0D, 4.0D, 7.0D));
         context.waitTicks(40);
     }
 
@@ -228,6 +243,7 @@ public final class InnClientGameTest implements FabricClientGameTest {
         look(context, world, Vec3.atBottomCenterOf(pos).add(0, 0, 1.8D), Vec3.atCenterOf(pos));
         open(context, pos);
         context.waitForScreen(InnScreen.class);
+        context.getInput().setCursorPos(2, 2); // no hover text in the picture
         context.waitTicks(25);
         shot(context, name);
         context.runOnClient(mc -> ((InnScreen) mc.gui.screen()).showSights(true));

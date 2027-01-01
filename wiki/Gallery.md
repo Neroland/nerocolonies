@@ -129,7 +129,9 @@ colony never sells anything.
 - **three walls** (since 2.0.0), south of the mine: a [wall](Walls-and-Bell.md) of wood, of stone and of alloy, each with two towers and a
   gate. The alloy one's gate is shut. An Alarm Bell stands beside them, and a Guard keeps watch. Nobody rings.
 
-![Three walls, in wood, stone and alloy](https://raw.githubusercontent.com/Neroland/nerocolonies/main/art/gallery/nerocolonies_gallery_17_walls.png)
+![Three walls, in wood, stone and alloy](https://raw.githubusercontent.com/Neroland/nerocolonies/main/art/gallery/nerocolonies_gallery_18_walls.png)
+
+![The front desk of an Inn with its visitors](https://raw.githubusercontent.com/Neroland/nerocolonies/main/art/gallery/nerocolonies_gallery_19_inn.png)
 
 ![The headframe of the Deep Mine and a piece of its tunnel](https://raw.githubusercontent.com/Neroland/nerocolonies/main/art/gallery/nerocolonies_gallery_16_deep_mine.png)
 

@@ -21,7 +21,7 @@ yours can get lost with them.
 
 ## A visit
 
-![A visitor arrives with a cart](https://raw.githubusercontent.com/Neroland/nerocolonies/main/art/inn/nerocolonies_inn_arrives.png)
+![A visitor arrives on foot](https://raw.githubusercontent.com/Neroland/nerocolonies/main/art/inn/nerocolonies_inn_arrives.png)
 
 - **They arrive** on foot, with a cart, on the [tram](Streets-and-Trams.md) or with your [traders](Trade-Lanes.md), and go to the desk first.
 - **They look round** for two or three days, up to four places a day. New places please them most, and so do better buildings.
