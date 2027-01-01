@@ -72,6 +72,7 @@ public final class MineClientGameTest implements FabricClientGameTest {
 
     private Path out;
     private BlockPos shaft;
+    private int carts;
     private Map<String, Integer> before;
 
     @Override
@@ -160,6 +161,7 @@ public final class MineClientGameTest implements FabricClientGameTest {
             tunnel(context, world, dir);
         }
 
+        context.getInput().resizeWindow(1920, 1080);
         look(context, world, new Vec3(4.5D, Y, 8.5D), Vec3.atCenterOf(DESK));
         open(context, DESK);
         context.waitForScreen(MineDeskScreen.class);
@@ -169,6 +171,7 @@ public final class MineClientGameTest implements FabricClientGameTest {
         context.waitTicks(5);
         shot(context, "mine_ores");
         context.runOnClient(mc -> mc.player.closeContainer());
+        context.getInput().resizeWindow(854, 480);
 
         // What was closed off is opened when somebody asks.
         int finds = world.getServer().computeOnServer(server -> mined(server, id).finds().size());
@@ -244,14 +247,21 @@ public final class MineClientGameTest implements FabricClientGameTest {
                     new AABB(this.shaft).inflate(40)).stream().findFirst().map(Entity::position).orElse(null));
             if (at != null) {
                 Vec3 in = Vec3.atBottomCenterOf(this.shaft).subtract(at).multiply(1, 0, 1).normalize();
-                look(context, world, at.add(in.scale(3.0D)).add(in.z * 0.9D, 0, -in.x * 0.9D), at.add(0, 0.5D, 0));
-                shot(context, "mine_cart");
+                int n = this.carts++;
+                look(context, world, at.add(in.scale(n % 2 == 0 ? 3.5D : -2.5D))
+                        .add(in.z * 0.9D, 0.4D, -in.x * 0.9D), at.add(0, 0.5D, 0));
+                shot(context, "mine_cart_" + n);
                 System.out.println(LOG + "ok: a cart");
-                return;
+                if (this.carts >= 6) {
+                    return;
+                }
+                context.waitTicks(50);
             }
             context.waitTicks(2);
         }
-        throw new AssertionError(LOG + "no cart was seen");
+        if (this.carts == 0) {
+            throw new AssertionError(LOG + "no cart was seen");
+        }
     }
 
     private Vec3 tunnelAt(int dir, double along) {

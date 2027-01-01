@@ -27,6 +27,8 @@ public final class MineRules {
     public static final int ORES_PER_SECTION = 12;
     /** Open cells behind a wall that make it worth telling about. */
     static final int CAVE_SIZE = 12;
+    /** How far beside a find its wall may be opened when the way straight ahead is blocked. */
+    private static final int BESIDE_FIND = 5;
     /** Two finds closer than this are one. */
     static final int SAME_FIND = 12;
     static final int MAX_FINDS = 16;
@@ -472,11 +474,10 @@ public final class MineRules {
 
     /**
      * Opens the wall in front of a find: two blocks high and up to four deep, until there is open space. Nothing is
-     * touched when a fluid, a protected block or somebody's room is in the way.
+     * touched when a fluid, a protected block or somebody's room is in the way. Where the way straight ahead is
+     * blocked (a tunnel has gone on through the cave, or a post stands there) the nearest good spot beside it is used.
      */
     public static Opening openFind(Mine mine, MineWorld world, Set<Long> mined, Mine.Find find) {
-        int dx = MineLayout.dirX(find.direction());
-        int dz = MineLayout.dirZ(find.direction());
         int feet = find.cell().y();
         boolean reached = false;
         for (Mine.Level level : mine.levels) {
@@ -490,10 +491,39 @@ public final class MineRules {
             return Opening.NO_LEVEL;
         }
         List<Cell> out = new ArrayList<>();
+        Opening first = passage(world, mined, new Cell(find.cell().x(), feet, find.cell().z()), find.direction(), out);
+        Opening result = first;
+        for (int ring = 0; ring <= BESIDE_FIND && result == Opening.BLOCKED; ring++) {
+            for (int x = -ring; x <= ring && result == Opening.BLOCKED; x++) {
+                for (int z = -ring; z <= ring && result == Opening.BLOCKED; z++) {
+                    Cell from = new Cell(find.cell().x() + x, feet, find.cell().z() + z);
+                    if (Math.max(Math.abs(x), Math.abs(z)) != ring || !mined.contains(from.key())
+                            || world.kind(from) != Kind.OPEN) {
+                        continue;
+                    }
+                    for (int direction = 0; direction < 4 && result != Opening.OPENED; direction++) {
+                        result = passage(world, mined, from, direction, out);
+                    }
+                    result = result == Opening.OPENED ? result : Opening.BLOCKED;
+                }
+            }
+        }
+        if (result != Opening.OPENED) {
+            return first;
+        }
+        out.forEach(world::open);
+        mine.finds.replaceAll(old -> old.id() == find.id() ? old.asOpened() : old);
+        return Opening.OPENED;
+    }
+
+    /** Whether one can get through from here, and the blocks that have to go for it. */
+    private static Opening passage(MineWorld world, Set<Long> mined, Cell from, int direction, List<Cell> out) {
+        out.clear();
         boolean through = false;
         for (int i = 0; i < 5 && !through; i++) {
             for (int y = 1; y >= 0; y--) {
-                Cell cell = new Cell(find.cell().x() + dx * i, feet + y, find.cell().z() + dz * i);
+                Cell cell = new Cell(from.x() + MineLayout.dirX(direction) * i, from.y() + y,
+                        from.z() + MineLayout.dirZ(direction) * i);
                 Kind kind = world.kind(cell);
                 if (kind == Kind.UNKNOWN) {
                     return Opening.WAIT;
@@ -509,19 +539,13 @@ public final class MineRules {
                     return Opening.BLOCKED;
                 }
                 for (int[] side : SIDES) {
-                    Kind beside = world.kind(cell.plus(side[0], side[1], side[2]));
-                    if (beside == Kind.FLUID) {
+                    if (world.kind(cell.plus(side[0], side[1], side[2])) == Kind.FLUID) {
                         return Opening.FLUID;
                     }
                 }
                 out.add(cell);
             }
         }
-        if (!through) {
-            return Opening.BLOCKED;
-        }
-        out.forEach(world::open);
-        mine.finds.replaceAll(old -> old.id() == find.id() ? old.asOpened() : old);
-        return Opening.OPENED;
+        return through ? Opening.OPENED : Opening.BLOCKED;
     }
 }

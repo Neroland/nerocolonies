@@ -253,6 +253,20 @@ class MineRulesTest {
         assertTrue(opened.opened());
     }
 
+    /** A tunnel that goes on through a cave leaves posts where the cave was met. */
+    @Test
+    void opensACaveBesideATunnelThatWentThroughIt() {
+        Mine mine = mine(16);
+        Grid grid = new Grid(mine, cell -> cell.y() > 0 || cell.x() >= 9 && cell.x() <= 16 && Math.abs(cell.z()) <= 4
+                && cell.y() >= -15 && cell.y() <= -11 ? MineWorld.Kind.OPEN : MineWorld.Kind.SOLID);
+        dig(mine, grid, 4, false);
+        grid.fittings.forEach(key -> grid.changed.put(key, MineWorld.Kind.FIXED));
+        Mine.Find find = mine.finds().get(0);
+        int opened = grid.opened;
+        assertEquals(MineRules.Opening.OPENED, MineRules.openFind(mine, grid, MineRules.mined(mine, 4), find));
+        assertTrue(grid.opened > opened && grid.opened <= opened + 8);
+    }
+
     @Test
     void keepsOutOfRoomsAndForeignGround() {
         Mine mine = mine(16);
