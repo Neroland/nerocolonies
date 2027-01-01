@@ -227,6 +227,16 @@ See [Repairs](Repairs.md).
 | `outpostJobSlots` | integer | `1` | 0–16 | yes | Job slots an outpost may work. |
 | `outpostMaxDistance` | integer | `512` | 16–16,384 | yes | Maximum distance between an outpost and its parent colony, same dimension only. |
 
+## Colony orders
+
+See [Colony orders](Colony-Orders.md).
+
+| Key | Type | Default | Range | Server-authoritative | Purpose |
+| --- | --- | --- | --- | --- | --- |
+| `colonyOrders` | boolean | `true` | — | yes | Whether colonies make things to order. `false` stops all work on orders; the orders are kept, and goods waiting at a Pickup Counter can still be taken. |
+| `ordersPerColony` | integer | `16` | 1–64 | yes | The most orders one colony may have at a time. |
+| `orderMaxCount` | integer | `1024` | 1–100,000 | yes | The most items one order may ask for or keep in stock. |
+
 ## Trade lanes and expeditions
 
 See [Trade lanes](Trade-Lanes.md) and [Expeditions](Expeditions.md).

@@ -73,6 +73,9 @@ Two more things follow from the rule:
 - If materials are taken out of storage after a mod building has started, it pauses and waits for them,
   like any supplied build.
 
+A mod building can also make things for a colony's orders. A
+[making file](Colony-Orders.md#the-making-file) lists what, and opens places for the trade that does it.
+
 Once finished, a mod building is an ordinary building: it opens its trades, counts towards the
 colony's structure cap and is [repaired](Repairs.md) from storage.
 

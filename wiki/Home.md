@@ -67,6 +67,8 @@ Minecraft 1.20.5 on NeoForge requires loader 20.5.21-beta.
   selling for credits, the export tables, and planetary outposts.
 - [Trade lanes](Trade-Lanes.md) — sister colonies, the Trade Dock, standing orders, prices, and the
   caravans, trains, ships and rockets that carry the goods.
+- [Colony orders](Colony-Orders.md): the Order Board and the Pickup Counter, making things once or keeping
+  them in stock, what each building makes, and the making file for mod and pack authors.
 - [Expeditions](Expeditions.md) — sending Nerans out to forage, prospect and survey, what it takes and
   what they find.
 - [Planetary colonies](Planetary-Colonies.md) — the six colony types a colony founded on a planet

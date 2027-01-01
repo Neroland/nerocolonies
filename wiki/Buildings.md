@@ -398,6 +398,9 @@ give them work. See [Mod buildings](Mod-Buildings.md).
 
 See [Config](Config.md) for ranges.
 
+Many of these buildings also make things you ask for. [Colony orders](Colony-Orders.md#what-each-building-makes) lists
+which one makes what.
+
 ## See also
 
 - [Construction](Construction.md) — build speed, supply and the needs list

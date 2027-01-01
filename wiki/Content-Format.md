@@ -16,6 +16,7 @@ data/<namespace>/nerocolonies/professions/<path>.json
 data/<namespace>/nerocolonies/styles/<path>.json
 data/<namespace>/nerocolonies/wonders/<path>.json
 data/<namespace>/nerocolonies/tending/<path>.json
+data/<namespace>/nerocolonies/making/<path>.json
 ```
 
 **The id is the file path.** `data/mypack/nerocolonies/research/mining/drills.json` is the node
@@ -37,6 +38,8 @@ Building styles, which give a colony's buildings a different look, have their ow
 [Colony styles](Colony-Styles.md). So do wonders, great buildings raised in phases (since 1.0.0):
 [Wonders](Wonders.md#the-wonder-file). So does machine tending, which tells a colony how to keep the
 machines inside a mod building fed (since 1.0.0): [Machine tending](Machine-Tending.md#the-tending-file).
+Since 1.13.0 a making file says what a building can make for a colony's orders:
+[Colony orders](Colony-Orders.md#the-making-file).
 Since 1.0.0 a tending rule may carry a `power` field that makes its block a power source:
 [Colony power](Colony-Power.md#marking-a-power-source).
 Since 1.0.0 a crops file names a mod's buildings and the crops they teach a colony's Farmers:
@@ -553,6 +556,8 @@ ids and codec messages only, and never a filesystem path.
 | Profession | An output is not a registered item | IGNORED — that output is skipped |
 | Profession | No blueprint unlocks it | IGNORED — it can never be assigned |
 | Tending | In the `minecraft` namespace, or any rule on [Machine tending](Machine-Tending.md#what-is-checked) broken | DROPPED |
+| Making | In the `minecraft` namespace, or any rule on [Colony orders](Colony-Orders.md#the-making-file) broken | DROPPED |
+| Making | A building it names is not loaded | That building is left out; with none left, DROPPED |
 | Tending | A `budget` outside 1 to 256 | IGNORED — the budget is clamped |
 
 The report also gives the number of definitions of each kind that loaded. Content is validated in

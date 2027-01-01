@@ -55,9 +55,9 @@ import za.co.neroland.nerocolonies.progression.ColonyGates;
  */
 public final class OrderCycle {
 
-    /** How long a plan holds when nothing is known to have changed, in ticks. */
     /** Ticks the Nerans of a trade have to begin a step before the colony cycle does it: a rest and a walk. */
     private static final long FIRST_TRY_TICKS = 600L;
+    /** How long a plan holds when nothing is known to have changed, in ticks. */
     private static final int PLAN_TICKS = 100;
     /** How long a batch in a Neran's hands counts as on its way, in ticks. */
     private static final int BATCH_TICKS = 4_800;

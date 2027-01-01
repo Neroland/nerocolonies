@@ -4,8 +4,8 @@ Everything NeroColonies saves about a player, where it lives, how long it stays,
 of it. The formal statement is [`PRIVACY.md`](https://github.com/Neroland/nerocolonies/blob/main/PRIVACY.md); this page is the practical version.
 
 > **The short version:** two stores hold player-shaped data — a colony's owner UUID and its access
-> list in one, its Chief and Enemy lists in the other — and neither leaves the server as an id. Seven
-> more stores hold items, buildings, counters, paths, work sites, wonders and trade and no player data. An optional access log is off by
+> list in one, its Chief and Enemy lists in the other — and neither leaves the server as an id. Eight
+> more stores hold items, buildings, counters, paths, work sites, wonders, trade and orders and no player data. An optional access log is off by
 > default. One erase request clears the lot, and every other Nero mod with it.
 
 ## The stores
@@ -189,7 +189,21 @@ expedition. A payment between two owners goes through the currency mod and is no
 from the name pool, or is what a member wrote on a name tag. The store entry is forgotten with the colony, and the
 retention sweep drops an entry whose colony has gone.
 
-### 10. The access log — optional, off by default
+### 10. The order store: `nerocolonies:orders`
+
+Since 1.13.0, the colony's [orders](Colony-Orders.md), keyed by colony id:
+
+| Field | What it is |
+| --- | --- |
+| orders | each order's number, item, amount, whether to keep it in stock, and how many are made |
+| goods | finished goods that wait at the Pickup Counter |
+| counters | the dimension and position of each Pickup Counter: blocks of the colony |
+| totals | how many one-time orders the colony has finished |
+
+**Nothing player-shaped.** It does not record who placed an order or who took the goods. It is forgotten with the colony,
+and the retention sweep drops an entry whose colony has gone.
+
+### 11. The access log — optional, off by default
 
 When `accessLogEnabled` is switched on (it is `false` out of the box), a colony records rows of
 exactly three things:
@@ -242,6 +256,9 @@ dissolved and when the server stops.
 Which goods a Porter is carrying to a Trade Dock, which lanes are being loaded and which carrier a lane
 leaves alone for a while (since 1.10.0) are memory only too. The caravans and travellers you see on the road
 are a picture of a trip and are never saved.
+
+What a Neran is making for an [order](Colony-Orders.md), and the plan of the steps (since 1.13.0), are memory only. After a
+restart the parts a Neran carried go back to storage and the plan is worked out again.
 
 Per [tended machine](Machine-Tending.md) (since 1.0.0), when an Engineer last tended it, which colony
 cycle last served it and how many items moved this cycle are memory only in the same way. So is
@@ -317,7 +334,7 @@ A player can appear in NeroColonies' data four ways, and all four are dealt with
 | Value | Behaviour |
 | --- | --- |
 | `transfer_to_server` (**default**) | The colony is handed to the server. It keeps running, ownerless, and operators can administer or reassign it. |
-| `dissolve` | The colony record is deleted outright, and with it, at once, its goods, its build record, its Chief and Enemy lists, its life record, its path network, its work sites, its wonders (their terraform overlays rolled back) and its trade lanes. Goods of other colonies on the way to it turn round. |
+| `dissolve` | The colony record is deleted outright, and with it, at once, its goods, its build record, its Chief and Enemy lists, its life record, its path network, its work sites, its wonders (their terraform overlays rolled back), its trade lanes and its orders. Goods of other colonies on the way to it turn round. |
 
 **Why transfer is the default.** A colony is frequently shared. Deleting a settlement that three
 other players live in because one of them exercised a data-protection right would turn an erasure

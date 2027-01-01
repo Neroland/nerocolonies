@@ -9,6 +9,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [1.13.0] - Unreleased
 
+### Added
+
+- **Colony orders.** Ask your colony to make things at the new **Order Board**: a number once, or a number to keep in stock.
+  The colony works out every step, Nerans of the right trades fetch the parts and make them, and finished goods wait at the
+  new **Pickup Counter**, which shows what is on it. What is missing goes on the needs list, and orders go on when nobody
+  is nearby.
+- Nine kinds of workshop make things for orders, from the Mill and the Lumber Yard to the Toolsmith's Forge. They read the
+  server's own recipes, so changed recipes work too.
+- Commands under `/nerocolonies orders`, and an `orders` section with two actions for the companion app (link schema 5).
+- Settings `colonyOrders`, `ordersPerColony` and `orderMaxCount`.
+- For mod and pack authors: a **making file** (`data/<namespace>/nerocolonies/making/`) says what a building can make,
+  including machine recipes that use the colony's power. The record gate `nerocolonies:first_order` is there for quests.
+- The gallery and the demo world show the new blocks.
+
 ### Changed
 
 - Requires Neroland Core 1.41.1.
