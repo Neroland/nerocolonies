@@ -123,10 +123,10 @@ public record InnView(String name, boolean manage, boolean enabled, int level, i
                 List.of(new Row(1, who + 5, VisitorKind.ARTISAN, VisitorWay.TRAM, "rest", 88, 40, smith,
                                 Identifier.withDefaultNamespace("iron_pickaxe"), 4),
                         new Row(2, who + 11, VisitorKind.MERCHANT, VisitorWay.CART, "shop", 64, 30, "", NOTHING, 0),
-                        new Row(3, who + 19, VisitorKind.SCHOLAR, VisitorWay.FOOT, "see", 57, 52, "", NOTHING, 0),
+                        new Row(3, who + 17, VisitorKind.SCHOLAR, VisitorWay.FOOT, "see", 57, 52, "", NOTHING, 0),
                         new Row(4, who + 23, VisitorKind.TRAVELLER, VisitorWay.CARRIER, "eat", 41, 20, "", NOTHING,
                                 0)),
                 List.of(new Sight(building + "inn_3", AttractionDefinition.Does.REST, 9, 6),
-                        new Sight(building + "market_hall", AttractionDefinition.Does.SHOP, 8, 10)));
+                        new Sight(building + "market_square", AttractionDefinition.Does.SHOP, 8, 10)));
     }
 }

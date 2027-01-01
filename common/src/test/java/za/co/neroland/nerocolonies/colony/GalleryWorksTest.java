@@ -117,6 +117,16 @@ class GalleryWorksTest {
     }
 
     @Test
+    @DisplayName("The Inn exhibit stands in the last row east of the School, inside the court")
+    void innExhibit() {
+        assertTrue(GalleryWorks.innX() > GalleryWorks.schoolX()
+                + za.co.neroland.nerocolonies.colony.school.SchoolExhibit.WIDTH);
+        assertTrue(GalleryWorks.innX() + za.co.neroland.nerocolonies.colony.visitors.InnExhibit.WIDTH
+                <= GalleryWorks.east() + 1);
+        assertTrue(za.co.neroland.nerocolonies.colony.visitors.InnExhibit.DEPTH <= GalleryWorks.DESIGN_SIZE);
+    }
+
+    @Test
     @DisplayName("Three walls stand side by side in a row of their own, inside the court")
     void walls() {
         assertTrue(GalleryWorks.wallX(2) + WallExhibit.LENGTH - 1 <= 34);
