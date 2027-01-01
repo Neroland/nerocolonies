@@ -68,6 +68,8 @@ neroland {
     rename("26.1", """\bextractLabels\(""", "renderLabels(")
     rename("26.1", """\bextractor\.text\(""", "extractor.drawString(")
     rename("26.1", """\bg\.item\(""", "g.renderItem(")
+    // 26.1 moved CameraRenderState into renderer.state.level.
+    rename("26.1", """net\.minecraft\.client\.renderer\.state\.level\.CameraRenderState""", "net.minecraft.client.renderer.state.CameraRenderState")
     rename("1.21.11", """\bIdentifierArgument\b""", "ResourceLocationArgument")
     rename("1.21.11", """net\.minecraft\.world\.entity\.animal\.golem\.""", "net.minecraft.world.entity.animal.")
     rename("1.21.11", """net\.minecraft\.world\.entity\.monster\.zombie\.""", "net.minecraft.world.entity.monster.")
