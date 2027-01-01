@@ -6,6 +6,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 
 import za.co.neroland.nerocolonies.colony.Colony;
+import za.co.neroland.nerocolonies.colony.ColonyLife;
 import za.co.neroland.nerocolonies.colony.ColonyPermissions;
 import za.co.neroland.nerocolonies.colony.walls.Alarm;
 import za.co.neroland.nerocolonies.platform.VersionCompat;
@@ -43,6 +44,7 @@ public final class TourDesk {
     public static boolean may(ServerPlayer player, Colony colony) {
         return NeroColoniesConfig.TOUR.get() && ColonyPermissions.can(player, colony, ColonyPermissions.Action.TOUR)
                 && (NeroColoniesConfig.TOUR_VISITORS.get()
+                        || ColonyLife.isSandbox(VersionCompat.level(player).getServer(), colony.colonyId())
                         || ColonyPermissions.effectiveRole(player, colony).member());
     }
 

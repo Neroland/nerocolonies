@@ -247,27 +247,7 @@ public final class ClientNeedsHud {
 
     /** The name of a {@code #tag}, spelled out from its own id; anything else comes back as it is. */
     public static Component tagName(String label) {
-        if (label.length() > 1 && label.charAt(0) == '#') {
-            String path = label.substring(label.indexOf(':') + 1);
-            if (path.startsWith("#")) {
-                path = path.substring(1);
-            }
-            String[] parts = path.split("/");
-            StringBuilder words = new StringBuilder();
-            for (int i = parts.length - 1; i >= 0; i--) {
-                if (parts[i].isEmpty()) {
-                    continue;
-                }
-                if (words.length() > 0) {
-                    words.append(' ');
-                }
-                words.append(parts[i].replace('_', ' '));
-            }
-            if (words.length() > 0) {
-                return Component.translatable("gui.nerocolonies.needs.any", words.toString());
-            }
-        }
-        return Component.literal(label);
+        return za.co.neroland.nerocolonies.colony.tour.Words.tagName(label);
     }
 
     /** Whether the player hid the HUD (F1). */

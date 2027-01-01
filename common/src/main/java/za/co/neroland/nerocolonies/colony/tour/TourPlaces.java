@@ -181,7 +181,6 @@ public final class TourPlaces {
         if (line == null) {
             line = KEY + "line." + (trades.isEmpty() ? blueprint.capacity().housing() > 0 ? "home" : "other" : "work");
         }
-        // The next level of a building has the same name; the level is said beside it.
         int weight = (trades.isEmpty() ? 0 : 40) + Math.min(3, roles.size()) * 8 + (blueprint.capacity().housing() > 0 ? 6 : 0)
                 + (NeroColoniesCommon.MOD_ID.equals(id.getNamespace()) ? 0 : 10);
         int width = blueprint.width(placed.structure().rotation());
@@ -304,8 +303,8 @@ public final class TourPlaces {
             java.util.Set<ColonyNeeds.Reason> reasons) {
         for (ColonyNeeds.Need need : ColonyNeeds.derive(level, colony)) {
             if (reasons.contains(need.reason()) && need.missing() > 0 && out.size() < MAX_TROUBLE) {
-                out.add(Words.of(KEY + "trouble.needs", need.missing(), need.nameKey().startsWith("need.")
-                        || !need.label().startsWith("#") ? Words.name(need.nameKey()) : need.label()));
+                out.add(Words.of(KEY + "trouble.needs", need.missing(), need.label().startsWith("#")
+                        ? need.label() : Words.name(need.nameKey())));
             }
         }
     }

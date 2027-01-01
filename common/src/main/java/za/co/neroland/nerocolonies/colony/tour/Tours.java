@@ -70,6 +70,7 @@ public final class Tours {
         boolean here;
         boolean waiting;
         double leg;
+        int pressed = Integer.MIN_VALUE / 2;
         int far;
         int idle;
         int walked;
@@ -144,6 +145,9 @@ public final class Tours {
         return places.size();
     }
 
+    /** A guest goes on at most this often, in ticks. */
+    private static final int NEXT_EVERY = 5;
+
     private static void arrive(Tour tour, ServerPlayer player) {
         tour.here = false;
         tour.waiting = false;
@@ -160,6 +164,11 @@ public final class Tours {
         if (tour == null) {
             return false;
         }
+        int now = VersionCompat.level(player).getServer().getTickCount();
+        if (now - tour.pressed >= 0 && now - tour.pressed < NEXT_EVERY) {
+            return true;
+        }
+        tour.pressed = now;
         if (tour.index + 1 >= tour.places.size()) {
             if (tour.choice.kind() == TourRules.Kind.FULL && !tour.sandbox) {
                 ColonyGates.record(VersionCompat.level(player).getServer(), player.getUUID(), ColonyGates.FIRST_TOUR);
@@ -370,9 +379,8 @@ public final class Tours {
             TourPlaces.Place place) {
         boolean member = ColonyPermissions.effectiveRole(player, colony).member();
         TourPlaces.Place next = tour.index + 1 < tour.places.size() ? tour.places.get(tour.index + 1) : null;
-        int step = place.building() == null ? 0 : place.building().blueprint().level();
         TourViewPayload view = new TourViewPayload(tour.here ? TourViewPayload.HERE : TourViewPayload.ON_THE_WAY,
-                tour.index + 1, tour.places.size(), place.name(), step, tour.alike.get(tour.index), place.line(),
+                tour.index + 1, tour.places.size(), place.name(), tour.alike.get(tour.index), place.line(),
                 tour.here ? TourPlaces.work(level, colony, place) : List.of(),
                 tour.here && member ? TourPlaces.trouble(level, colony, place) : List.of(),
                 next == null ? Words.NONE : next.name(),
@@ -394,14 +402,14 @@ public final class Tours {
 
     /** What a tour looks like right now, for the real-game check. */
     public record Glance(int index, int total, boolean here, @Nullable UUID guide, boolean waiting, Identifier kind,
-            BlockPos stand, int trouble) {
+            BlockPos stand, BlockPos look, int trouble) {
     }
 
     @Nullable
     public static Glance glance(UUID guest) {
         Tour tour = TOURS.get(guest);
         return tour == null ? null : new Glance(tour.index, tour.places.size(), tour.here, tour.guide, tour.waiting,
-                Identifier.parse(tour.place().site().kind()), tour.place().stand(),
+                Identifier.parse(tour.place().site().kind()), tour.place().stand(), tour.place().look(),
                 tour.sent == null ? 0 : tour.sent.trouble().size());
     }
 }

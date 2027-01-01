@@ -243,6 +243,24 @@ if (nerolandNode.mc == "26.4.1") {
         }
     }
 
+    // A tour round a colony behind a real guide; same rules as captureGallery.
+    //   ./gradlew :fabric:26.4.1:checkTour              (pictures go to build/tour-check/)
+    val tourOutDir = layout.buildDirectory.dir("tour-check")
+    tasks.register("checkTour") {
+        group = "verification"
+        description = "Opens the game (Fabric 26.4.1) and takes a tour round a colony. Local only."
+        dependsOn(prepareGalleryRun, "runClientGameTest")
+    }
+    val checkTourPath = "${project.path}:checkTour"
+    gradle.taskGraph.whenReady {
+        if (hasTask(checkTourPath)) {
+            tasks.named<JavaExec>("runClientGameTest").configure {
+                systemProperty("neroland.tour.check", "true")
+                systemProperty("neroland.tour.outDir", tourOutDir.get().asFile.absolutePath)
+            }
+        }
+    }
+
     // A player's own machines under the Machine Tag; same rules as captureGallery.
     //   ./gradlew :fabric:26.4.1:checkMachines        (pictures go to build/machines-check/)
     val machinesOutDir = layout.buildDirectory.dir("machines-check")

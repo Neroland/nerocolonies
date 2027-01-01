@@ -3,6 +3,8 @@ package za.co.neroland.nerocolonies.client;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.mojang.blaze3d.platform.InputConstants;
+
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -55,8 +57,7 @@ public final class ClientTour {
     /*private static final String CATEGORY = "key.category.nerocolonies.nerocolonies";
     *///?}
 
-    private static final int KEY_H = 72;
-    private static final KeyMapping NEXT = new KeyMapping("key.nerocolonies.tour", KEY_H, CATEGORY);
+    private static final KeyMapping NEXT = new KeyMapping("key.nerocolonies.tour", InputConstants.KEY_H, CATEGORY);
 
     /** One row of the panel: text, colour and how far it is moved in. */
     private record Row(FormattedCharSequence text, int color, int indent, boolean dot) {
@@ -161,11 +162,7 @@ public final class ClientTour {
             add(font, rows, Component.translatable(now.line()), TITLE, false);
             return rows;
         }
-        Component name = now.name().text();
-        if (now.level() > 1 || now.level() == 1 && now.phase() == TourViewPayload.HERE) {
-            name = Component.translatable("hud.nerocolonies.tour.level", name, now.level());
-        }
-        add(font, rows, name, TITLE, false);
+        add(font, rows, now.name().text(), TITLE, false);
         if (now.phase() == TourViewPayload.ON_THE_WAY) {
             add(font, rows, Component.translatable("hud.nerocolonies.tour." + switch (now.guide()) {
                 case TourViewPayload.GUIDED -> "follow";

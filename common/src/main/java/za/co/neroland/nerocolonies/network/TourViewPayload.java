@@ -19,7 +19,6 @@ import za.co.neroland.nerocolonies.colony.tour.Words;
  * @param phase   {@link #OVER}, {@link #ON_THE_WAY} or {@link #HERE}
  * @param stop    which stop this is, from 1
  * @param name    what is shown
- * @param level   the level of the building, or 0
  * @param alike   how many of the kind the stop stands for
  * @param line    the key of the line that says what it does; when the tour is over, why
  * @param work    who works there now
@@ -27,7 +26,7 @@ import za.co.neroland.nerocolonies.colony.tour.Words;
  * @param next    the next stop, or nothing at the last one
  * @param guide   {@link #ALONE}, {@link #GUIDED}, {@link #WAITS} or {@link #GUIDE_LEFT}
  */
-public record TourViewPayload(int phase, int stop, int stops, Words name, int level, int alike, String line,
+public record TourViewPayload(int phase, int stop, int stops, Words name, int alike, String line,
         List<Words> work, List<Words> trouble, Words next, int guide) implements CustomPacketPayload {
 
     public static final int OVER = 0;
@@ -60,7 +59,7 @@ public record TourViewPayload(int phase, int stop, int stops, Words name, int le
     }
 
     public static TourViewPayload ended(String why) {
-        return new TourViewPayload(OVER, 0, 0, Words.NONE, 0, 0, why, List.of(), List.of(), Words.NONE, ALONE);
+        return new TourViewPayload(OVER, 0, 0, Words.NONE, 0, why, List.of(), List.of(), Words.NONE, ALONE);
     }
 
     static void write(FriendlyByteBuf buf, TourViewPayload view) {
@@ -68,7 +67,6 @@ public record TourViewPayload(int phase, int stop, int stops, Words name, int le
         buf.writeVarInt(view.stop);
         buf.writeVarInt(view.stops);
         words(buf, view.name);
-        buf.writeVarInt(view.level);
         buf.writeVarInt(view.alike);
         text(buf, view.line);
         lines(buf, view.work);
@@ -79,7 +77,7 @@ public record TourViewPayload(int phase, int stop, int stops, Words name, int le
 
     static TourViewPayload read(FriendlyByteBuf buf) {
         return new TourViewPayload(Math.clamp(buf.readVarInt(), OVER, HERE), buf.readVarInt(), buf.readVarInt(),
-                words(buf), buf.readVarInt(), buf.readVarInt(), buf.readUtf(MAX_CHARS), lines(buf), lines(buf),
+                words(buf), buf.readVarInt(), buf.readUtf(MAX_CHARS), lines(buf), lines(buf),
                 words(buf), Math.clamp(buf.readVarInt(), ALONE, GUIDE_LEFT));
     }
 

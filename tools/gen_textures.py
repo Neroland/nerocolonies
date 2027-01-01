@@ -71,7 +71,7 @@ RENDERERS_JAVA = [os.path.join(
     REPO_ROOT, "common", "src", "main", "java", "za", "co", "neroland", "nerocolonies",
     "client", "renderer", name) for name in ("ColonistRenderer.java", "TradeCartRenderer.java",
                                                 "MachineTagRenderer.java", "TramRenderer.java", "MineLiftRenderer.java",
-                                                "OreCartRenderer.java")]
+                                                "OreCartRenderer.java", "TourMarkerRenderer.java")]
 
 DIRS = {"block": BLOCK_DIR, "item": ITEM_DIR, "entity": ENTITY_DIR}
 

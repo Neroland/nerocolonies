@@ -19,6 +19,7 @@
       "za.co.neroland.nerocolonies.gallery.WallsClientGameTest",
       "za.co.neroland.nerocolonies.gallery.MineClientGameTest",
       "za.co.neroland.nerocolonies.gallery.SchoolClientGameTest",
+      "za.co.neroland.nerocolonies.gallery.TourClientGameTest",
       "za.co.neroland.nerocolonies.gallery.CarriersClientGameTest"
     ]
   },
