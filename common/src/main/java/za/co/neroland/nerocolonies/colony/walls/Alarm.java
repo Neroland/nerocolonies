@@ -69,6 +69,7 @@ public final class Alarm {
     private static final int EVERY = 20;
     private static final int LOOK = 40;
     private static final int MOST_POSTS = 24;
+    private static final long FEET_KEPT = 200L;
 
     private static final class State {
         final long since;
@@ -79,6 +80,13 @@ public final class Alarm {
         /** Where each Guard stands, by the Neran's own entity id. */
         final Map<UUID, Long> posts = new HashMap<>();
         final Set<Long> unreachable = new HashSet<>();
+        /** Guards that have come to the steps up to their place. */
+        final Set<UUID> climbing = new HashSet<>();
+        /** The cell indoors each Neran goes to, and the free cells of each building. */
+        final Map<UUID, Long> covers = new HashMap<>();
+        final Map<BlockPos, List<Long>> rooms = new HashMap<>();
+        List<Long> feet = List.of();
+        long feetAt = Long.MIN_VALUE;
 
         State(long since, Cause cause) {
             this.since = since;
@@ -256,6 +264,7 @@ public final class Alarm {
                 state.danger = now;
                 if (state.where == null || state.where.distSqr(seen.where()) > 24 * 24) {
                     state.posts.clear();
+                    state.climbing.clear();
                     state.where = seen.where();
                 }
             }
@@ -369,34 +378,90 @@ public final class Alarm {
         return null;
     }
 
+    /** Where a Guard goes next on its way to its place on the wall: first to the foot of the best steps, then up. */
+    @Nullable
+    public static BlockPos wayToPost(ColonistEntity guard) {
+        BlockPos post = postFor(guard);
+        Colony colony = post == null ? null : guard.colony();
+        State state = colony == null ? null : RINGING.get(colony.colonyId());
+        if (state == null || !(guard.level() instanceof ServerLevel level)
+                || guard.getBlockY() >= post.getY() - 1 || state.climbing.contains(guard.getUUID())) {
+            return post;
+        }
+        long now = level.getGameTime();
+        if (state.feetAt == Long.MIN_VALUE || now - state.feetAt > FEET_KEPT) {
+            ColonyWalls.Account account = ColonyWalls.get(level.getServer()).peek(colony.colonyId());
+            state.feet = account == null ? List.of() : WallRules.feet(account.built.values().stream()
+                    .filter(piece -> piece.part() == WallPart.STEP).map(WallPiece::pos).toList());
+            state.feetAt = now;
+        }
+        Long foot = WallRules.shortestWay(state.feet, guard.blockPosition().asLong(), post.asLong());
+        if (foot == null) {
+            return post;
+        }
+        BlockPos at = BlockPos.of(foot);
+        if (guard.blockPosition().distSqr(at) <= 5.0D) {
+            state.climbing.add(guard.getUUID());
+            return post;
+        }
+        return at.above();
+    }
+
     /** A Guard could not get to its place on the wall: nobody is sent there again during this alarm. */
     public static void unreachable(ColonistEntity guard) {
         Colony colony = guard.colony();
         State state = colony == null ? null : RINGING.get(colony.colonyId());
         Long post = state == null ? null : state.posts.remove(guard.getUUID());
+        if (state != null) {
+            state.climbing.remove(guard.getUUID());
+        }
         if (post != null) {
             state.unreachable.add(post);
         }
     }
 
-    /** The building a Neran goes into during an alarm: its home, or the nearest one with a roof for everybody. */
+    /** Where a Neran takes cover during an alarm: its own cell under the roof of the nearest building with room. */
     @Nullable
     public static BlockPos shelter(ColonistEntity neran) {
-        Colony colony = neran.colony();
-        if (colony == null || !(neran.level() instanceof ServerLevel level)) {
+        Colony colony = RINGING.isEmpty() ? null : neran.colony();
+        State state = colony == null ? null : RINGING.get(colony.colonyId());
+        if (state == null || !(neran.level() instanceof ServerLevel level)) {
             return null;
         }
+        Long mine = state.covers.get(neran.getUUID());
+        if (mine != null) {
+            return BlockPos.of(mine);
+        }
         BlockPos at = neran.blockPosition();
-        BlockPos best = neran.homePos();
-        double least = best == null ? Double.MAX_VALUE : best.distSqr(at);
-        for (String role : List.of(ColonyBuildings.ROLE_SLEEP, ColonyBuildings.ROLE_EAT, ColonyBuildings.ROLE_SOCIAL)) {
-            BlockPos anchor = ColonyBuildings.anchor(level, colony, role, at);
-            if (anchor != null && anchor.distSqr(at) < least) {
-                least = anchor.distSqr(at);
-                best = anchor;
+        List<ColonyBuildings.Placed> near = new ArrayList<>();
+        for (ColonyBuildings.Placed placed : ColonyBuildings.placed(level, colony)) {
+            if (placed.access() != null && (placed.blueprint().hasRole(ColonyBuildings.ROLE_SLEEP)
+                    || placed.blueprint().hasRole(ColonyBuildings.ROLE_EAT)
+                    || placed.blueprint().hasRole(ColonyBuildings.ROLE_SOCIAL))) {
+                near.add(placed);
             }
         }
-        return best;
+        near.sort(java.util.Comparator.comparingDouble(placed -> placed.access().distSqr(at)));
+        Set<Long> taken = new HashSet<>(state.covers.values());
+        for (ColonyBuildings.Placed placed : near) {
+            for (long spot : state.rooms.computeIfAbsent(placed.structure().origin(), origin -> Shelter.inside(level, placed))) {
+                if (!taken.contains(spot) && !state.unreachable.contains(spot)) {
+                    state.covers.put(neran.getUUID(), spot);
+                    return BlockPos.of(spot);
+                }
+            }
+        }
+        return neran.homePos();
+    }
+
+    /** A Neran could not get to its cover: it tries another. */
+    public static void noCover(ColonistEntity neran) {
+        Colony colony = neran.colony();
+        State state = colony == null ? null : RINGING.get(colony.colonyId());
+        Long spot = state == null ? null : state.covers.remove(neran.getUUID());
+        if (spot != null) {
+            state.unreachable.add(spot);
+        }
     }
 
 }

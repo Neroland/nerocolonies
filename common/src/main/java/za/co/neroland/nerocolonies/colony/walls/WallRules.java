@@ -253,6 +253,40 @@ public final class WallRules {
         return true;
     }
 
+    /** The lowest stair of every flight of steps: one without another stair a block lower beside it. */
+    static List<Long> feet(Collection<Long> stairs) {
+        Set<Long> all = new java.util.HashSet<>(stairs);
+        List<Long> out = new ArrayList<>();
+        for (long pos : stairs) {
+            if (!all.contains(net.minecraft.core.BlockPos.offset(pos, 1, -1, 0))
+                    && !all.contains(net.minecraft.core.BlockPos.offset(pos, -1, -1, 0))
+                    && !all.contains(net.minecraft.core.BlockPos.offset(pos, 0, -1, 1))
+                    && !all.contains(net.minecraft.core.BlockPos.offset(pos, 0, -1, -1))) {
+                out.add(pos);
+            }
+        }
+        return List.copyOf(out);
+    }
+
+    /** The stair that makes the way from one place to another the shortest, or null without any. */
+    static Long shortestWay(Collection<Long> feet, long from, long to) {
+        Long best = null;
+        int least = Integer.MAX_VALUE;
+        for (long foot : feet) {
+            int way = apart(from, foot) + apart(foot, to);
+            if (way < least) {
+                least = way;
+                best = foot;
+            }
+        }
+        return best;
+    }
+
+    private static int apart(long a, long b) {
+        return Math.abs(net.minecraft.core.BlockPos.getX(a) - net.minecraft.core.BlockPos.getX(b))
+                + Math.abs(net.minecraft.core.BlockPos.getZ(a) - net.minecraft.core.BlockPos.getZ(b));
+    }
+
     /** Up to {@code count} of the posts, those nearest to the danger and at least three blocks apart. */
     static List<Long> posts(Collection<Long> standing, int dangerX, int dangerZ, int count) {
         List<Long> sorted = new ArrayList<>(standing);

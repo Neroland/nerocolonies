@@ -75,4 +75,14 @@ class WallRulesTest {
         assertEquals(List.of(0, 3, 6), posts.stream().map(BlockPos::getX).toList());
         assertEquals(List.of(), WallRules.posts(List.of(), 0, 0, 3));
     }
+
+    @Test
+    void guardsGoToTheFootOfTheStepsFirst() {
+        List<Long> stairs = List.of(BlockPos.asLong(0, 66, 0), BlockPos.asLong(1, 65, 0), BlockPos.asLong(2, 64, 0),
+                BlockPos.asLong(20, 65, 0), BlockPos.asLong(21, 64, 0));
+        List<Long> feet = WallRules.feet(stairs);
+        assertEquals(List.of(BlockPos.asLong(2, 64, 0), BlockPos.asLong(21, 64, 0)), feet);
+        assertEquals(BlockPos.asLong(21, 64, 0), WallRules.shortestWay(feet, BlockPos.asLong(12, 64, 5), BlockPos.asLong(18, 67, 0)));
+        assertEquals(null, WallRules.shortestWay(List.of(), 0L, 0L));
+    }
 }

@@ -102,8 +102,10 @@ public final class WallsClientGameTest implements FabricClientGameTest {
         Vec3 builder = world.getServer().computeOnServer(server -> Population.colonistsOf(level(server), colony(server, id))
                 .stream().filter(neran -> Identifier.parse("nerocolonies:builder").equals(neran.professionId()))
                 .max(java.util.Comparator.comparingDouble(neran -> neran.position().length())).orElseThrow().position());
-        look(context, world, builder.add(builder.x > 0 ? -7 : 7, 4, builder.z > 0 ? -7 : 7), builder);
+        world.getServer().runCommand("gamemode spectator @a");
+        look(context, world, builder.add(builder.x > 0 ? -5 : 5, 3, builder.z > 0 ? -5 : 5), builder.add(0, 1, 0));
         shot(context, "building");
+        overview(context, world);
         config(world, Map.of("wallBlocksPerCycle", "40"));
         await(context, world, "the wooden wall stands", 12000, server -> view(server, id).waiting() == 0
                 && view(server, id).standing() > 800, id);
@@ -113,6 +115,7 @@ public final class WallsClientGameTest implements FabricClientGameTest {
         overview(context, world);
         context.waitTicks(40);
         shot(context, "town_wood");
+        world.getServer().runCommand("gamemode creative @a");
         BlockPos gate = world.getServer().computeOnServer(server -> walls(server, id).gatePlaces().stream()
                 .max(java.util.Comparator.comparingInt(BlockPos::getZ)).orElseThrow());
         look(context, world, Vec3.atCenterOf(gate).add(7, 2, 12), Vec3.atCenterOf(gate).add(0, 1, 0));
@@ -129,7 +132,7 @@ public final class WallsClientGameTest implements FabricClientGameTest {
         world.getServer().runOnServer(server -> raise(server, id, "nerocolonies:homestead_farm", 36, this.y - 1, -6));
         await(context, world, "a Neran goes out to work", 9000, server -> outside(server, id) != null, id);
         Vec3 away = world.getServer().computeOnServer(server -> outside(server, id).position());
-        look(context, world, away.add(6, 4, 8), away);
+        look(context, world, away.add(9, 6, 11), away.add(0, 1, 0));
         shot(context, "outside");
         check(world.getServer().computeOnServer(server -> gates(server, id, true)), "gates stand open by day");
         world.getServer().runCommand("gamemode spectator @a");

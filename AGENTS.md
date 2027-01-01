@@ -435,7 +435,7 @@ za.co.neroland.nerocolonies
 │   ├── streets/                  StreetRules, Crossings, TramRules, TrackShape, Footfall (pure), ColonyStreets (side
 │                                 store), Streets, StreetWork, StreetGround, TramLines, Trams, StreetDesk, StreetPlanner
 │   ├── walls/                    WallRules, WallLayout, AlarmRules (pure), ColonyWalls (side store), Walls, WallWork, WallGround,
-│                                 Gates, Alarm, WallDesk (every player change), WallPlanner, WallExhibit
+│                                 Gates, Alarm, Shelter, WallDesk (every player change), WallPlanner, WallExhibit
 │   ├── mine/                     MineLayout + MineRules + LiftRules (pure), MineWorld, Mine, ColonyMines (side store),
 │                                 ServerMineWorld, MineSites, MineCycle, MineDesk (every player change), MineView, MineTraffic
 │   └── duty/                     Duty (the ten kinds), Duties (when and by whom), ColonyJobs (side store), JobRules (pure),

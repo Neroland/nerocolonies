@@ -12,7 +12,7 @@ import za.co.neroland.nerocolonies.entity.NeranStatus;
 public class TakeCoverGoal extends WalkToGoal {
 
     public TakeCoverGoal(ColonistEntity colonist, double speed) {
-        super(colonist, speed, 4.0D);
+        super(colonist, speed, 1.0D);
     }
 
     @Override
@@ -30,5 +30,10 @@ public class TakeCoverGoal extends WalkToGoal {
     @Override
     protected NeranStatus walkingStatus() {
         return NeranStatus.SHELTERING;
+    }
+
+    @Override
+    protected void gaveUp() {
+        Alarm.noCover(this.colonist);
     }
 }

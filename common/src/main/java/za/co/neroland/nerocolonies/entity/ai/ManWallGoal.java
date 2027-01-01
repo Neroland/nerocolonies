@@ -18,7 +18,7 @@ public class ManWallGoal extends WalkToGoal {
     @Override
     @Nullable
     protected BlockPos target() {
-        return Alarm.postFor(this.colonist);
+        return Alarm.wayToPost(this.colonist);
     }
 
     @Override
