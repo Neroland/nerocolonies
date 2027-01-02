@@ -53,6 +53,8 @@ if (compatOn("nerospace_compat") && compatOn("nerospace_compat_neoforge")) {
     sourceSets.main.get().resources.exclude("META-INF/services/za.co.neroland.nerocolonies.compat.NerospaceCompat")
 }
 
+sourceSets.named("test") { resources.srcDir(rootProject.file("common/src/test/resources")) }
+
 tasks.named<Test>("test") {
     // Minecraft 1.20.2's registries refuse to initialise without a game bootstrap, so that version runs one first
     // (the test extension GameBootstrap).
