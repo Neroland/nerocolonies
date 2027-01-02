@@ -29,6 +29,7 @@ import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.entity.monster.zombie.Husk;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -39,9 +40,12 @@ import net.minecraft.world.phys.Vec3;
 
 import org.jetbrains.annotations.Nullable;
 
+import za.co.neroland.nerocolonies.block.entity.PickupCounterBlockEntity;
 import za.co.neroland.nerocolonies.content.BlockStateText;
 import za.co.neroland.nerocolonies.content.ProfessionDefinition;
+import za.co.neroland.nerocolonies.colony.machines.MachineRules;
 import za.co.neroland.nerocolonies.entity.ColonistEntity;
+import za.co.neroland.nerocolonies.entity.MachineTagEntity;
 import za.co.neroland.nerocolonies.entity.TradeCartEntity;
 import za.co.neroland.nerocolonies.platform.VersionCompat;
 import za.co.neroland.nerocolonies.registry.NeroColoniesEntityTypes;
@@ -124,6 +128,14 @@ final class GalleryKit {
     }
 
     /** Places a block the way a player would, neighbours told (for blocks with block entities). */
+    /** Lays a few finished goods on a Pickup Counter, for show: no order is behind them. */
+    static void fillCounter(ServerLevel level, BlockPos pos) {
+        if (level.getBlockEntity(pos) instanceof PickupCounterBlockEntity counter) {
+            counter.show(List.of(new ItemStack(Items.IRON_PICKAXE), new ItemStack(Items.BREAD),
+                    new ItemStack(Items.LANTERN), new ItemStack(Items.SHIELD), new ItemStack(Items.BOOKSHELF)));
+        }
+    }
+
     static void place(Site site, Tally tally, int dx, int dy, int dz, BlockState state) {
         if (site.level().setBlock(site.at(dx, dy, dz), state, Block.UPDATE_ALL)) {
             tally.blocks++;
@@ -281,6 +293,18 @@ final class GalleryKit {
         travellers.standStill();
         travellers.addTag(TAG);
         return site.level().addFreshEntity(travellers) ? travellers : null;
+    }
+
+    /**
+     * Hangs a machine's tag (2.0.0) over the block at the offset, a picture that stays. Nothing goes into the
+     * tag store: no colony looks after the block under it.
+     */
+    @Nullable
+    static MachineTagEntity machineTag(Site site, int dx, int dy, int dz, MachineRules.Light light) {
+        MachineTagEntity tag = MachineTagEntity.create(site.level(), site.at(dx, dy, dz), light);
+        tag.standStill();
+        tag.addTag(TAG);
+        return site.level().addFreshEntity(tag) ? tag : null;
     }
 
     /** Spawns a persistent mob at a block offset, tagged for clearing. */

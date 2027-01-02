@@ -26,6 +26,8 @@ import za.co.neroland.nerocolonies.block.OxygenGeneratorBlock;
 import za.co.neroland.nerocolonies.block.PlanningTableBlock;
 import za.co.neroland.nerocolonies.block.ResearchStationBlock;
 import za.co.neroland.nerocolonies.colony.ColonyState;
+import za.co.neroland.nerocolonies.block.OrderBoardBlock;
+import za.co.neroland.nerocolonies.block.PickupCounterBlock;
 import za.co.neroland.nerocolonies.block.TradeDockBlock;
 
 /**
@@ -57,7 +59,7 @@ public final class NeroColoniesBlocks {
                     .mapColor(MapColor.COLOR_LIGHT_BLUE)
                     .strength(4.0F, 12.0F)
                     .requiresCorrectToolForDrops()
-                    .lightLevel(state -> 7)
+                    .lightLevel(state -> 7 + state.getValue(ColonyBeaconBlock.STAGE))
                     //? if >=26.4 {
                     .sound(BlockSoundSets.METAL)
                     //?} else {
@@ -215,12 +217,160 @@ public final class NeroColoniesBlocks {
                     /*.sound(SoundType.METAL)));
                     *///?}
 
+    /** Where a player orders what the colony shall make. */
+    public static final RegistryEntry<Block> ORDER_BOARD = BLOCKS.register("order_board",
+            key -> new OrderBoardBlock(BlockBehaviour.Properties.of()
+                    .setId(key)
+                    .mapColor(MapColor.WOOD)
+                    .strength(2.0F, 3.0F)
+                    .noOcclusion()
+                    //? if >=26.4 {
+                    .sound(BlockSoundSets.WOOD)));
+                    //?} else {
+                    /*.sound(SoundType.WOOD)));
+                    *///?}
+
+    /** Where finished orders wait for a player. */
+    public static final RegistryEntry<Block> PICKUP_COUNTER = BLOCKS.register("pickup_counter",
+            key -> new PickupCounterBlock(BlockBehaviour.Properties.of()
+                    .setId(key)
+                    .mapColor(MapColor.WOOD)
+                    .strength(2.0F, 3.0F)
+                    .noOcclusion()
+                    //? if >=26.4 {
+                    .sound(BlockSoundSets.WOOD)));
+                    //?} else {
+                    /*.sound(SoundType.WOOD)));
+                    *///?}
+
+    /** Paving with two rails in it, laid by the colony for its tram (since 2.0.0). */
+    public static final RegistryEntry<Block> TRAM_TRACK = BLOCKS.register("tram_track",
+            key -> new za.co.neroland.nerocolonies.block.TramTrackBlock(BlockBehaviour.Properties.of()
+                    .setId(key)
+                    .mapColor(MapColor.STONE)
+                    .strength(1.5F, 6.0F)
+                    //? if >=26.4 {
+                    .sound(BlockSoundSets.STONE)));
+                    //?} else {
+                    /*.sound(SoundType.STONE)));
+                    *///?}
+
+    /** Where the tram stops (since 2.0.0). */
+    public static final RegistryEntry<Block> TRAM_STOP = BLOCKS.register("tram_stop",
+            key -> new za.co.neroland.nerocolonies.block.TramStopBlock(BlockBehaviour.Properties.of()
+                    .setId(key)
+                    .mapColor(MapColor.METAL)
+                    .strength(2.0F, 6.0F)
+                    .lightLevel(state -> 12)
+                    .noOcclusion()
+                    //? if >=26.4 {
+                    .sound(BlockSoundSets.METAL)));
+                    //?} else {
+                    /*.sound(SoundType.METAL)));
+                    *///?}
+
+    /** Where the Deep Mine is opened and steered (since 2.0.0). */
+    public static final RegistryEntry<Block> MINE_DESK = BLOCKS.register("mine_desk",
+            key -> new za.co.neroland.nerocolonies.block.MineDeskBlock(BlockBehaviour.Properties.of()
+                    .setId(key)
+                    .mapColor(MapColor.WOOD)
+                    .strength(2.0F, 3.0F)
+                    .noOcclusion()
+                    //? if >=26.4 {
+                    .sound(BlockSoundSets.WOOD)));
+                    //?} else {
+                    /*.sound(SoundType.WOOD)));
+                    *///?}
+
+    /** The timber, lamps and rails of a Deep Mine (since 2.0.0). */
+    public static final RegistryEntry<Block> MINE_SUPPORT = BLOCKS.register("mine_support",
+            key -> new za.co.neroland.nerocolonies.block.MineSupportBlock(BlockBehaviour.Properties.of()
+                    .setId(key)
+                    .mapColor(MapColor.WOOD)
+                    .strength(1.5F, 3.0F)
+                    .noOcclusion()
+                    .lightLevel(state -> state.getValue(za.co.neroland.nerocolonies.block.MineSupportBlock.PART)
+                            == za.co.neroland.nerocolonies.block.MineSupportBlock.Part.LAMP ? 14 : 0)
+                    //? if >=26.4 {
+                    .sound(BlockSoundSets.WOOD)));
+                    //?} else {
+                    /*.sound(SoundType.WOOD)));
+                    *///?}
+
+    /** The board of a classroom: who learns what (since 2.0.0). */
+    public static final RegistryEntry<Block> SCHOOL_BOARD = BLOCKS.register("school_board",
+            key -> new za.co.neroland.nerocolonies.block.SchoolBoardBlock(BlockBehaviour.Properties.of()
+                    .setId(key)
+                    .mapColor(MapColor.WOOD)
+                    .strength(2.0F, 3.0F)
+                    .noOcclusion()
+                    //? if >=26.4 {
+                    .sound(BlockSoundSets.WOOD)));
+                    //?} else {
+                    /*.sound(SoundType.WOOD)));
+                    *///?}
+
+    /** The Reception Desk of an Inn (since 2.0.0). */
+    public static final RegistryEntry<Block> RECEPTION_DESK = BLOCKS.register("reception_desk",
+            key -> new za.co.neroland.nerocolonies.block.ReceptionDeskBlock(BlockBehaviour.Properties.of()
+                    .setId(key)
+                    .mapColor(MapColor.WOOD)
+                    .strength(2.0F, 3.0F)
+                    .noOcclusion()
+                    //? if >=26.4 {
+                    .sound(BlockSoundSets.WOOD)));
+                    //?} else {
+                    /*.sound(SoundType.WOOD)));
+                    *///?}
+
+    /** A gate in a colony's wall (since 2.0.0). */
+    public static final RegistryEntry<Block> COLONY_GATE = BLOCKS.register("colony_gate",
+            key -> new za.co.neroland.nerocolonies.block.ColonyGateBlock(BlockBehaviour.Properties.of()
+                    .setId(key)
+                    .mapColor(MapColor.METAL)
+                    .strength(3.0F, 8.0F)
+                    .noOcclusion()
+                    //? if >=26.4 {
+                    .sound(BlockSoundSets.METAL)));
+                    //?} else {
+                    /*.sound(SoundType.METAL)));
+                    *///?}
+
+    /** The bell that calls a colony indoors (since 2.0.0). */
+    public static final RegistryEntry<Block> ALARM_BELL = BLOCKS.register("alarm_bell",
+            key -> new za.co.neroland.nerocolonies.block.AlarmBellBlock(BlockBehaviour.Properties.of()
+                    .setId(key)
+                    .mapColor(MapColor.GOLD)
+                    .strength(2.0F, 6.0F)
+                    .noOcclusion()
+                    .lightLevel(state -> state.getValue(za.co.neroland.nerocolonies.block.AlarmBellBlock.RINGING)
+                            ? 14 : 0)
+                    //? if >=26.4 {
+                    .sound(BlockSoundSets.METAL)));
+                    //?} else {
+                    /*.sound(SoundType.METAL)));
+                    *///?}
+
+    /** What the best walls are made of (since 2.0.0). */
+    public static final RegistryEntry<Block> ALLOY_WALL = BLOCKS.register("alloy_wall",
+            key -> new Block(BlockBehaviour.Properties.of()
+                    .setId(key)
+                    .mapColor(MapColor.METAL)
+                    .strength(4.0F, 12.0F)
+                    //? if >=26.4 {
+                    .sound(BlockSoundSets.METAL)));
+                    //?} else {
+                    /*.sound(SoundType.METAL)));
+                    *///?}
+
     /** Every block that gets a plain {@code BlockItem} and a creative-tab entry. */
     public static final List<RegistryEntry<? extends Block>> ALL = List.of(
             COLONY_BEACON, OUTPOST_BEACON, OXYGEN_GENERATOR, COLONY_DEPOT, STORAGE_CRATE, RESEARCH_STATION,
             HABITAT_POD, HABITAT_MODULE, HABITAT_BLOCK,
             FARM_STATION, HYDROPONICS_STATION, REFINERY_STATION, FABRICATOR_STATION,
-            NEEDS_BOARD, GRATITUDE_CACHE, PLANNING_TABLE, TRADE_DOCK);
+            NEEDS_BOARD, GRATITUDE_CACHE, PLANNING_TABLE, TRADE_DOCK, ORDER_BOARD,
+            PICKUP_COUNTER, TRAM_STOP, TRAM_TRACK, MINE_DESK, MINE_SUPPORT, SCHOOL_BOARD, RECEPTION_DESK,
+            COLONY_GATE, ALARM_BELL, ALLOY_WALL);
 
     /** Every housing block, in tier order — the shipped {@code HousingTier} content names these. */
     public static final List<RegistryEntry<? extends Block>> HOUSING =

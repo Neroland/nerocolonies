@@ -56,6 +56,22 @@
     {
       "id": "nerocolonies:trade_dock",
       "required": false
-    }
+    },
+    {
+      "id": "nerocolonies:order_board",
+      "required": false
+    },
+    {
+      "id": "nerocolonies:pickup_counter",
+      "required": false
+    },
+    {
+      "id": "nerocolonies:tram_stop",
+      "required": false
+    },
+    "nerocolonies:mine_desk",
+    "nerocolonies:school_board",
+    "nerocolonies:reception_desk",
+    "nerocolonies:alarm_bell"
   ]
 }

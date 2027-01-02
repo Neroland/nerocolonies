@@ -1,0 +1,18 @@
+{
+  "replace": false,
+  "values": [
+    "#neroland:raiders",
+    {
+      "id": "nerocreatures:mountainback",
+      "required": false
+    },
+    {
+      "id": "nerocreatures:stiltstrider",
+      "required": false
+    },
+    {
+      "id": "nerocreatures:skyrafter",
+      "required": false
+    }
+  ]
+}

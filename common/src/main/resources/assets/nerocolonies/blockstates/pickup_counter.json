@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "nerocolonies:block/pickup_counter"
+    },
+    "facing=east": {
+      "model": "nerocolonies:block/pickup_counter",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "nerocolonies:block/pickup_counter",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "nerocolonies:block/pickup_counter",
+      "y": 270
+    }
+  }
+}

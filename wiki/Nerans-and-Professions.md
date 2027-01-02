@@ -1,7 +1,7 @@
 # Nerans and professions
 
 The people of a colony are called **Nerans**. This page covers who they are, how they spend a day,
-what the symbols over their heads mean, and the nineteen trades a colony hands out.
+what the symbols over their heads mean, and the thirty trades a colony hands out.
 
 In commands and datapacks the entity id is still `nerocolonies:colonist`, and a few configuration
 keys keep the old word (`colonistsPerColony`, `founderColonistCount`). Everywhere else they are
@@ -66,6 +66,9 @@ you are within 12 blocks.
 | `☺` | Social | Heading for the gathering place |
 | `♨` | Hungry | Heading for its meal while the colony's food stock is empty |
 | `☾` | Sleeping | It is night for this Neran |
+| `✎` | Learning | On its way to a lesson, in class, or watching a skilled Neran (see [School](School-and-Masters.md)) |
+| `✍` | Teaching | The Teacher at the board |
+| `⚑` | Guiding | Showing somebody around (see [The colony tour](Colony-Tour.md)) |
 | `✕` | No path | It gave up trying to reach where it was going and will try again in half a minute |
 
 No symbol means nothing in particular: walking somewhere, or idle.
@@ -92,6 +95,9 @@ Children are born once a colony is Growing — see
 [Progression](Progression.md#arrivals-births-and-children). A child is drawn small, has no trade,
 spends the working day at the gathering place or wandering, and sleeps at home at night. After
 `childGrowthDays` in-game days (default 2) it grows up and the colony gives it a trade.
+
+In a colony with a [School](School-and-Masters.md) (since 2.0.0) children go to class in the morning, visit somebody at work in the
+afternoon, and grow up with a talent.
 
 ## Doors, paths and getting stuck
 
@@ -133,7 +139,7 @@ a member is near. Setting `aiActiveRadius` to `0` makes every Neran quiet all th
 
 ## Trades
 
-A colony has nineteen trades. A trade is opened by buildings: each finished building opens a number of
+A colony has thirty trades. A trade is opened by buildings: each finished building opens a number of
 places in every trade it unlocks, up to the trade's maximum for one colony.
 
 | Trade | Opened by | Tool | Gathers each cycle | Places per building | Colony maximum |
@@ -156,12 +162,24 @@ places in every trade it unlocks, up to the trade's maximum for one colony.
 | Quartermaster | Gratitude Cache Pavilion | — | — | 1 | 2 |
 | Lamplighter | Planning Hall | — | `minecraft:torch` (5% chance) | 1 | 2 |
 | Medic | Med Bay | — | — | 2 | 8 |
-| Engineer | A [mod building](Mod-Buildings.md) whose machines are [tended](Machine-Tending.md) (since 1.0.0) | — | — | 1 | 4 |
+| Engineer | A [mod building](Mod-Buildings.md) whose machines are [tended](Machine-Tending.md) (since 1.0.0); Planning Hall, one for every eight [tagged machines](Your-Own-Machines.md) (since 2.0.0) | — | — | 1 | 4 |
+| Scout | A building with the job [relic trips](Building-Jobs.md) (since 2.0.0) | — | — | 1 | 2 |
+| Lookout | A building with the job [the watch](Building-Jobs.md) (since 2.0.0) | — | — | 1 | 2 |
+| Clerk | A building with the job [notices](Building-Jobs.md) (since 2.0.0) | — | — | 1 | 2 |
+| Cartographer | A building with the job [charts](Building-Jobs.md) (since 2.0.0) | — | — | 1 | 2 |
+| Musician | A building with the job [concerts](Building-Jobs.md) (since 2.0.0) | — | — | 1 | 2 |
+| Envoy | A building with the job [deliveries](Building-Jobs.md) (since 2.0.0) | — | — | 1 | 2 |
+| Curator | A building with the job [trophies](Building-Jobs.md) (since 2.0.0) | — | — | 1 | 2 |
+| Host | A building with the job [tournaments](Building-Jobs.md) (since 2.0.0) | — | — | 1 | 2 |
+| Mechanic | A building with the job [robots](Building-Jobs.md) (since 2.0.0) | — | — | 1 | 2 |
+| Teacher | [School](School-and-Masters.md), School II, School III (since 2.0.0) | — | — | 1 (2 in School III) | 2 |
+| Innkeeper | [Inn](Visitors-and-the-Inn.md), Inn II, Inn III (since 2.0.0) | — | — | 1 | 1 |
 
 The table is in the order places are filled. Every colony cycle:
 
 1. an adult who has a trade keeps it, as long as a place for it still exists;
-2. an adult without a trade takes the first trade in the table that has a place open;
+2. an adult without a trade takes the trade of its [talent](School-and-Masters.md) when that has a place open, and otherwise the first
+   trade in the table that has one;
 3. children have no trade.
 
 Two things follow from that. A small colony fills its Farmer, Forester, Miner and Builder places
@@ -261,7 +279,10 @@ work it does. Levels cost a little more each time: with the shipped `xp_per_leve
 level 2 comes at 100 points, level 3 at 300, level 4 at 600 and level 5, the highest, at 1,000.
 
 Each level above the first adds 15% to the trade's gathering chance. Experience belongs to the trade:
-a Neran that changes trade starts again.
+a Neran that changes trade starts again in the new one.
+
+Since 2.0.0 a Neran learns faster in the trade of its talent and beside a skilled Neran, and the best become masters. What it knows of
+an old trade is kept for when it goes back. See [School and master crafters](School-and-Masters.md).
 
 ### What they do
 
@@ -281,7 +302,7 @@ full), and every block it changes follows the colony's land rules:
 | --- | --- |
 | Farmer | Harvests ripe crops and replants them, around its workplace (the farm buildings' farmland) and in its building's field. Lays out the field (9 × 9, growing to 11 × 11 and 13 × 13 as the building is upgraded) on flat grass or dirt near the building, puts a water source in the middle if there is no water in it, tills it to farmland and sows it with wheat seeds, carrots, potatoes and beetroot seeds: first the ones it carries (from its harvest or cut grass, before it walks them to a box), then the colony's stored ones. With none carried and none in storage it cuts wild grass for some and sows what it gets. Since 1.0.0 it also sows, harvests and replants [colony crops](Colony-Crops.md) in the field's outer ring when the colony has a building that teaches them. Every few strokes it breeds livestock: in the colony's animal pen when there is one within 48 blocks, otherwise near its workplace, like a Beastkeeper |
 | Forester | Walks to the nearest tree in the claim (20 blocks from its workplace, or `jobWorkRadius` when that is set), fells the whole tree one log at a time, replants a sapling of the same kind from storage where the trunk stood, and gathers the saplings, sticks and apples the leaves drop. With `foresterFellsLeaves` it also breaks up to 48 natural leaves of that tree. Player-placed leaves are left alone |
-| Miner | Digs its building's quarry beside the building. The quarry is 5 × 5, growing to 7 × 7 and 9 × 9 as the building is upgraded. By default the Miner sinks a one-block shaft at the centre and, every 4 layers, a short branch toward each side, stopping at the edge of that square, down to `miningDepth` (default 24). A dark branch floor gets a torch from storage when `mineLighting` is on. `miningPattern=pit` digs the open pit instead, 16 layers deep, with a spiral stair down the rim |
+| Miner | Digs its building's quarry beside the building. The quarry is 5 × 5, growing to 7 × 7 and 9 × 9 as the building is upgraded. By default the Miner sinks a one-block shaft at the centre and, every 4 layers, a short branch toward each side, stopping at the edge of that square, down to `miningDepth` (default 24). A dark branch floor gets a torch from storage when `mineLighting` is on. `miningPattern=pit` digs the open pit instead, 16 layers deep, with a spiral stair down the rim. Since 2.0.0 Miners dig the colony's [Deep Mine](Deep-Mine.md) first when it has one |
 | Builder | Stands at the building site and works the block being laid next. Builders near the site speed the build (see below). With nothing under construction it first [repairs](Repairs.md) damaged blocks of the colony's buildings, then lays the colony's [paths](Paths.md), one block per stroke |
 | Hauler | Carries food from colony storage to the beacon's food supply slots when the colony's rations are short, and takes stored tools to Nerans who lack them |
 | Cook | Cooks raw meat, fish, potatoes and kelp from colony storage, and bakes bread from three wheat. With nothing to cook it carries food to the beacon like a Hauler |
@@ -296,7 +317,18 @@ full), and every block it changes follows the colony's land rules:
 | Miller | At its Mill, turns wheat into bread (three to a loaf), bones into bone meal and sugar cane into sugar, one batch at a time. It always leaves 16 wheat, 4 bones and 8 sugar cane in storage, and stops making a product at 64 |
 | Mason | At its Mason's Yard, first makes the colony style's paving block when it can be made from something the colony gathers (sandstone from sand, smooth stone, bricks or stone), then cobblestone into stone bricks, stone into smooth stone and four clay balls into bricks. It always leaves 64 cobblestone in storage for building and paving, and makes no more than 128 of a product. With nothing to make it [repairs](Repairs.md) damaged blocks of the colony's buildings |
 | Lamplighter | Walks the [paths](Paths.md#lighting) the colony has laid and sets a light beside roughly every eighth cell, from colony storage: a fence post with a lantern when storage holds both, otherwise a torch |
-| Engineer | Keeps the colony's [tended machines](Machine-Tending.md) running, one machine at a time: takes the inputs and fuel a machine is short of from colony storage (never below a line's reserve), walks them over, puts them in through the machine's faces, takes out what the machine made and walks that to a Storage Crate or Colony Depot. It only moves items and never changes a machine. Without an Engineer, or while it is not working, the colony cycle moves the same items directly |
+| Engineer | Keeps the colony's [tended machines](Machine-Tending.md) and the [machines you tagged](Your-Own-Machines.md) running, one machine at a time: takes the inputs and fuel a machine is short of from colony storage (never below a line's reserve), walks them over, puts them in through the machine's faces, takes out what the machine made and walks that to a Storage Crate or Colony Depot. It only moves items and never changes a machine. Without an Engineer, or while it is not working, the colony cycle moves the same items directly |
+| Scout | Packs for the next [relic trip](Building-Jobs.md#relic-trips) at its own building |
+| Lookout | Keeps an eye out for NeroEvents events and rings the bell before one begins. Right-click it to hear what is coming |
+| Clerk | Writes up what the Nerans ask for each day. Right-click it with the goods in hand to do a [notice](Building-Jobs.md#notices) |
+| Cartographer | Draws NeroMaps charts of the colony's ground from paper |
+| Musician | Plays your NeroNotes disks, or a song of the band's own |
+| Envoy | Packs goods for the faction the owner chose |
+| Curator | Looks after the trophies. Right-click it to see your own, if you are the colony's owner |
+| Host | Runs the tournaments that other Nerans play in |
+| Mechanic | Mends golems and companions near its workshop |
+| Teacher | Teaches the morning class in the [School](School-and-Masters.md) |
+| Innkeeper | Looks after the [visitors](Visitors-and-the-Inn.md) at the Reception Desk |
 | Porter | Carries goods from storage to the [Trade Dock](Trade-Lanes.md) when a lane is loading (since 1.10.0). Picks up loose items lying in the claim near its depot (at least five seconds old, not in an animal pen, and not within four blocks of a player), and takes over the load of a Miner, Farmer or Forester carrying 16 or more items so they can keep working. It never takes their tool. All of it counts as productive work |
 
 Details that matter:
@@ -398,6 +430,12 @@ Some trades do more than gather.
 
 Trades are datapack content. The file format is on
 [Content format](Content-Format.md#professions).
+
+### Making things to order
+
+Since 2.0.0 Nerans also make what the colony has [orders](Colony-Orders.md) for. A Builder, Forester, Miller, Farmer, Cook,
+Mason, Toolsmith or Researcher whose building can make a part fetches what it needs, works at its workplace and carries
+the result to the Pickup Counter or to storage. It counts as productive work.
 
 ## See also
 

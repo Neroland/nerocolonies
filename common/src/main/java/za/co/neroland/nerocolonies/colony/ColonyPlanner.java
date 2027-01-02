@@ -1,7 +1,9 @@
 package za.co.neroland.nerocolonies.colony;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -11,6 +13,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -22,6 +25,9 @@ import org.jetbrains.annotations.Nullable;
 import za.co.neroland.nerocolonies.config.NeroColoniesConfig;
 import za.co.neroland.nerocolonies.content.Blueprint;
 import za.co.neroland.nerocolonies.content.ColonyDefinitions;
+import za.co.neroland.nerocolonies.content.ItemTarget;
+import za.co.neroland.nerocolonies.content.ResearchNode;
+import za.co.neroland.nerocolonies.content.WonderDefinition;
 import za.co.neroland.nerocolonies.platform.VersionCompat;
 
 /**
@@ -69,6 +75,7 @@ public final class ColonyPlanner {
     /** Forgets one player's selection. Called when they leave. */
     public static void forget(UUID player) {
         SESSIONS.remove(player);
+        za.co.neroland.nerocolonies.colony.streets.StreetPlanner.forget(player);
     }
 
     /**
@@ -78,21 +85,36 @@ public final class ColonyPlanner {
      */
     public static boolean plannable(Colony colony, ColonyStage stage, @Nullable ColonyConstruction.Plan plan,
             Blueprint blueprint) {
+        return unavailable(colony, stage, plan, blueprint) == null;
+    }
+
+    /** Why a member may not place this blueprint by hand now, or {@code null} when they may (since 2.0.0). */
+    @Nullable
+    static PlanRefusal unavailable(Colony colony, ColonyStage stage, @Nullable ColonyConstruction.Plan plan,
+            Blueprint blueprint) {
+        WonderDefinition wonder = ColonyDefinitions.wonderOfPhase(blueprint.id()).orElse(null);
         if (!blueprint.hasGrid() || blueprint.level() > 1 || blueprint.max() <= 0
-                || !blueprint.availableTo(colony.colonyType())) {
-            return false;
-        }
-        if (!stage.atLeast(blueprint.stage()) && !blueprint.starter()) {
-            return false;
-        }
-        if (blueprint.research().isPresent()
-                && !colony.researchUnlocked().contains(blueprint.research().get().toString())) {
-            return false;
+                || !blueprint.availableTo(colony.colonyType())
+                || wonder != null && !wonder.availableTo(colony.colonyType())) {
+            return PlanRefusal.of(PlanRefusal.Kind.HIDDEN);
         }
         int limit = NeroColoniesConfig.MAX_BLUEPRINT_FOOTPRINT.get();
         if (blueprint.width() > limit || blueprint.depth() > limit
                 || blueprint.height() > NeroColoniesConfig.MAX_BLUEPRINT_HEIGHT.get()) {
-            return false;
+            return PlanRefusal.of(PlanRefusal.Kind.TOO_BIG);
+        }
+        if (!stage.atLeast(blueprint.stage()) && !blueprint.starter()) {
+            return needsStage(blueprint.stage());
+        }
+        if (wonder != null && !stage.atLeast(wonder.minStage())) {
+            return needsStage(wonder.minStage());
+        }
+        if (blueprint.research().isPresent()
+                && !colony.researchUnlocked().contains(blueprint.research().get().toString())) {
+            Identifier research = blueprint.research().get();
+            ResearchNode node = ColonyDefinitions.research().get(research);
+            return PlanRefusal.of(PlanRefusal.Kind.RESEARCH, node == null
+                    ? Component.literal(research.toString()) : Component.translatable(node.titleKey()));
         }
         int planned = 0;
         if (plan != null) {
@@ -104,10 +126,19 @@ public final class ColonyPlanner {
             planned += plan.newBuildsOf(blueprint.id()); // every site under way (since 1.0.3)
         }
         int built = plan == null ? 0 : plan.builtCountWithUpgrades(blueprint, ColonyDefinitions.blueprints());
-        if (!Construction.wonderAllows(colony, stage, blueprint, built + planned)) {
-            return false; // a wonder (1.0.0): its stage and colony types, and one of it per colony
+        if (built + planned >= blueprint.max()) {
+            return PlanRefusal.of(PlanRefusal.Kind.BUILT);
         }
-        return built + planned < blueprint.max();
+        if (!Construction.wonderAllows(colony, stage, blueprint, built + planned)) {
+            // A wonder (1.0.0): never while Founding, and one of it per colony.
+            return stage == ColonyStage.FOUNDING ? needsStage(ColonyStage.SETTLED)
+                    : PlanRefusal.of(PlanRefusal.Kind.BUILT);
+        }
+        return null;
+    }
+
+    private static PlanRefusal needsStage(ColonyStage stage) {
+        return PlanRefusal.of(PlanRefusal.Kind.STAGE, Component.translatable("stage.nerocolonies." + stage.key()));
     }
 
     /** The buildings a colony may place by hand now, in build-priority order. */
@@ -118,6 +149,16 @@ public final class ColonyPlanner {
         for (Blueprint blueprint : ColonyDefinitions.blueprintsByPriority(server)) {
             if (plannable(colony, stage, plan, blueprint)) {
                 options.add(blueprint);
+            }
+        }
+        if (NeroColoniesConfig.OWN_DESIGNS.get()) {
+            Map<Identifier, Blueprint> all = ColonyDefinitions.blueprintsForServer(server);
+            for (za.co.neroland.nerocolonies.colony.designs.Design design
+                    : za.co.neroland.nerocolonies.colony.designs.ColonyDesigns.get(server).of(colony.colonyId())) {
+                Blueprint blueprint = all.get(design.id(1));
+                if (blueprint != null && plannable(colony, stage, plan, blueprint)) {
+                    options.add(blueprint);
+                }
             }
         }
         return options;
@@ -140,6 +181,7 @@ public final class ColonyPlanner {
                     Component.translatable(blueprint.nameKey()), blueprint.width(), blueprint.depth()));
         }
         ColonyConstruction.Plan plan = ColonyConstruction.get(server).peek(colony.colonyId());
+        describeUnavailable(server, player, colony, plan);
         List<ColonyConstruction.Planned> queue = plan == null ? List.of() : plan.queue();
         if (queue.isEmpty()) {
             player.sendSystemMessage(Component.translatable("message.nerocolonies.plan.queue_empty")
@@ -152,7 +194,59 @@ public final class ColonyPlanner {
             player.sendSystemMessage(Component.translatable("message.nerocolonies.plan.queued", i + 1,
                     blueprint == null ? Component.literal(queue.get(i).blueprint().toString())
                             : Component.translatable(blueprint.nameKey())));
+            MutableComponent missing = blueprint == null ? null : missing(server, colony, blueprint);
+            if (missing != null) {
+                player.sendSystemMessage(Component.literal("    ").append(missing).withStyle(ChatFormatting.YELLOW));
+            }
         }
+    }
+
+    /**
+     * What a planned building still waits for before it is begun (since 2.0.0), as one sentence, or {@code null} when
+     * it waits for no materials.
+     */
+    @Nullable
+    private static MutableComponent missing(MinecraftServer server, Colony colony, Blueprint blueprint) {
+        MutableComponent names = null;
+        for (ItemTarget material : Construction.startBillAwaited(server, colony.colonyId(), blueprint)) {
+            int lack = material.count() - ColonyStorage.count(server, colony.colonyId(), material);
+            if (lack <= 0) {
+                continue;
+            }
+            names = names == null ? Component.empty() : names.append(", ");
+            names.append(Component.translatable("message.nerocolonies.plan.material", lack,
+                    Component.translatableWithFallback(ColonyNeeds.nameKey(material), material.label())));
+        }
+        return names == null ? null : Component.translatable("message.nerocolonies.plan.waiting", names);
+    }
+
+    /** One line for each thing the other buildings wait for, with their names (since 2.0.0). */
+    private static void describeUnavailable(MinecraftServer server, ServerPlayer player, Colony colony,
+            @Nullable ColonyConstruction.Plan plan) {
+        ColonyStage stage = ColonyProgress.stage(server, colony);
+        Map<PlanRefusal, MutableComponent> waiting = new LinkedHashMap<>();
+        ColonyDefinitions.blueprintsByPriority(server).stream()
+                .sorted(Comparator.comparing(Blueprint::stage)).forEach(blueprint -> {
+                    PlanRefusal why = unavailable(colony, stage, plan, blueprint);
+                    if (why == null || why.kind() == PlanRefusal.Kind.HIDDEN) {
+                        return;
+                    }
+                    Component name = Component.translatable(blueprint.nameKey());
+                    MutableComponent names = waiting.get(why);
+                    if (names == null) {
+                        waiting.put(why, Component.empty().append(name));
+                    } else {
+                        names.append(", ").append(name);
+                    }
+                });
+        if (waiting.isEmpty()) {
+            return;
+        }
+        player.sendSystemMessage(Component.translatable("message.nerocolonies.plan.unavailable")
+                .withStyle(ChatFormatting.GOLD));
+        waiting.forEach((why, names) -> player.sendSystemMessage(Component.translatable(
+                "message.nerocolonies.plan.unavailable_line", why.message(), names)
+                .withStyle(ChatFormatting.GRAY)));
     }
 
     /** Use in the air: next building, or (sneaking) turn the selected one a quarter. */
@@ -209,7 +303,9 @@ public final class ColonyPlanner {
         int width = blueprint.width(rotation);
         int depth = blueprint.depth(rotation);
         BlockPos corner = new BlockPos(spot.getX() - width / 2, spot.getY(), spot.getZ() - depth / 2);
-        BlockPos origin = Construction.evaluateAt(server, level, colony, blueprint, corner, rotation);
+        PlanRefusal[] why = new PlanRefusal[1];
+        BlockPos origin = Construction.evaluateAt(server, level, colony, blueprint, corner, rotation,
+                refusal -> why[0] = refusal);
 
         boolean confirming = origin != null && spot.equals(session.previewed)
                 && level.getGameTime() - session.previewedAt <= CONFIRM_WINDOW;
@@ -220,6 +316,10 @@ public final class ColonyPlanner {
             VersionCompat.overlayMessage(player, Component.translatable(origin == null
                     ? "message.nerocolonies.plan.no_fit" : "message.nerocolonies.plan.preview",
                     Component.translatable(blueprint.nameKey())));
+            if (origin == null && why[0] != null) {
+                // In chat, where a whole sentence fits and stays long enough to act on.
+                player.sendSystemMessage(why[0].message().withStyle(ChatFormatting.YELLOW));
+            }
             return;
         }
 
@@ -234,8 +334,13 @@ public final class ColonyPlanner {
         store.touch();
         session.previewed = null;
         outline(level, origin, width, depth, blueprint.height(), true);
-        VersionCompat.overlayMessage(player, Component.translatable("message.nerocolonies.plan.confirmed",
+        MutableComponent missing = missing(server, colony, blueprint);
+        VersionCompat.overlayMessage(player, Component.translatable(missing == null
+                ? "message.nerocolonies.plan.confirmed" : "message.nerocolonies.plan.confirmed_waiting",
                 Component.translatable(blueprint.nameKey())));
+        if (missing != null) {
+            player.sendSystemMessage(missing.withStyle(ChatFormatting.YELLOW));
+        }
     }
 
     /** Removes a queued plan by its 1-based place in the queue. Returns whether one was removed. */

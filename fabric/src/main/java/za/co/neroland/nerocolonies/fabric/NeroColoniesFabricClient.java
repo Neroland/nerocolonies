@@ -20,6 +20,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuType;
 
 import za.co.neroland.nerocolonies.NeroColoniesCommon;
+import za.co.neroland.nerocolonies.client.ClientBlockEntityRenderers;
 import za.co.neroland.nerocolonies.client.ClientEntityRenderers;
 import za.co.neroland.nerocolonies.client.ClientNeedsHud;
 import za.co.neroland.nerocolonies.client.ScreenBindings;
@@ -72,10 +73,30 @@ public final class NeroColoniesFabricClient implements ClientModInitializer {
                 *///?}
             }
         });
+        //? if >=26.4 {
+        net.minecraft.core.Registry.register(
+                net.minecraft.client.core.registries.BuiltInClientRegistries.BLOCK_ENTITY_RENDERER,
+                net.minecraft.resources.ResourceKey.create(
+                        net.minecraft.client.core.registries.ClientRegistries.BLOCK_ENTITY_RENDERER,
+                        net.minecraft.core.registries.BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(
+                                ClientBlockEntityRenderers.counter())),
+                ClientBlockEntityRenderers.counterRenderer());
+        //?} else {
+        /*net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(
+                ClientBlockEntityRenderers.counter(), ClientBlockEntityRenderers.counterRenderer());
+        *///?}
 
         // The "Show colony needs" overlay (since 1.0.0): a HUD element that draws only while it is on.
         // Since 1.0.2 it also keeps its place in Core's notification stack.
         ClientNeedsHud.init();
+        // The key of the colony tour (since 2.0.0).
+        //? if >=26.1 {
+        za.co.neroland.nerocolonies.client.ClientTour.keys().forEach(
+                net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper::registerKeyMapping);
+        //?} else {
+        /*za.co.neroland.nerocolonies.client.ClientTour.keys().forEach(
+                net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper::registerKeyBinding);
+        *///?}
         //? if >=1.21.6 {
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(NeroColoniesCommon.MOD_ID, "colony_needs"),
                 //? if >=26.4 {

@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "nerospace:cargo_pad",
+      "required": false
+    },
+    {
+      "id": "nerospace:ground_station",
+      "required": false
+    },
+    {
+      "id": "nerospace:launch_controller",
+      "required": false
+    }
+  ]
+}

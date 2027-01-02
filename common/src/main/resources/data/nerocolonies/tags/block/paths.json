@@ -4,6 +4,7 @@
     "minecraft:dirt_path",
     "minecraft:cobblestone",
     "minecraft:sandstone",
-    "minecraft:cobbled_deepslate"
+    "minecraft:cobbled_deepslate",
+    "nerocolonies:tram_track"
   ]
 }

@@ -59,7 +59,7 @@ final class TradeCommands {
 
     static LiteralArgumentBuilder<CommandSourceStack> node() {
         LiteralArgumentBuilder<CommandSourceStack> expedition = Commands.literal("expedition");
-        for (ExpeditionKind kind : ExpeditionKind.values()) {
+        for (ExpeditionKind kind : ExpeditionKind.dockKinds()) {
             expedition.then(Commands.literal(kind.id())
                     .then(run(Commands.argument("party", CommandArguments.integer(1, 64)), "expedition",
                             ctx -> (player, colony, server) -> TradeDesk.expedition(player, colony, kind,
@@ -186,7 +186,7 @@ final class TradeCommands {
 
     /** The colony the player stands in, or null after saying why there is none to act on. */
     @Nullable
-    private static Colony usable(CommandSourceStack source, @Nullable ServerPlayer player) {
+    static Colony usable(CommandSourceStack source, @Nullable ServerPlayer player) {
         if (player == null) {
             source.sendFailure(Component.translatable("command.nerocolonies.player_only"));
             return null;
@@ -204,13 +204,13 @@ final class TradeCommands {
     }
 
     @Nullable
-    private static Colony here(CommandSourceStack source) {
+    static Colony here(CommandSourceStack source) {
         ServerLevel level = source.getLevel();
         return level == null || source.getServer() == null ? null : ColonyState.get(source.getServer())
                 .colonyAt(level.dimension(), BlockPos.containing(source.getPosition()));
     }
 
-    private static boolean mayLook(ServerPlayer player, Colony colony) {
+    static boolean mayLook(ServerPlayer player, Colony colony) {
         return VersionCompat.isGamemaster(player)
                 || ColonyPermissions.effectiveRole(player, colony).member();
     }

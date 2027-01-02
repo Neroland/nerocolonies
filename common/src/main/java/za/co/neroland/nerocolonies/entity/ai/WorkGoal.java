@@ -5,6 +5,8 @@ import java.util.EnumSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.ai.util.LandRandomPos;
+import net.minecraft.world.phys.Vec3;
 
 import net.minecraft.resources.Identifier;
 
@@ -21,6 +23,8 @@ import za.co.neroland.nerocolonies.entity.ai.profession.GoodsWork;
 import za.co.neroland.nerocolonies.entity.ai.profession.WorkSupport;
 import za.co.neroland.nerocolonies.entity.ai.profession.WorkBreak;
 import za.co.neroland.nerocolonies.entity.ai.profession.JobSchedule;
+import za.co.neroland.nerocolonies.entity.ai.profession.MineWork;
+import za.co.neroland.nerocolonies.entity.ai.profession.OrderWork;
 import za.co.neroland.nerocolonies.entity.ai.profession.PenWork;
 import za.co.neroland.nerocolonies.entity.ai.profession.ProfessionBehaviours;
 import za.co.neroland.nerocolonies.entity.ai.profession.ToolSupply;
@@ -103,6 +107,9 @@ public class WorkGoal extends Goal {
         if (colony == null) {
             return "no colony";
         }
+        if (za.co.neroland.nerocolonies.colony.walls.Alarm.calls(neran)) {
+            return "alarm";
+        }
         ProfessionDefinition profession = tradeOf(neran);
         if (profession == null) {
             return "no trade";
@@ -113,6 +120,12 @@ public class WorkGoal extends Goal {
         }
         if (colony.morale() < NeroColoniesConfig.MORALE_WORK_STOP_THRESHOLD.get()) {
             return "morale " + (int) colony.morale();
+        }
+        if (LearnGoal.called(neran) != null) {
+            return "learning";
+        }
+        if (za.co.neroland.nerocolonies.colony.tour.Tours.guiding(neran)) {
+            return "guiding";
         }
         if (neran.professionId() == null && neran.jobStationPos() == null) {
             if (!colony.contains(neran.blockPosition())) {
@@ -135,6 +148,12 @@ public class WorkGoal extends Goal {
         int reach = profession.workRadius() + LEASH;
         if (neran.blockPosition().distSqr(anchor) <= (double) reach * reach) {
             return true;
+        }
+        if (neran.workMemory().carriesLoad() && colony.contains(neran.blockPosition())) {
+            return true; // on the way with goods: turning back here would put them down again and again
+        }
+        if (MineWork.below(neran, colony)) {
+            return true; // down in the Deep Mine, which may reach further than the leash
         }
         BlockPos target = neran.workMemory().activeTarget(neran.level().getGameTime());
         if (target == null || !colony.contains(target) || !colony.contains(neran.blockPosition())) {
@@ -241,7 +260,8 @@ public class WorkGoal extends Goal {
         }
         if (this.colonist.status() == NeranStatus.WORKING || this.colonist.status() == NeranStatus.HAULING
                 || this.colonist.status() == NeranStatus.HERDING || this.colonist.status() == NeranStatus.FISHING
-                || this.colonist.status() == NeranStatus.REPAIRING) {
+                || this.colonist.status() == NeranStatus.REPAIRING
+                || this.colonist.status() == NeranStatus.TEACHING) {
             this.colonist.setStatus(NeranStatus.NONE);
         }
     }
@@ -292,11 +312,23 @@ public class WorkGoal extends Goal {
             WorkLedger.note(this.colonist, WorkLedger.taskFor(profession.behaviour().getPath()),
                     WorkLedger.Result.NONE, false);
         }
-        if (ProfessionBehaviours.get(profession.behaviour()).work(level, this.colonist, colony, profession, anchor)
-                && this.colonist.professionId() != null) {
-            this.colonist.addProfessionXp(1);
+        Boolean order = MineWork.below(this.colonist, colony) ? null : OrderWork.carryOn(level, this.colonist, colony, profession, anchor);
+        if (order != null) {
+            WorkLedger.note(this.colonist, WorkLedger.Task.ORDER, WorkLedger.Result.NONE, false);
         }
-        if (!ToolSupply.carries(this.colonist, profession)
+        boolean worked = order != null ? order : ProfessionBehaviours.get(profession.behaviour())
+                .work(level, this.colonist, colony, profession, anchor);
+        if (worked && this.colonist.professionId() != null) {
+            this.colonist.addProfessionXp(za.co.neroland.nerocolonies.colony.school.SchoolCycle.gain(this.colonist, 1, true));
+        }
+        if (!worked && this.colonist.isInWater() && this.colonist.getNavigation().isDone()) {
+            // Nothing to do here and now: nobody waits for work while treading water.
+            Vec3 dry = LandRandomPos.getPos(this.colonist, 15, 7);
+            if (dry != null) {
+                this.colonist.getNavigation().moveTo(dry.x, dry.y, dry.z, 0.8D);
+            }
+        }
+        if (order == null && !ToolSupply.carries(this.colonist, profession)
                 && this.colonist.status() != NeranStatus.HAULING
                 && this.colonist.status() != NeranStatus.HERDING
                 && this.colonist.status() != NeranStatus.FISHING) {

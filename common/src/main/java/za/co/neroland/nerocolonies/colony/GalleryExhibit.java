@@ -24,7 +24,9 @@ import za.co.neroland.nerocolonies.config.NeroColoniesConfig;
 import za.co.neroland.nerocolonies.content.Blueprint;
 import za.co.neroland.nerocolonies.content.ColonyDefinitions;
 import za.co.neroland.nerocolonies.content.ProfessionDefinition;
+import za.co.neroland.nerocolonies.colony.machines.MachineRules;
 import za.co.neroland.nerocolonies.entity.ColonistEntity;
+import za.co.neroland.nerocolonies.entity.MachineTagEntity;
 import za.co.neroland.nerocolonies.entity.TradeCartEntity;
 import za.co.neroland.nerocolonies.registry.NeroColoniesBlocks;
 
@@ -131,14 +133,14 @@ public final class GalleryExhibit {
      * Moves a Neran in. {@code name} is a number in the shipped name pool; {@code trade} and {@code station}
      * may be null for one with no trade.
      */
-    public void neran(int name, @Nullable String trade, BlockPos spot, @Nullable BlockPos station, BlockPos home) {
+    public @Nullable ColonistEntity neran(int name, @Nullable String trade, BlockPos spot, @Nullable BlockPos station, BlockPos home) {
         ProfessionDefinition profession = trade == null ? null
                 : ColonyDefinitions.professionsForServer(this.site.level().getServer()).get(id(trade));
         BlockPos centre = this.site.centre();
         ColonistEntity neran = GalleryKit.neran(this.site, this.tally, spot.getX() - centre.getX(),
                 spot.getZ() - centre.getZ(), profession);
         if (neran == null) {
-            return;
+            return null;
         }
         neran.removeTag(GalleryKit.TAG); // the gallery's clear must not take it
         if (NeroColoniesConfig.NERAN_NAMES_ENABLED.get()) {
@@ -149,6 +151,7 @@ public final class GalleryExhibit {
             neran.setJobStationPos(station);
             neran.setJobId(profession.id());
         }
+        return neran;
     }
 
     /** Fills the Trade Dock at {@code pos} to the top. No trade is behind it: this colony never trades. */
@@ -160,6 +163,11 @@ public final class GalleryExhibit {
         }
     }
 
+    /** Lays finished goods on the Pickup Counter at {@code pos}. No order is behind them: this colony makes nothing. */
+    public void fillCounter(BlockPos pos) {
+        GalleryKit.fillCounter(this.site.level(), pos);
+    }
+
     /** Stands a caravan ({@code party} false) or an expedition party at {@code spot}, looking along {@code yaw}. */
     public void travellers(BlockPos spot, float yaw, boolean party, int walkers, int load) {
         BlockPos centre = this.site.centre();
@@ -167,6 +175,17 @@ public final class GalleryExhibit {
                 spot.getZ() - centre.getZ(), yaw, party, walkers, load);
         if (travellers != null) {
             travellers.removeTag(GalleryKit.TAG); // the gallery's clear must not take it
+        }
+    }
+
+    /** Hangs a machine's tag over the block at {@code pos}. Nobody looks after the block: this is a picture. */
+    public void machineTag(BlockPos pos, boolean working) {
+        BlockPos centre = this.site.centre();
+        MachineTagEntity tag = GalleryKit.machineTag(this.site, pos.getX() - centre.getX(),
+                pos.getY() - centre.getY(), pos.getZ() - centre.getZ(),
+                working ? MachineRules.Light.GREEN : MachineRules.Light.AMBER);
+        if (tag != null) {
+            tag.removeTag(GalleryKit.TAG); // the gallery's clear must not take it
         }
     }
 

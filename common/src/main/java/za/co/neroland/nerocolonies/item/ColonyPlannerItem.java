@@ -19,6 +19,7 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 
 import za.co.neroland.nerocolonies.colony.ColonyPlanner;
+import za.co.neroland.nerocolonies.colony.streets.StreetPlanner;
 
 /**
  * The Colony Planner: how the owner and Chiefs place a building by hand.
@@ -27,6 +28,8 @@ import za.co.neroland.nerocolonies.colony.ColonyPlanner;
  *   <li>Use in the air: pick the next building the colony has unlocked. Sneak-use: turn it.</li>
  *   <li>Use on the ground: preview the footprint there (green if it fits, red if not).</li>
  *   <li>Use on the same spot again: confirm. The plan jumps the colony's own queue.</li>
+ *   <li>Sneak-use on a block: on to drawing streets, tram stops, removing streets, walls, removing walls and
+ *       back (since 2.0.0, {@link StreetPlanner}).</li>
  * </ul>
  *
  * <p>Everything is decided on the server; the preview is an outline of particles around a footprint
@@ -61,7 +64,11 @@ public class ColonyPlannerItem extends Item {
             Player player, InteractionHand hand) {
     *///?}
         if (level instanceof ServerLevel serverLevel && player instanceof ServerPlayer serverPlayer) {
-            ColonyPlanner.cycle(serverLevel, serverPlayer, player.isShiftKeyDown());
+            if (StreetPlanner.buildings(serverPlayer)) {
+                ColonyPlanner.cycle(serverLevel, serverPlayer, player.isShiftKeyDown());
+            } else {
+                StreetPlanner.reset(serverPlayer);
+            }
         }
         //? if >=1.21.2 {
         return InteractionResult.SUCCESS;
@@ -75,7 +82,13 @@ public class ColonyPlannerItem extends Item {
     public InteractionResult useOn(UseOnContext context) {
         if (context.getLevel() instanceof ServerLevel serverLevel
                 && context.getPlayer() instanceof ServerPlayer serverPlayer) {
-            ColonyPlanner.previewOrConfirm(serverLevel, serverPlayer, context.getClickedPos().above());
+            if (context.isSecondaryUseActive()) {
+                StreetPlanner.nextMode(serverPlayer);
+            } else if (StreetPlanner.buildings(serverPlayer)) {
+                ColonyPlanner.previewOrConfirm(serverLevel, serverPlayer, context.getClickedPos().above());
+            } else {
+                StreetPlanner.click(serverLevel, serverPlayer, context.getClickedPos());
+            }
         }
         return InteractionResult.SUCCESS;
     }

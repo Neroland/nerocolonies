@@ -27,7 +27,23 @@ public final class WorkLedger {
         REPAIRING("repairing"),
         FISHING("fishing"),
         BUILDING("building"),
-        IDLE("idle");
+        IDLE("idle"),
+        ORDER("order"),
+        // One for each job of a building, named like its Duty (since 2.0.0).
+        RELICS("relics"),
+        WATCH("watch"),
+        NOTICES("notices"),
+        PATTERNS("patterns"),
+        CHARTS("charts"),
+        MUSIC("music"),
+        DELIVERIES("deliveries"),
+        TROPHIES("trophies"),
+        GAMES("games"),
+        ROBOTS("robots"),
+        TEACHING("teaching"),
+        HOSTING("hosting"),
+        LEARNING("learning"),
+        GUIDING("guiding");
 
         private final String id;
 
@@ -121,6 +137,8 @@ public final class WorkLedger {
             case "guard" -> Task.PATROLLING;
             case "fisher" -> Task.FISHING;
             case "mason" -> Task.REPAIRING;
+            case "teacher" -> Task.TEACHING;
+            case "innkeeper" -> Task.HOSTING;
             default -> Task.TENDING;
         };
     }

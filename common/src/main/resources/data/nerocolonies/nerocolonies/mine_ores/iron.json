@@ -1,0 +1,7 @@
+{
+  "icon": "minecraft:raw_iron",
+  "blocks": [
+    "#minecraft:iron_ores"
+  ],
+  "name": "block.minecraft.iron_ore"
+}

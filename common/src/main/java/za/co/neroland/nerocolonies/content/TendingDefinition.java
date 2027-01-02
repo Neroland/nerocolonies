@@ -66,7 +66,7 @@ public record TendingDefinition(Identifier id, List<Identifier> buildings, List<
      * @param target  the item or tag (its {@code count} is ignored)
      * @param keep    how many to keep stocked in the machine
      * @param reserve how many colony storage always keeps for itself; tending takes only what is above it
-     * @param face    the face the items go in through ({@code up}, {@code down} or {@code side}); absent: the
+     * @param face    the face the items go in through ({@code up}, {@code down}, {@code side} or {@code any}); absent: the
      *                role's default
      */
     public record Stock(ItemTarget target, int keep, int reserve, Optional<String> face) {

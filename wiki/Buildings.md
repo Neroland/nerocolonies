@@ -64,7 +64,7 @@ spot with the first level's footprint alone.
 | Inside the claim | Every column of the footprint, and re-checked for every block as it is placed |
 | Loaded chunks only | The colony never loads a chunk to look at it or to build in it |
 | Roughly level ground | The ground under the footprint may vary by at most two blocks. Trees, plants and snow layers are ignored when measuring |
-| Near the beacon's level | The lowest ground under the footprint must be within 4 blocks below and 4 above the beacon |
+| Not too far above or below the beacon | The lowest ground under the footprint may lie up to 32 blocks below or above the beacon (`buildHeightBelow`, `buildHeightAbove`), so a colony spreads up a hill and down into a valley. It looks near the beacon's own height first. For a site more than 4 blocks higher or lower it also checks that its Nerans can walk there, along a path or up a [stairway](Streets-and-Trams.md) it can build. A building you place by hand needs no way, so you can build that yourself. In the Nether and other worlds with a ceiling the limit is 4 blocks |
 | A street around every building | At least 2 blocks between its footprint and any building the colony has finished. A new building may be sited over a [path](Paths.md) that is not laid yet; those path cells are dropped and the route is not laid there |
 | Clear of work sites | At least 2 blocks between its footprint (or plot) and every quarry's or field's reserve (see [Work sites](Work-Sites.md)). This holds for hand-placed buildings and for a plot claimed around a standing building too |
 | Nothing of yours in the way | Every cell that will receive a block must hold something replaceable (air, grass, water) or something the colony may clear |
@@ -75,6 +75,20 @@ dug out as it builds.
 
 **Your blocks win.** If you build on a site part way through, the colony skips those cells. It does
 not overwrite a block it is not allowed to clear, and it never demolishes anything it has built.
+
+### Up a hill and down a cliff
+
+A colony on a hilltop builds in the valley below it and lays steps up to its beacon. One at the foot of a cliff builds on top of it once
+it has found a way to put up a stairway there.
+
+![A colony on a hill with buildings at its foot](https://raw.githubusercontent.com/Neroland/nerocolonies/main/art/heights/nerocolonies_heights_hill.png)
+
+A Neran who sees no direct way home or to work looks for the long way round, up the stairways and across the bridges. They wade through
+water only when there is no dry way.
+
+![A stairway up a cliff to a house on top](https://raw.githubusercontent.com/Neroland/nerocolonies/main/art/heights/nerocolonies_heights_cliff.png)
+
+Finding a way takes a while, so a site far above or below the beacon may come a few minutes after the level ground is full.
 
 ### Which way it faces
 
@@ -96,6 +110,8 @@ Block tags decide what "natural" means, and a datapack can add to or replace any
 | `nerocolonies:protected` | `data/nerocolonies/tags/block/protected.json` | Blocks the colony never breaks, whatever else they are: beds, doors, rails, signs, chests, barrels, shulker boxes, hoppers, furnaces, redstone components, spawners, and every NeroColonies block |
 | `nerocolonies:living_trees` | `data/nerocolonies/tags/block/living_trees.json` | Logs and leaves of living trees from other mods, `#neroland:living_logs` among them. The colony never breaks or replaces them, and does not put a building where one grows. Empty when no such mod is installed |
 | `nerocolonies:quarryable` | `data/nerocolonies/tags/block/quarryable.json` | What a Miner may dig out of its quarry: overworld and nether base stone, dirt, sand, gravel, cobblestone, clay, calcite, sandstone, the vanilla ores, and the common `c:ores`, `c:stones`, `c:cobblestones`, `c:gravels` and `c:sands` tags when another mod fills them. `nerocolonies:protected` still wins. See [Nerans and professions](Nerans-and-Professions.md#what-they-do) |
+
+A [Deep Mine](Deep-Mine.md#for-pack-makers) has tags of its own.
 
 Beyond the tags, two things are never touched: **any block with a block entity**, and any block of
 another finished building.
@@ -158,7 +174,9 @@ ingot.
 2. **Sneak-use it** to turn the selected building a quarter turn clockwise. It starts with its front
    facing south.
 3. **Use it on the ground.** The footprint is drawn in particles, centred on the block you clicked:
-   green sparkles if the building fits there, flames if it does not.
+   green sparkles if the building fits there, flames if it does not. If it does not fit, the chat says why: how
+   uneven the ground is and where, which block is in the way, which building is too close, or where
+   the claim ends.
 4. **Use it on the same spot again** within 30 seconds to confirm. The plan joins the queue.
 
 What can be planned is nearly the same list the colony chooses from: first-level buildings, at or
@@ -176,17 +194,23 @@ Things to know:
 
 - The queue holds `maxConcurrentPlans` plans (default 4). When it is full, wait for a building to
   start.
+- A building from another mod, a wonder or one of your own designs starts only once colony storage holds its
+  materials. The chat says what is still missing when you confirm it, the Planning Table says it under the queued
+  plan, and the materials are on the [needs list](Construction.md#the-needs-list). Until then the builders go on with
+  other buildings.
 - A site is checked when you preview it and again when its turn comes. If something has been built
   there in the meantime the plan is dropped, without taking any materials.
 - Which building you have selected is remembered only in memory, per player, and is forgotten when
   you log out.
 - Anybody who is not the owner or a Chief is told they may not, and nothing happens.
 
+Buildings **you** designed are in the same list, after those of the colony. See [Your own buildings](Your-Own-Buildings.md).
+
 ### The Chief's Planning Table
 
 The **Chief's Planning Table** is a block that reads the plans back to you. Use it and it lists, in
-chat, the buildings the colony can plan with their footprints, then what is queued and in what
-order. It is crafted from three paper, four copper ingots and a crafting table, and the colony builds
+chat, the buildings the colony can plan with their footprints, then the ones that are not available
+yet with the stage or research they need, then what is queued, in what order, and which materials each plan still waits for. It is crafted from three paper, four copper ingots and a crafting table, and the colony builds
 one for itself in its Planning Hall.
 
 The same readout is available from anywhere with `/nerocolonies colony plan list <colony>`, and
@@ -222,8 +246,8 @@ narrower or shallower.
   another Mine Head.
 
 The shipped chains are Neran Cottage → II → III, Watchtower → II → III, Farm Plot → II → III,
-Lumber Yard → II → III, Mine Head → II → III and Trade Dock → II → III. The last four grow as they
-upgrade.
+Lumber Yard → II → III, Mine Head → II → III, School → II → III, Inn → II → III and Trade Dock → II → III. All but the School, the Inn, the Cottage and the
+Watchtower grow as they upgrade.
 
 A successor may also come from another mod. The twelve planetary buildings name a level II that
 Nerospace 2.8.0 ships (see [Planetary colonies](Planetary-Colonies.md#bigger-planetary-buildings)).
@@ -274,7 +298,7 @@ Habitat Pods actually standing in the claim, so breaking those does cost capacit
 
 ## Shipped buildings
 
-Sixty-three blueprints ship with the mod. Within each stage they are listed most urgent first.
+Sixty-nine blueprints ship with the mod. Within each stage they are listed most urgent first.
 
 Reading the tables:
 
@@ -311,7 +335,7 @@ Reading the tables:
 | Oxygen Hut | Life Support | 5 × 5 × 6 | 1 | contains a Colony Oxygen Generator | — |
 | Needs Board Pavilion | Civic | 5 × 5 × 6 | 1 | contains a Needs Board | — |
 | Gratitude Cache Pavilion | Civic | 5 × 5 × 6 | 1 | trade: Quartermaster; enables the Gratitude Cache; contains a Gratitude Cache | — |
-| Planning Hall | Civic | 11 × 7 × 9 | 1 | trade: Lamplighter; contains a Chief's Planning Table | — |
+| Planning Hall | Civic | 11 × 7 × 9 | 1 | trades: Lamplighter, and Engineers for [tagged machines](Your-Own-Machines.md); contains a Chief's Planning Table | — |
 | Toolsmith's Forge | Industry | 11 × 7 × 11 | 1 | trade: Toolsmith; contains a Fabricator Station | — |
 | Fishing Hut | Farm | 8 × 7 × 7 | 1 | trade: Fisher | — |
 | Mill | Farm | 9 × 7 × 9 | 1 | trade: Miller | — |
@@ -338,6 +362,10 @@ Reading the tables:
 | Watchtower II | Defence | 7 × 7 × 22 | upgrade only | trade: Guard; guard post | Watchtower III |
 | Watchtower III | Defence | 7 × 7 × 32 | upgrade only | trade: Guard; guard post | — |
 | Med Bay | Civic | 11 × 7 × 9 | 1 | trade: Medic | — |
+| School | Civic | 13 × 13 × 11 | 1 | trade: Teacher; [lessons](School-and-Masters.md) on 4 chairs; contains a School Board | School II |
+| School II | Civic | 13 × 13 × 14 | upgrade only | trade: Teacher; 8 chairs; Nerans can become masters | School III |
+| Inn | Civic | 19 × 14 × 13 | 1 | trade: Innkeeper; room for 3 [visitors](Visitors-and-the-Inn.md); contains a Reception Desk | Inn II |
+| Inn II | Civic | 19 × 14 × 13 | upgrade only | trade: Innkeeper; room for 5 visitors | Inn III |
 | Market Square | Civic | 15 × 15 × 5 | 1 | evening gathering place | — |
 | Quarry Terrace | Industry | 13 × 11 × 8 | 1 | trade: Miner; contains a Refinery Station; needs research: Ore Refining | — |
 | Golem Forge | Defence | 11 × 9 × 11 | 1 | trade: Beastkeeper; keeps 1 guardian iron golem | — |
@@ -362,6 +390,8 @@ Reading the tables:
 | Nexus Spire | Landmark | 21 × 21 × 40 | 1 | — | — |
 | Lighthouse | Landmark | 11 × 11 × 32 | 1 | — | — |
 | Sky Bridge | Landmark | 31 × 9 × 27 | 1 | — | — |
+| School III | Civic | 13 × 13 × 16 | upgrade only | trade: Teacher (two places); 12 chairs | — |
+| Inn III | Civic | 19 × 14 × 14 | upgrade only | trade: Innkeeper; room for 8 [visitors](Visitors-and-the-Inn.md) | — |
 | Trade Dock III | Storage | 17 × 17 × 11 | upgrade only | trade: Porter; contains a Trade Dock and nine Storage Crates | — |
 
 ### Metropolis
@@ -395,8 +425,13 @@ give them work. See [Mod buildings](Mod-Buildings.md).
 | `fluidClearingEnabled` | true | Whether water and lava are taken away from sites and finished buildings |
 | `maxConcurrentPlans` | 4 | Hand-placed plans a colony may have queued |
 | `maxAutoStructures` | 12 | Structures a Settled colony builds unprompted; multiplied at later stages |
+| `buildHeightAbove` | 32 | Blocks above the beacon a colony may build |
+| `buildHeightBelow` | 32 | Blocks below the beacon a colony may build |
 
 See [Config](Config.md) for ranges.
+
+Many of these buildings also make things you ask for. [Colony orders](Colony-Orders.md#what-each-building-makes) lists
+which one makes what.
 
 ## See also
 

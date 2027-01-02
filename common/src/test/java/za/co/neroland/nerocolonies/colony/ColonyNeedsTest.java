@@ -144,7 +144,8 @@ class ColonyNeedsTest {
     @DisplayName("Reasons are declared in urgency order and keyed by lower-case name")
     void reasonOrderAndKeys() {
         assertArrayEquals(new Reason[] {Reason.STORAGE, Reason.STARTER, Reason.CONSTRUCTION, Reason.FOOD,
-                Reason.TOOLS, Reason.REPAIR, Reason.WONDER, Reason.MACHINES, Reason.CROPS}, Reason.values());
+                Reason.TOOLS, Reason.REPAIR, Reason.WONDER, Reason.MACHINES, Reason.CROPS,
+                Reason.ORDERS, Reason.JOBS, Reason.MINE}, Reason.values());
         assertEquals("storage", Reason.STORAGE.key());
         assertEquals("starter", Reason.STARTER.key());
         assertEquals("construction", Reason.CONSTRUCTION.key());
@@ -154,6 +155,8 @@ class ColonyNeedsTest {
         assertEquals("wonder", Reason.WONDER.key());
         assertEquals("machines", Reason.MACHINES.key());
         assertEquals("crops", Reason.CROPS.key());
+        assertEquals("orders", Reason.ORDERS.key());
+        assertEquals("jobs", Reason.JOBS.key());
     }
 
     // --- ORDER ----------------------------------------------------------------------

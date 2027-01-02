@@ -1,0 +1,13 @@
+{
+  "does": "ride",
+  "buildings": [
+    "nerocoasters:fairground_1",
+    "nerocoasters:fairground_2",
+    "nerocoasters:fairground_3"
+  ],
+  "joy": 12,
+  "coins": 8,
+  "likes": [
+    "traveller"
+  ]
+}

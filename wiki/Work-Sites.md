@@ -59,6 +59,8 @@ A site is not counted as a built-up area: walking and land rules treat its groun
 
 ## Working a site
 
+- **The Deep Mine.** Since 2.0.0 the Miners leave the quarry while a [Deep Mine](Deep-Mine.md) has work for them, and come back
+  to it when the mine is finished, stopped or short of something.
 - **Quarries.** Every Miner at the building digs the same quarry from the same place in the dig order, so
   two Miners never dig the same block twice. With `miningPattern=shaft` (the default) that order is a
   one-block shaft at the centre, then a branch toward each side every 4 layers, each branch stopping at

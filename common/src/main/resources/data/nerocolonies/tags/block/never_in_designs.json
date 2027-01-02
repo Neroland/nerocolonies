@@ -1,0 +1,69 @@
+{
+  "replace": false,
+  "values": [
+    "nerocolonies:colony_beacon",
+    "nerocolonies:outpost_beacon",
+    "minecraft:tnt",
+    "minecraft:spawner",
+    "minecraft:carved_pumpkin",
+    "minecraft:dragon_egg",
+    "minecraft:turtle_egg",
+    "minecraft:frogspawn",
+    "minecraft:ice",
+    "minecraft:frosted_ice",
+    "minecraft:dirt_path",
+    "minecraft:farmland",
+    "minecraft:budding_amethyst",
+    "minecraft:infested_stone",
+    "minecraft:infested_cobblestone",
+    "minecraft:infested_stone_bricks",
+    "minecraft:infested_mossy_stone_bricks",
+    "minecraft:infested_cracked_stone_bricks",
+    "minecraft:infested_chiseled_stone_bricks",
+    "minecraft:infested_deepslate",
+    {
+      "id": "minecraft:trial_spawner",
+      "required": false
+    },
+    {
+      "id": "minecraft:vault",
+      "required": false
+    },
+    {
+      "id": "minecraft:sniffer_egg",
+      "required": false
+    },
+    {
+      "id": "minecraft:suspicious_sand",
+      "required": false
+    },
+    {
+      "id": "minecraft:suspicious_gravel",
+      "required": false
+    },
+    {
+      "id": "minecraft:creaking_heart",
+      "required": false
+    },
+    {
+      "id": "minecraft:sculk_shrieker",
+      "required": false
+    },
+    {
+      "id": "minecraft:sculk_catalyst",
+      "required": false
+    },
+    {
+      "id": "minecraft:dried_ghast",
+      "required": false
+    },
+    {
+      "id": "minecraft:decorated_pot",
+      "required": false
+    },
+    "#minecraft:shulker_boxes",
+    "#minecraft:crops",
+    "#minecraft:saplings",
+    "#minecraft:corals"
+  ]
+}

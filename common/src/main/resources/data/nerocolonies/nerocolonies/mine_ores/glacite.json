@@ -1,0 +1,6 @@
+{
+  "icon": "nerolandcore:glacite_ore",
+  "blocks": [
+    "#c:ores/glacite"
+  ]
+}

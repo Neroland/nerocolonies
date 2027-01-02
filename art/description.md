@@ -8,11 +8,21 @@ Your people are called Nerans. They have names, jobs, homes and a daily routine.
 
 ## Why you'll want it
 
-- 🏗️ **A town that builds itself.** After the starter buildings, the colony chooses and builds its own. Bring materials and it works about four times faster.
-- 👷 **Nineteen trades, really worked.** Farmers till fields, Miners dig quarries, Fishers fish, Ranchers shear sheep, and the goods are carried to storage on foot.
+- 🏗️ **A town that builds itself.** After the starter buildings, the colony chooses and builds its own. Bring materials and it works about four times faster. It climbs hills and goes down into valleys, with stairways between.
+- 👷 **Thirty trades, really worked.** Farmers till fields, Miners dig quarries, Fishers fish, Ranchers shear sheep, and the goods are carried to storage on foot.
 - 🎁 **They say thank you.** A happy colony fills its Gratitude Cache with gifts for you. The bigger the colony, the better the gifts.
-- 🌆 **From campsite to Metropolis.** Grow through five stages with 63 building plans, including upgrades, in the standard, sandstone or deepslate look.
+- 🌆 **From campsite to Metropolis.** Grow through five stages with 69 building plans, including upgrades, in the standard, sandstone or deepslate look. Your beacon grows too, and its light tells you how the colony is doing.
+- 🔨 **Made to order.** Ask for 16 pickaxes, or keep 64 planks in stock. The colony works out the steps, its workshops make the parts, and the goods wait for you on the counter.
 - 🐎 **Colonies that trade.** Link two colonies and they keep each other stocked. Caravans walk the goods over, and trains, ships and rockets from other Nero mods can carry them too.
+- ⛏️ **The Deep Mine.** Miners dig a shaft under the Mine Head, with a lift you can ride and tunnels full of supports, lamps and track. Choose the depth and the ore, and explore the caves they find.
+- 🎓 **School and masters.** Children go to class and grow up with a talent, beginners learn beside the best, and a master signs the tools it makes for you. They last longer, too.
+- 🛎️ **Visitors and an Inn.** Travellers come to stay, look round, spend something and tell others. The happiest ask to move in and bring their skill.
+- 🏠 **Your own buildings.** Build a house once and mark it with the Design Book. Your colony builds it again, lives in it, repairs it and upgrades it, and you can share it as a code.
+- 🚋 **Streets, bridges and a tram.** Busy paths grow into streets with lamps and signs. Nerans bridge rivers, push handcarts, and lay a tram line that you can ride too.
+- 🏰 **Walls, gates and an alarm bell.** Draw a wall, and your Nerans build it in wood, stone or alloy, with towers and gates that shut at night. When the bell rings, Nerans run indoors and Guards climb the wall.
+- 🏷️ **Your machines, their work.** Put a Machine Tag on a furnace or another mod's machine, and Engineers fill it, fuel it and carry what it makes to storage.
+- 🎺 **A real job in every building.** Bands play your NeroNotes disks, Cartographers draw charts, Nerans hold arcade tournaments, and relic parties go out and always come home.
+- 🚩 **Take the tour.** Ask at the beacon, and a Neran shows you around: what every building does, who works there and what needs your attention.
 - 🧭 **Expeditions.** Send a few Nerans out to forage, prospect or survey. They always come home, sometimes with something rare.
 - 🛡️ **Guards on patrol.** Guards, trained wolves and golems protect the colony from monsters and from players you mark as enemies.
 - 👨‍👩‍👧 **Build it with friends.** Make someone a Chief to plan buildings with you, or an Ally to help out.

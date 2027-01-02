@@ -1,0 +1,6 @@
+{
+  "icon": "nerolandcore:tesserite_ore",
+  "blocks": [
+    "#c:ores/tesserite"
+  ]
+}

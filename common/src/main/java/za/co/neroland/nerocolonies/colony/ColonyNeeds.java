@@ -39,6 +39,7 @@ import za.co.neroland.nerocolonies.entity.ColonistEntity;
  *   <li><b>Tools</b> — tradespeople without their trade's tool.</li>
  *   <li><b>Repairs</b>, <b>wonders</b> and <b>machines</b> — what the repair queue, the next wonder phase and
  *       the tended machines (since 1.0.0) are short of.</li>
+ *   <li><b>Orders</b> — parts for what the players ordered (since 2.0.0).</li>
  * </ol>
  *
  * <p>Each need shows two times. <em>Alone</em> is how long the colony's own gatherers will take at
@@ -72,7 +73,16 @@ public final class ColonyNeeds {
          * Seed for the colony's resource crops, when storage holds none and none is growing (since 1.0.0). Never
          * a morale penalty, and last: a resource crop never comes before food or a machine.
          */
-        CROPS;
+        CROPS,
+        /**
+         * Parts an order lacks and nobody here can make (since 2.0.0). Never a morale penalty, and last: an
+         * order is something the player asked for, not something the colony needs.
+         */
+        ORDERS,
+        /** What a building's job lacks (since 2.0.0). Never a morale penalty, and last: the colony lives without. */
+        JOBS,
+        /** What the Deep Mine lacks to dig on (since 2.0.0). Never a morale penalty, and last. */
+        MINE;
 
         public String key() {
             return name().toLowerCase(java.util.Locale.ROOT);
@@ -105,7 +115,7 @@ public final class ColonyNeeds {
     public static final String STORAGE_FULL_NAME_KEY = "need.nerocolonies.storage_full";
 
     /** Cycles of food the colony likes to keep in hand. */
-    private static final int FOOD_BUFFER_CYCLES = 10;
+    public static final int FOOD_BUFFER_CYCLES = 10;
 
     /** Extra gathering speed for the prioritised need. */
     public static final double PRIORITY_BOOST = 1.5D;
@@ -158,6 +168,15 @@ public final class ColonyNeeds {
                 if (have < material.count()) {
                     needs.add(need(material, material.count(), have, reason, rates, priority, priorityTag));
                 }
+            }
+        }
+
+        // 1b. What a planned building waits for before it is begun (since 2.0.0).
+        for (ItemTarget material : Construction.awaitingPlans(server, colony.colonyId())) {
+            int have = ColonyStorage.count(server, colony.colonyId(), material);
+            if (have < material.count() && needs.stream().noneMatch(need -> need.label()
+                    .equals(material.label()))) {
+                needs.add(need(material, material.count(), have, Reason.CONSTRUCTION, rates, priority, priorityTag));
             }
         }
 
@@ -221,12 +240,31 @@ public final class ColonyNeeds {
                     priorityTag));
         }
 
+        // 8. Parts for orders (since 2.0.0). No morale effect.
+        for (za.co.neroland.nerocolonies.colony.orders.OrderCycle.Shortfall shortfall
+                : za.co.neroland.nerocolonies.colony.orders.OrderCycle.shortfalls(level, colony)) {
+            needs.add(need(shortfall.target(), shortfall.needed(), shortfall.have(), Reason.ORDERS, rates, priority,
+                    priorityTag));
+        }
+
+        // 9. What a building's job lacks (since 2.0.0). No morale effect.
+        for (za.co.neroland.nerocolonies.colony.duty.Duties.Shortfall lack : za.co.neroland.nerocolonies.colony.duty.Duties.shortfalls(level, colony)) {
+            needs.add(need(lack.target(), lack.needed(), lack.have(), Reason.JOBS, rates, priority, priorityTag));
+        }
+
+        // 10. What the Deep Mine lacks (since 2.0.0). No morale effect.
+        for (za.co.neroland.nerocolonies.colony.mine.MineCycle.Shortfall lack
+                : za.co.neroland.nerocolonies.colony.mine.MineCycle.shortfalls(level, colony)) {
+            needs.add(need(lack.target(), lack.needed(), lack.have(), Reason.MINE, rates, priority, priorityTag));
+        }
+
         needs.sort(ORDER);
         return needs;
     }
 
     /**
-     * Priority first, then by reason (storage, starter, construction, food, tools, repair, wonder, machines, crops),
+     * Priority first, then by reason (storage, starter, construction, food, tools, repair, wonder, machines, crops,
+     * orders, jobs, mine),
      * then by most missing.
      */
     static final Comparator<Need> ORDER = Comparator
@@ -246,7 +284,7 @@ public final class ColonyNeeds {
     }
 
     /** Translation key for a target: the item's own description, or a generic tag line. */
-    private static String nameKey(ItemTarget target) {
+    static String nameKey(ItemTarget target) {
         if (target.item().isPresent() && BuiltInRegistries.ITEM.containsKey(target.item().get())) {
             return BuiltInRegistries.ITEM.getValue(target.item().get()).getDescriptionId();
         }

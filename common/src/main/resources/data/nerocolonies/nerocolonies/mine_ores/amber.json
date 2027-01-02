@@ -1,0 +1,6 @@
+{
+  "icon": "nerolandcore:amber_sap_ore",
+  "blocks": [
+    "#c:ores/amber"
+  ]
+}

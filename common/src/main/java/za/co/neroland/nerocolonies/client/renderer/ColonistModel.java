@@ -39,6 +39,7 @@ public class ColonistModel extends EntityModel<ArmedEntityRenderState> implement
     private final ModelPart root;
 *///?}
 
+    private static final float CHAIR_DROP = 9.5F;
     private static final float LIMB_SWING = 1.0F;
     private static final float TOOL_SWING = 1.6F;
 
@@ -122,6 +123,28 @@ public class ColonistModel extends EntityModel<ArmedEntityRenderState> implement
         this.leftLeg.xRot = -swing;
         this.rightArm.xRot = -swing * 0.8F;
         this.leftArm.xRot = swing * 0.8F;
+        //? if >=1.21.2 {
+        boolean sitting = state instanceof NeranState neran && neran.sitting;
+        boolean chair = state instanceof NeranState pupil && pupil.chair;
+        boolean pulling = state instanceof NeranState porter && porter.cart != null;
+        //?} else {
+        /*boolean chair = NeranState.onChair(entity);
+        boolean sitting = chair || entity.isPassenger();
+        boolean pulling = HandcartLayer.pulls(entity);
+        *///?}
+        this.rightLeg.yRot = sitting ? 0.16F : 0.0F;
+        this.leftLeg.yRot = sitting ? -0.16F : 0.0F;
+        this.root.y += chair ? CHAIR_DROP : 0.0F;
+        if (sitting) {
+            this.rightLeg.xRot = -1.4F;
+            this.leftLeg.xRot = -1.4F;
+            this.rightArm.xRot = -0.6F;
+            this.leftArm.xRot = -0.6F;
+        } else if (pulling) {
+            // Both hands on the shafts of the handcart behind it.
+            this.rightArm.xRot = 0.5F;
+            this.leftArm.xRot = 0.5F;
+        }
 
         // 26.3 replaced attackTime/attackArm with a swing description and its animation progress.
         //? if >=26.3 {

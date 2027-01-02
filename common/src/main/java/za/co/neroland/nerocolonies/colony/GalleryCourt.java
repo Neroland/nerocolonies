@@ -22,13 +22,34 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
 import za.co.neroland.nerocolonies.NeroColoniesCommon;
+import za.co.neroland.nerocolonies.block.BeaconLight;
+import za.co.neroland.nerocolonies.block.ColonyBeaconBlock;
+import za.co.neroland.nerocolonies.block.MineDeskBlock;
+import za.co.neroland.nerocolonies.block.OrderBoardBlock;
+import za.co.neroland.nerocolonies.block.PickupCounterBlock;
+import za.co.neroland.nerocolonies.block.ReceptionDeskBlock;
+import za.co.neroland.nerocolonies.block.SchoolBoardBlock;
 import za.co.neroland.nerocolonies.block.TradeDockBlock;
+import za.co.neroland.nerocolonies.block.TramStopBlock;
+import za.co.neroland.nerocolonies.block.TramTrackBlock;
 import za.co.neroland.nerocolonies.colony.GalleryKit.Site;
 import za.co.neroland.nerocolonies.colony.GalleryKit.Tally;
+import za.co.neroland.nerocolonies.colony.designs.ExampleHouse;
+import za.co.neroland.nerocolonies.colony.machines.MachineRules;
+import za.co.neroland.nerocolonies.colony.streets.StreetRules;
+import za.co.neroland.nerocolonies.colony.streets.StreetWork;
+import za.co.neroland.nerocolonies.colony.streets.TrackShape;
+import za.co.neroland.nerocolonies.colony.streets.TramRules;
+import za.co.neroland.nerocolonies.colony.mine.MineExhibit;
+import za.co.neroland.nerocolonies.colony.school.SchoolExhibit;
+import za.co.neroland.nerocolonies.colony.visitors.InnExhibit;
+import za.co.neroland.nerocolonies.colony.walls.WallExhibit;
+import za.co.neroland.nerocolonies.colony.walls.WallGrade;
 import za.co.neroland.nerocolonies.content.Blueprint;
 import za.co.neroland.nerocolonies.content.ColonyDefinitions;
 import za.co.neroland.nerocolonies.content.ProfessionDefinition;
 import za.co.neroland.nerocolonies.entity.ColonistEntity;
+import za.co.neroland.nerocolonies.entity.TramEntity;
 import za.co.neroland.nerocolonies.entity.ai.profession.WorkGeometry;
 import za.co.neroland.nerocolonies.registry.NeroColoniesBlocks;
 
@@ -77,18 +98,21 @@ final class GalleryCourt {
     private static final int COL_START = -32;
 
     /** A bound on stalls, so a datapack with a hundred trades cannot grow the court without limit. */
-    static final int MAX_TRADES = 24;
+    static final int MAX_TRADES = 36;
 
     private static final int HALF_WIDTH = 34;
 
     /** The behaviours with a stall of their own; anything else gets the plain "stands at its post" one. */
     private static final Set<String> KINDS = Set.of("farmer", "forester", "miner", "builder", "hauler", "cook",
             "toolsmith", "guard", "beastkeeper", "researcher", "quartermaster", "medic", "fisher", "rancher",
-            "miller", "mason", "lamplighter", "porter", "engineer");
+            "miller", "mason", "lamplighter", "porter", "engineer", "scout", "lookout", "clerk",
+            "cartographer", "musician", "envoy", "curator", "host", "mechanic");
 
     // --- trade road ---------------------------------------------------------------
 
     /** The road west of the beacon, where a caravan and an expedition party stand. */
+    private static final int BEACONS_X = -3;
+    private static final int BEACONS_Z = -5;
     private static final int ROAD_WEST = -18;
     private static final int ROAD_EAST = -4;
     private static final int ROAD_Z = 0;
@@ -186,7 +210,8 @@ final class GalleryCourt {
 
     /** The stall a trade gets, from its behaviour id. */
     private static String kind(ProfessionDefinition trade) {
-        Identifier behaviour = trade.behaviour();
+        // The trades of 2.0.0 share one behaviour, so their stalls go by the trade's own name.
+        Identifier behaviour = "duty".equals(trade.behaviour().getPath()) ? trade.id() : trade.behaviour();
         return NeroColoniesCommon.MOD_ID.equals(behaviour.getNamespace()) && KINDS.contains(behaviour.getPath())
                 ? behaviour.getPath() : "default";
     }
@@ -302,10 +327,40 @@ final class GalleryCourt {
                 Component.translatable("gallery.nerocolonies.title").withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD),
                 Component.translatable("gallery.nerocolonies.title.text")), 2.0F);
 
+        beacons(site, tally);
         block(site, tally, 3, NeroColoniesBlocks.GRATITUDE_CACHE.get(), "gallery.nerocolonies.demo.cache");
         block(site, tally, 5, NeroColoniesBlocks.NEEDS_BOARD.get(), "gallery.nerocolonies.demo.needs_board");
         block(site, tally, 7, NeroColoniesBlocks.PLANNING_TABLE.get(), "gallery.nerocolonies.demo.planning_table");
         block(site, tally, 9, NeroColoniesBlocks.TRADE_DOCK.get(), "gallery.nerocolonies.demo.trade_dock");
+        block(site, tally, 11, NeroColoniesBlocks.ORDER_BOARD.get().defaultBlockState()
+                .setValue(OrderBoardBlock.FACING, Direction.SOUTH), "gallery.nerocolonies.demo.order_board");
+        block(site, tally, 13, NeroColoniesBlocks.PICKUP_COUNTER.get().defaultBlockState()
+                .setValue(PickupCounterBlock.FACING, Direction.SOUTH), "gallery.nerocolonies.demo.pickup_counter");
+        GalleryKit.fillCounter(site.level(), site.at(13, 0, -2));
+        block(site, tally, 15, NeroColoniesBlocks.MINE_DESK.get().defaultBlockState()
+                .setValue(MineDeskBlock.FACING, Direction.SOUTH), "gallery.nerocolonies.demo.mine_desk");
+        block(site, tally, 17, NeroColoniesBlocks.SCHOOL_BOARD.get().defaultBlockState()
+                .setValue(SchoolBoardBlock.FACING, Direction.SOUTH), "gallery.nerocolonies.demo.school_board");
+        block(site, tally, 19, NeroColoniesBlocks.RECEPTION_DESK.get().defaultBlockState()
+                .setValue(ReceptionDeskBlock.FACING, Direction.SOUTH), "gallery.nerocolonies.demo.reception_desk");
+    }
+
+    /** How a beacon looks at every stage, and with each of its lights (2.0.0). They belong to no colony. */
+    private static void beacons(Site site, Tally tally) {
+        BlockState beacon = NeroColoniesBlocks.COLONY_BEACON.get().defaultBlockState();
+        for (ColonyStage stage : ColonyStage.values()) {
+            int dx = BEACONS_X - 2 * stage.ordinal();
+            GalleryKit.place(site, tally, dx, 0, BEACONS_Z, beacon.setValue(ColonyBeaconBlock.STAGE, stage.ordinal()));
+            GalleryKit.label(site, tally, dx, 2.5D, BEACONS_Z, lines(Component.translatable("stage.nerocolonies." + stage.key())
+                    .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)), 0.7F);
+        }
+        for (BeaconLight light : new BeaconLight[] {BeaconLight.HELP, BeaconLight.ALARM}) {
+            int dx = BEACONS_X - 2 * (ColonyStage.values().length - 1 + light.ordinal());
+            GalleryKit.place(site, tally, dx, 0, BEACONS_Z, beacon.setValue(ColonyBeaconBlock.STAGE, 2)
+                    .setValue(ColonyBeaconBlock.LIGHT, light));
+            GalleryKit.label(site, tally, dx, 2.5D, BEACONS_Z, lines(
+                    Component.translatable("gallery.nerocolonies.demo.beacon_" + light.getSerializedName())), 0.7F);
+        }
     }
 
     /**
@@ -328,9 +383,13 @@ final class GalleryCourt {
     }
 
     private static void block(Site site, Tally tally, int dx, Block block, String textKey) {
-        GalleryKit.place(site, tally, dx, 0, -2, block.defaultBlockState());
+        block(site, tally, dx, block.defaultBlockState(), textKey);
+    }
+
+    private static void block(Site site, Tally tally, int dx, BlockState state, String textKey) {
+        GalleryKit.place(site, tally, dx, 0, -2, state);
         GalleryKit.label(site, tally, dx, 1.6D, -2, lines(
-                Component.translatable(block.getDescriptionId()).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD),
+                Component.translatable(state.getBlock().getDescriptionId()).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD),
                 Component.translatable(textKey)), 0.7F);
     }
 
@@ -430,8 +489,21 @@ final class GalleryCourt {
                 GalleryKit.put(site, tally, x0 + 1, 0, z0 + 2, "minecraft:torch");
             }
             case "porter" -> dress(site, tally, x0, z0, "barrel", "hay_block", "barrel");
-            // A stand-in machine row (1.0.0): the real tended machines are another mod's blocks.
-            case "engineer" -> dress(site, tally, x0, z0, "furnace[facing=south]", "hopper", "barrel");
+            // Two machines with a Machine Tag over them (2.0.0), one well and one waiting.
+            case "engineer" -> {
+                dress(site, tally, x0, z0, "furnace[facing=south,lit=true]", "barrel", "smoker[facing=south]");
+                GalleryKit.machineTag(site, x0 + 3, 0, z0 + 1, MachineRules.Light.GREEN);
+                GalleryKit.machineTag(site, x0 + 5, 0, z0 + 1, MachineRules.Light.AMBER);
+            }
+            case "scout" -> dress(site, tally, x0, z0, "chest", "lantern[hanging=false]", "barrel");
+            case "lookout" -> dress(site, tally, x0, z0, "lightning_rod", "bell", "campfire");
+            case "clerk" -> dress(site, tally, x0, z0, "bookshelf", "lectern", "barrel");
+            case "cartographer" -> dress(site, tally, x0, z0, "bookshelf", "cartography_table", "barrel");
+            case "musician" -> dress(site, tally, x0, z0, "note_block", "jukebox", "note_block");
+            case "envoy" -> dress(site, tally, x0, z0, "white_banner", "barrel", "light_blue_banner");
+            case "curator" -> dress(site, tally, x0, z0, "quartz_pillar", "gold_block", "quartz_pillar");
+            case "host" -> dress(site, tally, x0, z0, "target", "redstone_lamp[lit=true]", "target");
+            case "mechanic" -> dress(site, tally, x0, z0, "anvil", "iron_block", "blast_furnace[facing=south]");
             default -> GalleryKit.put(site, tally, x0 + 4, 0, z0 + 1, "minecraft:crafting_table");
         }
 
@@ -720,6 +792,175 @@ final class GalleryCourt {
                 "gallery.nerocolonies.demo.path_paved");
         litPathExhibit(site, tally, GalleryWorks.litX(), z0);
         repairsExhibit(site, tally, z0);
+        designsExhibit(site, tally, GalleryWorks.designZ(z0));
+        streetExhibit(site, tally, GalleryWorks.streetX(), GalleryWorks.designZ(z0) + 1);
+        mineExhibit(site, tally, GalleryWorks.lastRowZ(z0));
+        schoolExhibit(site, tally, GalleryWorks.lastRowZ(z0));
+        innExhibit(site, tally, GalleryWorks.lastRowZ(z0));
+        wallExhibit(site, tally, GalleryWorks.wallZ(z0));
+    }
+
+    /**
+     * A street with its kerbs, lamps and a sign, a bridge and a tram line (2.0.0), five cells deep. The tram stands
+     * at its stop and a Porter stands by with a handcart; nothing here drives, and the line is no colony's.
+     */
+    private static void streetExhibit(Site site, Tally tally, int x0, int z0) {
+        int bank = x0 + GalleryWorks.STREET_BANK;
+        int far = bank + GalleryWorks.STREET_WATER;
+        for (int dx = x0; dx < x0 + GalleryWorks.STREET_LENGTH; dx++) {
+            boolean water = dx >= bank && dx < far;
+            for (int oz = 0; oz < 5; oz++) {
+                boolean side = oz == 0 || oz == 4;
+                GalleryKit.put(site, tally, dx, -1, z0 + oz,
+                        water ? "minecraft:water" : side ? "minecraft:stone_bricks" : "minecraft:cobblestone");
+                if (water && !side && oz != 2) {
+                    GalleryKit.put(site, tally, dx, 0, z0 + oz, "minecraft:spruce_planks");
+                }
+            }
+            boolean foot = dx == bank - 1 || dx == far;
+            if (foot) {
+                String stairs = "minecraft:cobblestone_stairs[facing=" + (dx < bank ? "east" : "west") + "]";
+                GalleryKit.put(site, tally, dx, 0, z0 + 1, stairs);
+                GalleryKit.put(site, tally, dx, 0, z0 + 3, stairs);
+            }
+            TrackShape shape = !foot ? TrackShape.EAST_WEST : dx < bank ? TrackShape.UP_EAST : TrackShape.UP_WEST;
+            GalleryKit.put(site, tally, dx, foot || water ? 0 : -1, z0 + 2, NeroColoniesBlocks.TRAM_TRACK.get()
+                    .defaultBlockState().setValue(TramTrackBlock.SHAPE, shape));
+        }
+        List<BlockPos> rails = new ArrayList<>();
+        for (int dx = bank; dx < far; dx++) {
+            rails.add(new BlockPos(dx, 1, z0 + 1));
+            rails.add(new BlockPos(dx, 1, z0 + 3));
+        }
+        GalleryKit.connected(site, tally, rails, "minecraft:spruce_fence");
+        for (int dx = x0 + 3; dx < bank - 1; dx += StreetRules.LAMP_SPACING) {
+            GalleryKit.put(site, tally, dx, 0, z0, "minecraft:cobblestone_wall");
+            GalleryKit.put(site, tally, dx, 1, z0, "minecraft:spruce_fence");
+            GalleryKit.put(site, tally, dx, 2, z0, "minecraft:lantern");
+        }
+        int sign = x0 + 5;
+        GalleryKit.place(site, tally, sign, 0, z0 + 4, GalleryKit.state("minecraft:spruce_sign[rotation=0]"));
+        if (site.level().getBlockEntity(site.at(sign, 0, z0 + 4))
+                instanceof net.minecraft.world.level.block.entity.SignBlockEntity board) {
+            StreetWork.letter(board, true, Component.translatable("blueprint.nerocolonies.haulers_depot"), "\u2190");
+        }
+        int stop = x0 + 20;
+        GalleryKit.place(site, tally, stop, 0, z0 + 4, NeroColoniesBlocks.TRAM_STOP.get().defaultBlockState()
+                .setValue(TramStopBlock.FACING, Direction.NORTH));
+        TramEntity tram = TramEntity.create(site.level());
+        BlockPos spot = site.at(stop, 0, z0 + 2);
+        tram.drive(new TramRules.Place(spot.getX() + 0.5D, spot.getY(), spot.getZ() + 0.5D, -90.0F, 0.0F));
+        tram.standStill();
+        tram.addTag(GalleryKit.TAG);
+        site.level().addFreshEntity(tram);
+        ColonistEntity porter = GalleryKit.neran(site, tally, x0 + 10, z0 + 3, ColonyDefinitions.professionsForServer(
+                site.level().getServer()).get(Identifier.fromNamespaceAndPath(NeroColoniesCommon.MOD_ID, "porter")));
+        if (porter != null) {
+            porter.setHandcart(true);
+            porter.setNoAi(true);
+        }
+        GalleryKit.label(site, tally, x0 + 6, 3.4D, z0 + 2, titled("gallery.nerocolonies.demo.street"), 0.8F);
+        GalleryKit.label(site, tally, stop, 4.4D, z0 + 2, titled("gallery.nerocolonies.demo.tram"), 0.8F);
+        GalleryKit.label(site, tally, bank + 2, 3.8D, z0 + 2, titled("gallery.nerocolonies.demo.bridge"), 0.8F);
+    }
+
+    /** The Deep Mine (2.0.0): its headframe with the lift, a supported tunnel and a loaded cart. Nothing is dug. */
+    private static void mineExhibit(Site site, Tally tally, int z0) {
+        int x = GalleryWorks.mineX();
+        int z = z0 + GalleryWorks.DESIGN_SIZE / 2;
+        BlockPos floor = site.at(x, -1, z);
+        java.util.function.BiConsumer<BlockPos, BlockState> put = (pos, state) -> GalleryKit.put(site, tally,
+                x + pos.getX() - floor.getX(), pos.getY() - floor.getY() - 1, z + pos.getZ() - floor.getZ(), state);
+        net.minecraft.world.entity.Entity lift = MineExhibit.headframe(site.level(), floor, false, put);
+        MineExhibit.tunnel(floor, put);
+        net.minecraft.world.entity.Entity cart = MineExhibit.cart(site.level(), floor.east(MineExhibit.TUNNEL - 3));
+        for (net.minecraft.world.entity.Entity entity : java.util.List.of(lift, cart)) {
+            entity.addTag(GalleryKit.TAG);
+            site.level().addFreshEntity(entity);
+        }
+        GalleryKit.label(site, tally, x, 6.4D, z + MineExhibit.REACH, titled("gallery.nerocolonies.demo.mine"), 0.8F);
+        GalleryKit.label(site, tally, x + MineExhibit.TUNNEL - 3, 4.0D, z,
+                titled("gallery.nerocolonies.demo.mine_tunnel"), 0.8F);
+    }
+
+    /** A lesson (2.0.0): a teacher, two children and a grown-up pupil, standing and sitting still. */
+    private static void schoolExhibit(Site site, Tally tally, int z0) {
+        int x = GalleryWorks.schoolX();
+        SchoolExhibit.Place place = new SchoolExhibit.Place(site.at(x, -1, z0), Direction.NORTH);
+        BlockPos middle = site.at(0, 0, 0);
+        SchoolExhibit.room(place, (pos, state) -> GalleryKit.put(site, tally, pos.getX() - middle.getX(),
+                pos.getY() - middle.getY(), pos.getZ() - middle.getZ(), state));
+        ColonistEntity teacher = GalleryKit.neran(site, tally, x + 3, z0 + 2, ColonyDefinitions.professionsForServer(
+                site.level().getServer()).get(Identifier.fromNamespaceAndPath(NeroColoniesCommon.MOD_ID, "teacher")));
+        if (teacher != null) {
+            SchoolExhibit.teach(teacher, place);
+        }
+        for (int i = 0; i < 3; i++) {
+            ColonistEntity pupil = GalleryKit.neran(site, tally, x + 1, z0 + 3, null);
+            if (pupil != null) {
+                if (i < 2) {
+                    pupil.makeChild(site.level().getGameTime());
+                }
+                SchoolExhibit.seat(pupil, place.seats().get(i));
+            }
+        }
+        GalleryKit.label(site, tally, x + SchoolExhibit.WIDTH / 2, 4.6D, z0 + 1,
+                titled("gallery.nerocolonies.demo.school"), 0.8F);
+    }
+
+    /** An Inn's hall (2.0.0): an Innkeeper behind the desk and one visitor of each kind, standing still. */
+    private static void innExhibit(Site site, Tally tally, int z0) {
+        int x = GalleryWorks.innX();
+        InnExhibit.Place place = new InnExhibit.Place(site.at(x, -1, z0), Direction.NORTH);
+        BlockPos middle = site.at(0, 0, 0);
+        InnExhibit.room(place, (pos, state) -> GalleryKit.put(site, tally, pos.getX() - middle.getX(),
+                pos.getY() - middle.getY(), pos.getZ() - middle.getZ(), state));
+        ColonistEntity innkeeper = GalleryKit.neran(site, tally, x + 3, z0 + 1, ColonyDefinitions.professionsForServer(
+                site.level().getServer()).get(Identifier.fromNamespaceAndPath(NeroColoniesCommon.MOD_ID,
+                        "innkeeper")));
+        if (innkeeper != null) {
+            InnExhibit.host(innkeeper, place);
+        }
+        for (net.minecraft.world.entity.Entity guest : InnExhibit.guests(site.level(), place)) {
+            guest.addTag(GalleryKit.TAG);
+            site.level().addFreshEntity(guest);
+        }
+        GalleryKit.label(site, tally, x + InnExhibit.WIDTH / 2, 4.6D, z0 + 1,
+                titled("gallery.nerocolonies.demo.inn"), 0.8F);
+    }
+
+    /** Walls of wood, stone and alloy (2.0.0), each with two towers and a gate, a Guard on watch and an alarm bell. */
+    private static void wallExhibit(Site site, Tally tally, int z0) {
+        for (WallGrade grade : WallGrade.values()) {
+            int x0 = GalleryWorks.wallX(grade.ordinal());
+            BlockPos corner = site.at(x0, 0, z0);
+            WallExhibit.build(site.level().getServer(), site.colonyId(), corner, grade, grade == WallGrade.ALLOY,
+                    (pos, state) -> GalleryKit.put(site, tally, x0 + pos.getX() - corner.getX(),
+                            pos.getY() - corner.getY(), z0 + pos.getZ() - corner.getZ(), state));
+            GalleryKit.label(site, tally, x0 + WallExhibit.LENGTH / 2, 6.0D, z0 + 1,
+                    titled("gallery.nerocolonies.demo.wall_" + grade.id()), 0.8F);
+        }
+        int x = GalleryWorks.wallX(1) + 5;
+        GalleryKit.put(site, tally, x, 0, z0, NeroColoniesBlocks.ALARM_BELL.get().defaultBlockState());
+        GalleryKit.label(site, tally, x, 2.4D, z0, titled("gallery.nerocolonies.demo.alarm_bell"), 0.7F);
+        BlockPos corner = site.at(GalleryWorks.wallX(1), 0, z0);
+        ColonistEntity guard = GalleryKit.neran(site, tally, 0, z0 - 1, ColonyDefinitions.professionsForServer(
+                site.level().getServer()).get(Identifier.fromNamespaceAndPath(NeroColoniesCommon.MOD_ID, "guard")));
+        if (guard != null) {
+            BlockPos post = WallExhibit.tower(corner);
+            guard.teleportTo(post.getX() + 0.5D, post.getY(), post.getZ() + 0.5D);
+        }
+    }
+
+    /** A player's own design (2.0.0): a house as its level I, and the one a colony turns it into. */
+    private static void designsExhibit(Site site, Tally tally, int z0) {
+        for (int level = 1; level <= 2; level++) {
+            int x0 = GalleryWorks.designX(level);
+            ExampleHouse.cells(level).forEach((cell, state) -> GalleryKit.put(site, tally, x0 + cell.getX(),
+                    cell.getY(), z0 + cell.getZ(), state));
+            GalleryKit.label(site, tally, x0 + ExampleHouse.DOOR.getX(), ExampleHouse.HEIGHT + 1.0D,
+                    z0 + ExampleHouse.DOOR.getZ(), titled("gallery.nerocolonies.demo.design_" + level), 0.8F);
+        }
     }
 
     /**

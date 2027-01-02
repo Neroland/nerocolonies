@@ -13,6 +13,7 @@ import net.minecraft.server.level.ServerPlayer;
 import za.co.neroland.nerocolonies.client.ClientColonyDefinitions;
 import za.co.neroland.nerocolonies.client.ClientColonySnapshot;
 import za.co.neroland.nerocolonies.client.ClientNeedsHud;
+import za.co.neroland.nerocolonies.client.ClientOrderView;
 import za.co.neroland.nerocolonies.client.ClientTradeView;
 import za.co.neroland.nerocolonies.platform.Services;
 
@@ -115,6 +116,37 @@ public final class ColonyNetwork {
         // Since 1.10.0: the Trade Dock's screen.
         clientbound(TradeViewPayload.TYPE, TradeViewPayload.STREAM_CODEC, ClientTradeView::accept);
         serverbound(TradeIntentPayload.TYPE, TradeIntentPayload.STREAM_CODEC, TradeIntents::handle);
+        // Since 2.0.0: the Order Board's screen.
+        clientbound(OrderViewPayload.TYPE, OrderViewPayload.STREAM_CODEC, ClientOrderView::accept);
+        serverbound(OrderIntentPayload.TYPE, OrderIntentPayload.STREAM_CODEC, OrderIntents::handle);
+        // Since 2.0.0: the settings of a tagged machine.
+        clientbound(MachineViewPayload.TYPE, MachineViewPayload.STREAM_CODEC,
+                za.co.neroland.nerocolonies.client.ClientMachineView::accept);
+        serverbound(MachineIntentPayload.TYPE, MachineIntentPayload.STREAM_CODEC, MachineIntents::handle);
+        // Since 2.0.0: the Design Book.
+        clientbound(DesignViewPayload.TYPE, DesignViewPayload.STREAM_CODEC,
+                za.co.neroland.nerocolonies.client.ClientDesignView::accept);
+        clientbound(DesignCodePayload.TYPE, DesignCodePayload.STREAM_CODEC,
+                za.co.neroland.nerocolonies.client.ClientDesignView::code);
+        serverbound(DesignIntentPayload.TYPE, DesignIntentPayload.STREAM_CODEC, DesignIntents::handle);
+        // Since 2.0.0: the Mine Desk's screen.
+        clientbound(MineViewPayload.TYPE, MineViewPayload.STREAM_CODEC,
+                za.co.neroland.nerocolonies.client.ClientMineView::accept);
+        serverbound(MineIntentPayload.TYPE, MineIntentPayload.STREAM_CODEC, MineIntents::handle);
+        // Since 2.0.0: the School Board's screen.
+        clientbound(SchoolViewPayload.TYPE, SchoolViewPayload.STREAM_CODEC,
+                za.co.neroland.nerocolonies.client.ClientSchoolView::accept);
+        serverbound(SchoolIntentPayload.TYPE, SchoolIntentPayload.STREAM_CODEC, SchoolIntents::handle);
+        // Since 2.0.0: the Reception Desk's screen.
+        clientbound(InnViewPayload.TYPE, InnViewPayload.STREAM_CODEC,
+                za.co.neroland.nerocolonies.client.ClientInnView::accept);
+        serverbound(InnIntentPayload.TYPE, InnIntentPayload.STREAM_CODEC, InnIntents::handle);
+        // Since 2.0.0: the colony tour.
+        clientbound(TourChoicesPayload.TYPE, TourChoicesPayload.STREAM_CODEC,
+                za.co.neroland.nerocolonies.client.ClientTour::accept);
+        clientbound(TourViewPayload.TYPE, TourViewPayload.STREAM_CODEC,
+                za.co.neroland.nerocolonies.client.ClientTour::accept);
+        serverbound(TourIntentPayload.TYPE, TourIntentPayload.STREAM_CODEC, TourIntents::handle);
     }
 
     /**
@@ -127,5 +159,12 @@ public final class ColonyNetwork {
         ClientColonySnapshot.clear();
         ClientNeedsHud.disconnected();
         ClientTradeView.clear();
+        ClientOrderView.clear();
+        za.co.neroland.nerocolonies.client.ClientMachineView.clear();
+        za.co.neroland.nerocolonies.client.ClientDesignView.clear();
+        za.co.neroland.nerocolonies.client.ClientMineView.clear();
+        za.co.neroland.nerocolonies.client.ClientSchoolView.clear();
+        za.co.neroland.nerocolonies.client.ClientInnView.clear();
+        za.co.neroland.nerocolonies.client.ClientTour.clear();
     }
 }

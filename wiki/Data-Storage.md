@@ -4,8 +4,9 @@ Everything NeroColonies saves about a player, where it lives, how long it stays,
 of it. The formal statement is [`PRIVACY.md`](https://github.com/Neroland/nerocolonies/blob/main/PRIVACY.md); this page is the practical version.
 
 > **The short version:** two stores hold player-shaped data — a colony's owner UUID and its access
-> list in one, its Chief and Enemy lists in the other — and neither leaves the server as an id. Seven
-> more stores hold items, buildings, counters, paths, work sites, wonders and trade and no player data. An optional access log is off by
+> list in one, its Chief and Enemy lists in the other — and neither leaves the server as an id. Sixteen
+> more stores hold items, buildings, counters, paths, work sites, wonders, trade, orders, streets, mines, walls, what Nerans
+> learned and the guests of an Inn, and no player data. An optional access log is off by
 > default. One erase request clears the lot, and every other Nero mod with it.
 
 ## The stores
@@ -189,7 +190,148 @@ expedition. A payment between two owners goes through the currency mod and is no
 from the name pool, or is what a member wrote on a name tag. The store entry is forgotten with the colony, and the
 retention sweep drops an entry whose colony has gone.
 
-### 10. The access log — optional, off by default
+### 10. The order store: `nerocolonies:orders`
+
+Since 2.0.0, the colony's [orders](Colony-Orders.md), keyed by colony id:
+
+| Field | What it is |
+| --- | --- |
+| orders | each order's number, item, amount, whether to keep it in stock, and how many are made |
+| goods | finished goods that wait at the Pickup Counter |
+| counters | the dimension and position of each Pickup Counter: blocks of the colony |
+| totals | how many one-time orders the colony has finished |
+
+**Nothing player-shaped.** It does not record who placed an order or who took the goods. It is forgotten with the colony,
+and the retention sweep drops an entry whose colony has gone.
+
+### 11. The tagged machines: `nerocolonies:machines`
+
+Since 2.0.0, the [machines players tagged](Your-Own-Machines.md), keyed by colony id:
+
+| Field | What it is |
+| --- | --- |
+| position and block | where the machine stands, and which block it is |
+| lines | what to keep in it: an item or a tag, whether it is fuel, how many, and how many stay in storage |
+| sides | the side used for inputs, fuel and products |
+| switches | whether products are taken out and whether colony power feeds it |
+| budget | the most items moved in one colony cycle |
+
+**No player id anywhere.** It does not record who tagged a machine or changed a setting. The store entry is
+forgotten with the colony, and the retention sweep drops an entry whose colony has gone.
+
+### 12. The building jobs: `nerocolonies:jobs`
+
+Since 2.0.0, what a colony remembers about its [building jobs](Building-Jobs.md), keyed by colony id:
+
+| Field | What it is |
+| --- | --- |
+| faction | the faction its goods go to |
+| day, deliveries | how many deliveries went out today |
+| notices | which of today's notices were done |
+| switched off | the jobs switched off in this colony |
+| next trip | when the next relic party may leave |
+
+**No player id anywhere.** It does not record who did a notice, chose the faction or switched a job off. The owner's trophies
+and standing are never written down. The store entry is forgotten with the colony, and the retention sweep drops an
+entry whose colony has gone.
+
+### 13. The own buildings: `nerocolonies:designs`
+
+Since 2.0.0, the [buildings a colony's players designed](Your-Own-Buildings.md), keyed by colony id:
+
+| Field | What it is |
+| --- | --- |
+| number | the design's number in this colony |
+| name | the name of the building |
+| use, trade | a home, a workplace and for which trade, or a meeting place |
+| levels | one to three building plans: blocks only, packed by Neroland Core |
+| retired | whether it was deleted while buildings of it still stood |
+
+**No player id anywhere, and no place.** It does not record who drew a design or where the first house stood. The store
+entry is forgotten with the colony, and the retention sweep drops an entry whose colony has gone.
+
+A design somebody **saves** is a file in `nerocolonies/designs` in the world folder, one for each level, with the same
+things in it: blocks, name and use. Such a file stays until somebody deletes it from the folder.
+
+### 14. The streets: `nerocolonies:streets`
+
+Since 2.0.0, a colony's [streets, bridges and tram line](Streets-and-Trams.md), keyed by colony id:
+
+| Field | What it is |
+| --- | --- |
+| middles | the path cells that became a street: how wide each is to be, how wide it is, and whether it was drawn |
+| lanes | the cells a street was widened by |
+| queue, built | the blocks that are still to be laid and the ones that stand: what each is, where, and which way it faces |
+| stops, line | where the tram stops stand, and the track between them |
+| own line | whether the stops were chosen by hand |
+
+Positions inside the colony's own claim only. **No player id anywhere.** It does not record who drew a street, set a stop or
+rode the tram. How many steps Nerans took on a path, and where the tram is, are memory only. The store entry is
+forgotten with the colony, and the retention sweep drops an entry whose colony has gone.
+
+### 15. The Deep Mine: `nerocolonies:mines`
+
+Since 2.0.0, each colony's [mine](Deep-Mine.md), keyed by colony id:
+
+| Field | What it is |
+| --- | --- |
+| dimension and position | where the shaft is, a block of the colony |
+| choices | how deep the next level lies, which ore to look for, and whether the Miners dig |
+| progress | how far the shaft and every level are dug, and how many blocks are still to dig after the mine was not loaded |
+| finds | caves and crystal pockets that were closed off: where in the mine, which kind, and whether it was opened |
+
+**No player id anywhere.** It does not record who opened the mine, changed it or rode the lift. The store entry is forgotten
+with the colony, and the retention sweep drops an entry whose colony has gone.
+
+### 16. What Nerans learned: `nerocolonies:school`
+
+Since 2.0.0, for each colony the [Nerans that learned something](School-and-Masters.md), by the Neran's own entity id:
+
+| Field | What it is |
+| --- | --- |
+| talent and likes | the trade it has a talent for, and as a child how much it likes each trade |
+| wish | the trade chosen for it at the School Board |
+| known | the experience it has in trades it learned or left |
+| trade and level | what it worked as when it was last seen, so that the colony knows it while it is away |
+| mentor | the entity id of the Neran it learns beside |
+| mastery | the trades it is a master of |
+| lesson, visit | when the last ones were, and how many lessons it had |
+
+**No player id anywhere, and no names.** It does not record who chose what a Neran learns. The row goes when the Neran dies or leaves, the
+entry goes with the colony, and the retention sweep drops an entry whose colony has gone.
+
+### 17. The walls: `nerocolonies:walls`
+
+Since 2.0.0, each colony's [walls and alarm bells](Walls-and-Bell.md), keyed by colony id:
+
+| Field | What it is |
+| --- | --- |
+| walls | the line each wall follows, its grade, where its gates are, and whether it goes round the colony |
+| queue, built, leaving | the blocks still to be laid, the ones that stand and the ones to take down: what each is, where, and which way it faces |
+| ground | how high the ground was under the wall |
+| bells | where the colony's alarm bells stand |
+
+Positions inside the colony's own claim only. **No player id anywhere.** It does not record who drew a wall, rang the bell or
+went through a gate. Whether an alarm is on, and why, is memory only. The store entry is forgotten with the colony, and the
+retention sweep drops an entry whose colony has gone.
+
+### 18. Visitors: `nerocolonies:visitors`
+
+Since 2.0.0, the [Inn](Visitors-and-the-Inn.md) of each colony, keyed by colony id:
+
+| Field | What it is |
+| --- | --- |
+| fame | 0 to 100 |
+| policy | whether visitors who want to move in ask, just do, or never do |
+| next, day, today, payments | when the next visitor comes, and what was left today |
+| till | coins that are not paid out yet |
+| coins, parcels, came, stayed | sums since the colony was founded |
+| guests | for each visitor: its own id, one of the mod's names, its kind, how it came, when it leaves, how happy it is, which buildings it saw, and the trade it offers |
+
+**No player id anywhere.** Visitors are made up by the mod. It does not record who let somebody move in. The entry goes with the colony, and
+the retention sweep drops an entry whose colony has gone.
+
+### 19. The access log — optional, off by default
 
 When `accessLogEnabled` is switched on (it is `false` out of the box), a colony records rows of
 exactly three things:
@@ -242,6 +384,12 @@ dissolved and when the server stops.
 Which goods a Porter is carrying to a Trade Dock, which lanes are being loaded and which carrier a lane
 leaves alone for a while (since 1.10.0) are memory only too. The caravans and travellers you see on the road
 are a picture of a trip and are never saved.
+
+Who is on a [tour](Colony-Tour.md) of a colony (since 2.0.0), which stop they are at and which Neran guides them, is memory only. It is
+forgotten when the tour ends, when the player leaves and when the server stops. The guide and the pin save nothing about it.
+
+What a Neran is making for an [order](Colony-Orders.md), and the plan of the steps (since 2.0.0), are memory only. After a
+restart the parts a Neran carried go back to storage and the plan is worked out again.
 
 Per [tended machine](Machine-Tending.md) (since 1.0.0), when an Engineer last tended it, which colony
 cycle last served it and how many items moved this cycle are memory only in the same way. So is
@@ -317,7 +465,7 @@ A player can appear in NeroColonies' data four ways, and all four are dealt with
 | Value | Behaviour |
 | --- | --- |
 | `transfer_to_server` (**default**) | The colony is handed to the server. It keeps running, ownerless, and operators can administer or reassign it. |
-| `dissolve` | The colony record is deleted outright, and with it, at once, its goods, its build record, its Chief and Enemy lists, its life record, its path network, its work sites, its wonders (their terraform overlays rolled back) and its trade lanes. Goods of other colonies on the way to it turn round. |
+| `dissolve` | The colony record is deleted outright, and with it, at once, its goods, its build record, its Chief and Enemy lists, its life record, its path network, its work sites, its wonders (their terraform overlays rolled back), its trade lanes, its orders, its streets and its walls. Goods of other colonies on the way to it turn round. |
 
 **Why transfer is the default.** A colony is frequently shared. Deleting a settlement that three
 other players live in because one of them exercised a data-protection right would turn an erasure

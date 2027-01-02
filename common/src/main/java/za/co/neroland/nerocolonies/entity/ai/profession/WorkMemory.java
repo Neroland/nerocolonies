@@ -37,11 +37,16 @@ public final class WorkMemory {
         /** What a Miner, Farmer or Forester gathered, on its way to a Storage Crate or Colony Depot. */
         GOODS,
         /** A trade lane's goods, on their way to the Trade Dock (since 1.10.0). */
-        DOCK
+        DOCK,
+        /** Parts or products of a colony order (since 2.0.0). */
+        ORDER
     }
 
     /** How long a walk target keeps the extended leash after it was last set. */
-    private static final long TARGET_TTL = 60L;
+    private static long targetTtl() {
+        // At least as long as the pause between two strokes of a Neran without a tool.
+        return Math.max(60L, 20L * za.co.neroland.nerocolonies.config.NeroColoniesConfig.UNTOOLED_WORK_PACE.get() + 5L);
+    }
 
     private long lastProductive = WorkAccounting.NEVER;
     private long lastAtWork = WorkAccounting.NEVER;
@@ -87,12 +92,29 @@ public final class WorkMemory {
     UUID recipient;
     long carryStartedAt;
 
+    /** What the Neran carries right now. */
+    public Carry carry() {
+        return this.carry;
+    }
+
     /** Porter: the trade job it is on, whether it holds the goods yet, and calls spent without moving. */
     @Nullable
     TradeCycle.Job dockJob;
     int dockStall;
     @Nullable
     BlockPos dockLast;
+
+    /** Orders: the batch in hand, whether it is made, where it is worked on, and until when to leave orders be. */
+    @Nullable
+    za.co.neroland.nerocolonies.colony.orders.OrderCycle.Job orderJob;
+    boolean orderDone;
+    int orderStrokes;
+    int orderStall;
+    long orderRest;
+    @Nullable
+    BlockPos orderLast;
+    @Nullable
+    BlockPos orderPlace;
 
     /** Goods on foot: whether a walk to storage is under way, and calls it has gone without moving. */
     boolean goodsTrip;
@@ -123,6 +145,12 @@ public final class WorkMemory {
     /** Lamplighter: where the walk along the laid path cells has got to. */
     int lampCursor;
 
+    /** Trades of a building's job (since 2.0.0): where it works now, strokes there, and calls without arriving. */
+    @Nullable
+    BlockPos dutySpot;
+    int dutyStrokes;
+    int dutyStall;
+
     /** Builder and Mason: the queued repair cell being walked to, and calls spent without reaching it. */
     @Nullable
     BlockPos repairCell;
@@ -146,6 +174,19 @@ public final class WorkMemory {
     @Nullable
     BlockPos breakPos;
     int breakStage;
+
+    /** Deep Mine: strokes on a cell that has no block to crack. Session only. */
+    int mineStrokes;
+
+    /** Whether this Neran stands at its workplace right now with the parts of an order in hand. */
+    public boolean makingOrder() {
+        return this.carry == Carry.ORDER && this.orderStrokes > 0 && !this.orderDone;
+    }
+
+    /** Whether this Neran is bringing something from one place to another, so its walk may pass its leash. */
+    public boolean carriesLoad() {
+        return this.carry != Carry.NONE && this.carry != Carry.GOODS;
+    }
 
     /** Last worker-debug line logged for this Neran, so a steady state is not printed every tick. */
     @Nullable
@@ -171,6 +212,16 @@ public final class WorkMemory {
     /** Builder: the cached build order of the blueprint being built. */
     @Nullable
     Identifier orderOf;
+
+    /** Builder: the street block it is on its way to, and since when (since 2.0.0). */
+    @Nullable
+    BlockPos street;
+    long streetSince;
+
+    /** Builder: the wall block it is on its way to, and since when (since 2.0.0). */
+    @Nullable
+    BlockPos wall;
+    long wallSince;
     @Nullable
     List<BlockPos> order;
 
@@ -204,7 +255,17 @@ public final class WorkMemory {
         this.recipient = null;
         this.dockJob = null;
         this.dockStall = 0;
+        this.dutySpot = null;
+        this.dutyStrokes = 0;
+        this.dutyStall = 0;
         this.dockLast = null;
+        this.orderJob = null;
+        this.orderDone = false;
+        this.orderStrokes = 0;
+        this.orderStall = 0;
+        this.orderRest = 0L;
+        this.orderLast = null;
+        this.orderPlace = null;
         this.goodsTrip = false;
         this.goodsStall = 0;
         this.goodsLast = null;
@@ -271,7 +332,7 @@ public final class WorkMemory {
     /** The work target set within the last few seconds, or null. */
     @Nullable
     public BlockPos activeTarget(long gameTime) {
-        if (this.target == null || gameTime < this.targetSetAt || gameTime - this.targetSetAt > TARGET_TTL) {
+        if (this.target == null || gameTime < this.targetSetAt || gameTime - this.targetSetAt > targetTtl()) {
             return null;
         }
         return this.target;

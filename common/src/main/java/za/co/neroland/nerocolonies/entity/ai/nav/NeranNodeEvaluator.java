@@ -31,7 +31,7 @@ import za.co.neroland.nerocolonies.NeroColoniesCommon;
  */
 public class NeranNodeEvaluator extends WalkNodeEvaluator {
 
-    /** Doors (of other mods) that open for Nerans by themselves. Shipped empty; mods add their own doors. */
+    /** Doors that open for Nerans by themselves. Holds the Colony Gate (since 2.0.0); mods add their own doors. */
     public static final TagKey<Block> NERAN_DOORS = TagKey.create(Registries.BLOCK,
             Identifier.fromNamespaceAndPath(NeroColoniesCommon.MOD_ID, "neran_doors"));
 

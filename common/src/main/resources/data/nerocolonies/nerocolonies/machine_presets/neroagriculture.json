@@ -1,0 +1,43 @@
+{
+  "machines": [
+    {
+      "block": "neroagriculture:galley_stove",
+      "inputs": [
+        {
+          "item": "minecraft:potato",
+          "keep": 16,
+          "reserve": 32
+        },
+        {
+          "item": "minecraft:carrot",
+          "keep": 8,
+          "reserve": 32
+        },
+        {
+          "item": "minecraft:beetroot",
+          "keep": 8,
+          "reserve": 16
+        }
+      ],
+      "input_face": "any",
+      "fuel_face": "any",
+      "output_face": "any"
+    },
+    {
+      "block": "neroagriculture:field_generator",
+      "fuel": [
+        {
+          "item": "minecraft:coal",
+          "keep": 8,
+          "reserve": 16
+        }
+      ],
+      "output": false,
+      "power": false,
+      "budget": 8,
+      "input_face": "any",
+      "fuel_face": "any",
+      "output_face": "any"
+    }
+  ]
+}

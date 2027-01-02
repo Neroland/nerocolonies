@@ -43,10 +43,10 @@ final class ForeignMixinFailure {
     private static final Pattern INTERMEDIARY = Pattern.compile("(?:^|[.$])class_\\d+");
 
     /**
-     * Every class NeroColonies' own mixins target (none so far), on any loader and Minecraft version. Add the target here with each
+     * Every class NeroColonies' own mixins target, on any loader and Minecraft version. Add the target here with each
      * new mixin; {@code ForeignMixinFailureTest} checks the common ones.
      */
-    static final Set<String> OWN_TARGETS = Set.of();
+    static final Set<String> OWN_TARGETS = Set.of("net.minecraft.server.level.ServerPlayerGameMode");
 
     private ForeignMixinFailure() {
     }

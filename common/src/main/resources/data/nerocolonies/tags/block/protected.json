@@ -118,6 +118,26 @@
     {
       "id": "nerocolonies:trade_dock",
       "required": false
+    },
+    {
+      "id": "nerocolonies:order_board",
+      "required": false
+    },
+    {
+      "id": "nerocolonies:pickup_counter",
+      "required": false
+    },
+    {
+      "id": "nerocolonies:mine_desk",
+      "required": false
+    },
+    {
+      "id": "nerocolonies:school_board",
+      "required": false
+    },
+    {
+      "id": "nerocolonies:reception_desk",
+      "required": false
     }
   ]
 }

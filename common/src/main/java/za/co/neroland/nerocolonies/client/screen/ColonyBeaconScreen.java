@@ -274,6 +274,9 @@ public class ColonyBeaconScreen extends NeroColoniesScreen<ColonyBeaconMenu> {
     private int styleButtonX;
     private int styleButtonY = -1;
     private int styleButtonWidth;
+    private int borderButtonX;
+    private int borderButtonY;
+    private int borderButtonWidth;
 
     private final Inventory playerInventory;
 
@@ -290,6 +293,8 @@ public class ColonyBeaconScreen extends NeroColoniesScreen<ColonyBeaconMenu> {
     private int renameWidth;
     private int hudButtonX = -1;
     private int hudButtonWidth;
+    /** The "Take a tour" button of the People tab (-1 = not drawn). */
+    private int tourButtonY = -1;
 
     /** Which of {@link #ROLE_TOKENS} the editor's Add and Remove apply. */
     private int roleChoice;
@@ -560,6 +565,7 @@ public class ColonyBeaconScreen extends NeroColoniesScreen<ColonyBeaconMenu> {
         this.tip = null;
         this.renameX = -1;
         this.hudButtonX = -1;
+        this.tourButtonY = -1;
         long tick = gaugeTick();
         this.energyWindow.sample(tick, this.menu.energyStored());
         if (this.menu.buildPercent() > 0) {
@@ -938,11 +944,22 @@ public class ColonyBeaconScreen extends NeroColoniesScreen<ColonyBeaconMenu> {
         y = row(g, y, "gui.nerocolonies.row.life_support", Component.translatable(lifeKey),
                 state == LIFE_OK ? GOOD : (state == LIFE_DEGRADED ? WARN : BAD));
         y = row(g, y, "gui.nerocolonies.row.generators", number(this.menu.generatorCount()), TITLE);
-        y = row(g, y, "gui.nerocolonies.row.claim_radius",
-                Component.translatable("gui.nerocolonies.value.blocks", this.menu.claimRadius()), TITLE);
+        y = drawBorder(g, y);
         y = drawStyle(g, y);
 
         drawConstruction(g, y + 2);
+    }
+
+    /** The claim's size, as a button that shows its border in the world for a minute. */
+    private int drawBorder(GuiGraphicsExtractor g, int y) {
+        Component text = Component.translatable("gui.nerocolonies.border.show", this.menu.claimRadius());
+        this.borderButtonWidth = Math.min(this.cw * 2 / 3, this.font.width(text.getString()) + ROLE_BUTTON_PADDING);
+        this.borderButtonX = this.cx + this.cw - this.borderButtonWidth;
+        this.borderButtonY = y - 1;
+        clampedLabel(g, Component.translatable("gui.nerocolonies.row.claim_radius"), this.cx, y,
+                this.cw - this.borderButtonWidth - 6, SUBTLE);
+        button(g, this.borderButtonX, this.borderButtonY, this.borderButtonWidth, ROW - 1, text, true);
+        return y + ROW;
     }
 
     /**
@@ -1074,6 +1091,12 @@ public class ColonyBeaconScreen extends NeroColoniesScreen<ColonyBeaconMenu> {
         boolean paused = growth == GROWTH_LIFE_SUPPORT || growth == GROWTH_FOOD;
         y = section(g, y + 2, "gui.nerocolonies.section.growth", null);
         paragraph(g, y, Component.translatable(growthKey), paused ? WARN : SUBTLE);
+        this.tourButtonY = HUD_BUTTON_Y + 10;
+        button(g, this.cx, this.tourButtonY, this.cw, HUD_BUTTON_HEIGHT,
+                Component.translatable("gui.nerocolonies.tour.button"), true);
+        if (within(this.hoverX, this.hoverY, this.cx, this.tourButtonY, this.cw, HUD_BUTTON_HEIGHT)) {
+            this.tip = Component.translatable("gui.nerocolonies.tour.button.tip");
+        }
     }
 
     // --- Needs ----------------------------------------------------------------
@@ -1572,6 +1595,12 @@ public class ColonyBeaconScreen extends NeroColoniesScreen<ColonyBeaconMenu> {
                 return true;
             }
         }
+        if (this.tab == TAB_PEOPLE && this.tourButtonY >= 0
+                && within(localX, localY, this.cx, this.tourButtonY, this.cw, HUD_BUTTON_HEIGHT)) {
+            Services.NETWORK.sendToServer(new za.co.neroland.nerocolonies.network.TourIntentPayload(
+                    za.co.neroland.nerocolonies.network.TourIntentPayload.OPEN, this.menu.containerId, "", ""));
+            return true;
+        }
         ColonySnapshotPayload snapshot = ClientColonySnapshot.get();
         if (snapshot.present() && this.menu.hasColony()) {
             if (this.renameX >= 0 && mayRename()
@@ -1599,6 +1628,12 @@ public class ColonyBeaconScreen extends NeroColoniesScreen<ColonyBeaconMenu> {
                 return true;
             }
             if (this.tab == TAB_ROLES && clickRoles(event, localX, localY, snapshot)) {
+                return true;
+            }
+            if (this.tab == TAB_COLONY && within(localX, localY, this.borderButtonX, this.borderButtonY,
+                    this.borderButtonWidth, ROW - 1)) {
+                Services.NETWORK.sendToServer(ColonyIntentPayload.showBorder(snapshot.anchor()));
+                this.onClose();
                 return true;
             }
             if (this.tab == TAB_COLONY && this.styleButtonY >= 0 && !snapshot.life().styles().isEmpty()

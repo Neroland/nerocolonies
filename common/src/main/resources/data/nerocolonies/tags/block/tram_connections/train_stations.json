@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "nerologistics:train_station",
+      "required": false
+    },
+    {
+      "id": "nerologistics:train_cargo_interface",
+      "required": false
+    }
+  ]
+}

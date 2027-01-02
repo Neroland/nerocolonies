@@ -10,6 +10,10 @@ final class CarryRules {
     /** A load of this many items (its own tool not counted) is walked to storage. */
     static final int LOAD = 32;
 
+    /** The same for a Porter with a handcart, and how many stacks it loads for a Trade Dock (since 2.0.0). */
+    static final int CART_LOAD = 128;
+    static final int CART_STACKS = 4;
+
     /** A walk to storage taking longer than this (ticks) is given up and the load stored directly. */
     static final long TRIP_TIMEOUT = 2400L;
 
@@ -56,10 +60,15 @@ final class CarryRules {
      * @param roundOver  whether the Neran has nothing else to do this call
      */
     static boolean deposit(int carried, boolean fitsNext, boolean roundOver) {
+        return deposit(carried, fitsNext, roundOver, LOAD);
+    }
+
+    /** As above, for somebody who carries up to {@code load} items. */
+    static boolean deposit(int carried, boolean fitsNext, boolean roundOver, int load) {
         if (carried <= 0) {
             return false;
         }
-        return !fitsNext || carried >= LOAD || roundOver;
+        return !fitsNext || carried >= load || roundOver;
     }
 
     /** Whether a walk to storage has gone on too long or got nowhere, so the load is stored directly. */

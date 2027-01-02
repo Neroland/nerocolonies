@@ -1,0 +1,6 @@
+{
+  "icon": "nerolandcore:europium_ore",
+  "blocks": [
+    "#c:ores/europium"
+  ]
+}

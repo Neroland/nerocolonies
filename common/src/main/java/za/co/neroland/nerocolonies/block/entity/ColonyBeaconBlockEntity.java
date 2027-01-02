@@ -34,6 +34,8 @@ import za.co.neroland.nerolandcore.sideconfig.SidePreset;
 import za.co.neroland.nerolandcore.sideconfig.SlotGroup;
 import za.co.neroland.nerolandcore.upgrade.UpgradeType;
 
+import za.co.neroland.nerocolonies.block.BeaconLight;
+import za.co.neroland.nerocolonies.block.ColonyBeaconBlock;
 import za.co.neroland.nerocolonies.colony.Colony;
 import za.co.neroland.nerocolonies.colony.ColonyClaims;
 import za.co.neroland.nerocolonies.colony.ColonyContainer;
@@ -402,6 +404,27 @@ public class ColonyBeaconBlockEntity extends AbstractMachineBlockEntity
             this.growthStatus = Population.growthStatus(serverLevel, colony).ordinal();
         }
         this.cached = colony;
+        if (this.refreshCountdown % 20 == 0) {
+            look(serverLevel, colony);
+        }
+    }
+
+    /** Makes the block look like its colony: as tall as its stage, and lit by how it is doing. */
+    private void look(ServerLevel level, Colony colony) {
+        BlockState now = level.getBlockState(this.worldPosition);
+        if (!(now.getBlock() instanceof ColonyBeaconBlock)) {
+            return;
+        }
+        BlockState wanted = now
+                .setValue(ColonyBeaconBlock.STAGE, za.co.neroland.nerocolonies.colony.ColonyProgress
+                        .stage(level.getServer(), colony).ordinal())
+                .setValue(ColonyBeaconBlock.LIGHT, BeaconLight.of(
+                        za.co.neroland.nerocolonies.colony.walls.Alarm.ringing(colony.colonyId()),
+                        colony.lifeSupportOk(), Morale.workStopped(colony), colony.foodStock(),
+                        colony.population()));
+        if (wanted != now) {
+            level.setBlock(this.worldPosition, wanted, net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
+        }
     }
 
     /** A bound beacon of a sandbox colony (the demo exhibit): readouts only, never a colony cycle and no power use. */
@@ -420,6 +443,7 @@ public class ColonyBeaconBlockEntity extends AbstractMachineBlockEntity
             this.structuresBuilt = build.built();
             this.buildSupplied = build.supplied();
             this.growthStatus = Population.growthStatus(level, this.cached).ordinal();
+            look(level, this.cached);
         }
     }
 

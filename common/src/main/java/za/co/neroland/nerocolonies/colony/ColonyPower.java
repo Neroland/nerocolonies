@@ -23,6 +23,8 @@ import za.co.neroland.nerolandcore.energy.NeroEnergyStorage;
 import za.co.neroland.nerolandcore.platform.EnergyLookup;
 
 import za.co.neroland.nerocolonies.block.entity.OxygenGeneratorBlockEntity;
+import za.co.neroland.nerocolonies.colony.machines.TaggedMachine;
+import za.co.neroland.nerocolonies.colony.machines.TaggedMachines;
 import za.co.neroland.nerocolonies.config.NeroColoniesConfig;
 import za.co.neroland.nerocolonies.content.Blueprint;
 import za.co.neroland.nerocolonies.content.ColonyDefinitions;
@@ -189,6 +191,11 @@ public final class ColonyPower {
                 == PowerRules.Access.OK ? found : null;
     }
 
+    /** Whether a loaded block takes or gives energy at all (since 2.0.0): what makes it worth a Machine Tag. */
+    public static boolean hasEnergy(ServerLevel level, BlockPos pos) {
+        return view(level, pos, false) != null;
+    }
+
     /** The guard for a generator the colony tracks for life support. */
     @Nullable
     private static NeroEnergyStorage resolveGenerator(ServerLevel level, Colony colony, BlockPos pos) {
@@ -242,6 +249,18 @@ public final class ColonyPower {
                 consumerViews.add(found);
             }
         }
+        for (TaggedMachine tag : TaggedMachines.active(server, colonyId)) {
+            if (consumerViews.size() >= PowerRules.MAX_CONSUMERS) {
+                break;
+            }
+            if (!tag.power() || !taken.add(tag.pos().asLong())) {
+                continue;
+            }
+            NeroEnergyStorage found = resolve(level, colony, tag.pos(), tag.block(), false);
+            if (found != null) {
+                consumerViews.add(found);
+            }
+        }
         for (BlockPos generator : LifeSupport.generatorsSighted(colonyId, level.getGameTime())) {
             if (consumerViews.size() >= PowerRules.MAX_CONSUMERS) {
                 break;
@@ -274,6 +293,30 @@ public final class ColonyPower {
                     "[NeroColonies] Colony power sharing could not return {} energy to its sources this cycle.",
                     outcome.stranded());
         }
+    }
+
+    /** How much energy the colony's power sources could give right now (since 2.0.0, for orders). */
+    public static long available(ServerLevel level, Colony colony) {
+        long sum = 0L;
+        for (Source source : sourcesOf(level, colony)) {
+            NeroEnergyStorage view = resolve(level, colony, source.pos(), source.rule().block(), true);
+            sum += view == null ? 0L : Math.max(0L, view.extract(view.getAmount(), true));
+        }
+        return sum;
+    }
+
+    /** Draws {@code amount} of energy from the colony's power sources, all of it or none (since 2.0.0). */
+    public static boolean draw(ServerLevel level, Colony colony, long amount) {
+        if (available(level, colony) < amount) {
+            return false;
+        }
+        long left = amount;
+        for (Source source : sourcesOf(level, colony)) {
+            NeroEnergyStorage view = left <= 0L ? null
+                    : resolve(level, colony, source.pos(), source.rule().block(), true);
+            left -= view == null ? 0L : view.extract(left, false);
+        }
+        return true;
     }
 
     /** What each reachable power source shared last cycle (empty before the first cycle or with none). */

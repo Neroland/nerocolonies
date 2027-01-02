@@ -12,6 +12,7 @@ import za.co.neroland.nerocolonies.client.screen.JobStationScreen;
 import za.co.neroland.nerocolonies.client.screen.OutpostScreen;
 import za.co.neroland.nerocolonies.client.screen.OxygenGeneratorScreen;
 import za.co.neroland.nerocolonies.client.screen.ResearchScreen;
+import za.co.neroland.nerocolonies.client.screen.OrderBoardScreen;
 import za.co.neroland.nerocolonies.client.screen.TradeDockScreen;
 import za.co.neroland.nerocolonies.registry.NeroColoniesMenus;
 
@@ -49,5 +50,18 @@ public final class ScreenBindings {
         registrar.register(NeroColoniesMenus.RESEARCH_STATION.get(), ResearchScreen::new);
         registrar.register(NeroColoniesMenus.OUTPOST_BEACON.get(), OutpostScreen::new);
         registrar.register(NeroColoniesMenus.TRADE_DOCK.get(), TradeDockScreen::new);
+        registrar.register(NeroColoniesMenus.ORDER_BOARD.get(), OrderBoardScreen::new);
+        registrar.register(NeroColoniesMenus.MACHINE_TAG.get(),
+                za.co.neroland.nerocolonies.client.screen.MachineTagScreen::new);
+        registrar.register(NeroColoniesMenus.MINE_DESK.get(),
+                za.co.neroland.nerocolonies.client.screen.MineDeskScreen::new);
+        registrar.register(NeroColoniesMenus.SCHOOL_BOARD.get(),
+                za.co.neroland.nerocolonies.client.screen.SchoolBoardScreen::new);
+        registrar.register(NeroColoniesMenus.RECEPTION_DESK.get(),
+                za.co.neroland.nerocolonies.client.screen.InnScreen::new);
+        registrar.register(NeroColoniesMenus.TOUR.get(),
+                za.co.neroland.nerocolonies.client.screen.TourScreen::new);
+        registrar.register(NeroColoniesMenus.DESIGN_BOOK.get(),
+                za.co.neroland.nerocolonies.client.screen.DesignBookScreen::new);
     }
 }

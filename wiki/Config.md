@@ -99,6 +99,8 @@ See [Construction](Construction.md) for what these actually govern.
 | `constructionRequiresColonist` | boolean | `true` | — | yes | Whether a colony needs at least one living Neran to build. This is a roster check, not a proximity one: block placement is colony-cycle logic and never depends on a Neran actually reaching the site. |
 | `maxConcurrentBuilds` | integer | `3` | 1–8 | yes | Buildings a colony may build at once. It keeps one site going per Neran with the Builder trade, never fewer than one and never more than this. The next building in the queue starts only once every building already under way has been started. See [Construction](Construction.md#several-sites-at-once). |
 | `maxAutoStructures` | integer | `12` | 0–128 | yes | Structures a Founding or Settled colony will build for itself. The cap is doubled at Growing, tripled at Thriving and quadrupled at Metropolis. Each blueprint also carries its own smaller `max`. Hand-placed plans and upgrades are not stopped by it. |
+| `buildHeightAbove` | integer | `32` | 4–128 | yes | Blocks above the beacon a colony may build. Never more than 4 in a world with a ceiling, such as the Nether. |
+| `buildHeightBelow` | integer | `32` | 4–128 | yes | Blocks below the beacon a colony may build. Never more than 4 in a world with a ceiling. |
 
 ## Stages, growth and breeding
 
@@ -160,6 +162,85 @@ See [Linked crates](Construction.md#linked-crates).
 | --- | --- | --- | --- | --- | --- |
 | `linkedCrates` | boolean | `true` | — | yes | Whether a colony counts and takes from other mods' crates that touch one of its Storage Crates or Colony Depots. `false` makes it use its own storage only. |
 
+### The Deep Mine
+
+See [The Deep Mine](Deep-Mine.md).
+
+| Key | Type | Default | Range | Server-authoritative | Purpose |
+| --- | --- | --- | --- | --- | --- |
+| `deepMine` | boolean | `true` | — | yes | Whether colonies can dig Deep Mines. `false` sends the Miners back to their quarries. Mines that are there stay, and their lifts keep running. |
+| `deepMineBlocksPerCycle` | integer | `48` | 1–256 | yes | The most blocks a colony digs in its mine in one colony cycle. |
+| `deepMineMaxDepth` | integer | `160` | 16–320 | yes | The deepest level, in blocks below the ground. The level of the Mine Head counts as well. |
+
+### Visitors and the Inn
+
+See [Visitors and the Inn](Visitors-and-the-Inn.md).
+
+| Key | Type | Default | Range | Server-authoritative | Purpose |
+| --- | --- | --- | --- | --- | --- |
+| `visitors` | boolean | `true` | — | yes | Whether visitors come to a colony with an Inn. `false` sends the guests home and keeps the fame. |
+| `visitorInterval` | integer | `12000` | 600–240000 | yes | Ticks between two visitors for a colony nobody has heard of. The most famous one gets them three times as often. |
+| `visitorDailyCoins` | integer | `200` | 0–100000 | yes | The most coins all visitors of one colony leave in one day, as money or as goods. `0` means they pay nothing. |
+| `visitorsMoveIn` | boolean | `true` | — | yes | Whether a happy visitor may ask to stay for good. Each Inn also has its own switch. |
+
+### School and masters
+
+See [School and master crafters](School-and-Masters.md).
+
+| Key | Type | Default | Range | Server-authoritative | Purpose |
+| --- | --- | --- | --- | --- | --- |
+| `school` | boolean | `true` | — | yes | Whether Nerans have lessons, learn beside each other and become masters. `false` stops all of it; what they have learned is kept. |
+| `masteryPracticePercent` | integer | `300` | 100–2000 | yes | How much experience makes a master, in percent of what the highest level of its trade takes. |
+| `signedBonusPercent` | integer | `25` | 0–200 | yes | How much longer an item signed by a master lasts, in percent. Before Minecraft 1.20.5 anything above 0 is Unbreaking I. `0` leaves only the signature. |
+
+### The colony tour
+
+Since 2.0.0. See [The colony tour](Colony-Tour.md).
+
+| Key | Type | Default | Range | Server-authoritative | Purpose |
+| --- | --- | --- | --- | --- | --- |
+| `tour` | boolean | `true` | — | yes | Whether players can be shown around a colony by a guide. |
+| `tourVisitors` | boolean | `true` | — | yes | Whether players who do not belong to a colony can take its tour too. They never see what needs attention. Enemies of the colony can never take it. |
+
+### Your own machines
+
+See [Your own machines](Your-Own-Machines.md).
+
+| Key | Type | Default | Range | Server-authoritative | Purpose |
+| --- | --- | --- | --- | --- | --- |
+| `playerMachines` | boolean | `true` | — | yes | Whether a colony looks after machines that players built inside the claim and put a Machine Tag on. `false` leaves every tag in place but moves nothing in or out of those machines. |
+| `maxTaggedMachines` | integer | `32` | 1–256 | yes | The most machines players may tag in one colony. Lowering it takes no tag off. |
+
+### Your own buildings
+
+See [Your own buildings](Your-Own-Buildings.md).
+
+| Key | Type | Default | Range | Server-authoritative | Purpose |
+| --- | --- | --- | --- | --- | --- |
+| `ownDesigns` | boolean | `true` | — | yes | Whether owners and Chiefs can add their own buildings with a Design Book and plan them. Buildings that stand keep working when it is off, and designs can still be saved and deleted. |
+| `designsPerColony` | integer | `16` | 1–64 | yes | The most designs a colony can have. Lowering it deletes none. |
+| `designMaxSize` | integer | `24` | 5–48 | yes | The longest side of a design, in blocks. `maxBlueprintFootprint` and `maxBlueprintHeight` count as well. |
+
+### Building jobs
+
+See [Building jobs](Building-Jobs.md).
+
+| Key | Type | Default | Range | Server-authoritative | Purpose |
+| --- | --- | --- | --- | --- | --- |
+| `neranJobs` | boolean | `true` | — | yes | The jobs that buildings of other mods give Nerans. `false` switches all of them off. |
+| `jobMoraleCap` | integer | `8` | 0–50 | yes | The most morale points all these jobs give a colony together. |
+| `jobRelics` | boolean | `true` | — | yes | Relic trips. |
+| `relicAutoTrips` | boolean | `true` | — | yes | Whether a relic party sets off by itself. `false` leaves it to the owner and Chiefs. |
+| `jobWatch` | boolean | `true` | — | yes | The watch for events. |
+| `jobNotices` | boolean | `true` | — | yes | The notices Nerans put up each day. |
+| `jobPatterns` | boolean | `true` | — | yes | Whether Pattern Cards in storage teach a building recipes. |
+| `jobCharts` | boolean | `true` | — | yes | Drawing charts. |
+| `jobMusic` | boolean | `true` | — | yes | Concerts. |
+| `jobDeliveries` | boolean | `true` | — | yes | Deliveries to a faction. |
+| `jobTrophies` | boolean | `true` | — | yes | Honouring the owner's trophies. |
+| `jobGames` | boolean | `true` | — | yes | Tournaments between Nerans. |
+| `jobRobots` | boolean | `true` | — | yes | Mending golems and companions. |
+
 ## Paths
 
 See [Paths](Paths.md).
@@ -170,6 +251,33 @@ See [Paths](Paths.md).
 | `pathCellsPerCycle` | integer | `4` | 0–32 | yes | Path cells the colony lays per colony cycle when no Builder laid one during that cycle. `0` leaves all path laying to the Builders. |
 | `pathSpeedBonusPercent` | integer | `20` | 0–50 | yes | How much faster, in percent, a Neran walks on a colony path inside its own claim. Never applies to players. `0` turns the bonus off. |
 | `lamplighterEnabled` | boolean | `true` | — | yes | Whether Lamplighters set lights (a fence post with a lantern, or a torch, from colony storage) beside roughly every eighth path cell the colony laid. `false` stops new lights; lights already set stay. Needs `pathsEnabled`. |
+
+## Streets and trams
+
+Since 2.0.0. See [Streets and trams](Streets-and-Trams.md).
+
+| Key | Type | Default | Range | Server-authoritative | Purpose |
+| --- | --- | --- | --- | --- | --- |
+| `streetsEnabled` | boolean | `true` | — | yes | Whether busy paths become wide streets with kerbs, lamps and signs, and whether streets can be drawn. `false` stops new ones; streets that stand or are planned stay. |
+| `busyPathSteps` | integer | `24` | 4–1000 | yes | How many steps Nerans must take on a path cell, counted about a day back, before it is widened. Three times as many make it a full street. |
+| `streetBlocksPerCycle` | integer | `12` | 0–64 | yes | Blocks of streets, bridges and tram lines the colony lays per colony cycle when no Builder laid one. `0` leaves them all to the Builders. |
+| `bridgesEnabled` | boolean | `true` | — | yes | Whether colonies build bridges over water and gaps, and steps up slopes, where a path needs them. |
+| `maxBridgeLength` | integer | `24` | 2–48 | yes | The longest bridge or stairway, in blocks. |
+| `handcartsEnabled` | boolean | `true` | — | yes | Whether Porters push a handcart and carry more per trip once the colony has streets. |
+| `tramsEnabled` | boolean | `true` | — | yes | Whether colonies build tram lines and run a tram. `false` stops the tram and lets everybody off; track and stops stay. |
+
+## Walls, gates and the alarm bell
+
+Since 2.0.0. See [Walls, gates and the alarm bell](Walls-and-Bell.md).
+
+| Key | Type | Default | Range | Server-authoritative | Purpose |
+| --- | --- | --- | --- | --- | --- |
+| `wallsEnabled` | boolean | `true` | — | yes | Whether colonies build and repair walls and answer the alarm bell. `false` leaves standing walls alone and their gates open. |
+| `wallBlocksPerCycle` | integer | `12` | 0–64 | yes | Wall blocks the colony lays or takes down per colony cycle when no Builder got to them. `0` leaves them all to the Builders. |
+| `gatesClose` | boolean | `true` | — | yes | Whether colony gates shut at night and while the alarm bell rings. |
+| `bellRingsByItself` | boolean | `true` | — | yes | Whether the alarm bell rings by itself when danger comes near. Members can always ring it by hand. |
+| `bellMobs` | integer | `3` | 1–64 | yes | How many hostile mobs near the colony's buildings make the bell ring. |
+| `bellLongestTicks` | integer | `6000` | 600–72000 | yes | The longest an alarm may last, in ticks. After that the all clear comes by itself. |
 
 ## Work sites
 
@@ -226,6 +334,16 @@ See [Repairs](Repairs.md).
 | `outpostColonistCap` | integer | `2` | 0–64 | yes | Nerans an outpost may hold. |
 | `outpostJobSlots` | integer | `1` | 0–16 | yes | Job slots an outpost may work. |
 | `outpostMaxDistance` | integer | `512` | 16–16,384 | yes | Maximum distance between an outpost and its parent colony, same dimension only. |
+
+## Colony orders
+
+See [Colony orders](Colony-Orders.md).
+
+| Key | Type | Default | Range | Server-authoritative | Purpose |
+| --- | --- | --- | --- | --- | --- |
+| `colonyOrders` | boolean | `true` | — | yes | Whether colonies make things to order. `false` stops all work on orders; the orders are kept, and goods waiting at a Pickup Counter can still be taken. |
+| `ordersPerColony` | integer | `16` | 1–64 | yes | The most orders one colony may have at a time. |
+| `orderMaxCount` | integer | `1024` | 1–100,000 | yes | The most items one order may ask for or keep in stock. |
 
 ## Trade lanes and expeditions
 

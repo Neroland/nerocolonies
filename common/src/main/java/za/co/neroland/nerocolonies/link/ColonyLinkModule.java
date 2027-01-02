@@ -24,10 +24,13 @@ import za.co.neroland.nerocolonies.platform.Services;
  *   <li><b>Read</b> — {@link ColonyLinkSnapshots}, serving the {@code colonies}, {@code colonists},
  *       {@code jobs}, {@code research} and {@code exports} sections, and — since schema version 2 —
  *       {@code summary}, {@code needs}, {@code buildings}, {@code professions}, {@code roles} and
- *       {@code cache}, and since version 4 {@code trade} and {@code expeditions};</li>
+ *       {@code cache}, since version 4 {@code trade} and {@code expeditions}, and since version 5
+ *       {@code orders}, {@code machines}, {@code building_jobs}, {@code mine}, {@code school} and
+ *       {@code visitors};</li>
  *   <li><b>Write</b> — {@link ColonyLinkActions}, accepting {@code toggle_export},
  *       {@code acknowledge_alert}, {@code prioritise_need}, {@code toggle_cache_sharing} and,
- *       since version 4, {@code lane_pause}, {@code order_set} and {@code expedition_send};</li>
+ *       since version 4, {@code lane_pause}, {@code order_set} and {@code expedition_send}, and since
+ *       version 5 {@code order_place}, {@code order_cancel}, {@code mine_dig} and {@code mine_depth};</li>
  *   <li><b>Live</b> — {@link ColonyLinkEvents}, publishing the member-scoped colony events and one
  *       broadcast onto Core's shared event bus, and raising the handful of alerts this mod has any
  *       business raising.</li>
@@ -62,6 +65,9 @@ import za.co.neroland.nerocolonies.platform.Services;
  * Version 3 (0.7) added the {@code colony_type} field to the {@code colonies} rows, additively.
  * Version 4 (1.10.0) added the {@code trade} and {@code expeditions} sections, three actions and the
  * {@code load_arrived} and {@code expedition_home} topics; nothing older changed.
+ * Version 5 (2.0.0) added the {@code orders}, {@code machines}, {@code building_jobs}, {@code streets},
+ * {@code walls}, {@code mine}, {@code school} and {@code visitors} sections, the two order actions and the two mine actions; nothing
+ * older changed.
  */
 public final class ColonyLinkModule {
 
@@ -69,7 +75,7 @@ public final class ColonyLinkModule {
     public static final String MODULE_ID = NeroColoniesCommon.MOD_ID;
 
     /** The snapshot schema revision. Bump on any change to a section's shape. */
-    public static final int SCHEMA_VERSION = 4;
+    public static final int SCHEMA_VERSION = 5;
 
     /** Section: the colonies the requesting player owns or belongs to, with their state. */
     public static final String SECTION_COLONIES = "colonies";
@@ -110,6 +116,29 @@ public final class ColonyLinkModule {
     /** Section (schema 4): the expedition under way and what could leave now. Never who is away. */
     public static final String SECTION_EXPEDITIONS = "expeditions";
 
+    /** Section (schema 5): what each colony is asked to make, and what waits at its Pickup Counter. */
+    public static final String SECTION_ORDERS = "orders";
+    /** Section (schema 5): the machines tagged for the colony, how they do and what is kept in them. No position. */
+    public static final String SECTION_MACHINES = "machines";
+
+    /** Section (schema 5): the jobs the colony's buildings give, today's notices and the watch's events. */
+    public static final String SECTION_BUILDING_JOBS = "building_jobs";
+
+    /** Section (schema 5): streets, bridges and the tram in numbers. No position, and never who rides. */
+    public static final String SECTION_STREETS = "streets";
+
+    /** Section (schema 5): walls, gates and the alarm bell in numbers. No position, and never who rang. */
+    public static final String SECTION_WALLS = "walls";
+
+    /** Section (schema 5): the colony's Deep Mine, its levels and what was found in it. No position. */
+    public static final String SECTION_MINE = "mine";
+
+    /** Section (schema 5): the colony's School as counts: seats, children, learners and masters. Nobody by name. */
+    public static final String SECTION_SCHOOL = "school";
+
+    /** Section (schema 5): the colony's Inn as counts: guests, room, fame and takings. Nobody by name. */
+    public static final String SECTION_VISITORS = "visitors";
+
     /** Action: route a job's output to the export buffer, or back to colony storage. */
     public static final String ACTION_TOGGLE_EXPORT = "toggle_export";
 
@@ -130,6 +159,18 @@ public final class ColonyLinkModule {
 
     /** Action (schema 4): send an expedition. Owner or Chief, online. */
     public static final String ACTION_EXPEDITION_SEND = "expedition_send";
+
+    /** Action (schema 5): ask the colony to make something. Owner or Chief, online. */
+    public static final String ACTION_ORDER_PLACE = "order_place";
+
+    /** Action (schema 5): cancel an order. Owner or Chief, online. */
+    public static final String ACTION_ORDER_CANCEL = "order_cancel";
+
+    /** Action (schema 5): let the Miners dig in the Deep Mine, or stop them. Owner or Chief, online. */
+    public static final String ACTION_MINE_DIG = "mine_dig";
+
+    /** Action (schema 5): choose how deep the next mine level lies. Owner or Chief, online. */
+    public static final String ACTION_MINE_DEPTH = "mine_depth";
 
     /** Topic: one of your colonies' life support changed state. Member-scoped (owner and access list). */
     public static final String TOPIC_LIFE_SUPPORT = "life_support";
@@ -187,6 +228,9 @@ public final class ColonyLinkModule {
     /** Topic (schema 4): an expedition came home. Member-scoped; a count, never who. */
     public static final String TOPIC_EXPEDITION_HOME = "expedition_home";
 
+    /** Members (schema 5): the alarm bell began or stopped ringing, and why. Never who rang or where. */
+    public static final String TOPIC_BELL = "bell";
+
     private ColonyLinkModule() {
     }
 
@@ -212,10 +256,13 @@ public final class ColonyLinkModule {
                     List.of(SECTION_COLONIES, SECTION_COLONISTS, SECTION_JOBS, SECTION_RESEARCH,
                             SECTION_EXPORTS, SECTION_SUMMARY, SECTION_NEEDS, SECTION_BUILDINGS,
                             SECTION_PROFESSIONS, SECTION_ROLES, SECTION_CACHE, SECTION_TRADE,
-                            SECTION_EXPEDITIONS),
+                            SECTION_EXPEDITIONS, SECTION_ORDERS, SECTION_MACHINES,
+                            SECTION_BUILDING_JOBS, SECTION_STREETS, SECTION_MINE,
+                            SECTION_SCHOOL, SECTION_WALLS, SECTION_VISITORS),
                     List.of(ACTION_TOGGLE_EXPORT, ACTION_ACKNOWLEDGE_ALERT, ACTION_PRIORITISE_NEED,
                             ACTION_TOGGLE_CACHE_SHARING, ACTION_LANE_PAUSE, ACTION_ORDER_SET,
-                            ACTION_EXPEDITION_SEND));
+                            ACTION_EXPEDITION_SEND, ACTION_ORDER_PLACE, ACTION_ORDER_CANCEL,
+                            ACTION_MINE_DIG, ACTION_MINE_DEPTH));
             // One provider and one handler cover the whole module; Core keys both on the module id.
             NeroLinkRegistry.registerSnapshotProvider(new ColonyLinkSnapshots(), info);
             NeroLinkRegistry.registerActionHandler(new ColonyLinkActions(), info);

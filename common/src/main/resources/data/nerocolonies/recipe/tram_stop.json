@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "L": "minecraft:lantern",
+    "I": "minecraft:iron_ingot",
+    "P": "#minecraft:planks"
+  },
+  "pattern": [
+    " L ",
+    "III",
+    "PIP"
+  ],
+  "result": {
+    "id": "nerocolonies:tram_stop",
+    "count": 1
+  }
+}

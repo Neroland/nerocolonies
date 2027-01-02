@@ -1,0 +1,181 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "post": "nerocolonies:block/mine_post",
+    "timber": "nerocolonies:block/mine_timber",
+    "iron": "nerocolonies:block/mine_iron",
+    "particle": "nerocolonies:block/mine_timber"
+  },
+  "elements": [
+    {
+      "name": "west",
+      "from": [
+        1,
+        0,
+        6
+      ],
+      "to": [
+        4,
+        12,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#post"
+        },
+        "south": {
+          "texture": "#post"
+        },
+        "west": {
+          "texture": "#post"
+        },
+        "east": {
+          "texture": "#post"
+        },
+        "up": {
+          "texture": "#post"
+        },
+        "down": {
+          "texture": "#post",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "name": "east",
+      "from": [
+        12,
+        0,
+        6
+      ],
+      "to": [
+        15,
+        12,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#post"
+        },
+        "south": {
+          "texture": "#post"
+        },
+        "west": {
+          "texture": "#post"
+        },
+        "east": {
+          "texture": "#post"
+        },
+        "up": {
+          "texture": "#post"
+        },
+        "down": {
+          "texture": "#post",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "name": "beam",
+      "from": [
+        0,
+        12,
+        5.5
+      ],
+      "to": [
+        16,
+        16,
+        10.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#timber"
+        },
+        "south": {
+          "texture": "#timber"
+        },
+        "west": {
+          "texture": "#timber",
+          "cullface": "west"
+        },
+        "east": {
+          "texture": "#timber",
+          "cullface": "east"
+        },
+        "up": {
+          "texture": "#timber",
+          "cullface": "up"
+        },
+        "down": {
+          "texture": "#timber"
+        }
+      }
+    },
+    {
+      "name": "strap_west",
+      "from": [
+        0.5,
+        10,
+        5.5
+      ],
+      "to": [
+        4.5,
+        12,
+        10.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#iron"
+        },
+        "south": {
+          "texture": "#iron"
+        },
+        "west": {
+          "texture": "#iron"
+        },
+        "east": {
+          "texture": "#iron"
+        },
+        "up": {
+          "texture": "#iron"
+        },
+        "down": {
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "name": "strap_east",
+      "from": [
+        11.5,
+        10,
+        5.5
+      ],
+      "to": [
+        15.5,
+        12,
+        10.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#iron"
+        },
+        "south": {
+          "texture": "#iron"
+        },
+        "west": {
+          "texture": "#iron"
+        },
+        "east": {
+          "texture": "#iron"
+        },
+        "up": {
+          "texture": "#iron"
+        },
+        "down": {
+          "texture": "#iron"
+        }
+      }
+    }
+  ]
+}

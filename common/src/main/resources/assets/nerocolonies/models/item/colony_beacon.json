@@ -1,1 +1,3 @@
-{ "parent": "nerocolonies:block/colony_beacon" }
+{
+  "parent": "nerocolonies:block/colony_beacon_0"
+}

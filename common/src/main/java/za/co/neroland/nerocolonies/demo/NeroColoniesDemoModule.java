@@ -4,20 +4,29 @@ package za.co.neroland.nerocolonies.demo;
 import java.util.List;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CropBlock;
-import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.Rotation;
 
+import za.co.neroland.nerocolonies.block.MineDeskBlock;
+import za.co.neroland.nerocolonies.block.MineSupportBlock;
+import za.co.neroland.nerocolonies.colony.mine.MineExhibit;
+import za.co.neroland.nerocolonies.colony.school.SchoolExhibit;
+import za.co.neroland.nerocolonies.colony.visitors.InnExhibit;
+import za.co.neroland.nerocolonies.entity.ColonistEntity;
 import za.co.neroland.nerolandcore.demo.DemoBuildContext;
 import za.co.neroland.nerolandcore.demo.DemoFootprint;
 import za.co.neroland.nerolandcore.demo.DemoModule;
 import za.co.neroland.nerolandcore.demo.DemoRegistry;
 
 import za.co.neroland.nerocolonies.NeroColoniesCommon;
+import za.co.neroland.nerocolonies.block.OrderBoardBlock;
+import za.co.neroland.nerocolonies.block.PickupCounterBlock;
 import za.co.neroland.nerocolonies.colony.GalleryExhibit;
 import za.co.neroland.nerocolonies.registry.NeroColoniesBlocks;
 
@@ -84,6 +93,9 @@ public final class NeroColoniesDemoModule implements DemoModule {
         trade(ctx, colony);
         south(ctx, colony);
         pond(ctx, colony);
+        mine(ctx);
+        school(ctx, colony);
+        inn(ctx, colony);
         stock(colony);
         residents(ctx, colony);
         colony.finish();
@@ -119,8 +131,14 @@ public final class NeroColoniesDemoModule implements DemoModule {
         colony.building("needs_board_pavilion", ctx.at(16, 0, 10), Rotation.NONE);
         colony.building("gratitude_cache_pavilion", ctx.at(24, 0, 10), Rotation.NONE);
         ctx.set(ctx.at(19, 1, 18), NeroColoniesBlocks.PLANNING_TABLE.get().defaultBlockState());
+        ctx.set(ctx.at(27, 1, 18), NeroColoniesBlocks.ORDER_BOARD.get().defaultBlockState()
+                .setValue(OrderBoardBlock.FACING, Direction.SOUTH));
+        ctx.set(ctx.at(28, 1, 18), NeroColoniesBlocks.PICKUP_COUNTER.get().defaultBlockState()
+                .setValue(PickupCounterBlock.FACING, Direction.SOUTH));
+        colony.fillCounter(ctx.at(28, 1, 18));
+        colony.crate(ctx.at(24, 1, 18));
         colony.crate(ctx.at(25, 1, 18));
-        colony.crate(ctx.at(26, 1, 18));
+        sign(ctx, "orders", 28, 4, 18);
         colony.crate(ctx.at(26, 1, 17));
         sign(ctx, "beacon", BEACON_X, 4, BEACON_Z);
     }
@@ -130,6 +148,21 @@ public final class NeroColoniesDemoModule implements DemoModule {
         colony.building("canteen", ctx.at(29, 0, 11), Rotation.NONE);
         colony.crate(ctx.at(31, 1, 18));
         sign(ctx, "canteen", 35, 4, 19);
+        machines(ctx, colony);
+    }
+
+    // Two furnaces beside the canteen's door with a Machine Tag over each. They are for show: nobody tends them.
+    private static void machines(DemoBuildContext ctx, GalleryExhibit colony) {
+        int x = 39;
+        for (boolean working : new boolean[] {true, false}) {
+            ctx.set(ctx.at(x, 1, 18), (working ? Blocks.FURNACE : Blocks.SMOKER).defaultBlockState()
+                    .setValue(net.minecraft.world.level.block.AbstractFurnaceBlock.FACING,
+                            net.minecraft.core.Direction.SOUTH)
+                    .setValue(net.minecraft.world.level.block.AbstractFurnaceBlock.LIT, working));
+            colony.machineTag(ctx.at(x, 1, 18), working);
+            x += 2;
+        }
+        sign(ctx, "machines", 40, 4, 19);
     }
 
     // Behind the canteen: a Trade Dock opening west onto the court, a caravan leaving it and a party setting out.
@@ -180,12 +213,10 @@ public final class NeroColoniesDemoModule implements DemoModule {
                 ctx.set(ctx.at(cane[0], y, cane[1]), Blocks.SUGAR_CANE.defaultBlockState());
             }
         }
-        tree(ctx, 23, 35);
-        tree(ctx, 38, 35);
-        for (int[] flower : new int[][] {{12, 38}, {20, 33}, {21, 38}, {25, 33}, {35, 33}, {36, 37}, {41, 34}}) {
+        for (int[] flower : new int[][] {{12, 38}, {20, 33}}) {
             ctx.set(ctx.at(flower[0], 1, flower[1]), Blocks.DANDELION.defaultBlockState());
         }
-        for (int[] flower : new int[][] {{13, 32}, {20, 37}, {26, 37}, {34, 35}, {40, 38}, {40, 32}}) {
+        for (int[] flower : new int[][] {{13, 32}, {20, 37}, {26, 37}, {34, 35}}) {
             ctx.set(ctx.at(flower[0], 1, flower[1]), Blocks.CORNFLOWER.defaultBlockState());
         }
         for (int x : new int[] {22, 35}) {
@@ -196,20 +227,53 @@ public final class NeroColoniesDemoModule implements DemoModule {
         sign(ctx, "pond", 15, 4, 33);
     }
 
-    private static void tree(DemoBuildContext ctx, int x, int z) {
-        for (int dx = -2; dx <= 2; dx++) {
-            for (int dz = -2; dz <= 2; dz++) {
-                for (int y = 4; y <= 6; y++) {
-                    if (Math.abs(dx) + Math.abs(dz) <= (y == 6 ? 1 : 3)) {
-                        ctx.set(ctx.at(x + dx, y, z + dz), Blocks.OAK_LEAVES.defaultBlockState()
-                                .setValue(LeavesBlock.PERSISTENT, true));
-                    }
+    // On the green east of the pond: a mine's headframe with its lift, a cart on a bit of track, and the desk.
+    private static void mine(DemoBuildContext ctx) {
+        BlockPos middle = ctx.at(37, 0, 35);
+        List<Entity> parts = List.of(MineExhibit.headframe(ctx.level(), middle, true, ctx::set),
+                MineExhibit.cart(ctx.level(), ctx.at(36, 0, 38)));
+        for (int x = 34; x <= 40; x++) {
+            ctx.set(ctx.at(x, 1, 38), NeroColoniesBlocks.MINE_SUPPORT.get().defaultBlockState()
+                    .setValue(MineSupportBlock.PART, MineSupportBlock.Part.TRACK));
+        }
+        parts.forEach(ctx.level()::addFreshEntity);
+        ctx.set(ctx.at(40, 1, 33), NeroColoniesBlocks.MINE_DESK.get().defaultBlockState()
+                .setValue(MineDeskBlock.FACING, Direction.NORTH));
+        sign(ctx, "mine", 40, 4, 32);
+    }
+
+    // Between the pond and the guard post: a lesson in an open classroom, with the board to read the colony's pupils from.
+    private static void school(DemoBuildContext ctx, GalleryExhibit colony) {
+        SchoolExhibit.Place place = new SchoolExhibit.Place(ctx.at(21, 0, 38), Direction.SOUTH);
+        SchoolExhibit.room(place, ctx::set);
+        BlockPos home = ctx.at(25, 1, SOUTH_FRONT + 2);
+        ColonistEntity teacher = colony.neran(14, "teacher", place.teacher(), ctx.at(23, 1, 36), home);
+        if (teacher != null) {
+            SchoolExhibit.teach(teacher, place);
+        }
+        for (int i = 0; i < 3; i++) {
+            ColonistEntity pupil = colony.neran(15 + i, null, place.seats().get(i).pos(), null, home);
+            if (pupil != null) {
+                if (i < 2) {
+                    pupil.makeChild(ctx.level().getGameTime());
                 }
+                SchoolExhibit.seat(pupil, place.seats().get(i));
             }
         }
-        for (int y = 1; y <= 5; y++) {
-            ctx.set(ctx.at(x, y, z), Blocks.OAK_LOG.defaultBlockState());
+        sign(ctx, "school", 23, 4, 32);
+    }
+
+    // South of the pond, at the plot's edge: an Inn's hall with an Innkeeper, the desk and one visitor of each kind.
+    private static void inn(DemoBuildContext ctx, GalleryExhibit colony) {
+        InnExhibit.Place place = new InnExhibit.Place(ctx.at(11, 0, 42), Direction.SOUTH);
+        InnExhibit.room(place, ctx::set);
+        ColonistEntity innkeeper = colony.neran(18, "innkeeper", place.innkeeper(), ctx.at(14, 1, 40),
+                ctx.at(25, 1, SOUTH_FRONT + 2));
+        if (innkeeper != null) {
+            InnExhibit.host(innkeeper, place);
         }
+        InnExhibit.guests(ctx.level(), place).forEach(ctx.level()::addFreshEntity);
+        sign(ctx, "inn", 16, 4, 39);
     }
 
     private static void fill(DemoBuildContext ctx, int x0, int z0, int x1, int z1, Block block) {

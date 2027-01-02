@@ -14,6 +14,7 @@ import za.co.neroland.nerocolonies.colony.Colony;
 import za.co.neroland.nerocolonies.colony.Construction;
 import za.co.neroland.nerocolonies.entity.ColonistEntity;
 import za.co.neroland.nerocolonies.entity.NeranStatus;
+import za.co.neroland.nerocolonies.entity.ai.nav.NeranNavigation;
 import za.co.neroland.nerocolonies.entity.ai.nav.StuckDetector;
 import za.co.neroland.nerocolonies.entity.ai.nav.TargetResolver;
 
@@ -130,7 +131,8 @@ public abstract class WalkToGoal extends Goal {
         this.checkCountdown = CHECK_INTERVAL;
         boolean hasPath = this.colonist.getNavigation().getPath() != null
                 && !this.colonist.getNavigation().isDone();
-        double distance = this.colonist.blockPosition().distSqr(spot);
+        double distance = NeranNavigation.left(this.colonist, this.detector,
+                this.colonist.blockPosition().distSqr(spot));
         switch (this.detector.check(hasPath, distance, now())) {
             case REPATH -> moveTo(spot);
             case ALTERNATE -> {
@@ -154,12 +156,20 @@ public abstract class WalkToGoal extends Goal {
                 Colony colony = this.colonist.colony();
                 if (colony != null && this.colonist.level() instanceof ServerLevel serverLevel) {
                     Construction.rescue(serverLevel, colony, this.colonist);
+                    za.co.neroland.nerocolonies.colony.walls.Walls.routeNeeded(serverLevel, colony,
+                            this.colonist.blockPosition(), target);
+                    gaveUp();
                 }
             }
             default -> {
                 // making progress
             }
         }
+    }
+
+    /** The goal gave up on its target for a while. */
+    protected void gaveUp() {
+        // most goals simply try again later
     }
 
     private void moveTo(BlockPos spot) {

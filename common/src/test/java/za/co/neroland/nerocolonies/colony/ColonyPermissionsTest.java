@@ -40,6 +40,7 @@ class ColonyPermissionsTest {
         table.put(Action.MANAGE_MEMBERS, LEADERS);
         table.put(Action.MANAGE_CHIEFS, OWNER_ONLY);
         table.put(Action.OWNER_SETTINGS, OWNER_ONLY);
+        table.put(Action.TOUR, EnumSet.complementOf(EnumSet.of(Role.ENEMY)));
         return table;
     }
 
@@ -80,10 +81,13 @@ class ColonyPermissionsTest {
     }
 
     @Test
-    @DisplayName("Strangers and enemies may do nothing, shared cache or not")
+    @DisplayName("Strangers may only take a tour and enemies may do nothing, shared cache or not")
     void outsidersGetNothing() {
         for (Role role : new Role[] {Role.STRANGER, Role.ENEMY}) {
             for (Action action : Action.values()) {
+                if (role == Role.STRANGER && action == Action.TOUR) {
+                    continue;
+                }
                 assertFalse(ColonyPermissions.allows(role, action, false), role + " / " + action);
                 assertFalse(ColonyPermissions.allows(role, action, true), role + " / " + action + " (shared)");
             }

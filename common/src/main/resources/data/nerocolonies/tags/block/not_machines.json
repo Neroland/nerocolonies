@@ -1,0 +1,151 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:chest",
+    "minecraft:trapped_chest",
+    "minecraft:barrel",
+    "minecraft:hopper",
+    "minecraft:chiseled_bookshelf",
+    "minecraft:lectern",
+    "minecraft:dropper",
+    "minecraft:dispenser",
+    "minecraft:jukebox",
+    {
+      "id": "minecraft:decorated_pot",
+      "required": false
+    },
+    {
+      "id": "minecraft:crafter",
+      "required": false
+    },
+    {
+      "id": "minecraft:beehive",
+      "required": false
+    },
+    {
+      "id": "minecraft:bee_nest",
+      "required": false
+    },
+    {
+      "id": "minecraft:campfire",
+      "required": false
+    },
+    {
+      "id": "minecraft:soul_campfire",
+      "required": false
+    },
+    "#minecraft:shulker_boxes",
+    {
+      "id": "#c:chests",
+      "required": false
+    },
+    {
+      "id": "#c:barrels",
+      "required": false
+    },
+    {
+      "id": "#minecraft:copper_chests",
+      "required": false
+    },
+    {
+      "id": "#minecraft:wooden_shelves",
+      "required": false
+    },
+    {
+      "id": "nerocolonies:storage_crate",
+      "required": false
+    },
+    {
+      "id": "nerocolonies:colony_depot",
+      "required": false
+    },
+    {
+      "id": "nerocolonies:gratitude_cache",
+      "required": false
+    },
+    {
+      "id": "nerolandcore:chest",
+      "required": false
+    },
+    {
+      "id": "nerospace:cargo_pad",
+      "required": false
+    },
+    {
+      "id": "neroagriculture:serving_counter",
+      "required": false
+    },
+    {
+      "id": "neroagriculture:pantry",
+      "required": false
+    },
+    {
+      "id": "nerostorage:locker",
+      "required": false
+    },
+    {
+      "id": "nerostorage:drop_box",
+      "required": false
+    },
+    {
+      "id": "nerostorage:supply_cache",
+      "required": false
+    },
+    {
+      "id": "nerostorage:pack_station",
+      "required": false
+    },
+    {
+      "id": "nerostorage:camp_pack",
+      "required": false
+    },
+    {
+      "id": "nerostorage:bulk_bin",
+      "required": false
+    },
+    {
+      "id": "nerostorage:small_bulk_bin",
+      "required": false
+    },
+    {
+      "id": "nerostorage:large_bulk_bin",
+      "required": false
+    },
+    {
+      "id": "nerostorage:bin_linker",
+      "required": false
+    },
+    {
+      "id": "nerosecurity:secure_chest",
+      "required": false
+    },
+    {
+      "id": "nerologistics:item_storage",
+      "required": false
+    },
+    {
+      "id": "nerologistics:drive_bay",
+      "required": false
+    },
+    {
+      "id": "nerologistics:train_station",
+      "required": false
+    },
+    {
+      "id": "nerologistics:train_cargo_interface",
+      "required": false
+    },
+    {
+      "id": "neroeconomy:player_shop",
+      "required": false
+    },
+    {
+      "id": "neroeconomy:auto_trader",
+      "required": false
+    },
+    {
+      "id": "neroeconomy:merchant_stall",
+      "required": false
+    }
+  ]
+}

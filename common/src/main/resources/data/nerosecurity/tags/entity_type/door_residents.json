@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "nerocolonies:colonist"
+    "nerocolonies:colonist",
+    "nerocolonies:visitor"
   ]
 }

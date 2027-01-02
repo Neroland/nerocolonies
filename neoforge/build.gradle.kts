@@ -53,25 +53,12 @@ if (compatOn("nerospace_compat") && compatOn("nerospace_compat_neoforge")) {
     sourceSets.main.get().resources.exclude("META-INF/services/za.co.neroland.nerocolonies.compat.NerospaceCompat")
 }
 
+sourceSets.named("test") { resources.srcDir(rootProject.file("common/src/test/resources")) }
+
 tasks.named<Test>("test") {
-    // Minecraft 1.20.2's registries refuse to initialise without a game bootstrap, which these plain-JVM tests
-    // do not run. The suites that build registry keys or blocks run on every other cell.
-    if (mc == "1.20.2") {
-        filter {
-            excludeTestsMatching("za.co.neroland.nerocolonies.colony.ColonyCodecCompatTest")
-            excludeTestsMatching("za.co.neroland.nerocolonies.colony.ColonyPathsCodecTest")
-            excludeTestsMatching("za.co.neroland.nerocolonies.colony.ColonyWorkSitesCodecTest")
-            excludeTestsMatching("za.co.neroland.nerocolonies.colony.ModBuildingSupplyTest")
-            excludeTestsMatching("za.co.neroland.nerocolonies.colony.PlotCodecCompatTest")
-            excludeTestsMatching("za.co.neroland.nerocolonies.colony.WondersTest")
-            excludeTestsMatching("za.co.neroland.nerocolonies.colony.ColonyStorageCapacityTest")
-            excludeTestsMatching("za.co.neroland.nerocolonies.colony.ConstructionFaceBeaconTest")
-            excludeTestsMatching("za.co.neroland.nerocolonies.data.LenientCodecsTest")
-            excludeTestsMatching("za.co.neroland.nerocolonies.map.ColonyMapAlertsTest")
-            excludeTestsMatching("za.co.neroland.nerocolonies.map.ColonyMapLayersTest")
-            excludeTestsMatching("za.co.neroland.nerocolonies.map.ColonyMapParityTest")
-        }
-    }
+    // Minecraft 1.20.2's registries refuse to initialise without a game bootstrap, so that version runs one first
+    // (the test extension GameBootstrap).
+    systemProperty("junit.jupiter.extensions.autodetection.enabled", mc == "1.20.2")
     // Minecraft's logging writes logs/latest.log into the working directory; keep it under build/.
     val runDir = layout.buildDirectory.dir("test-run").get().asFile
     workingDir = runDir

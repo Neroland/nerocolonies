@@ -84,17 +84,19 @@ colony never sells anything.
 
 **The court**, in the middle:
 
-- the colony **beacon**;
+- the colony **beacon**, in all five of its looks and with its amber and red light (since 2.0.0);
 - a **Gratitude Cache** holding one roll of every stage's gift table, a **Needs Board**, a
-  **Chief's Planning Table** and a **Trade Dock**, each labelled;
+  **Chief's Planning Table**, a **Trade Dock**, and since 2.0.0 an [Order Board and a Pickup Counter](Colony-Orders.md)
+  with finished goods on it, each labelled;
 - **the trade road** (since 1.10.0): a full [Trade Dock](Trade-Lanes.md) beside a dirt road, with a loaded caravan and
   its two walkers heading out and a party of three leaving on an [expedition](Expeditions.md). They stand still;
-- **a stall for every trade** (up to 24), with one Neran of that trade holding its tool at a small
+- **a stall for every trade** (up to 36), with one Neran of that trade holding its tool at a small
   work area: ripe wheat for the Farmer, trunks for the Forester, a wounded patient for the Medic, a
   wounded guardian wolf for the Beastkeeper, a half-built site for the Builder, a small pond for the
   Fisher, a fenced sheep for the Rancher, a grindstone and hay for the Miller, a stonecutter and
-  cobblestone for the Mason, a short lit path for the Lamplighter, barrels for the Porter and a furnace,
-  hopper and barrel for the Engineer;
+  cobblestone for the Mason, a short lit path for the Lamplighter, barrels for the Porter and, for the
+  Engineer, a furnace and a smoker with [tags](Your-Own-Machines.md) turning above them and a barrel. The nine trades of
+  [building jobs](Building-Jobs.md) (since 2.0.0) have stalls too;
 - **the door house**: a Neran whose home is inside and whose workplace is outside, so it uses the
   door at dawn and dusk;
 - **the maze**: a workplace sealed behind glass at the end of a maze. The Neran walks the maze, fails
@@ -113,6 +115,38 @@ colony never sells anything.
   blocks missing, the damage a colony's Builders and Masons put back from storage. They show
   how these look; nobody works them. The quarry stands on the floor, so nothing is dug into the ground
   below it.
+- **a street with a tram** (since 2.0.0): a [street](Streets-and-Trams.md) with kerbs, lamps and a sign, a bridge over a strip
+  of water, a Porter with a handcart, and a tram at its stop. The tram stands still.
+- **your own buildings** (since 2.0.0), two small houses south of the quarry: one [design](Your-Own-Buildings.md) as its
+  owner drew it, and its second level in brick.
+
+- **a classroom** (since 2.0.0), beside the mine: a [Teacher](School-and-Masters.md) at the board and a class on its chairs. They hold still.
+- **the front desk of an Inn** (since 2.0.0), beside the classroom: an Innkeeper and four [visitors](Visitors-and-the-Inn.md), one of each kind. They hold still.
+
+- **the Deep Mine** (since 2.0.0), south of the work sites: the [headframe](Deep-Mine.md) with its cage, and a piece of a tunnel with
+  supports, lamps, track and an ore cart. The cage stands still, and nobody digs.
+
+- **three walls** (since 2.0.0), south of the mine: a [wall](Walls-and-Bell.md) of wood, of stone and of alloy, each with two towers and a
+  gate. The alloy one's gate is shut. An Alarm Bell stands beside them, and a Guard keeps watch. Nobody rings.
+
+You can also have a Neran [show you around](Colony-Tour.md) (since 2.0.0): use the beacon, or type `/nerocolonies tour` inside the
+gallery. `/nerocolonies tour mod <mod>` shows only what one mod adds.
+
+![A tour of the gallery](https://raw.githubusercontent.com/Neroland/nerocolonies/main/art/tour/nerocolonies_tour_gallery.png)
+
+![Three walls, in wood, stone and alloy](https://raw.githubusercontent.com/Neroland/nerocolonies/main/art/gallery/nerocolonies_gallery_18_walls.png)
+
+![The front desk of an Inn with its visitors](https://raw.githubusercontent.com/Neroland/nerocolonies/main/art/gallery/nerocolonies_gallery_19_inn.png)
+
+![The headframe of the Deep Mine and a piece of its tunnel](https://raw.githubusercontent.com/Neroland/nerocolonies/main/art/gallery/nerocolonies_gallery_16_deep_mine.png)
+
+![A class in front of the School Board](https://raw.githubusercontent.com/Neroland/nerocolonies/main/art/gallery/nerocolonies_gallery_17_school.png)
+
+![A design of a colony's own and its second level](https://raw.githubusercontent.com/Neroland/nerocolonies/main/art/gallery/nerocolonies_gallery_14_own_designs.png)
+
+![The street, bridge, tram and handcart](https://raw.githubusercontent.com/Neroland/nerocolonies/main/art/gallery/nerocolonies_gallery_15_street_and_tram.png)
+
+![Lookouts, Clerks and their neighbours at their stalls](https://raw.githubusercontent.com/Neroland/nerocolonies/main/art/gallery/nerocolonies_gallery_13_building_jobs.png)
 
 ## `gallery release`
 
@@ -160,6 +194,7 @@ record, and the beacon is what drives a colony. So the sandbox has none of the f
 | Machine tending | No machine is fed or emptied |
 | Colony power | No energy is shared |
 | Trade lanes and expeditions | No goods move and nobody leaves. The dock's screen shows an example |
+| Colony orders | Nobody works on an order, and the goods on the counter are for show |
 | Food, morale, life support | Nothing decays |
 | Gratitude Cache stocking | The cache holds its opening rolls and no more |
 | Stage advance, progression gates, threshold events | No quest or progression trigger in another mod ever fires for it |

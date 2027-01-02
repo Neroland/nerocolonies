@@ -18,6 +18,7 @@ import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 
 import za.co.neroland.nerocolonies.NeroColoniesCommon;
+import za.co.neroland.nerocolonies.client.ClientBlockEntityRenderers;
 import za.co.neroland.nerocolonies.client.ClientEntityRenderers;
 import za.co.neroland.nerocolonies.client.ScreenBindings;
 import za.co.neroland.nerocolonies.network.ColonyNetwork;
@@ -68,6 +69,17 @@ public final class ForgeClientSetup {
         registerNeedsHud(modBusGroup);
         // The needs panel keeps its place in Core's notification stack (since 1.0.2).
         za.co.neroland.nerocolonies.client.ClientNeedsHud.init();
+        // The key of the colony tour (since 2.0.0).
+        //? if >=1.21.9 {
+        net.minecraftforge.client.event.RegisterKeyMappingsEvent.BUS.addListener(event ->
+                za.co.neroland.nerocolonies.client.ClientTour.keys().forEach(event::register));
+        //?} else if >=1.21.6 {
+        /*net.minecraftforge.client.event.RegisterKeyMappingsEvent.getBus(modBusGroup).addListener(event ->
+                za.co.neroland.nerocolonies.client.ClientTour.keys().forEach(event::register));
+        *///?} else {
+        /*modBusGroup.addListener((net.minecraftforge.client.event.RegisterKeyMappingsEvent event) ->
+                za.co.neroland.nerocolonies.client.ClientTour.keys().forEach(event::register));
+        *///?}
         // Drop the synced colony mirrors on leaving a world/server. Forge 26.x has no global event
         // bus — each event class owns a static BUS — and a statement-bodied lambda keeps the
         // Consumer/Predicate overloads unambiguous.
@@ -121,6 +133,9 @@ public final class ForgeClientSetup {
                         net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(type), provider);
             }
         });
+        registerClient(net.minecraft.client.core.registries.BuiltInClientRegistries.BLOCK_ENTITY_RENDERER,
+                net.minecraft.core.registries.BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(
+                        ClientBlockEntityRenderers.counter()), ClientBlockEntityRenderers.counterRenderer());
     }
 
     // 26.4 keeps screens/renderers in client registries. Forge 26.4 freezes them before mods load and fires no
@@ -148,6 +163,8 @@ public final class ForgeClientSetup {
                 event.registerEntityRenderer(type, provider);
             }
         });
+        event.registerBlockEntityRenderer(ClientBlockEntityRenderers.counter(),
+                ClientBlockEntityRenderers.counterRenderer());
     }
     *///?}
 }

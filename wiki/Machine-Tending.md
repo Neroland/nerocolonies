@@ -5,6 +5,9 @@ own machines (an ore processor, a generator, anything with an inventory), and a 
 the colony what goes into each machine, what fuel it burns and what comes out. The colony's
 **Engineer** carries the items, and the colony cycle moves them directly when no Engineer is at work.
 
+Since 2.0.0 you can have machines you built yourself looked after as well: see
+[Your own machines](Your-Own-Machines.md).
+
 This page is for players who see an Engineer in their colony, and for mod and pack authors who want a
 colony to run their machines.
 
@@ -41,9 +44,8 @@ cycle makes the same moves itself, straight between storage and the machine. A c
 its machines fed without an Engineer, as long as the beacon's chunk and the machine's chunk are
 loaded. An Engineer just does it on foot, where you can see it.
 
-The two never serve the same machine twice in one window: a machine an Engineer has just tended is
-left alone by the cycle, and a machine the cycle served this cycle waits for the Engineer until the
-next.
+A machine an Engineer has just tended is left alone by the cycle, and an Engineer may take a machine
+over from the cycle at any time. Both only move items, against the same budget, so nothing is made twice.
 
 **A budget per machine.** Each machine has a budget, the most items moved in and out of it in one
 colony cycle (16 unless the tending file says otherwise). The Engineer and the colony cycle share it.
@@ -55,7 +57,7 @@ of these hold:
 
 | Check | So |
 | --- | --- |
-| The cell is one the finished building's own blueprint placed with that machine's block | A machine you place yourself is never tended |
+| The cell is one the finished building's own blueprint placed with that machine's block | A machine you place yourself is only tended with a tag: see [Your own machines](Your-Own-Machines.md) |
 | The building belongs to this colony | One colony never reaches into another's building |
 | The machine is in the colony's dimension and in a loaded chunk | Tending never loads a chunk |
 | The machine is inside the colony's claim | — |
@@ -145,9 +147,8 @@ blueprints.
 
 ## Privacy
 
-Tending stores nothing. What it remembers about a machine (when an Engineer last tended it, when the
-colony cycle last served it and how much moved this cycle) is kept in memory only, holds nothing about
-any player, and is forgotten when the colony goes or the server stops.
+Tending stores nothing. What it remembers about a machine (when an Engineer last tended it and how
+much moved this cycle) is kept in memory only, holds nothing about any player, and is forgotten when the colony goes or the server stops.
 
 ## See also
 

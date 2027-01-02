@@ -113,6 +113,8 @@ public final class Population {
             present.sort(DEPARTURE_ORDER);
             for (int i = present.size() - 1; i >= target; i--) {
                 present.get(i).returnInventoryToStorage(); // its tool and any goods it carried stay
+                za.co.neroland.nerocolonies.colony.school.SchoolCycle.gone(level.getServer(), colony.colonyId(),
+                        present.get(i).getUUID());
                 present.get(i).discard();
             }
             present = new ArrayList<>(present.subList(0, Math.max(0, target)));
@@ -407,6 +409,9 @@ public final class Population {
         neran.setProfession(traveller.profession().orElse(null));
         neran.addProfessionXp(traveller.xp());
         neran.takeName(traveller.name());
+        if (traveller.before().isPresent()) {
+            za.co.neroland.nerocolonies.colony.school.SchoolCycle.cameHome(level, colony, traveller.before().get(), neran);
+        }
         return true;
     }
 

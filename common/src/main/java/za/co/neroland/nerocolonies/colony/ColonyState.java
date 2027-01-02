@@ -529,7 +529,15 @@ public final class ColonyState extends SavedData {
                 ColonyLife.get(server).forget(colony.colonyId());
                 ColonyPaths.get(server).forget(colony.colonyId());
                 ColonyWorkSites.get(server).forget(colony.colonyId());
+                za.co.neroland.nerocolonies.colony.machines.MachineTags.get(server).forget(colony.colonyId());
                 za.co.neroland.nerocolonies.colony.trade.TradeCycle.forget(server, colony.colonyId());
+                za.co.neroland.nerocolonies.colony.orders.OrderCycle.forget(server, colony.colonyId());
+                za.co.neroland.nerocolonies.colony.duty.Duties.forget(server, colony.colonyId());
+                za.co.neroland.nerocolonies.colony.streets.Streets.forget(server, colony.colonyId());
+                za.co.neroland.nerocolonies.colony.walls.Walls.forget(server, colony.colonyId());
+                za.co.neroland.nerocolonies.colony.mine.MineCycle.forget(server, colony.colonyId());
+                za.co.neroland.nerocolonies.colony.school.SchoolCycle.forget(server, colony.colonyId());
+                za.co.neroland.nerocolonies.colony.visitors.VisitorCycle.forget(server, colony.colonyId());
                 orphans++;
             }
         }
@@ -559,6 +567,8 @@ public final class ColonyState extends SavedData {
         ColonyPaths.get(server).retainOnly(java.util.Set.copyOf(this.byId.keySet()));
         ColonyWorkSites.get(server).retainOnly(java.util.Set.copyOf(this.byId.keySet()));
         Wonders.retainOnly(server, java.util.Set.copyOf(this.byId.keySet()));
+        za.co.neroland.nerocolonies.colony.streets.Streets.retainOnly(server, java.util.Set.copyOf(this.byId.keySet()));
+        za.co.neroland.nerocolonies.colony.walls.Walls.retainOnly(server, java.util.Set.copyOf(this.byId.keySet()));
 
         if (expiredRows > 0 || orphans > 0 || orphanedOutposts > 0) {
             // Counts only — never which colonies or which players (POPIA/GDPR).

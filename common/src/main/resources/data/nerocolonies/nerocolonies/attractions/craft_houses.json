@@ -1,0 +1,13 @@
+{
+  "does": "see",
+  "buildings": [
+    "nerocolonies:workshop_hall",
+    "nerocolonies:toolsmiths_forge",
+    "nerocolonies:golem_forge"
+  ],
+  "joy": 5,
+  "coins": 3,
+  "likes": [
+    "artisan"
+  ]
+}

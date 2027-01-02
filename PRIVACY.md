@@ -69,6 +69,52 @@ comes from the pool below, or is what a member wrote on a name tag. It is keyed 
 id**, and does not record who linked two colonies, wrote an order, set a price or sent a party. It is forgotten
 with the colony.
 
+`nerocolonies:orders` (since 2.0.0) holds each colony's orders: what to make, how many and how many are done, the finished
+goods that wait at the Pickup Counter, where the colony's counters stand, and how many orders it has finished. It is keyed
+by colony id, contains **no player data**, and does not record who placed an order or who took the goods. It is forgotten
+with the colony.
+
+`nerocolonies:machines` (since 2.0.0) holds the machines players tagged for the colony to look after: where each
+stands, which block it is, and its settings (items, amounts, sides and two switches). It is keyed by colony id, contains
+**no player id**, and does not record who tagged a machine or changed a setting. It is forgotten with the colony.
+
+`nerocolonies:jobs` (since 2.0.0) holds what a colony remembers about its building jobs: the faction its goods go to, how
+many deliveries went out today, which of today's notices were done, which jobs are switched off, and when the next relic
+party may leave. It is keyed by colony id, contains **no player data**, and does not record who did a notice, chose the
+faction or switched a job. The owner's trophies and faction standing are read or changed through Neroland Core at the
+moment a job needs them and are never stored, logged or shown to anybody else. It is forgotten with the colony.
+
+`nerocolonies:designs` (since 2.0.0) holds the buildings a colony's players designed: a name for the building, what it is for and
+up to three building plans. A plan holds blocks only. It is keyed by colony id, contains **no player id and no place**, never what
+was in a chest or on a sign, and does not record who made a design. The name is whatever a player typed, so please
+don't put a person's name in it. It is forgotten with the colony. Share codes and the files in `nerocolonies/designs` of the world
+hold the same things and nothing more; such a file stays until the server's owner deletes it. The corners a player marks with a
+Design Book live in memory only and are gone when they leave.
+
+`nerocolonies:streets` (since 2.0.0) holds a colony's streets, bridges and tram line: which path cells became a street, the blocks
+that stand or are still to be laid, and where the tram stops are. All of it lies inside the colony's own claim. It is keyed by
+colony id, contains **no player data**, and does not record who drew a street, set a stop or rode the tram. Nerans' steps are
+counted in memory only, and players' steps are never counted. It is forgotten with the colony.
+
+`nerocolonies:mines` (since 2.0.0) holds each colony's Deep Mine: where the shaft is, how deep it goes, which ore is looked for, how
+far each level is dug and which caves were closed off. It is keyed by colony id, contains **no player id**, and does not record who
+opened the mine, changed it or rode the lift. It is forgotten with the colony. Nothing that leaves the server says where a mine or a
+find is.
+
+`nerocolonies:school` (since 2.0.0) holds what the Nerans of a colony learned: a talent, the trades they know or are to learn, who they learn
+beside and who is a master. It is keyed by colony id and the Neran's own entity id, contains **no player id** and no names, and does
+not record who chose what a Neran learns. A row goes with its Neran, and all of it with the colony. The name on an item made by a master is
+one of the mod's own for Nerans; a name a player gave with a name tag is never put on an item. The companion app gets counts only.
+
+`nerocolonies:visitors` (since 2.0.0) holds the guests of a colony's Inn, who are made up by the mod, and sums: the colony's fame, how many
+came and moved in, and how many coins and parcels they left. It is keyed by colony id, contains **no player id**, and does not record who
+decided that somebody moves in. All of it goes with the colony. The companion app gets counts only.
+
+`nerocolonies:walls` (since 2.0.0) holds a colony's walls and alarm bells: the line of each wall, its gates, and the blocks that stand or
+are still to be laid. All of it lies inside the colony's own claim. It is keyed by colony id, contains **no player data**, and does
+not record who drew a wall, rang the bell or went through a gate. Whether an alarm is on is kept in memory only, and a message about an
+alarm never names anybody. It is forgotten with the colony.
+
 Colony **research** is stored on the colony record as a set of node ids. It is colony-local rather
 than per-player, is shared by everyone with access to the colony, and is discarded when the colony
 is dissolved. It is not personal data.
@@ -154,6 +200,12 @@ A few things need a player's id or name for a moment and keep nothing:
   previewed it, is held in server memory under the player's id so that a second use can confirm
   the first. It is dropped when the player leaves and when the server stops, and is never saved,
   logged or sent anywhere.
+- **The colony tour (since 2.0.0).** Which player is on a tour, and at which stop, is held in server memory under the player's id.
+  It is dropped when the tour ends, when the player leaves and when the server stops, and is never saved, logged or shown to
+  anybody else. The player's distance to the guide is only compared, not kept.
+- **The claim border (since 2.0.0).** Which colony's border a player asked to see is held in server memory under the player's id.
+  It is dropped after a minute, when the player leaves and when the server stops, and is never saved, logged or shown to anybody
+  else.
 - **The needs overlay.** Which colony's needs a player asked to see on screen is held in server
   memory under the player's id (one entry) so the overlay stays up to date. Only members may watch a
   colony's needs, re-checked on every update. It is dropped when the player leaves and when the
@@ -293,7 +345,7 @@ memberships removed, Chief and Enemy listings removed and rows deleted.
 | Value | Behaviour |
 | --- | --- |
 | `transfer_to_server` (**default**) | The colony is handed to the server. It keeps running, ownerless, and operators can administer or reassign it. Its name is replaced with a neutral `Colony N`, because a name its owner chose can contain their name. |
-| `dissolve` | The colony record is deleted outright, and with it, at once, its goods, build record, life record, path network, work sites, wonders, trade lanes and role lists. Goods other colonies had sent to it turn round. |
+| `dissolve` | The colony record is deleted outright, and with it, at once, its goods, build record, life record, path network, work sites, wonders, trade lanes, orders, streets, walls and role lists. Goods other colonies had sent to it turn round. |
 
 **Why transfer is the default.** A colony is frequently shared. Deleting a settlement that three
 other players live in because one of them exercised a data-protection right would turn an erasure
@@ -318,8 +370,8 @@ colony and never a player.
 ## Progression gates
 
 NeroColonies writes player-scope progression gates into Neroland Core's progression store — two soft
-gates (`established`, `self_sufficient`), thirteen milestone records (the stages, life support online,
-food secure, first research, first export, first outpost, first trade, first expedition, population 25 and 50) and two hook gates a quest pack may name as
+gates (`established`, `self_sufficient`), fourteen milestone records (the stages, life support online,
+food secure, first research, first export, first outpost, first trade, first expedition, first order, population 25 and 50) and two hook gates a quest pack may name as
 a reward (`hook/supply_drop`, `hook/morale_boost`). Each is a flag keyed by the player's existing game
 UUID; it is stored by Core, not by this mod, and is removed by Core's own erasure registration when a
 player's data is erased. None of them is ever read to allow or deny anything, and none is logged
@@ -340,11 +392,11 @@ list and never returns a name. That scoping rule lives in exactly one place in t
 **never widened for permission level** — an operator's powers belong to a live command source, not
 to a UUID arriving over a bridge. The module can be switched off entirely with `linkModuleEnabled`.
 
-Concretely, for **schema version 4** (this release):
+Concretely, for **schema version 5** (this release):
 
-- **Thirteen read sections** — `colonies`, `colonists`, `jobs`, `research` and `exports` from version
-  1, unchanged, `summary`, `needs`, `buildings`, `professions`, `roles` and `cache` from version 2, and `trade` and
-  `expeditions` from version 4 — all
+- **Twenty-one read sections** — `colonies`, `colonists`, `jobs`, `research` and `exports` from version
+  1, unchanged, `summary`, `needs`, `buildings`, `professions`, `roles` and `cache` from version 2, `trade` and
+  `expeditions` from version 4, and `orders`, `machines`, `building_jobs`, `streets`, `walls`, `mine`, `school` and `visitors` from version 5 — all
   filtered to the requester's own colonies. People are **counts**: the `roles` section carries the
   requester's **own** role and how many Allies, Chiefs and Enemies the colony has, and there is no
   roster field. The only coordinates in any payload are the requester's own colony beacons;
@@ -352,10 +404,10 @@ Concretely, for **schema version 4** (this release):
   counts and stable indexes, and the Gratitude Cache is reported as how full it is, never what is
   in it. A trade lane names the colony at its other end by id and name, which both colonies agreed to by linking,
   and never its owner or its position. Nerans on an expedition are a count.
-- **Seven actions** — `toggle_export` (which requires the player to be online, because the
+- **Eleven actions** — `toggle_export` (which requires the player to be online, because the
   permission check is asked of a live player), `acknowledge_alert` (which touches only the caller's
   own row in Core's alert store), `prioritise_need` (owner or Chief) and `toggle_cache_sharing`
-  (owner), and `lane_pause`, `order_set` and `expedition_send` (owner or Chief, online only). All but the first two check the caller's role against the colony's stored lists on every call,
+  (owner), and `lane_pause`, `order_set`, `expedition_send`, `order_place`, `order_cancel`, `mine_dig` and `mine_depth` (owner or Chief, online only). All but the first two check the caller's role against the colony's stored lists on every call,
   with no operator elevation. None can reach another player's colony: "not yours" and "does not
   exist" are the same refusal, so an action cannot be used to probe for other people's bases.
 - **Thirteen member-scoped events** (`life_support`, `morale`, `food`, `exports`, `construction`,

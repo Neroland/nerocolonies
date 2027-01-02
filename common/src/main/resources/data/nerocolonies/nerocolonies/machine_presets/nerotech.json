@@ -1,0 +1,88 @@
+{
+  "machines": [
+    {
+      "block": "nerotech:ore_processor",
+      "inputs": [
+        {
+          "item": "minecraft:raw_iron",
+          "keep": 8,
+          "reserve": 16
+        },
+        {
+          "item": "minecraft:raw_copper",
+          "keep": 8,
+          "reserve": 16
+        },
+        {
+          "item": "minecraft:raw_gold",
+          "keep": 8,
+          "reserve": 8
+        }
+      ],
+      "input_face": "any",
+      "fuel_face": "any",
+      "output_face": "any"
+    },
+    {
+      "block": "nerotech:advanced_ore_processor",
+      "inputs": [
+        {
+          "item": "minecraft:raw_iron",
+          "keep": 8,
+          "reserve": 16
+        },
+        {
+          "item": "minecraft:raw_copper",
+          "keep": 8,
+          "reserve": 16
+        },
+        {
+          "item": "minecraft:raw_gold",
+          "keep": 8,
+          "reserve": 8
+        }
+      ],
+      "input_face": "any",
+      "fuel_face": "any",
+      "output_face": "any"
+    },
+    {
+      "block": "nerotech:fabricator",
+      "inputs": [
+        {
+          "item": "nerotech:copper_dust",
+          "keep": 8,
+          "reserve": 0
+        },
+        {
+          "item": "nerotech:gold_dust",
+          "keep": 8,
+          "reserve": 0
+        },
+        {
+          "item": "minecraft:iron_ingot",
+          "keep": 4,
+          "reserve": 32
+        }
+      ],
+      "input_face": "any",
+      "fuel_face": "any",
+      "output_face": "any"
+    },
+    {
+      "block": "nerotech:nero_generator",
+      "fuel": [
+        {
+          "tag": "minecraft:coals",
+          "keep": 8,
+          "reserve": 16
+        }
+      ],
+      "output": false,
+      "power": false,
+      "input_face": "any",
+      "fuel_face": "any",
+      "output_face": "any"
+    }
+  ]
+}

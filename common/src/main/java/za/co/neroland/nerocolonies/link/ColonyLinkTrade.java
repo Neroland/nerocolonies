@@ -78,7 +78,7 @@ final class ColonyLinkTrade {
     }
 
     /** Whether this player's stored role here may change trade: owner or Chief. */
-    private static boolean manages(MinecraftServer server, Colony colony, UUID playerId) {
+    static boolean manages(MinecraftServer server, Colony colony, UUID playerId) {
         return ColonyPermissions.allows(ColonyLinkAccess.roleOf(server, colony, playerId),
                 ColonyPermissions.Action.PLAN, false);
     }
@@ -170,7 +170,7 @@ final class ColonyLinkTrade {
         row.addProperty("largest_party_now", away.largest());
         row.addProperty("food_in_storage", away.food());
         JsonArray kinds = new JsonArray();
-        for (ExpeditionKind kind : ExpeditionKind.values()) {
+        for (ExpeditionKind kind : ExpeditionKind.dockKinds()) {
             JsonObject entry = new JsonObject();
             entry.addProperty("kind", kind.id());
             entry.addProperty("food_per_neran", kind.foodPerNeran());
@@ -263,7 +263,7 @@ final class ColonyLinkTrade {
     /** The kind with exactly this id, or null. */
     @Nullable
     static ExpeditionKind kind(String id) {
-        for (ExpeditionKind kind : ExpeditionKind.values()) {
+        for (ExpeditionKind kind : ExpeditionKind.dockKinds()) {
             if (kind.id().equals(id)) {
                 return kind;
             }
@@ -272,7 +272,7 @@ final class ColonyLinkTrade {
     }
 
     /** Who asked about which colony, or why they may not. */
-    private record Request(@Nullable ServerPlayer player, @Nullable Colony colony,
+    record Request(@Nullable ServerPlayer player, @Nullable Colony colony,
             @Nullable LinkActionResult refusal) {
 
         static Request of(MinecraftServer server, UUID playerId, @Nullable JsonObject params, String what) {
@@ -297,7 +297,7 @@ final class ColonyLinkTrade {
         }
     }
 
-    private static LinkActionResult invalid(String message) {
+    static LinkActionResult invalid(String message) {
         return LinkActionResult.error(LinkActionResult.Error.VALIDATION, message);
     }
 

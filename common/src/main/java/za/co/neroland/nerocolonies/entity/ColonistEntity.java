@@ -109,6 +109,10 @@ public class ColonistEntity extends PathfinderMob {
     private static final EntityDataAccessor<String> DATA_DEBUG =
             SynchedEntityData.defineId(ColonistEntity.class, EntityDataSerializers.STRING);
 
+    /** Whether a Porter pushes its handcart: a picture only, the goods are in its pocket (since 2.0.0). */
+    private static final EntityDataAccessor<Boolean> DATA_HANDCART =
+            SynchedEntityData.defineId(ColonistEntity.class, EntityDataSerializers.BOOLEAN);
+
     /** Carry slots. */
     public static final int INVENTORY_SLOTS = 9;
 
@@ -154,6 +158,8 @@ public class ColonistEntity extends PathfinderMob {
     private int pathCheckCountdown;
     /** The path bonus applied now (a fraction), 0 when none. */
     private double pathBonus;
+    /** The path column this Neran stood on last, so that standing still is not footfall. Session only. */
+    private long lastPathColumn = Long.MIN_VALUE;
 
     /** Session-only work state: field, quarry, tree, load, last productive time. Never saved. */
     private final za.co.neroland.nerocolonies.entity.ai.profession.WorkMemory workMemory =
@@ -195,6 +201,7 @@ public class ColonistEntity extends PathfinderMob {
         builder.define(DATA_RESULT, (byte) 0);
         builder.define(DATA_GATHERED, 0);
         builder.define(DATA_DEBUG, "");
+        builder.define(DATA_HANDCART, false);
     }
 
     //? if <1.20.5 {
@@ -208,6 +215,8 @@ public class ColonistEntity extends PathfinderMob {
     @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
+        this.goalSelector.addGoal(0, new za.co.neroland.nerocolonies.entity.ai.LeaveMineGoal(this));
+        this.goalSelector.addGoal(0, new za.co.neroland.nerocolonies.entity.ai.TourGoal(this, 1.0D));
         this.goalSelector.addGoal(1, new OpenDoorGoal(this, true));
         this.goalSelector.addGoal(1, new GuardMeleeGoal(this));
         // Work is 1, travel is 2. On 26.3 a goal takes a flag only from a strictly higher number,
@@ -215,6 +224,13 @@ public class ColonistEntity extends PathfinderMob {
         this.goalSelector.addGoal(za.co.neroland.nerocolonies.entity.ai.WorkArbitration.WORK, new WorkGoal(this));
         this.goalSelector.addGoal(za.co.neroland.nerocolonies.entity.ai.WorkArbitration.TRAVEL,
                 new MoveToWorkstationGoal(this, 1.0D));
+        this.goalSelector.addGoal(za.co.neroland.nerocolonies.entity.ai.WorkArbitration.WORK,
+                new za.co.neroland.nerocolonies.entity.ai.LearnGoal(this));
+        this.goalSelector.addGoal(za.co.neroland.nerocolonies.entity.ai.WorkArbitration.WORK,
+                new za.co.neroland.nerocolonies.entity.ai.RideTramGoal(this, 1.0D));
+        this.goalSelector.addGoal(1, new za.co.neroland.nerocolonies.entity.ai.TakeCoverGoal(this, 1.25D));
+        this.goalSelector.addGoal(1, new za.co.neroland.nerocolonies.entity.ai.ManWallGoal(this, 1.15D));
+        this.goalSelector.addGoal(1, new za.co.neroland.nerocolonies.entity.ai.ComeDownGoal(this, 1.0D));
         this.goalSelector.addGoal(2, new EatGoal(this, 0.9D));
         this.goalSelector.addGoal(2, new SocialiseGoal(this, 0.8D));
         this.goalSelector.addGoal(3, new MoveToHomeGoal(this, 0.9D));
@@ -296,8 +312,11 @@ public class ColonistEntity extends PathfinderMob {
             return;
         }
         returnToolToStorage();
+        // What it knew of the old trade is kept, and what it knows of the new one is where it starts (2.0.0).
+        int known = za.co.neroland.nerocolonies.colony.school.SchoolCycle.tradeChanged(this, this.professionId,
+                this.professionXp, profession);
         this.professionId = profession;
-        this.professionXp = 0;
+        this.professionXp = known;
         this.entityData.set(DATA_PROFESSION, profession == null ? "" : profession.toString());
         updateHeldTool();
         attachWorkGoals();
@@ -442,6 +461,17 @@ public class ColonistEntity extends PathfinderMob {
         }
     }
 
+    /** Whether it pushes a loaded handcart. */
+    public boolean handcart() {
+        return this.entityData.get(DATA_HANDCART);
+    }
+
+    public void setHandcart(boolean handcart) {
+        if (handcart() != handcart) {
+            this.entityData.set(DATA_HANDCART, handcart);
+        }
+    }
+
     public DayCycle.Phase phase() {
         return this.phase;
     }
@@ -578,7 +608,8 @@ public class ColonistEntity extends PathfinderMob {
 
     public boolean aiActive() {
         return new za.co.neroland.nerocolonies.entity.ai.AiBudget.State(
-                this.memberNearby, this.presenceCountdown, this.quietCountdown, this.quietPulse).active();
+                this.memberNearby, this.presenceCountdown, this.quietCountdown, this.quietPulse).active()
+                || za.co.neroland.nerocolonies.colony.tour.Tours.guiding(this);
     }
 
     /**
@@ -706,7 +737,13 @@ public class ColonistEntity extends PathfinderMob {
             return false;
         }
         // A dirt path is lower than a full block, so a Neran on one has its feet in the path block.
-        return level.getBlockState(feet).is(PathWork.PATHS) || level.getBlockState(feet.below()).is(PathWork.PATHS);
+        boolean path = level.getBlockState(feet).is(PathWork.PATHS) || level.getBlockState(feet.below()).is(PathWork.PATHS);
+        long column = BlockPos.asLong(feet.getX(), 0, feet.getZ());
+        if (path && column != this.lastPathColumn) {
+            this.lastPathColumn = column;
+            za.co.neroland.nerocolonies.colony.streets.Streets.step(colony.colonyId(), feet.getX(), feet.getZ());
+        }
+        return path;
     }
 
     private void growUpIfDue(ServerLevel level) {
@@ -718,6 +755,7 @@ public class ColonistEntity extends PathfinderMob {
             this.entityData.set(DATA_CHILD, false);
             this.bornAt = -1L;
             this.refreshDimensions();
+            za.co.neroland.nerocolonies.colony.school.SchoolCycle.grownUp(level, this);
             // A trade is handed out by the colony on its next cycle.
         }
     }
@@ -746,6 +784,9 @@ public class ColonistEntity extends PathfinderMob {
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
         ItemStack held = player.getItemInHand(hand);
         if (!this.level().isClientSide() && player instanceof ServerPlayer serverPlayer) {
+            if (za.co.neroland.nerocolonies.colony.tour.Tours.used(serverPlayer, this)) {
+                return InteractionResult.SUCCESS;
+            }
             boolean member = ColonyPermissions.check(player, colony(), ColonyPermissions.Action.NERAN);
             if (held.is(Items.NAME_TAG)) {
                 // Renaming a Neran is a member's privilege; strangers are told so and nothing happens.
@@ -756,6 +797,7 @@ public class ColonistEntity extends PathfinderMob {
                 serverPlayer.sendSystemMessage(Component.translatable("message.nerocolonies.neran.status",
                         this.getName(), Component.translatable(task().key()),
                         Component.translatable(result().key()), gathered()));
+                za.co.neroland.nerocolonies.command.JobCommands.told(serverPlayer, this);
                 return InteractionResult.SUCCESS;
             }
         }
@@ -783,6 +825,9 @@ public class ColonistEntity extends PathfinderMob {
             PenWork.release(serverLevel, this, colony()); // a pen gate it was herding through is shut
         }
         returnToolToStorage(); // a Neran's tools go back to the colony, not onto the ground
+        if (this.level() instanceof ServerLevel serverLevel) {
+            za.co.neroland.nerocolonies.colony.school.SchoolCycle.gone(serverLevel.getServer(), this.colonyId, getUUID());
+        }
         super.die(source);
     }
 
@@ -814,6 +859,9 @@ public class ColonistEntity extends PathfinderMob {
         output.putInt("ProfessionXp", this.professionXp);
         output.putBoolean("Child", isChildNeran());
         output.putLong("BornAt", this.bornAt);
+        if (isNoAi()) {
+            output.putInt("Pose", status().ordinal()); // somebody on show keeps their seat
+        }
         //? if >=1.21.6 {
         this.inventory.storeAsItemList(output.list("Inventory", ItemStack.CODEC));
         //?} else {
@@ -848,6 +896,9 @@ public class ColonistEntity extends PathfinderMob {
         this.professionXp = input.getIntOr("ProfessionXp", 0);
         this.entityData.set(DATA_CHILD, input.getBooleanOr("Child", false));
         this.bornAt = input.getLongOr("BornAt", -1L);
+        if (isNoAi()) {
+            setStatus(NeranStatus.byOrdinal(input.getIntOr("Pose", 0)));
+        }
         //? if >=1.21.6 {
         input.list("Inventory", ItemStack.CODEC).ifPresent(this.inventory::fromItemList);
         //?} else if >=1.21.5 {
@@ -909,7 +960,14 @@ public class ColonistEntity extends PathfinderMob {
 
         @Override
         public boolean canUse() {
-            return this.colonist.aiActive() && this.colonist.phase() != DayCycle.Phase.SLEEP && super.canUse();
+            if (!this.colonist.aiActive() || this.colonist.phase() == DayCycle.Phase.SLEEP
+                    || za.co.neroland.nerocolonies.colony.walls.Alarm.calls(this.colonist)) {
+                return false;
+            }
+            if (this.colonist.isInWater()) {
+                trigger(); // nobody floats about in a canal until a player comes near: out of it, now
+            }
+            return super.canUse();
         }
     }
 

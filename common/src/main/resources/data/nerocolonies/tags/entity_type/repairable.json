@@ -1,0 +1,34 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:iron_golem",
+    {
+      "id": "nerocompanion:carry_bot",
+      "required": false
+    },
+    {
+      "id": "nerocompanion:combat_bot",
+      "required": false
+    },
+    {
+      "id": "nerocompanion:mining_bot",
+      "required": false
+    },
+    {
+      "id": "nerocompanion:personal_drone",
+      "required": false
+    },
+    {
+      "id": "nerocompanion:repair_bot",
+      "required": false
+    },
+    {
+      "id": "nerocompanion:scout_drone",
+      "required": false
+    },
+    {
+      "id": "nerocompanion:scrapling",
+      "required": false
+    }
+  ]
+}

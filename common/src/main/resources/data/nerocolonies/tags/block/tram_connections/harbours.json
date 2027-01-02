@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "neroships:berth_marker",
+      "required": false
+    },
+    {
+      "id": "neroships:cargo_hoist",
+      "required": false
+    }
+  ]
+}

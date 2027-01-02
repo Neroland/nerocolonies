@@ -1,0 +1,14 @@
+{
+  "does": "see",
+  "buildings": [
+    "nerocolonies:crystal_biodome",
+    "nerocolonies:floating_garden",
+    "nerocolonies:well_plaza",
+    "nerocolonies:gratitude_cache_pavilion"
+  ],
+  "joy": 6,
+  "coins": 1,
+  "likes": [
+    "traveller"
+  ]
+}

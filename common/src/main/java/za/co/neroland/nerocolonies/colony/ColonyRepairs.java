@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.UUID;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
@@ -18,9 +19,11 @@ import net.minecraft.world.level.block.state.BlockState;
 
 import org.jetbrains.annotations.Nullable;
 
+import za.co.neroland.nerocolonies.colony.designs.DesignCosts;
 import za.co.neroland.nerocolonies.config.NeroColoniesConfig;
 import za.co.neroland.nerocolonies.content.Blueprint;
 import za.co.neroland.nerocolonies.content.ItemTarget;
+import za.co.neroland.nerolandcore.plan.PlanBlocks;
 
 /**
  * Self-maintenance (since 1.0.0): the colony notices damage to what it built and its Nerans repair it from
@@ -239,6 +242,9 @@ public final class ColonyRepairs {
         if (st.queue.contains(key)) {
             return;
         }
+        if (secondHalfAlone(level, pos, expected)) {
+            return; // put back together with the half that comes first
+        }
         ItemTarget material = materialFor(look, expected);
         if (material != null && st.queue.offer(key, structure.origin().asLong())) {
             st.materials.put(key, material);
@@ -423,7 +429,8 @@ public final class ColonyRepairs {
 
     /** What a cell holds, as {@link RepairRules} sees it. */
     static RepairRules.Found classify(ServerLevel level, BlockPos pos, BlockState found, BlockState expected) {
-        if (found.is(expected.getBlock())) {
+        if (found.is(expected.getBlock()) || RepairRules.aged(BuiltInRegistries.BLOCK.getKey(found.getBlock())
+                .getPath(), BuiltInRegistries.BLOCK.getKey(expected.getBlock()).getPath())) {
             return RepairRules.Found.SAME; // any state: a tended machine running is never damage
         }
         boolean guarded = Construction.offLimits(found) || found.hasBlockEntity()
@@ -434,8 +441,9 @@ public final class ColonyRepairs {
     }
 
     /**
-     * The one item a repaired block takes: one of the blueprint's material that the block's item matches, else
-     * one of the block's own item, else null (the block has no item; the cell is left).
+     * What a repaired block takes: one of the blueprint's material that the block's item matches, else one of the
+     * block's own item, else null (the block has no item; the cell is left). Two for a double slab and one for each
+     * candle since 2.0.0: with one for all of them, a repaired slab could be broken again for more than it cost.
      */
     @Nullable
     static ItemTarget materialFor(Blueprint look, BlockState expected) {
@@ -451,11 +459,48 @@ public final class ColonyRepairs {
                 }
             }
         }
+        int count = PlanBlocks.count(expected);
         return switch (RepairRules.material(match != null, hasItem)) {
-            case BLUEPRINT -> match == null ? null : new ItemTarget(match.item(), match.tag(), 1);
-            case OWN_ITEM -> WorkSiteWork.itemFor(expected.getBlock());
+            case BLUEPRINT -> match == null ? null : new ItemTarget(match.item(), match.tag(), count);
+            case OWN_ITEM -> {
+                ItemTarget own = WorkSiteWork.itemFor(expected.getBlock());
+                yield own == null ? null : new ItemTarget(own.item(), own.tag(), count);
+            }
             case NONE -> null;
         };
+    }
+
+    /**
+     * Whether this is the upper half of a door, the head of a bed or the like, and the half that belongs to it is
+     * gone too. One item makes both, so the first half brings the second with it.
+     */
+    private static boolean secondHalfAlone(ServerLevel level, BlockPos pos, BlockState expected) {
+        BlockPos other = PlanBlocks.isSecondHalf(expected) ? DesignCosts.otherHalf(expected) : null;
+        return other != null && !DesignCosts.isOtherHalf(level.getBlockState(pos.offset(other)), expected);
+    }
+
+    /** The other half of a repaired door or bed, laid with the first for the one item both take. */
+    private static void laySecondHalf(ServerLevel level, Colony colony, Target target, long origin, BlockPos pos) {
+        BlockPos other = PlanBlocks.isSecondHalf(target.expected()) ? null : DesignCosts.otherHalf(target.expected());
+        if (other == null) {
+            return;
+        }
+        BlockPos there = pos.offset(other);
+        ColonyConstruction.Plan plan = ColonyConstruction.get(level.getServer()).peek(colony.colonyId());
+        Target second = plan == null || !level.isLoaded(there) ? null : target(level.getServer(), plan, origin, there);
+        if (second == null || !DesignCosts.isOtherHalf(second.expected(), target.expected())
+                || !colony.contains(there) || Construction.occupied(level, there)) {
+            return;
+        }
+        BlockState found = level.getBlockState(there);
+        if (RepairRules.decide(true, classify(level, there, found, second.expected()))
+                == RepairRules.Verdict.REPAIR) {
+            Construction.layBlock(level, colony, there, found, second.expected());
+            State st = STATES.get(colony.colonyId());
+            if (st != null) {
+                st.drop(there.asLong());
+            }
+        }
     }
 
     /** A building passed over by the survey: under upgrade, or standing on a build site's plot. */
@@ -481,7 +526,7 @@ public final class ColonyRepairs {
         for (ItemTarget material : st.materials.values()) {
             String label = material.label();
             targets.putIfAbsent(label, material);
-            needed.merge(label, 1, Integer::sum);
+            needed.merge(label, material.count(), Integer::sum);
         }
         st.empty.clear();
         List<Shortfall> shortfalls = new ArrayList<>();
@@ -619,7 +664,7 @@ public final class ColonyRepairs {
 
     /**
      * The queued cell nearest {@code near} that may be repaired now (loaded, its material in store), among the
-     * first {@value #NEXT_CELL_SCAN} queued; or null.
+     * first {@value #NEXT_CELL_SCAN} queued that are; or null.
      */
     @Nullable
     public static BlockPos nextCell(ServerLevel level, Colony colony, BlockPos near) {
@@ -632,7 +677,9 @@ public final class ColonyRepairs {
         }
         BlockPos best = null;
         double bestDistance = Double.MAX_VALUE;
-        for (Long packed : st.queue.first(NEXT_CELL_SCAN)) {
+        int ready = 0;
+        // Cells that wait for a material do not count, or a long list of them would hide one that could be done.
+        for (Long packed : st.queue.first(MAX_QUEUE)) {
             ItemTarget material = st.materials.get(packed);
             boolean fluid = st.fluids.contains(packed); // nothing to pay with: water and lava are taken away
             if (!fluid && (material == null || st.empty.contains(material.label()))) {
@@ -641,6 +688,9 @@ public final class ColonyRepairs {
             BlockPos cell = BlockPos.of(packed);
             if (!level.isLoaded(cell)) {
                 continue;
+            }
+            if (++ready > NEXT_CELL_SCAN) {
+                break;
             }
             double distance = cell.distSqr(near);
             if (distance < bestDistance) {
@@ -693,10 +743,11 @@ public final class ColonyRepairs {
             return Result.DROPPED;
         }
         if (Construction.occupied(level, pos)) {
+            MakeRoom.at(level, pos, null);
             return Result.WAIT; // never place a block into anybody
         }
         ItemTarget material = materialFor(target.look(), target.expected());
-        if (material == null) {
+        if (material == null || !target.expected().canSurvive(level, pos)) { // found again once it has a hold
             st.drop(key);
             return Result.DROPPED;
         }
@@ -705,6 +756,7 @@ public final class ColonyRepairs {
             return Result.WAIT;
         }
         Construction.layBlock(level, colony, pos, found, target.expected());
+        laySecondHalf(level, colony, target, origin, pos);
         st.drop(key);
         return Result.REPAIRED;
     }
@@ -747,6 +799,23 @@ public final class ColonyRepairs {
     public static List<Shortfall> shortfalls(UUID colonyId) {
         State st = STATES.get(colonyId);
         return st == null ? List.of() : st.shortfalls;
+    }
+
+    /** Cells queued of the building whose corner this is (since 2.0.0). */
+    public static int queuedAt(UUID colonyId, net.minecraft.core.BlockPos origin) {
+        State st = STATES.get(colonyId);
+        if (st == null) {
+            return 0;
+        }
+        long corner = origin.asLong();
+        int count = 0;
+        for (long cell : st.queue.all()) {
+            Long from = st.queue.originOf(cell);
+            if (from != null && from == corner && !st.fluids.contains(cell)) {
+                count++;
+            }
+        }
+        return count;
     }
 
     /** Cells queued and cells waiting for materials, for the colony's members. Counts only. */

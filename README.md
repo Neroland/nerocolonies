@@ -2,7 +2,7 @@
 
 > Part of the Neroland sci-fi Minecraft mod ecosystem, built on **Neroland Core**.
 
-**Version `1.10.0`.** What each release added is in the [changelog](CHANGELOG.md).
+What each release added is in the [changelog](CHANGELOG.md).
 
 NeroColonies turns a place into a colony. You plant a **colony beacon**, it claims the ground around
 it, and two founders arrive. You supply the first four buildings; after that the colony grows on its
@@ -20,9 +20,9 @@ Minecraft 1.20.5 on NeoForge requires loader 20.5.21-beta.
 - **Five stages** — Founding, Settled, Growing, Thriving and Metropolis. A Founding colony builds
   its four **Starter Works** (a lodge, a farm, a lumber yard and a mine head) only from materials
   you deliver. After that it builds, gathers and grows by itself, slowly at first and then faster.
-- **Nerans** — the colony's people. Each takes one of nineteen data-driven **trades** (Farmer,
+- **Nerans** — the colony's people. Each takes one of thirty data-driven **trades** (Farmer,
   Forester, Miner, Fisher, Builder, Hauler, Porter, Cook, Miller, Mason, Toolsmith, Guard, Beastkeeper,
-  Rancher, Researcher, Quartermaster, Lamplighter, Medic, Engineer), earns experience in it, carries its tool and keeps a daily schedule of work, a meal, an
+  Rancher, Researcher, Quartermaster, Lamplighter, Medic, Engineer, Teacher and others), earns experience in it, carries its tool and keeps a daily schedule of work, a meal, an
   evening at the plaza and sleep. They are **never removed as a punishment**.
 - **The needs list** — the colony says what it is short of (building materials, food, tools) and
   how long it would take to gather alone. Hand items over at a **Needs Board** to speed it up, or
@@ -31,7 +31,7 @@ Minecraft 1.20.5 on NeoForge requires loader 20.5.21-beta.
   arrivals gated on food and life support, and from the Growing stage **children** born when there
   is food, a free bed and good morale; from then on newcomers arrive less often, so the colony
   grows mostly from within. Two **founders** arrive with the beacon so the loop can start.
-- **Construction** — the colony builds itself from **63 blueprints**, from cottages and a granary
+- **Construction** — the colony builds itself from **69 blueprints**, from cottages and a granary
   to a citadel, an observatory and an arcology tower. It picks a structure, finds a site inside its
   own claim, clears the natural blocks in the way into colony storage, turns the building to face
   the beacon and lays it a few blocks per cycle. Bring the materials and it builds at full speed;
@@ -61,14 +61,29 @@ Minecraft 1.20.5 on NeoForge requires loader 20.5.21-beta.
 - **Planetary outposts** — small remote claims parented to a colony, feeding its storage.
 - **Trade lanes** — sister colonies keep each other supplied from standing orders. Goods leave from a
   **Trade Dock** by caravan, or by NeroLogistics train, NeroShips ship or Nerospace cargo rocket.
+- **Streets and trams**: busy paths become streets with kerbs, lamps and signs, Nerans build bridges and steps, Porters
+  push handcarts, and a big colony gets a tram you can ride.
+- **Walls, gates and the alarm bell**: Builders put up a wall around the colony in wood, stone or alloy. Gates shut at night, and
+  when the bell rings, Nerans go indoors and Guards man the wall.
+- **Colony orders**: ask for something at an **Order Board**, once or to keep in stock. The colony works out the steps,
+  Nerans make the parts, and finished goods wait at a **Pickup Counter**.
+- **Your own machines**: put a **Machine Tag** on a machine you built, and Engineers keep it supplied, fuelled and emptied.
+- **Your own buildings**: mark a house you built with the **Design Book**, and the colony builds, repairs and upgrades it.
+- **Jobs in the buildings of other Nero mods**: music, tournaments, charts, recipes and more, done by Nerans of nine trades.
+- **The Deep Mine**: a shaft with a working lift, tunnels and ore carts, run from the **Mine Desk**.
+- **School, apprentices and masters**: children grow up with a talent, and masters sign the tools they make.
+- **Visitors and the Inn**: guests come to stay, spend and tell others, and some ask to move in.
+- **Hills and valleys**: buildings go up to 32 blocks above or below the beacon, reached by stairways the Nerans build.
+- **A beacon that shows the colony**: a look for each stage, a light for how it is doing, and a button that shows the border.
+- **The colony tour**: a Neran shows you around, building by building, and tells you what needs attention.
 - **Expeditions** — send a few Nerans out to forage, prospect or survey. They always come home.
 - **Offline catch-up** — colonies tick only while loaded; on return, elapsed time is applied at a
   reduced rate and capped, so there is no reason to chunk-load a planet for free yield.
 - **Commands** — a player tree (including roles, plans and needs), an operator tree, a datapack
   `reload-check`, the two data-protection commands, and `/nerocolonies gallery`, a creative-mode
   showcase of every building and trade.
-- **Companion app support** — thirteen read sections and seven actions through Core's link API (schema
-  version 4), scoped to the colonies the requesting player owns or is a member of. People are
+- **Companion app support** — twenty-one read sections and eleven actions through Core's link API (schema
+  version 5), scoped to the colonies the requesting player owns or is a member of. People are
   counts, never names.
 - **A quest chapter** — *Colony Chronicle*, 25 quests that follow a colony from its beacon to a
   Metropolis, shipped as a NeroQuests quest pack inside this jar. It appears in the quest book when
@@ -78,7 +93,7 @@ Minecraft 1.20.5 on NeoForge requires loader 20.5.21-beta.
   structure blueprints, the Gratitude Cache loot tables and the land-clearing block tags are all
   data.
 
-Neroland Core (1.40.0 or later) is the only hard dependency. Nerospace, NeroAgriculture,
+Neroland Core (1.44.0 or later) is the only hard dependency. Nerospace, NeroAgriculture,
 NeroLogistics, NeroShips, NeroEconomy, NeroQuests and Energized Power are optional; remove them all and the mod
 still runs.
 
@@ -87,7 +102,8 @@ still runs.
 - [Wiki](wiki/Home.md) — player and operator documentation, including
   [Progression](wiki/Progression.md), [Nerans and Professions](wiki/Nerans-and-Professions.md),
   [Buildings](wiki/Buildings.md), [Roles and Defence](wiki/Roles-and-Defence.md),
-  [Gratitude Cache](wiki/Gratitude-Cache.md), [Trade Lanes](wiki/Trade-Lanes.md),
+  [Gratitude Cache](wiki/Gratitude-Cache.md), [Trade Lanes](wiki/Trade-Lanes.md), [Colony Orders](wiki/Colony-Orders.md),
+  [Streets and Trams](wiki/Streets-and-Trams.md), [Walls and Bell](wiki/Walls-and-Bell.md), [Colony Tour](wiki/Colony-Tour.md),
   [Expeditions](wiki/Expeditions.md), [Gallery](wiki/Gallery.md),
   [Demo World](wiki/Demo-World.md) and
   [NeroQuests integration](wiki/NeroQuests-Integration.md)

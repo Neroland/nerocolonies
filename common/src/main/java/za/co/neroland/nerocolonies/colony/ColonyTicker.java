@@ -144,6 +144,8 @@ public final class ColonyTicker {
      * @return the colony record, updated if anything happened this tick
      */
     public static Colony tick(ServerLevel level, Colony colony, State state, Container supply) {
+        za.co.neroland.nerocolonies.colony.machines.MachineLabels.tick(level, colony);
+        za.co.neroland.nerocolonies.colony.duty.Duties.everyTick(level, colony);
         // Until the first sweep after a load closes, the colony is what its saved record says it
         // is. Without this seed every cycle before the sweep finished saw zero housing and shed
         // every Neran above the founder floor on each chunk reload.
@@ -275,6 +277,14 @@ public final class ColonyTicker {
                     "[NeroColonies] Colony repair survey failed this cycle; the colony tick continued.", e);
         }
 
+        // 4b-tags. Tagged machines (2.0.0): a tag whose machine was broken or changed goes.
+        try {
+            za.co.neroland.nerocolonies.colony.machines.TaggedMachines.upkeep(level, updated);
+        } catch (RuntimeException e) {
+            NeroColoniesCommon.LOGGER.warn(
+                    "[NeroColonies] Tagged machine upkeep failed this cycle; the colony tick continued.", e);
+        }
+
         // 4b'''. Machine tending (1.0.0): the cycle's fallback for tended machines no Engineer has tended
         //        within the window. Only loaded chunks, never loads one; a failure never stops the cycle.
         try {
@@ -308,6 +318,62 @@ public final class ColonyTicker {
         } catch (RuntimeException e) {
             NeroColoniesCommon.LOGGER.warn(
                     "[NeroColonies] Colony trade failed this cycle; the colony tick continued.", e);
+        }
+
+        // 4b-iv. Orders (2.0.0): plan them again from what is in stock, and do what no Neran got to.
+        try {
+            za.co.neroland.nerocolonies.colony.orders.OrderCycle.tick(level, updated);
+        } catch (RuntimeException e) {
+            NeroColoniesCommon.LOGGER.warn(
+                    "[NeroColonies] Colony orders failed this cycle; the colony tick continued.", e);
+        }
+
+        // 4b-v. Jobs of buildings (2.0.0): do what no Neran got to.
+        try {
+            za.co.neroland.nerocolonies.colony.duty.Duties.tick(level, updated);
+        } catch (RuntimeException e) {
+            NeroColoniesCommon.LOGGER.warn(
+                    "[NeroColonies] The colony's jobs failed this cycle; the colony tick continued.", e);
+        }
+
+        // 4b-vi. Streets, bridges and trams (2.0.0): what wants widening, and the blocks no Neran laid.
+        try {
+            za.co.neroland.nerocolonies.colony.streets.Streets.tick(level, updated);
+        } catch (RuntimeException e) {
+            NeroColoniesCommon.LOGGER.warn(
+                    "[NeroColonies] Colony streets failed this cycle; the colony tick continued.", e);
+        }
+
+        // 4b-vii. The Deep Mine (2.0.0): dig what no Miner got to.
+        try {
+            za.co.neroland.nerocolonies.colony.mine.MineCycle.tick(level, updated);
+        } catch (RuntimeException e) {
+            NeroColoniesCommon.LOGGER.warn(
+                    "[NeroColonies] The Deep Mine failed this cycle; the colony tick continued.", e);
+        }
+
+        // 4b-viii. The School (2.0.0): who is called to class, who learns beside whom, who is a master now.
+        try {
+            za.co.neroland.nerocolonies.colony.school.SchoolCycle.tick(level, updated);
+        } catch (RuntimeException e) {
+            NeroColoniesCommon.LOGGER.warn(
+                    "[NeroColonies] The School failed this cycle; the colony tick continued.", e);
+        }
+
+        // 4b-ix. Walls and gates (2.0.0): repairs, gates where a way is cut off, and the blocks no Neran laid.
+        try {
+            za.co.neroland.nerocolonies.colony.walls.Walls.tick(level, updated);
+        } catch (RuntimeException e) {
+            NeroColoniesCommon.LOGGER.warn(
+                    "[NeroColonies] Colony walls failed this cycle; the colony tick continued.", e);
+        }
+
+        // 4b-x. Visitors (2.0.0): who comes, what they did while nobody looked, who goes home.
+        try {
+            za.co.neroland.nerocolonies.colony.visitors.VisitorCycle.tick(level, updated);
+        } catch (RuntimeException e) {
+            NeroColoniesCommon.LOGGER.warn(
+                    "[NeroColonies] The Inn failed this cycle; the colony tick continued.", e);
         }
 
         // 4c. The colony tick's half of every trade: gathered goods, tools, meals, the cache, guardians.

@@ -82,17 +82,17 @@ public final class ForgeColonyEvents {
     private static void tickTrade() {
         //? if >=1.21.9 {
         net.minecraftforge.event.TickEvent.ServerTickEvent.Post.BUS.addListener(event ->
-                za.co.neroland.nerocolonies.colony.trade.TradeTraffic.tick(event.server()));
+                za.co.neroland.nerocolonies.lifecycle.ServerTicks.tick(event.server()));
         //?} else if >=1.21.6 {
         /*net.minecraftforge.event.TickEvent.ServerTickEvent.Post.BUS.addListener(event ->
-                za.co.neroland.nerocolonies.colony.trade.TradeTraffic.tick(event.getServer()));
+                za.co.neroland.nerocolonies.lifecycle.ServerTicks.tick(event.getServer()));
         *///?} else if >=1.20.5 {
         /*MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.TickEvent.ServerTickEvent.Post event) ->
-                za.co.neroland.nerocolonies.colony.trade.TradeTraffic.tick(event.getServer()));
+                za.co.neroland.nerocolonies.lifecycle.ServerTicks.tick(event.getServer()));
         *///?} else {
         /*MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.TickEvent.ServerTickEvent event) -> {
             if (event.phase == net.minecraftforge.event.TickEvent.Phase.END) {
-                za.co.neroland.nerocolonies.colony.trade.TradeTraffic.tick(event.getServer());
+                za.co.neroland.nerocolonies.lifecycle.ServerTicks.tick(event.getServer());
             }
         });
         *///?}

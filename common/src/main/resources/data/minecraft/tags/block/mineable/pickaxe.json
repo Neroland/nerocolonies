@@ -16,6 +16,11 @@
     "nerocolonies:needs_board",
     "nerocolonies:gratitude_cache",
     "nerocolonies:planning_table",
-    "nerocolonies:trade_dock"
+    "nerocolonies:trade_dock",
+    "nerocolonies:tram_stop",
+    "nerocolonies:alloy_wall",
+    "nerocolonies:alarm_bell",
+    "nerocolonies:colony_gate",
+    "nerocolonies:tram_track"
   ]
 }

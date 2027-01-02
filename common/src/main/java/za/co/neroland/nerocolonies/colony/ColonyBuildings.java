@@ -38,12 +38,26 @@ public final class ColonyBuildings {
     public static final String ROLE_NEEDS = "needs_board";
     /** Where caravans load and unload: the building with the colony's Trade Dock. */
     public static final String ROLE_TRADE_DOCK = "trade_dock";
+    /** The way into a Deep Mine: a Mine Head (since 2.0.0). */
+    public static final String ROLE_DEEP_MINE = "deep_mine";
+    /** Where children and learners have lessons: a School (since 2.0.0). */
+    public static final String ROLE_SCHOOL = "school";
+    /** Where visitors stay: an Inn (since 2.0.0). */
+    public static final String ROLE_INN = "inn";
 
     private static final long CACHE_TICKS = 600L;
 
     /** A finished building with its resolved blueprint and the spots that matter. */
     public record Placed(ColonyConstruction.Structure structure, Blueprint blueprint, BlockPos centre,
             @Nullable BlockPos access) {
+
+        /**
+         * The building of the datapacks this one works as: itself, or for a colony's own design the building its
+         * trade belongs to (since 2.0.0). What a building can make or do is looked up by this.
+         */
+        public Identifier kind() {
+            return za.co.neroland.nerocolonies.colony.designs.DesignBlueprints.actsAs(this.structure.blueprint());
+        }
     }
 
     private record Cached(long gameTime, int count, List<Placed> placed) {

@@ -1,0 +1,10 @@
+{
+  "does": "eat",
+  "buildings": [
+    "neroagriculture:mess_hall_1",
+    "neroagriculture:mess_hall_2",
+    "neroagriculture:mess_hall_3"
+  ],
+  "joy": 10,
+  "coins": 8
+}

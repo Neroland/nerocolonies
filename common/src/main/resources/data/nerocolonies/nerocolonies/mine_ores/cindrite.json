@@ -1,0 +1,6 @@
+{
+  "icon": "nerolandcore:cindrite_ore",
+  "blocks": [
+    "#c:ores/cindrite"
+  ]
+}

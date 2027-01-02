@@ -74,14 +74,28 @@ public final class ServerStateReset {
         za.co.neroland.nerocolonies.colony.ColonyOrphans.clearCaches();
         za.co.neroland.nerocolonies.colony.MachineTending.clearCaches();
         za.co.neroland.nerocolonies.colony.ColonyPower.clearCaches();
+        za.co.neroland.nerocolonies.colony.machines.MachineLabels.clear();
         za.co.neroland.nerocolonies.colony.ColonyCrops.clearCaches();
         za.co.neroland.nerocolonies.colony.ExportAutoSale.clearCaches();
         za.co.neroland.nerocolonies.colony.ColonyMoraleBonus.clearCaches();
         za.co.neroland.nerocolonies.colony.LinkedCrates.clearCaches();
         za.co.neroland.nerocolonies.colony.trade.TradeCycle.clearCaches();
+        za.co.neroland.nerocolonies.colony.orders.OrderCycle.clearCaches();
+        za.co.neroland.nerocolonies.colony.orders.RecipeBook.clearCaches();
+        za.co.neroland.nerocolonies.colony.duty.Duties.clearCaches();
+        za.co.neroland.nerocolonies.colony.streets.Streets.clearCaches();
+        za.co.neroland.nerocolonies.colony.LongWay.clearCaches();
+        za.co.neroland.nerocolonies.colony.walls.Walls.clearCaches();
         za.co.neroland.nerocolonies.colony.trade.TradeTraffic.clearCaches();
+        za.co.neroland.nerocolonies.colony.mine.MineCycle.clear();
+        za.co.neroland.nerocolonies.colony.mine.MineTraffic.clear();
+        za.co.neroland.nerocolonies.colony.school.SchoolCycle.clear();
+        za.co.neroland.nerocolonies.colony.visitors.VisitorCycle.clear();
+        za.co.neroland.nerocolonies.colony.tour.Tours.clear();
+        za.co.neroland.nerocolonies.colony.ClaimBorder.clear();
         za.co.neroland.nerocolonies.colony.ColonyDefence.reset();
         za.co.neroland.nerocolonies.colony.ColonyPlanner.reset();
+        za.co.neroland.nerocolonies.colony.designs.DesignSessions.reset();
         za.co.neroland.nerocolonies.colony.GratitudeCache.reset();
         LifeSupport.reset();
         ColonySync.forgetServer();
@@ -107,6 +121,9 @@ public final class ServerStateReset {
      */
     public static void playerLeft(java.util.UUID player) {
         za.co.neroland.nerocolonies.colony.ColonyPlanner.forget(player);
+        za.co.neroland.nerocolonies.colony.designs.DesignSessions.forget(player);
         za.co.neroland.nerocolonies.network.NeedsHud.forget(player);
+        za.co.neroland.nerocolonies.colony.tour.Tours.forget(player);
+        za.co.neroland.nerocolonies.colony.ClaimBorder.forget(player);
     }
 }

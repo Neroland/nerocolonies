@@ -63,6 +63,72 @@ public final class NeroColoniesEntityTypes {
                     /*.build(key.location().toString()));
                     *///?}
 
+    /** The tram car (since 2.0.0). It carries riders, never goods, and is made anew for its line. */
+    public static final RegistryEntry<EntityType<za.co.neroland.nerocolonies.entity.TramEntity>> TRAM = ENTITY_TYPES.register(
+            "tram",
+            key -> EntityType.Builder.<za.co.neroland.nerocolonies.entity.TramEntity>of(za.co.neroland.nerocolonies.entity.TramEntity::new, MobCategory.MISC)
+                    .sized(2.4F, 2.3F).clientTrackingRange(8).updateInterval(1).noSummon().fireImmune()
+                    //? if >=1.21.2 {
+                    .build(key));
+                    //?} else {
+                    /*.build(key.location().toString()));
+                    *///?}
+
+    /** The tag over a tagged machine (since 2.0.0): a picture, only saved when it stands on show. */
+    public static final RegistryEntry<EntityType<za.co.neroland.nerocolonies.entity.MachineTagEntity>> MACHINE_TAG = ENTITY_TYPES.register(
+            "machine_tag",
+            key -> EntityType.Builder.<za.co.neroland.nerocolonies.entity.MachineTagEntity>of(za.co.neroland.nerocolonies.entity.MachineTagEntity::new, MobCategory.MISC)
+                    .sized(0.6F, 0.8F).clientTrackingRange(4).updateInterval(20).noSummon().fireImmune()
+                    //? if >=1.21.2 {
+                    .build(key));
+                    //?} else {
+                    /*.build(key.location().toString()));
+                    *///?}
+
+    /** The pin over what a guide shows (since 2.0.0): a picture for one guest, never saved. */
+    public static final RegistryEntry<EntityType<za.co.neroland.nerocolonies.entity.TourMarkerEntity>> TOUR_MARKER = ENTITY_TYPES.register(
+            "tour_marker",
+            key -> EntityType.Builder.<za.co.neroland.nerocolonies.entity.TourMarkerEntity>of(za.co.neroland.nerocolonies.entity.TourMarkerEntity::new, MobCategory.MISC)
+                    .sized(0.8F, 1.6F).clientTrackingRange(10).updateInterval(20).noSummon().fireImmune()
+                    //? if >=1.21.2 {
+                    .build(key));
+                    //?} else {
+                    /*.build(key.location().toString()));
+                    *///?}
+
+    /** The lift of a Deep Mine (since 2.0.0). */
+    public static final RegistryEntry<EntityType<za.co.neroland.nerocolonies.entity.MineLiftEntity>> MINE_LIFT =
+            ENTITY_TYPES.register("mine_lift", key -> EntityType.Builder
+                    .<za.co.neroland.nerocolonies.entity.MineLiftEntity>of(za.co.neroland.nerocolonies.entity.MineLiftEntity::new, MobCategory.MISC)
+                    .sized(2.25F, 2.6F).clientTrackingRange(10).updateInterval(1).noSummon().fireImmune()
+                    //? if >=1.21.2 {
+                    .build(key));
+                    //?} else {
+                    /*.build(key.location().toString()));
+                    *///?}
+
+    /** An ore cart in a Deep Mine (since 2.0.0): a picture, only saved when it stands on show. */
+    public static final RegistryEntry<EntityType<za.co.neroland.nerocolonies.entity.OreCartEntity>> ORE_CART =
+            ENTITY_TYPES.register("ore_cart", key -> EntityType.Builder
+                    .<za.co.neroland.nerocolonies.entity.OreCartEntity>of(za.co.neroland.nerocolonies.entity.OreCartEntity::new, MobCategory.MISC)
+                    .sized(0.9F, 0.9F).clientTrackingRange(4).updateInterval(1).noSummon().fireImmune()
+                    //? if >=1.21.2 {
+                    .build(key));
+                    //?} else {
+                    /*.build(key.location().toString()));
+                    *///?}
+
+    /** A visitor at the Inn (since 2.0.0): the picture of a guest, only saved when it stands on show. */
+    public static final RegistryEntry<EntityType<za.co.neroland.nerocolonies.entity.VisitorEntity>> VISITOR =
+            ENTITY_TYPES.register("visitor", key -> EntityType.Builder
+                    .of(za.co.neroland.nerocolonies.entity.VisitorEntity::new, MobCategory.MISC)
+                    .sized(0.6F, 1.95F).eyeHeight(1.62F).clientTrackingRange(10).noSummon()
+                    //? if >=1.21.2 {
+                    .build(key));
+                    //?} else {
+                    /*.build(key.location().toString()));
+                    *///?}
+
     private NeroColoniesEntityTypes() {
     }
 
@@ -77,5 +143,7 @@ public final class NeroColoniesEntityTypes {
     public static void registerEntitySupport() {
         EntityRegistrationSupport.get(NeroColoniesCommon.MOD_ID)
                 .registerAttributes(COLONIST, ColonistEntity::createAttributes);
+        EntityRegistrationSupport.get(NeroColoniesCommon.MOD_ID)
+                .registerAttributes(VISITOR, za.co.neroland.nerocolonies.entity.VisitorEntity::createAttributes);
     }
 }

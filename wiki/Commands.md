@@ -47,6 +47,71 @@ it is the same on every loader.
 | `/nerocolonies trade pay <name> <credits>` | owner or Chief | The most you pay per item on the lane that comes from that colony |
 | `/nerocolonies trade pause <name>` and `trade resume <name>` | owner or Chief | Stops a lane for a while, and starts it again |
 | `/nerocolonies trade expedition <forage, prospect or survey> <party>` | owner or Chief | Sends that many Nerans on an expedition |
+| `/nerocolonies orders info` | member | The [orders](Colony-Orders.md) of the colony you stand in, and what each one lacks |
+| `/nerocolonies orders makes` | member | Everything that colony can make right now |
+| `/nerocolonies orders make <item> <amount>` | owner or Chief | Orders that many new ones, once |
+| `/nerocolonies orders keep <item> <amount>` | owner or Chief | Keeps that many in stock |
+| `/nerocolonies orders change <order> <amount>` | owner or Chief | Sets another number for an order |
+| `/nerocolonies orders sooner <order>` and `orders later <order>` | owner or Chief | Moves an order up or down the list |
+| `/nerocolonies orders cancel <order>` | owner or Chief | Cancels an order |
+| `/nerocolonies orders collect` | member | Takes what waits at the Pickup Counter |
+| `/nerocolonies machines list` | member | The tagged machines of the colony you stand in, and how each is doing |
+| `/nerocolonies machines tag <machine>` and `machines untag <machine>` | owner or Chief | Puts a Machine Tag on the machine at that position, or takes it off |
+| `/nerocolonies machines untag all` | owner or Chief | Takes every tag in the colony off |
+| `/nerocolonies machines keep <machine> <amount> <leave> <item or #tag>` | owner or Chief | Keeps that many of an input in the machine and leaves that many in storage; amount 0 removes it |
+| `/nerocolonies machines fuel <machine> <amount> <leave> <item or #tag>` | owner or Chief | The same for what the machine burns |
+| `/nerocolonies machines side <machine> <input, fuel or output> <any, up, side or down>` | owner or Chief | Which side of the machine is used |
+| `/nerocolonies machines output <machine> <on or off>` | owner or Chief | Whether its products are carried to storage |
+| `/nerocolonies machines power <machine> <on or off>` | owner or Chief | Whether colony power feeds it |
+| `/nerocolonies machines suggest <machine>` | owner or Chief | Puts the suggested settings back |
+| `/nerocolonies designs info` | member | The [own buildings](Your-Own-Buildings.md) of the colony you stand in: number, name, use, levels and how many stand |
+| `/nerocolonies designs materials <design> [level]` | owner or Chief | What one of them takes, and how much of it is in storage |
+| `/nerocolonies designs read` | owner or Chief | Reads the building you marked with a Design Book and says what is wrong with it |
+| `/nerocolonies designs load <file>` | owner or Chief | Takes a design from a file on the server instead |
+| `/nerocolonies designs add home <name>` and `designs add social <name>` | owner or Chief | Adds what was read as a home or a meeting place |
+| `/nerocolonies designs add work <trade> <name>` | owner or Chief | Adds it as a workplace for that trade |
+| `/nerocolonies designs add level <design>` | owner or Chief | Adds it as the next level of a design |
+| `/nerocolonies designs save <design>` | owner or Chief | Saves a design as a file on the server |
+| `/nerocolonies designs delete <design>` | owner or Chief | Deletes a design; buildings that stand stay |
+| `/nerocolonies mine info` | member | The [Deep Mine](Deep-Mine.md) of the colony you stand in: depth, levels and finds |
+| `/nerocolonies mine open` and `mine close confirm` | owner or Chief | Opens a mine, or closes it for good |
+| `/nerocolonies mine start` and `mine stop` | owner or Chief | The Miners dig on, or go back to the quarry |
+| `/nerocolonies mine depth <blocks>` | owner or Chief | How deep the next level lies |
+| `/nerocolonies mine ore any` and `mine ore <ore>` | owner or Chief | Which ore the Miners look for |
+| `/nerocolonies mine explore <find>` | owner or Chief | Opens a cave or crystal pocket that was closed off |
+| `/nerocolonies school info` | member | Who lives in the colony you stand in, their trades, [talents](School-and-Masters.md) and what they learn |
+| `/nerocolonies school learn <neran> <trade>` and `school learn <neran> none` | owner or Chief | Chooses the trade a Neran learns, or none |
+| `/nerocolonies inn info` | member | The Inn of the colony you stand in: its fame, its [visitors](Visitors-and-the-Inn.md) and who wants to move in |
+| `/nerocolonies inn welcome <n>` and `inn decline <n>` | owner or Chief | Lets a visitor move in, or not |
+| `/nerocolonies inn policy ask`, `open` or `closed` | owner or Chief | Whether visitors who want to move in ask first, just move in, or never do |
+| `/nerocolonies tour` and `tour full` | anyone the colony shows around | A Neran shows you the [whole colony](Colony-Tour.md) |
+| `/nerocolonies tour trade <trade>` | as above | A tour of the buildings where that trade works |
+| `/nerocolonies tour mod <mod>` | as above | A tour of what another mod adds to the colony |
+| `/nerocolonies tour next` and `tour stop` | whoever is on a tour | The next stop, or the end of the tour |
+| `/nerocolonies jobs` | any member | Lists the [building jobs](Building-Jobs.md) of the colony you stand in and what each lacks |
+| `/nerocolonies jobs switch <job> <on or off>` | owner or Chief | Switches one job off or on for this colony |
+| `/nerocolonies jobs notices` | any member | Shows today's notices |
+| `/nerocolonies jobs deliver <number>` | any member | Does a notice with what is in your inventory |
+| `/nerocolonies jobs expedition <nerans>` | owner or Chief | Sends a relic party of that many |
+| `/nerocolonies jobs embassy` | any member | Shows the factions the colony can deliver to |
+| `/nerocolonies jobs embassy choose <faction>` | owner | Delivers to that faction from now on |
+| `/nerocolonies jobs embassy none` | owner | Stops the deliveries |
+| `/nerocolonies streets` | any member | Shows the colony's [streets and bridges](Streets-and-Trams.md) and what the next piece needs |
+| `/nerocolonies streets draw <from> <to>` | owner or Chief | Draws a street between two places |
+| `/nerocolonies streets remove <from> <to>` | owner or Chief | Takes a street away. Lamps and signs go back to storage |
+| `/nerocolonies tram` | any member | Shows how the tram is doing |
+| `/nerocolonies tram stop <place>` | owner or Chief | Adds a tram stop beside the street there |
+| `/nerocolonies tram clear` | owner or Chief | Takes the tram line up. Track and stops go back to storage |
+| `/nerocolonies tram auto` | owner or Chief | Lets the colony choose its stops again |
+| `/nerocolonies walls` | any member | Shows the colony's [walls](Walls-and-Bell.md) and what the next block needs |
+| `/nerocolonies walls around` | owner or Chief | Plans a wall around the colony |
+| `/nerocolonies walls draw <from> <to>` | owner or Chief | Draws a wall between two places |
+| `/nerocolonies walls upgrade <stone\|alloy>` | owner or Chief | Rebuilds the walls in place |
+| `/nerocolonies walls gate <place>` | owner or Chief | Puts a gate into the wall there |
+| `/nerocolonies walls remove <place>` or `all` | owner or Chief | Takes a wall down. Its blocks go back to storage |
+| `/nerocolonies bell` | any member | Shows whether the alarm bell rings, and why |
+| `/nerocolonies bell ring` | any member | Rings the alarm |
+| `/nerocolonies bell clear` | any member | Gives the all clear |
 | `/nerocolonies data export` | anyone | Prints your own stored records as JSON |
 | `/nerocolonies data erase` | anyone | Erases you across every installed Nero mod |
 | `/nerocolonies colony dissolve <colony>` | operator | Deletes a colony record and drops its goods |
@@ -205,8 +270,9 @@ gives is a count.
 For the owner and Chiefs.
 
 `plan list` prints what the [Chief's Planning Table](Buildings.md#the-chiefs-planning-table) prints:
-up to twelve buildings the colony can plan, with their footprints, and then the queue of hand-placed
-plans in order. It has to be run by a player.
+up to twelve buildings the colony can plan, with their footprints, then the buildings that are not
+available yet and what they wait for, and then the queue of hand-placed plans in order, each with
+the materials it still waits for. It has to be run by a player.
 
 `plan cancel <colony> <n>` removes queued plan number *n*, counting from 1 as `plan list` does. A
 building that has already started is not a queued plan and cannot be cancelled this way.
@@ -249,6 +315,107 @@ otherwise its Owner or a Chief has to agree. When several colonies share a name,
 yours is meant, then one you manage; if that still leaves more than one, none is picked.
 
 `price` and `pay` only matter on a server with an economy mod.
+
+### `orders ...`
+
+Everything the [Order Board](Colony-Orders.md#the-order-board)'s own screen does, for the colony you are standing in.
+`<order>` is the number that `orders info` shows in front of each order. Tab-completion offers only what the colony can
+make.
+
+```text
+/nerocolonies orders make minecraft:iron_pickaxe 3
+/nerocolonies orders keep minecraft:oak_planks 64
+/nerocolonies orders info
+```
+
+`collect` puts the goods in your inventory; what does not fit stays at the counter.
+
+### `machines ...`
+
+Everything a [Machine Tag](Your-Own-Machines.md) and its screen do. `<machine>` is a position, and looking at the
+machine offers it as you type.
+
+```text
+/nerocolonies machines tag ~ ~ ~1
+/nerocolonies machines keep ~ ~ ~1 16 0 minecraft:raw_iron
+/nerocolonies machines fuel ~ ~ ~1 8 16 #minecraft:coals
+/nerocolonies machines output ~ ~ ~1 on
+```
+
+The first number after the position is how many to keep in the machine, the second how many always stay in
+storage.
+
+### `designs ...`
+
+What the [Design Book](Your-Own-Buildings.md) does, for the colony you are standing in. `<design>` is the number that
+`designs info` shows in front of each design. Mark the corners and the front with the book first.
+
+```text
+/nerocolonies designs read
+/nerocolonies designs add work nerocolonies:farmer Old barn
+/nerocolonies designs materials 1
+```
+
+### `jobs ...`
+
+The [jobs of a colony's buildings](Building-Jobs.md). A job is named by its short name: `relics`, `watch`, `notices`,
+`patterns`, `charts`, `music`, `deliveries`, `trophies`, `games` or `robots`.
+
+```text
+/nerocolonies jobs
+/nerocolonies jobs switch music off
+/nerocolonies jobs deliver 1
+/nerocolonies jobs expedition 3
+/nerocolonies jobs embassy choose nerofactions:miner_union
+```
+
+![The list of jobs](https://raw.githubusercontent.com/Neroland/nerocolonies/main/art/jobs/nerocolonies_jobs_command.png)
+
+### `mine ...`
+
+What the [Mine Desk](Deep-Mine.md) does, for the colony you are standing in. `<find>` is the number that `mine info` shows in
+front of each find. `mine close` asks you to add `confirm`, because it can't be undone.
+
+```text
+/nerocolonies mine open
+/nerocolonies mine depth 40
+/nerocolonies mine ore nerocolonies:iron
+/nerocolonies mine explore 1
+```
+
+### `inn ...`
+
+What the [Reception Desk](Visitors-and-the-Inn.md) does, for the colony you are standing in. `<n>` is the number that `inn info` shows in
+front of each visitor.
+
+```text
+/nerocolonies inn info
+/nerocolonies inn welcome 2
+/nerocolonies inn decline 2
+/nerocolonies inn policy open
+```
+
+### `school ...`
+
+What the [School Board](School-and-Masters.md) does, for the colony you are standing in. `<neran>` is the number that `school info` shows
+in front of each Neran.
+
+```text
+/nerocolonies school info
+/nerocolonies school learn 3 nerocolonies:toolsmith
+/nerocolonies school learn 3 none
+```
+
+### `tour ...`
+
+Takes you on a [tour](Colony-Tour.md) of the colony you are standing in.
+
+```text
+/nerocolonies tour
+/nerocolonies tour trade nerocolonies:miner
+/nerocolonies tour mod nerospace
+/nerocolonies tour stop
+```
 
 ### `data export`
 

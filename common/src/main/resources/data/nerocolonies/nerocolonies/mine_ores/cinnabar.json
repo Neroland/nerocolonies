@@ -1,0 +1,6 @@
+{
+  "icon": "nerolandcore:cinnabar_ore",
+  "blocks": [
+    "#c:ores/cinnabar"
+  ]
+}

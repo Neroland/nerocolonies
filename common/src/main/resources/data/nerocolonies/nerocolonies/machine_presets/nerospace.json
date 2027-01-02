@@ -1,0 +1,62 @@
+{
+  "machines": [
+    {
+      "block": "nerospace:nerosium_grinder",
+      "inputs": [
+        {
+          "item": "nerolandcore:raw_nerosium",
+          "keep": 16,
+          "reserve": 0
+        }
+      ],
+      "input_face": "any",
+      "fuel_face": "any",
+      "output_face": "any"
+    },
+    {
+      "block": "nerospace:fuel_refinery",
+      "inputs": [
+        {
+          "item": "nerolandcore:volatile_ice_shard",
+          "keep": 16,
+          "reserve": 0
+        }
+      ],
+      "output": false,
+      "input_face": "any",
+      "fuel_face": "any",
+      "output_face": "any"
+    },
+    {
+      "block": "nerospace:fuel_tank",
+      "fuel": [
+        {
+          "item": "nerospace:rocket_fuel_canister",
+          "keep": 8,
+          "reserve": 0
+        }
+      ],
+      "output": false,
+      "power": false,
+      "budget": 16,
+      "input_face": "any",
+      "fuel_face": "any",
+      "output_face": "any"
+    },
+    {
+      "block": "nerospace:combustion_generator",
+      "fuel": [
+        {
+          "tag": "minecraft:coals",
+          "keep": 8,
+          "reserve": 16
+        }
+      ],
+      "output": false,
+      "power": false,
+      "input_face": "any",
+      "fuel_face": "any",
+      "output_face": "any"
+    }
+  ]
+}

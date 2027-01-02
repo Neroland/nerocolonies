@@ -34,6 +34,9 @@ public interface EconomyCompat {
     /** Reason code for the optional one-off colony stage reward. */
     String REASON_STAGE_REWARD = "stage_reward";
 
+    /** What visitors leave at the Inn and in the town (since 2.0.0). */
+    String REASON_VISITORS = "visitor_takings";
+
     /**
      * What a payout did.
      *

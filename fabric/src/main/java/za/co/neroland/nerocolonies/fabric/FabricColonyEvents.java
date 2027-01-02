@@ -31,7 +31,7 @@ public final class FabricColonyEvents {
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> ServerStateReset.serverStopped());
 
         ServerTickEvents.END_SERVER_TICK.register(
-                za.co.neroland.nerocolonies.colony.trade.TradeTraffic::tick);
+                za.co.neroland.nerocolonies.lifecycle.ServerTicks::tick);
 
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
                 NeroColoniesCommands.register(dispatcher));

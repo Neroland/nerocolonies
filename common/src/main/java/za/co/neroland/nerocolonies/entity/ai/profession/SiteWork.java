@@ -5,6 +5,7 @@ import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.phys.AABB;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -12,7 +13,10 @@ import za.co.neroland.nerocolonies.colony.Colony;
 import za.co.neroland.nerocolonies.colony.ColonyConstruction;
 import za.co.neroland.nerocolonies.colony.ColonyStyles;
 import za.co.neroland.nerocolonies.colony.Construction;
+import za.co.neroland.nerocolonies.colony.MakeRoom;
 import za.co.neroland.nerocolonies.colony.PathWork;
+import za.co.neroland.nerocolonies.colony.streets.StreetWork;
+import za.co.neroland.nerocolonies.colony.walls.WallWork;
 import za.co.neroland.nerocolonies.content.Blueprint;
 import za.co.neroland.nerocolonies.content.ProfessionDefinition;
 import za.co.neroland.nerocolonies.entity.ColonistEntity;
@@ -40,6 +44,13 @@ final class SiteWork {
     /** How close a Neran must stand to a path cell to lay it. */
     private static final double PATH_REACH_SQR = 9.0D;
 
+    /** How close a Neran must stand to lay a block of a street, and how long it tries to get there (ticks). */
+    private static final double STREET_REACH_SQR = 16.0D;
+    private static final long STREET_PATIENCE = 400L;
+    /** How far beside and above or below itself a Builder lays a wall block. */
+    private static final double WALL_REACH_SQR = 24.0D;
+    private static final int WALL_HEIGHT = 10;
+
     private SiteWork() {
     }
 
@@ -53,6 +64,14 @@ final class SiteWork {
             }
             BlockPos path = PathWork.nextCell(level, colony);
             if (path == null) {
+                BlockPos street = StreetWork.next(level, colony);
+                if (street != null) {
+                    return layStreet(level, neran, colony, street);
+                }
+                BlockPos wall = WallWork.next(level, colony);
+                if (wall != null) {
+                    return layWall(level, neran, colony, wall);
+                }
                 return WorkSupport.atPost(neran, anchor, profession.workRadius());
             }
             return layPath(level, neran, colony, path);
@@ -79,6 +98,7 @@ final class SiteWork {
         if (!WorkSupport.reach(neran, cell.above(), PATH_REACH_SQR)) {
             return false;
         }
+        stay(level, neran);
         WorkSupport.strike(neran, cell);
         if (PathWork.layByHand(level, colony, cell)) {
             ToolSupply.wear(level, colony, neran);
@@ -88,13 +108,89 @@ final class SiteWork {
         return true;
     }
 
+    /**
+     * Walks to the next block of the colony's streets, bridges or tram line and lays it (since 2.0.0). One a
+     * Neran can't reach is left to the colony cycle.
+     */
+    private static boolean layStreet(ServerLevel level, ColonistEntity neran, Colony colony, BlockPos cell) {
+        WorkMemory memory = neran.workMemory();
+        long now = level.getGameTime();
+        if (!cell.equals(memory.street)) {
+            memory.street = cell;
+            memory.streetSince = now;
+        }
+        if (!WorkSupport.reach(neran, cell.above(), STREET_REACH_SQR)) {
+            if (now - memory.streetSince > STREET_PATIENCE) {
+                memory.street = null;
+                StreetWork.leave(colony, cell);
+            }
+            return false;
+        }
+        if (neran.getBoundingBox().intersects(new AABB(cell)) && now - memory.streetSince <= STREET_PATIENCE) {
+            MakeRoom.stepAside(level, neran, cell, null); // never from inside the cell
+            memory.setTarget(cell.above(), now);
+            return true;
+        }
+        stay(level, neran);
+        WorkSupport.strike(neran, cell);
+        if (StreetWork.layByHand(level, colony, cell)) {
+            ToolSupply.wear(level, colony, neran);
+            WorkLedger.note(neran, WorkLedger.Task.BUILDING, WorkLedger.Result.PLACED, true);
+            memory.markProductive(now);
+        }
+        return true;
+    }
+
+    /**
+     * Walks below the next block of the colony's wall and lays it or takes it down (since 2.0.0). One a Neran can't
+     * reach is left to the colony cycle.
+     */
+    private static boolean layWall(ServerLevel level, ColonistEntity neran, Colony colony, BlockPos cell) {
+        WorkMemory memory = neran.workMemory();
+        long now = level.getGameTime();
+        if (!cell.equals(memory.wall)) {
+            memory.wall = cell;
+            memory.wallSince = now;
+        }
+        double dx = neran.getX() - (cell.getX() + 0.5D);
+        double dz = neran.getZ() - (cell.getZ() + 0.5D);
+        if (dx * dx + dz * dz > WALL_REACH_SQR || Math.abs(cell.getY() - neran.getBlockY()) > WALL_HEIGHT) {
+            if (now - memory.wallSince > STREET_PATIENCE) {
+                memory.wall = null;
+                WallWork.leave(colony, cell);
+                return false;
+            }
+            BlockPos foot = WallWork.foot(level, colony, cell, neran.blockPosition());
+            WorkSupport.reach(neran, foot, 2.0D);
+            return true;
+        }
+        if (neran.getBoundingBox().intersects(new AABB(cell)) && now - memory.wallSince <= STREET_PATIENCE) {
+            MakeRoom.stepAside(level, neran, cell, null);
+            memory.setTarget(cell, now);
+            return true;
+        }
+        stay(level, neran);
+        WorkSupport.strike(neran, cell);
+        if (WallWork.layByHand(level, colony, cell)) {
+            ToolSupply.wear(level, colony, neran);
+            WorkLedger.note(neran, WorkLedger.Task.BUILDING, WorkLedger.Result.PLACED, true);
+            memory.markProductive(now);
+        }
+        return true;
+    }
+
+    /** Work far from the workplace goes on where the Neran stands: without this it would be called back. */
+    private static void stay(ServerLevel level, ColonistEntity neran) {
+        neran.workMemory().setTarget(neran.blockPosition(), level.getGameTime());
+    }
+
     /** The world position of the next cell the build at this Neran's post will lay, or null. */
     @Nullable
     private static BlockPos nextCell(ServerLevel level, Colony colony, WorkMemory memory, BlockPos anchor) {
         MinecraftServer server = level.getServer();
         ColonyConstruction.Plan.Build plan = Construction.buildFor(server, colony.colonyId(), anchor);
-        if (plan == null) {
-            return null;
+        if (plan == null || Construction.waiting(colony.colonyId(), plan)) {
+            return null; // nothing to lay now: repairs and paths come first
         }
         Blueprint blueprint = ColonyStyles.look(server, plan.active(), plan.activeStyle());
         if (blueprint == null) {

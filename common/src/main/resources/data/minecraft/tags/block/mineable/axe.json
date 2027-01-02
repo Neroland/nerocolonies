@@ -1,6 +1,12 @@
 {
   "replace": false,
   "values": [
-    "nerocolonies:storage_crate"
+    "nerocolonies:storage_crate",
+    "nerocolonies:order_board",
+    "nerocolonies:pickup_counter",
+    "nerocolonies:mine_desk",
+    "nerocolonies:school_board",
+    "nerocolonies:reception_desk",
+    "nerocolonies:mine_support"
   ]
 }

@@ -24,7 +24,7 @@ import org.junit.jupiter.api.Test;
 
 /**
  * The shipped trades: each profession file is whole, its behaviour is one the mod registers, some shipped
- * blueprint employs it (the Engineer excepted: tending files open it), and its name is in the lang file. Reads the files and the behaviour registry's
+ * blueprint employs it, and its name is in the lang file. Reads the files and the behaviour registry's
  * source, so no game registry is needed.
  */
 class ShippedProfessionsTest {
@@ -75,8 +75,8 @@ class ShippedProfessionsTest {
             }
         }
         List<Path> trades = json(data.resolve("professions"));
-        assertEquals(19, trades.size(), "nineteen shipped trades");
-        assertEquals(19, behaviours.size(), "nineteen compiled behaviours");
+        assertEquals(30, trades.size(), "thirty shipped trades");
+        assertEquals(22, behaviours.size(), "twenty-two compiled behaviours");
         for (Path file : trades) {
             String id = file.getFileName().toString().replace(".json", "");
             JsonObject trade = JsonParser.parseString(Files.readString(file, StandardCharsets.UTF_8)).getAsJsonObject();
@@ -84,10 +84,9 @@ class ShippedProfessionsTest {
             assertTrue(behaviour.startsWith("nerocolonies:"), id);
             assertTrue(behaviours.contains(behaviour.substring("nerocolonies:".length())),
                     id + ": behaviour " + behaviour + " is registered");
-            // The Engineer (1.0.0) is opened by tending files other mods ship, never by a shipped blueprint.
-            if (id.equals("engineer")) {
-                assertTrue(!employed.contains("nerocolonies:engineer"), "no shipped blueprint lists the Engineer");
-            } else {
+            // The Engineer too since 2.0.0: the Planning Hall sends them to the machines players tagged.
+            // The trades that do a building's job (2.0.0) get their places from the job's file.
+            if (!"nerocolonies:duty".equals(behaviour)) {
                 assertTrue(employed.contains("nerocolonies:" + id), id + ": some shipped blueprint unlocks it");
             }
             String name = trade.get("name").getAsString();

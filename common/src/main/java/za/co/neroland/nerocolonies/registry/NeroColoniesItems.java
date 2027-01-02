@@ -76,10 +76,40 @@ public final class NeroColoniesItems {
             describedBlockItem("planning_table", NeroColoniesBlocks.PLANNING_TABLE);
     public static final RegistryEntry<BlockItem> TRADE_DOCK =
             describedBlockItem("trade_dock", NeroColoniesBlocks.TRADE_DOCK);
+    public static final RegistryEntry<BlockItem> ORDER_BOARD =
+            describedBlockItem("order_board", NeroColoniesBlocks.ORDER_BOARD);
+    public static final RegistryEntry<BlockItem> PICKUP_COUNTER =
+            describedBlockItem("pickup_counter", NeroColoniesBlocks.PICKUP_COUNTER);
+    public static final RegistryEntry<BlockItem> TRAM_STOP =
+            describedBlockItem("tram_stop", NeroColoniesBlocks.TRAM_STOP);
+    public static final RegistryEntry<BlockItem> TRAM_TRACK =
+            describedBlockItem("tram_track", NeroColoniesBlocks.TRAM_TRACK);
+    public static final RegistryEntry<BlockItem> COLONY_GATE =
+            describedBlockItem("colony_gate", NeroColoniesBlocks.COLONY_GATE);
+    public static final RegistryEntry<BlockItem> ALARM_BELL =
+            describedBlockItem("alarm_bell", NeroColoniesBlocks.ALARM_BELL);
+    public static final RegistryEntry<BlockItem> ALLOY_WALL =
+            describedBlockItem("alloy_wall", NeroColoniesBlocks.ALLOY_WALL);
+    public static final RegistryEntry<BlockItem> MINE_DESK =
+            describedBlockItem("mine_desk", NeroColoniesBlocks.MINE_DESK);
+    public static final RegistryEntry<BlockItem> MINE_SUPPORT =
+            describedBlockItem("mine_support", NeroColoniesBlocks.MINE_SUPPORT);
+    public static final RegistryEntry<BlockItem> SCHOOL_BOARD =
+            describedBlockItem("school_board", NeroColoniesBlocks.SCHOOL_BOARD);
+    public static final RegistryEntry<BlockItem> RECEPTION_DESK =
+            describedBlockItem("reception_desk", NeroColoniesBlocks.RECEPTION_DESK);
 
     /** Places buildings by hand: pick, turn, preview, confirm. */
     public static final RegistryEntry<Item> COLONY_PLANNER = register("colony_planner",
             key -> new ColonyPlannerItem(new Item.Properties().setId(key).stacksTo(1)));
+
+    /** Marks a machine a player built, so the colony looks after it (since 2.0.0). */
+    public static final RegistryEntry<Item> MACHINE_TAG = register("machine_tag",
+            key -> new za.co.neroland.nerocolonies.item.MachineTagItem(new Item.Properties().setId(key).stacksTo(1)));
+
+    /** Hands a building a player built to the colony as a design of its own (since 2.0.0). */
+    public static final RegistryEntry<Item> DESIGN_BOOK = register("design_book",
+            key -> new za.co.neroland.nerocolonies.item.DesignBookItem(new Item.Properties().setId(key).stacksTo(1)));
 
     /** A keepsake the Quartermaster sometimes leaves in the Gratitude Cache. Does nothing. */
     public static final RegistryEntry<Item> THANK_YOU_NOTE = register("thank_you_note",

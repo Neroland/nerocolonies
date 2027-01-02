@@ -120,7 +120,7 @@ public class TradeDockMenu extends AbstractContainerMenu {
                         ColonyPermissions.can(this.viewer, colony, ColonyPermissions.Action.PLAN),
                         other -> ColonyPermissions.can(this.viewer, other, ColonyPermissions.Action.PLAN));
         List<Long> lengths = new ArrayList<>();
-        for (ExpeditionKind kind : ExpeditionKind.values()) {
+        for (ExpeditionKind kind : ExpeditionKind.dockKinds()) {
             lengths.add(ExpeditionRules.length(kind, NeroColoniesConfig.EXPEDITION_LENGTH_PERCENT.get()));
         }
         Services.NETWORK.sendToPlayer(this.viewer, new TradeViewPayload(this.containerId, exhibit, message,

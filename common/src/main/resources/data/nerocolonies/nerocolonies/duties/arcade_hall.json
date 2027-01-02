@@ -1,0 +1,8 @@
+{
+  "buildings": [
+    "neroarcade:arcade_hall_1",
+    "neroarcade:arcade_hall_2",
+    "neroarcade:arcade_hall_3"
+  ],
+  "kind": "games"
+}

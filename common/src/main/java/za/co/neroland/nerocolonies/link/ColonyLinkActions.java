@@ -29,7 +29,8 @@ import za.co.neroland.nerocolonies.network.ColonySync;
  * The write half of the link module, and a deliberately small one:
  * {@code toggle_export}, {@code acknowledge_alert}, {@code prioritise_need},
  * {@code toggle_cache_sharing} and, since schema 4, {@code lane_pause}, {@code order_set} and
- * {@code expedition_send} ({@link ColonyLinkTrade}).
+ * {@code expedition_send} ({@link ColonyLinkTrade}), and since schema 5 {@code order_place},
+ * {@code order_cancel} ({@link ColonyLinkOrders}), {@code mine_dig} and {@code mine_depth} ({@link ColonyLinkMine}).
  *
  * <h2>Why these and no others</h2>
  *
@@ -50,6 +51,9 @@ import za.co.neroland.nerocolonies.network.ColonySync;
  * settings; the goods still move only by the colony's own Porters and carriers. Sending an expedition
  * does spend food and lend a tool, which is why all three, like {@code toggle_export}, want the player
  * online, and why they go through {@code TradeDesk}, the same rules the dock's own screen obeys.
+ *
+ * <p>The two schema 5 actions write on the Order Board. The colony's own Nerans do the work and the goods wait
+ * in the colony, so they follow the same rules, through {@code OrderDesk}.
  *
  * <p><b>{@code set_job_priority} is deliberately absent.</b> The 0.1.0 job board has no priority
  * model at all — slots are allocated first-fit in a stable position order — so an action by that name
@@ -99,7 +103,9 @@ public final class ColonyLinkActions implements LinkActionHandler {
             ColonyLinkModule.ACTION_TOGGLE_CACHE_SHARING,
             ColonyLinkModule.ACTION_LANE_PAUSE,
             ColonyLinkModule.ACTION_ORDER_SET,
-            ColonyLinkModule.ACTION_EXPEDITION_SEND);
+            ColonyLinkModule.ACTION_EXPEDITION_SEND,
+            ColonyLinkModule.ACTION_ORDER_PLACE,
+            ColonyLinkModule.ACTION_ORDER_CANCEL);
 
     @Override
     public String moduleId() {
@@ -160,6 +166,18 @@ public final class ColonyLinkActions implements LinkActionHandler {
             }
             if (ColonyLinkModule.ACTION_EXPEDITION_SEND.equals(actionId)) {
                 return ColonyLinkTrade.send(server, playerId, params);
+            }
+            if (ColonyLinkModule.ACTION_ORDER_PLACE.equals(actionId)) {
+                return ColonyLinkOrders.place(server, playerId, params);
+            }
+            if (ColonyLinkModule.ACTION_ORDER_CANCEL.equals(actionId)) {
+                return ColonyLinkOrders.cancel(server, playerId, params);
+            }
+            if (ColonyLinkModule.ACTION_MINE_DIG.equals(actionId)) {
+                return ColonyLinkMine.dig(server, playerId, params);
+            }
+            if (ColonyLinkModule.ACTION_MINE_DEPTH.equals(actionId)) {
+                return ColonyLinkMine.depth(server, playerId, params);
             }
             return LinkActionResult.error(LinkActionResult.Error.VALIDATION,
                     "NeroColonies does not know the action '" + actionId + "'.");

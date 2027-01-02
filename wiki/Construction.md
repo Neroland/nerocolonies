@@ -174,15 +174,17 @@ time anyone looks, from these things.
 
 | Source | What appears |
 | --- | --- |
-| **Construction** | The unpaid materials of the building under way — or, while Founding with nothing started, of the next Starter Work |
+| **Construction** | The unpaid materials of the building under way — or, while Founding with nothing started, of the next Starter Work. Since 2.0.0 also the materials the first [planned building](Buildings.md) waits for before it starts |
 | **Food** | The shortfall when the food stock plus the food in colony storage is below ten cycles of what the colony eats |
 | **Tools** | One line per kind of tool that tradespeople are missing and colony storage cannot cover |
 | **Repairs** | Materials for damaged blocks of finished buildings that colony storage cannot cover (since 1.0.0, see [Repairs](Repairs.md)). Never a morale effect |
 | **Machines** | Inputs and fuel a [tended machine](Machine-Tending.md) wants while colony storage is at or below the line's reserve (since 1.0.0). Never a morale effect |
 | **Crops** | The `keep` of each [colony crop](Colony-Crops.md) the colony's fields may grow while storage holds none of their seeds and none is growing (since 1.0.0). Never a morale effect |
+| **Mine** | Supports, lights, stone or a deep pickaxe the [Deep Mine](Deep-Mine.md) waits for (since 2.0.0). Never a morale effect |
+| **Orders** | Parts of an [order](Colony-Orders.md) that the colony lacks and cannot make (since 2.0.0). Never a morale effect |
 
 A need you have prioritised comes first; after that, Starter Works materials, other construction
-materials, food, tools, repairs, machines, then crops.
+materials, food, tools, repairs, machines, crops, the mine, then parts for [orders](Colony-Orders.md).
 
 ### Two estimates
 
@@ -347,6 +349,8 @@ colony can put up a refinery; it cannot run a cable to it.
 | `constructionRequiresColonist` | true | Whether an empty roster stops building |
 | `growthMaxBuildMultiplier` | 3.0 | Ceiling of the growth multiplier |
 | `maxAutoStructures` | 12 | Structures a Settled colony builds unprompted; multiplied at later stages |
+| `buildHeightAbove` | 32 | Blocks above the beacon a colony may build |
+| `buildHeightBelow` | 32 | Blocks below the beacon a colony may build |
 | `fluidClearingEnabled` | true | Whether water and lava are taken away from sites and finished buildings |
 
 See [Config](Config.md) for the full table.

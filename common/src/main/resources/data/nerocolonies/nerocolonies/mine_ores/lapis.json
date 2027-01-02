@@ -1,0 +1,6 @@
+{
+  "icon": "minecraft:lapis_lazuli",
+  "blocks": [
+    "#minecraft:lapis_ores"
+  ]
+}

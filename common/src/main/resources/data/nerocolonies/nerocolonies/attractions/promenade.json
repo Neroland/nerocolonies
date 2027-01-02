@@ -1,0 +1,13 @@
+{
+  "does": "see",
+  "buildings": [
+    "nerodecor:promenade_1",
+    "nerodecor:promenade_2",
+    "nerodecor:promenade_3"
+  ],
+  "joy": 8,
+  "coins": 2,
+  "likes": [
+    "artisan"
+  ]
+}

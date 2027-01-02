@@ -1,0 +1,13 @@
+{
+  "does": "listen",
+  "buildings": [
+    "neronotes:bandstand_1",
+    "neronotes:bandstand_2",
+    "neronotes:bandstand_3"
+  ],
+  "joy": 9,
+  "coins": 4,
+  "likes": [
+    "artisan"
+  ]
+}

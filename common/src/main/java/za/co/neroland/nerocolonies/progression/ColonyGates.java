@@ -76,6 +76,8 @@ public final class ColonyGates {
     public static final Identifier LIFE_SUPPORT_ONLINE = id("life_support_online");
     /** Record gate: the owner's colony completed a cycle with food in store and nobody starving. */
     public static final Identifier FOOD_SECURE = id("food_secure");
+    /** Record gate: the player followed a whole colony tour to its end. */
+    public static final Identifier FIRST_TOUR = id("first_tour");
     /** Record gate: the owner's colony unlocked a research node. */
     public static final Identifier FIRST_RESEARCH = id("first_research");
     /** Record gate: the owner's colony sold its export buffer. */
@@ -84,6 +86,11 @@ public final class ColonyGates {
     public static final Identifier FIRST_OUTPOST = id("first_outpost");
     /** The first load a trade lane delivered, for both owners (1.10.0). */
     public static final Identifier FIRST_TRADE = id("first_trade");
+    /** The first one-off order the colony finished (2.0.0). */
+    public static final Identifier FIRST_ORDER = id("first_order");
+    /** The first Neran that became a master of its trade (2.0.0). */
+    public static final Identifier FIRST_MASTER = id("first_master");
+    public static final Identifier FIRST_GUEST = id("first_guest");
     /** The first expedition that came home (1.10.0). */
     public static final Identifier FIRST_EXPEDITION = id("first_expedition");
     /** Record gate: the owner's colony reached a population of {@link #POPULATION_25_SIZE}. */

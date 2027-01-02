@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "C": "minecraft:cobblestone"
+  },
+  "pattern": [
+    "I I",
+    "CCC"
+  ],
+  "result": {
+    "id": "nerocolonies:tram_track",
+    "count": 4
+  }
+}

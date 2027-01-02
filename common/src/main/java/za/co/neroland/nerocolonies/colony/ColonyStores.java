@@ -131,6 +131,7 @@ public final class ColonyStores extends SavedData {
             return;
         }
         za.co.neroland.nerocolonies.colony.trade.TradeCycle.goodsHome(level.getServer(), colonyId);
+        za.co.neroland.nerocolonies.colony.orders.OrderCycle.goodsHome(level.getServer(), colonyId);
         ColonyStores stores = get(level.getServer());
         Store store = stores.peek(colonyId);
         if (store != null) {

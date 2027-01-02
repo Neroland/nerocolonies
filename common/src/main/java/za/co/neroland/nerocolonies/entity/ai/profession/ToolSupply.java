@@ -1,6 +1,5 @@
 package za.co.neroland.nerocolonies.entity.ai.profession;
 
-import java.util.List;
 import java.util.Optional;
 
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -51,11 +50,13 @@ public final class ToolSupply {
             return false;
         }
         Identifier id = BuiltInRegistries.ITEM.getKey(item);
-        if (!ColonyStorage.consume(level.getServer(), colony.colonyId(),
-                List.of(new ItemTarget(Optional.of(id), Optional.empty(), 1)))) {
+        // The very tool that lay there: its wear, its enchantments and a master's signature stay on it.
+        ItemStack tool = ColonyStorage.take(level.getServer(), colony.colonyId(),
+                new ItemTarget(Optional.of(id), Optional.empty(), 1), 1);
+        if (tool.isEmpty()) {
             return false;
         }
-        neran.inventory().addItem(new ItemStack(item));
+        neran.inventory().addItem(tool);
         neran.inventory().setChanged();
         neran.updateHeldTool();
         return true;

@@ -4,6 +4,14 @@
     {
       "id": "nerocolonies:colony_planner",
       "required": false
+    },
+    {
+      "id": "nerocolonies:machine_tag",
+      "required": false
+    },
+    {
+      "id": "nerocolonies:design_book",
+      "required": false
     }
   ]
 }

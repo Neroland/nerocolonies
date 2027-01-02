@@ -213,7 +213,7 @@ public final class ColonyTrade extends SavedData {
     }
 
     /** A colony's trade, made on first use. */
-    Account account(UUID colony) {
+    public Account account(UUID colony) {
         return this.accounts.computeIfAbsent(colony, Account::new);
     }
 

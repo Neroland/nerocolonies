@@ -78,9 +78,17 @@ public final class WorkSupport {
         if (standable(level, pos)) {
             return pos;
         }
-        for (BlockPos candidate : TargetResolver.candidates(pos)) {
-            if (standable(level, candidate)) {
-                return candidate;
+        BlockPos beside = beside(neran, pos);
+        return beside.equals(pos) && standable(level, pos.above()) ? pos.above() : beside;
+    }
+
+    /** A cell the Neran can stand on next to {@code pos} and not in its column, or {@code pos} when there is none. */
+    static BlockPos beside(ColonistEntity neran, BlockPos pos) {
+        if (neran.level() instanceof ServerLevel level) {
+            for (BlockPos candidate : TargetResolver.candidates(pos)) {
+                if (standable(level, candidate) && (candidate.getX() != pos.getX() || candidate.getZ() != pos.getZ())) {
+                    return candidate;
+                }
             }
         }
         return pos;
@@ -291,6 +299,8 @@ public final class WorkSupport {
         } else {
             neran.updateHeldTool();
         }
+        neran.setHandcart(!carried.isEmpty() && neran.level() instanceof ServerLevel level
+                && PorterWork.cart(level, neran, neran.colony()));
     }
 
     /** Puts everything carried (not the Neran's own tool) back in colony storage. */
@@ -302,7 +312,7 @@ public final class WorkSupport {
                 store(level, colony, stack, neran.blockPosition());
             }
         }
-        neran.updateHeldTool();
+        showCarried(neran);
     }
 
     /**

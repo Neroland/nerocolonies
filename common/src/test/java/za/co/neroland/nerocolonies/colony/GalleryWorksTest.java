@@ -6,6 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import za.co.neroland.nerocolonies.colony.walls.WallExhibit;
+
 /** The gallery's work-site and path row: full reserves, in order, apart, inside the court. */
 class GalleryWorksTest {
 
@@ -43,7 +45,23 @@ class GalleryWorksTest {
             assertEquals(GalleryWorks.north(before), north);
             assertTrue(north > before, "a gap after the rest of the court");
             assertTrue(north + GalleryWorks.depth() - 1 < south, "a gap before the court's edge");
+            int designs = GalleryWorks.designZ(north);
+            assertEquals(GalleryWorks.GAP, designs - (north + GalleryWorks.depth()), "the designs south of the sites");
+            int last = GalleryWorks.lastRowZ(north);
+            assertEquals(GalleryWorks.GAP, last - (designs + GalleryWorks.DESIGN_SIZE), "the mine south of the designs");
+            int walls = GalleryWorks.wallZ(north);
+            assertEquals(GalleryWorks.GAP, walls - (last + GalleryWorks.DESIGN_SIZE), "the walls south of the mine");
+            assertEquals(south, walls + WallExhibit.DEPTH - 1 + GalleryWorks.GAP, "and inside the court");
         }
+    }
+
+    @Test
+    @DisplayName("the street stands east of the two houses and inside the court, its bridge inside the street")
+    void street() {
+        assertEquals(GalleryWorks.designX(2) + GalleryWorks.DESIGN_SIZE + GalleryWorks.GAP, GalleryWorks.streetX());
+        assertTrue(GalleryWorks.streetX() + GalleryWorks.STREET_LENGTH - 1 <= 34);
+        assertTrue(GalleryWorks.STREET_BANK + GalleryWorks.STREET_WATER + 1 < GalleryWorks.STREET_LENGTH);
+        assertTrue(GalleryWorks.DESIGN_SIZE >= 6, "the street is five deep, one in from the houses' edge");
     }
 
     @Test
@@ -77,5 +95,41 @@ class GalleryWorksTest {
             assertTrue(seen.add(cell[0] + "," + cell[1]), "no cell listed twice");
         }
         assertTrue(!seen.isEmpty() && seen.size() < GalleryWorks.REPAIR_WALL * GalleryWorks.REPAIR_HEIGHT);
+    }
+
+    @Test
+    @DisplayName("The mine exhibit stands at the west end of the last row, inside the court")
+    void mineExhibit() {
+        int reach = za.co.neroland.nerocolonies.colony.mine.MineExhibit.REACH;
+        assertEquals(GalleryWorks.WEST, GalleryWorks.mineX() - reach);
+        assertTrue(GalleryWorks.mineX() + za.co.neroland.nerocolonies.colony.mine.MineExhibit.TUNNEL <= GalleryWorks.east());
+        assertTrue(2 * reach + 1 <= GalleryWorks.DESIGN_SIZE);
+    }
+
+    @Test
+    @DisplayName("The School exhibit stands in the last row east of the mine's tunnel, inside the court")
+    void schoolExhibit() {
+        int width = za.co.neroland.nerocolonies.colony.school.SchoolExhibit.WIDTH;
+        assertTrue(GalleryWorks.schoolX() > GalleryWorks.mineX()
+                + za.co.neroland.nerocolonies.colony.mine.MineExhibit.TUNNEL);
+        assertTrue(GalleryWorks.schoolX() + width <= GalleryWorks.east());
+        assertTrue(za.co.neroland.nerocolonies.colony.school.SchoolExhibit.DEPTH <= GalleryWorks.DESIGN_SIZE);
+    }
+
+    @Test
+    @DisplayName("The Inn exhibit stands in the last row east of the School, inside the court")
+    void innExhibit() {
+        assertTrue(GalleryWorks.innX() > GalleryWorks.schoolX()
+                + za.co.neroland.nerocolonies.colony.school.SchoolExhibit.WIDTH);
+        assertTrue(GalleryWorks.innX() + za.co.neroland.nerocolonies.colony.visitors.InnExhibit.WIDTH
+                <= GalleryWorks.east() + 1);
+        assertTrue(za.co.neroland.nerocolonies.colony.visitors.InnExhibit.DEPTH <= GalleryWorks.DESIGN_SIZE);
+    }
+
+    @Test
+    @DisplayName("Three walls stand side by side in a row of their own, inside the court")
+    void walls() {
+        assertTrue(GalleryWorks.wallX(2) + WallExhibit.LENGTH - 1 <= 34);
+        assertEquals(GalleryWorks.GAP, GalleryWorks.wallX(1) - GalleryWorks.wallX(0) - WallExhibit.LENGTH);
     }
 }

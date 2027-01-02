@@ -35,11 +35,11 @@ public final class NeoForgeColonyEvents {
         // Caravans on the road (since 1.10.0).
         //? if >=1.20.5 {
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.tick.ServerTickEvent.Post event) ->
-                za.co.neroland.nerocolonies.colony.trade.TradeTraffic.tick(event.getServer()));
+                za.co.neroland.nerocolonies.lifecycle.ServerTicks.tick(event.getServer()));
         //?} else {
         /*NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.TickEvent.ServerTickEvent event) -> {
             if (event.phase == net.neoforged.neoforge.event.TickEvent.Phase.END) {
-                za.co.neroland.nerocolonies.colony.trade.TradeTraffic.tick(event.getServer());
+                za.co.neroland.nerocolonies.lifecycle.ServerTicks.tick(event.getServer());
             }
         });
         *///?}

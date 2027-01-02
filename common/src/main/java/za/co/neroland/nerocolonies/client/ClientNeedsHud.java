@@ -73,6 +73,7 @@ public final class ClientNeedsHud {
     public static void init() {
         NeroNotifications.reserve(Identifier.fromNamespaceAndPath(NeroColoniesCommon.MOD_ID, "colony_needs"),
                 NeroNotifications.Corner.TOP_LEFT, ClientNeedsHud::bottom);
+        ClientTour.init();
     }
 
     /** The bottom edge of the panel as last drawn, in GUI pixels from the top of the screen; 0 while hidden. */
@@ -165,8 +166,14 @@ public final class ClientNeedsHud {
         Services.NETWORK.sendToServer(new NeedsWatchPayload(colonyId, on));
     }
 
-    /** The HUD layer. Draws nothing unless the overlay is on and a list has arrived. */
+    /** The HUD layer: this overlay and, since 2.0.0, the colony tour's panel below it. */
     public static void render(GuiGraphicsExtractor g) {
+        renderNeeds(g);
+        ClientTour.render(g, bottom, guiHidden(Minecraft.getInstance()));
+    }
+
+    /** Draws nothing unless the overlay is on and a list has arrived. */
+    private static void renderNeeds(GuiGraphicsExtractor g) {
         NeedsHudPayload payload = current;
         if (!payload.present()) {
             bottom = 0;
@@ -235,28 +242,12 @@ public final class ClientNeedsHud {
         if (Language.getInstance().has(line.nameKey())) {
             return Component.translatable(line.nameKey());
         }
-        String label = line.label();
-        if (label.length() > 1 && label.charAt(0) == '#') {
-            String path = label.substring(label.indexOf(':') + 1);
-            if (path.startsWith("#")) {
-                path = path.substring(1);
-            }
-            String[] parts = path.split("/");
-            StringBuilder words = new StringBuilder();
-            for (int i = parts.length - 1; i >= 0; i--) {
-                if (parts[i].isEmpty()) {
-                    continue;
-                }
-                if (words.length() > 0) {
-                    words.append(' ');
-                }
-                words.append(parts[i].replace('_', ' '));
-            }
-            if (words.length() > 0) {
-                return Component.translatable("gui.nerocolonies.needs.any", words.toString());
-            }
-        }
-        return Component.literal(label);
+        return tagName(line.label());
+    }
+
+    /** The name of a {@code #tag}, spelled out from its own id; anything else comes back as it is. */
+    public static Component tagName(String label) {
+        return za.co.neroland.nerocolonies.colony.tour.Words.tagName(label);
     }
 
     /** Whether the player hid the HUD (F1). */

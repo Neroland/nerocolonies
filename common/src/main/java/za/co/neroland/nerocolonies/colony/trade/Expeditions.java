@@ -27,6 +27,7 @@ import za.co.neroland.nerocolonies.colony.Population;
 import za.co.neroland.nerocolonies.config.NeroColoniesConfig;
 import za.co.neroland.nerocolonies.content.ItemTarget;
 import za.co.neroland.nerocolonies.entity.ColonistEntity;
+import za.co.neroland.nerocolonies.colony.duty.RelicDuty;
 import za.co.neroland.nerocolonies.progression.ColonyGates;
 
 /**
@@ -44,6 +45,16 @@ public final class Expeditions {
         return account == null ? 0 : account.away();
     }
 
+    /** The entities the Nerans who are away were before they left (since 2.0.0). */
+    public static java.util.Set<UUID> awayIds(MinecraftServer server, UUID colonyId) {
+        ColonyTrade.Account account = ColonyTrade.get(server).peek(colonyId);
+        java.util.Set<UUID> out = new java.util.HashSet<>();
+        if (account != null) {
+            account.expeditions.forEach(trip -> trip.party().forEach(one -> one.before().ifPresent(out::add)));
+        }
+        return out;
+    }
+
     /** Grown-ups who can go: no children and no Guards. The least practised go first, founders last. */
     private static List<ColonistEntity> candidates(ServerLevel level, Colony colony) {
         List<ColonistEntity> out = new ArrayList<>(Population.colonistsOf(level, colony));
@@ -57,11 +68,13 @@ public final class Expeditions {
 
     /** The largest party that could leave this dock now, or 0. */
     public static int largestParty(ServerLevel level, Colony colony, ColonyTrade.Account account) {
-        if (account.dock == null) {
-            return 0;
-        }
+        return account.dock == null ? 0 : largestParty(level, colony, account.dock.level());
+    }
+
+    /** The largest party a building of this level could send now, or 0. */
+    public static int largestParty(ServerLevel level, Colony colony, int buildingLevel) {
         long adults = Population.colonistsOf(level, colony).stream().filter(neran -> !neran.isChildNeran()).count();
-        return ExpeditionRules.largestParty(account.dock.level(), (int) adults, candidates(level, colony).size());
+        return ExpeditionRules.largestParty(buildingLevel, (int) adults, candidates(level, colony).size());
     }
 
     /**
@@ -71,17 +84,24 @@ public final class Expeditions {
      */
     static String send(ServerLevel level, ColonyTrade store, ColonyTrade.Account account, Colony colony,
             ExpeditionKind kind, int size) {
+        if (!ExpeditionKind.dockKinds().contains(kind)) {
+            return TradeDesk.NO_DOCK;
+        }
+        return account.dock == null && NeroColoniesConfig.EXPEDITIONS.get() ? TradeDesk.NO_DOCK
+                : send(level, store, account, colony, kind, size, account.dock == null ? 0 : account.dock.level());
+    }
+
+    /** As above, from a building of {@code buildingLevel} instead of the dock (since 2.0.0). */
+    public static String send(ServerLevel level, ColonyTrade store, ColonyTrade.Account account, Colony colony,
+            ExpeditionKind kind, int size, int buildingLevel) {
         MinecraftServer server = level.getServer();
         if (!NeroColoniesConfig.EXPEDITIONS.get() || ColonyLife.isSandbox(server, colony.colonyId())) {
             return TradeDesk.EXPEDITIONS_OFF;
         }
-        if (account.dock == null) {
-            return TradeDesk.NO_DOCK;
-        }
         if (!account.expeditions.isEmpty()) {
             return TradeDesk.ONE_AT_A_TIME;
         }
-        int largest = largestParty(level, colony, account);
+        int largest = largestParty(level, colony, buildingLevel);
         if (largest == 0) {
             return TradeDesk.TOO_FEW;
         }
@@ -98,7 +118,7 @@ public final class Expeditions {
         List<Expedition.Traveller> travellers = new ArrayList<>();
         for (ColonistEntity neran : candidates(level, colony).subList(0, party)) {
             travellers.add(new Expedition.Traveller(Optional.ofNullable(neran.professionId()), neran.professionXp(),
-                    neran.isFounder(), neran.arrivedAt(), neran.nameToKeep()));
+                    neran.isFounder(), neran.arrivedAt(), neran.nameToKeep(), Optional.of(neran.getUUID())));
             neran.returnInventoryToStorage();
             neran.discard();
         }
@@ -110,7 +130,7 @@ public final class Expeditions {
         return TradeDesk.SENT;
     }
 
-    static ItemTarget toolTarget(ExpeditionKind kind) {
+    public static ItemTarget toolTarget(ExpeditionKind kind) {
         Optional<Identifier> id = Optional.ofNullable(Identifier.tryParse(kind.tool()));
         return kind.toolIsTag() ? new ItemTarget(Optional.empty(), id, 1) : new ItemTarget(id, Optional.empty(), 1);
     }
@@ -149,6 +169,9 @@ public final class Expeditions {
     private static void home(ServerLevel level, ColonyTrade store, ColonyTrade.Account account, Colony colony,
             Expedition trip, long now) {
         BlockPos near = account.dock == null ? null : account.dock.pos().relative(account.dock.facing(), 2);
+        if (trip.kind() == ExpeditionKind.RELICS) {
+            near = RelicDuty.door(level, colony, near);
+        }
         List<Expedition.Traveller> waiting = new ArrayList<>();
         // Off the list first: the roster counts everybody on it as away.
         int index = account.expeditions.indexOf(trip);
@@ -156,7 +179,7 @@ public final class Expeditions {
         for (Expedition.Traveller traveller : trip.party()) {
             Expedition.Traveller wiser = new Expedition.Traveller(traveller.profession(),
                     traveller.xp() + (traveller.profession().isPresent() ? ExpeditionRules.XP : 0),
-                    traveller.founder(), traveller.arrivedAt(), traveller.name());
+                    traveller.founder(), traveller.arrivedAt(), traveller.name(), traveller.before());
             if (!Population.comeHome(level, colony, wiser, near)) {
                 waiting.add(traveller);
             }
@@ -179,11 +202,13 @@ public final class Expeditions {
             }
             goods.add(worn);
         }
+        Identifier table = trip.kind() == ExpeditionKind.RELICS ? RelicDuty.table(level, colony)
+                : own("expedition/" + trip.kind().id());
         for (int i = 0; i < trip.party().size(); i++) {
-            goods.addAll(roll(level, "expedition/" + trip.kind().id()));
+            goods.addAll(roll(level, table));
         }
         if (level.getRandom().nextDouble() < ExpeditionRules.rareChance(trip.kind(), trip.party().size())) {
-            goods.addAll(roll(level, "expedition/rare"));
+            goods.addAll(roll(level, own("expedition/rare")));
         }
         goods.removeIf(ItemStack::isEmpty);
         account.parcels.add(new Parcel(Optional.empty(), goods, 0L, now));
@@ -193,8 +218,11 @@ public final class Expeditions {
         za.co.neroland.nerocolonies.link.ColonyLinkEvents.expeditionHome(colony, trip.party().size());
     }
 
-    private static List<ItemStack> roll(ServerLevel level, String path) {
-        Identifier id = Identifier.fromNamespaceAndPath(NeroColoniesCommon.MOD_ID, path);
+    private static Identifier own(String path) {
+        return Identifier.fromNamespaceAndPath(NeroColoniesCommon.MOD_ID, path);
+    }
+
+    private static List<ItemStack> roll(ServerLevel level, Identifier id) {
         //? if >=1.20.5 {
         LootTable table = level.getServer().reloadableRegistries().getLootTable(net.minecraft.resources.ResourceKey
                 .create(net.minecraft.core.registries.Registries.LOOT_TABLE, id));

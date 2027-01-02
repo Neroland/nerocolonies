@@ -289,9 +289,6 @@ class TendingRulesTest {
         assertFalse(TendingRules.fallbackDue(1_000, 1_000 + window, window), "tended within the window");
         assertTrue(TendingRules.fallbackDue(1_000, 1_001 + window, window), "the window has passed");
         assertTrue(TendingRules.fallbackDue(5_000, 1_000, window), "a clock that went back does not count");
-        assertFalse(TendingRules.engineerMay(10, 10), "the cycle served it this cycle: the Engineer waits");
-        assertTrue(TendingRules.engineerMay(9, 10));
-        assertTrue(TendingRules.engineerMay(Long.MIN_VALUE, 10), "never served by the cycle");
     }
 
     // --- the guard -------------------------------------------------------------------------------

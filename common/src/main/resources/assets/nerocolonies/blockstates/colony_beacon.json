@@ -1,5 +1,49 @@
 {
   "variants": {
-    "": { "model": "nerocolonies:block/colony_beacon" }
+    "light=alarm,stage=0": {
+      "model": "nerocolonies:block/colony_beacon_0_alarm"
+    },
+    "light=alarm,stage=1": {
+      "model": "nerocolonies:block/colony_beacon_1_alarm"
+    },
+    "light=alarm,stage=2": {
+      "model": "nerocolonies:block/colony_beacon_2_alarm"
+    },
+    "light=alarm,stage=3": {
+      "model": "nerocolonies:block/colony_beacon_3_alarm"
+    },
+    "light=alarm,stage=4": {
+      "model": "nerocolonies:block/colony_beacon_4_alarm"
+    },
+    "light=calm,stage=0": {
+      "model": "nerocolonies:block/colony_beacon_0_calm"
+    },
+    "light=calm,stage=1": {
+      "model": "nerocolonies:block/colony_beacon_1_calm"
+    },
+    "light=calm,stage=2": {
+      "model": "nerocolonies:block/colony_beacon_2_calm"
+    },
+    "light=calm,stage=3": {
+      "model": "nerocolonies:block/colony_beacon_3_calm"
+    },
+    "light=calm,stage=4": {
+      "model": "nerocolonies:block/colony_beacon_4_calm"
+    },
+    "light=help,stage=0": {
+      "model": "nerocolonies:block/colony_beacon_0_help"
+    },
+    "light=help,stage=1": {
+      "model": "nerocolonies:block/colony_beacon_1_help"
+    },
+    "light=help,stage=2": {
+      "model": "nerocolonies:block/colony_beacon_2_help"
+    },
+    "light=help,stage=3": {
+      "model": "nerocolonies:block/colony_beacon_3_help"
+    },
+    "light=help,stage=4": {
+      "model": "nerocolonies:block/colony_beacon_4_help"
+    }
   }
 }

@@ -26,6 +26,12 @@ registered and no event is ever published.
 | Section | `cache` | How full the Gratitude Cache is (schema 2) |
 | Section | `trade` | Trade Dock, sister colonies, lanes, orders and loads on their way (schema 4) |
 | Section | `expeditions` | Who is away, when they are back, and what could leave now (schema 4) |
+| Section | `orders` | Orders, what each one lacks, and what the colony can make (schema 5) |
+| Section | `machines` | The machines players tagged, what each keeps and how it is doing (schema 5) |
+| Section | `building_jobs` | The jobs buildings give, today's notices and the events a Watch Post has seen (schema 5) |
+| Section | `mine` | The Deep Mine: how deep, which ore, its levels and what was found (schema 5) |
+| Section | `school` | The School: how many children, learners, apprentices, talents and masters (schema 5) |
+| Section | `visitors` | The Inn: its level, its fame, how many guests stay and ask to move in, and what they left (schema 5) |
 | Action | `toggle_export` | Route a job's output to the export buffer, or back to storage |
 | Action | `acknowledge_alert` | Acknowledge one of your own NeroColonies alerts |
 | Action | `prioritise_need` | Ask a colony to gather one need first, or clear that (schema 2) |
@@ -33,6 +39,10 @@ registered and no event is ever published.
 | Action | `lane_pause` | Pause a trade lane, or start it again (schema 4) |
 | Action | `order_set` | Set how many of an item a lane keeps at the other colony (schema 4) |
 | Action | `expedition_send` | Send an expedition (schema 4) |
+| Action | `order_place` | Ask a colony to make something, or to keep it in stock (schema 5) |
+| Action | `order_cancel` | Cancel an order (schema 5) |
+| Action | `mine_dig` | Let the Miners dig in the Deep Mine, or stop them (schema 5) |
+| Action | `mine_depth` | Choose how deep the next mine level lies (schema 5) |
 | Event | `life_support` | One of your colonies changed life-support state |
 | Event | `morale` | One of your colonies crossed the work-stop threshold |
 | Event | `food` | One of your colonies ran out of rations, or started eating again |
@@ -53,8 +63,16 @@ registered and no event is ever published.
 | Alert | the colony needs your help | Raised for each colony member |
 | Alert | the Gratitude Cache is full | Raised for each colony member |
 
-Module id `nerocolonies`, **schema version 4**. The schema version is bumped whenever the shape of a
+Module id `nerocolonies`, **schema version 5**. The schema version is bumped whenever the shape of a
 section changes, so an app can tell what it is parsing.
+
+Version 5 (2.0.0) **added** eight sections: `orders`, with the `order_place` and `order_cancel` actions, for
+[colony orders](Colony-Orders.md); `machines`, for [machines players tagged](Your-Own-Machines.md); `building_jobs`,
+for [building jobs](Building-Jobs.md); `streets`, for [streets and trams](Streets-and-Trams.md); `walls`, for
+[walls and the alarm bell](Walls-and-Bell.md); `school`, for the [School](School-and-Masters.md); `visitors`, for
+the [Inn](Visitors-and-the-Inn.md); and `mine`, with
+the `mine_dig` and `mine_depth` actions, for the
+[Deep Mine](Deep-Mine.md). The `needs` section has the new reasons `orders`, `jobs` and `mine`. Nothing else changed.
 
 Version 4 (1.10.0) **added** the `trade` and `expeditions` sections, the `lane_pause`, `order_set` and
 `expedition_send` actions, and the `load_arrived` and `expedition_home` events, for
@@ -317,8 +335,8 @@ stopped work or has lost life support, how many need attention.
 (a Starter Works material, which only you can supply), `construction`, `food`, `tools`, `repair`
 (materials for [repairs](Repairs.md), since 1.0.0), `wonder` (the bill of the next [wonder](Wonders.md) phase,
 since 1.0.0), `machines` (an input or fuel a [tended machine](Machine-Tending.md) wants while storage is at its
-reserve, since 1.0.0) or `crops` (seeds for a [colony crop](Colony-Crops.md) while storage holds none and none is
-growing, since 1.0.0). A new `reason` value is not a shape change, so the schema stays at 3.
+reserve, since 1.0.0), `crops` (seeds for a [colony crop](Colony-Crops.md) while storage holds none and none is
+growing, since 1.0.0) or `orders` (a part of an [order](Colony-Orders.md) that the colony cannot make, since 2.0.0). A new `reason` value is not a shape change, so it does not raise the schema version.
 
 `eta_solo_minutes` is how long the colony's own gatherers will take at their present rate. It is
 omitted when the need will not arrive without help — nothing in the colony gathers that item, it is
@@ -553,6 +571,230 @@ they linked. No position, no owner and no player appears.
 how many Nerans could leave at this moment, and 0 when too few are at home, there is no dock or the colony is not
 loaded. A `tool` starting with `#` is an item tag. The Nerans who are away are a count, never named.
 
+## Section: `orders`
+
+One row for each of your colonies. Pass `colony` to get one colony only, and with it the `can_make` list.
+
+```json
+{
+  "colony": "1f4f7a52-…",
+  "can_manage": true,
+  "enabled": true,
+  "order_limit": 16,
+  "largest_count": 1024,
+  "has_counter": true,
+  "items_waiting": 3,
+  "orders_finished": 12,
+  "orders": [
+    {
+      "order": 41,
+      "item": "minecraft:iron_pickaxe",
+      "count": 3,
+      "keep": false,
+      "made": 1,
+      "state": "missing",
+      "missing": [ { "item": "minecraft:iron_ingot", "or_similar": false, "count": 6 } ]
+    }
+  ],
+  "can_make_count": 87,
+  "can_make": [ { "item": "minecraft:oak_planks", "in_stock": 64, "trade": "nerocolonies:forester" } ]
+}
+```
+
+An order with `keep` has `in_stock` in place of `made`. `state` is `making`, `waiting`, `missing`, `stocked`, `unknown`,
+`counter_full`, `no_power` or `off`; what each one means is on
+[Colony orders](Colony-Orders.md#how-an-order-stands). `or_similar` says that other items of the same kind do as well.
+The section never says who placed an order or where a counter stands.
+
+## Section: `machines`
+
+The [machines players tagged](Your-Own-Machines.md) in each of your colonies, in the order they were tagged.
+
+```json
+{
+  "enabled": true,
+  "limit": 32,
+  "machines": [
+    {
+      "block": "minecraft:smoker",
+      "name_key": "block.minecraft.smoker",
+      "status": "waiting",
+      "waiting_for": "#nerocolonies:raw_food",
+      "products_taken": true,
+      "colony_power": false,
+      "keeps": [
+        { "item": "#nerocolonies:raw_food", "fuel": false, "inside": 0, "keep": 16, "reserve": 16, "stored": 3 },
+        { "item": "#minecraft:coals", "fuel": true, "inside": 8, "keep": 8, "reserve": 16, "stored": 120 }
+      ]
+    }
+  ]
+}
+```
+
+`status` is one of `working`, `waiting`, `storage_full`, `not_set_up`, `asleep` (nobody is near) or `off` (switched
+off on this server). `waiting_for` is only there while it waits. An item that starts with `#` is a tag. `inside` is
+how many are in the machine now, `stored` how many the colony has, `reserve` how many of those stay there.
+`colony_power` is whether the colony's power feeds it.
+
+**No positions**, and nothing about who tagged a machine: that is not stored. There is no action. Settings are changed in
+the game.
+
+## Section: `building_jobs`
+
+The [jobs](Building-Jobs.md) that buildings give the Nerans of each of your colonies. (The older `jobs` section is about
+Job Stations.)
+
+```json
+{
+  "jobs": [
+    { "job": "charts", "building": "neromaps:survey_office_1", "on": true, "state": "no_paper",
+      "missing": [ { "item": "minecraft:paper", "needed": 4, "have": 1 } ] }
+  ],
+  "notices": [
+    { "item": "minecraft:oak_log", "notice": 1, "count": 32, "done": false,
+      "reward": [ { "item": "minecraft:emerald", "count": 2 } ] }
+  ],
+  "events": [
+    { "name": "Meteor Shower", "advice": "Stay under a roof.", "severity": "major", "starts_at": 1767225600000, "started": false }
+  ],
+  "morale": 5
+}
+```
+
+Each job has its short name, the best building that gives it, whether it is on, how it is going and what it lacks. The text
+for a state has the translation key `job.nerocolonies.state.<state>`. `starts_at` is a wall-clock time in milliseconds.
+`notices` are today's, and `events` are the ones a Watch Post has seen. Either list is empty without a building for it.
+`item` is `tag` where any item of a tag will do. `morale` is what the jobs add right now.
+
+The section never says who did a notice, which faction the colony delivers to or which trophies its owner has. There
+is no action.
+
+## Section: `streets`
+
+The [streets, bridges and the tram](Streets-and-Trams.md) of each of your colonies, in numbers.
+
+```json
+{
+  "street": 84, "wide_path": 31, "lamps": 9, "signs": 4, "steps": 6, "bridge": 21,
+  "waiting": 12, "lacks": "minecraft:stone_bricks",
+  "tram": { "stops": 3, "track": 62, "running": true, "state": "running" }
+}
+```
+
+`street`, `wide_path` and `track` are lengths in blocks, `bridge` is the blocks of bridge deck. `waiting` is how many blocks
+Nerans still have to lay, and `lacks` what the next one needs, if the colony has none (an item that starts with `#` is a
+tag). The text for `state` has the translation key `message.nerocolonies.tram.<state>`.
+
+**No positions**, and nothing about who rides. There is no action.
+
+## Section: `walls`
+
+The [walls, gates and the alarm bell](Walls-and-Bell.md) of each of your colonies, in numbers.
+
+```json
+{
+  "walls": 1, "length": 196, "grade": "stone", "standing": 1620, "waiting": 14, "leaving": 0,
+  "gates": 5, "towers": 8, "gaps": 2, "gates_shut": false, "lacks": "#minecraft:stone_bricks",
+  "bell": { "bells": 1, "ringing": true, "cause": "mobs" }
+}
+```
+
+`grade` is `none`, `wood`, `stone` or `alloy`. `standing` and `waiting` count blocks that stand and blocks still to lay, `leaving` the
+ones to be taken down, and `lacks` is what the next one needs, if the colony has none. `cause` is there only while the
+bell rings: `hand`, `mobs`, `raiders`, `enemy` or `warning`. Its text has the translation key
+`message.nerocolonies.bell.alarm.<cause>`.
+
+**No positions**, and nothing about who rang the bell or who the enemy is. There is no action.
+
+## Section: `mine`
+
+The [Deep Mine](Deep-Mine.md) of each of your colonies.
+
+```json
+{
+  "enabled": true,
+  "mine_head": 2,
+  "open": true,
+  "status": "level",
+  "max_depth": 96,
+  "digging": true,
+  "depth": 48,
+  "shaft": 48,
+  "ore": "nerocolonies:iron",
+  "drill_bonus": 0,
+  "blocks_per_cycle": 48,
+  "dug": 1840,
+  "levels": [ { "depth": 24, "percent": 100 }, { "depth": 48, "percent": 35 } ],
+  "finds": [ { "kind": "cave", "depth": 24, "opened": false } ]
+}
+```
+
+`mine_head` is the level of the best finished Mine Head, 0 without one. Without a mine (`open` is false) only the fields up
+to `max_depth` are there. `ore` is left out while the Miners take any ore. Every depth is a number of blocks below the
+ground at the shaft. `status` is one of `off`, `no_head`, `stopped`, `frame`, `shaft`, `level`, `done`, `blocked`,
+`no_miners`, `no_fill`, `no_support`, `no_light`, `no_tool`, `storage_full` or `waiting`; the text for it has the
+translation key `gui.nerocolonies.mine.state.<status>`.
+
+**No positions**: a cave or a crystal pocket is a kind and a depth. Nothing says who opened the mine.
+
+## Section: `school`
+
+One row per colony, like the others, and **counts only**: no Neran is named or listed.
+
+```json
+{
+  "enabled": true,
+  "level": 2,
+  "teacher": true,
+  "seats": 8,
+  "children": 3,
+  "learning": 2,
+  "apprentices": 1,
+  "talents": 4,
+  "masters": 1
+}
+```
+
+`level` is the level of the best finished School, 0 without one. `talents` counts grown-ups with a talent, and `learning` everybody for
+whom a trade was chosen. `enabled` is false while the School is off on the server. What a Neran learns is chosen in the game only.
+
+## Section: `visitors`
+
+One row per colony, like the others, and **counts only**: no guest is named or listed.
+
+```json
+{
+  "enabled": true,
+  "level": 2,
+  "room": 5,
+  "innkeeper": true,
+  "fame": 34,
+  "guests": 4,
+  "asking": 1,
+  "came": 27,
+  "stayed": 2,
+  "coins": 610,
+  "parcels": 0
+}
+```
+
+`level` is the level of the best finished [Inn](Visitors-and-the-Inn.md), 0 without one, and `room` how many guests it takes. `asking` counts
+the guests who want to move in, and `stayed` those who did. `coins` and `parcels` are what visitors left so far. `enabled` is false while
+visitors are off on the server. Who moves in is decided in the game only.
+
+## Action: `mine_dig` and `mine_depth`
+
+```json
+{ "colony": "1f4f7a52-…", "dig": true }
+{ "colony": "1f4f7a52-…", "depth": 48 }
+```
+
+Both need the Owner or a Chief, and you have to be online. The depth is rounded to what the mine can do; the answer
+carries `digging` and `depth` as they are now. A mine is opened, explored and given up in the game only.
+
+Refusals: `NOT_OWNER`, `PLAYER_OFFLINE_REQUIRED`, `ACTION_DISABLED` while Deep Mines are off on the server, and
+`VALIDATION` for a colony without a mine or a wrong parameter.
+
 ## Action: `toggle_export`
 
 Routes every loaded station running one job to the export buffer, or back to colony storage.
@@ -663,6 +905,28 @@ Ally; `PLAYER_OFFLINE_REQUIRED`; `ACTION_DISABLED` when the server has turned ex
 with a reason for the rest: an unknown lane, item or kind, no Trade Dock, too many orders, a party already away,
 too few Nerans at home, or not enough food or no tool in storage.
 
+## Action: `order_place`
+
+Asks a colony to make something.
+
+```json
+{ "colony": "1f4f7a52-…", "item": "minecraft:iron_pickaxe", "count": 3, "keep": false }
+```
+
+`keep` is `false` when it is left out: make that many new ones, once. With `true` the colony keeps that many in stock.
+
+## Action: `order_cancel`
+
+Cancels an order. Parts that were laid out go back to storage.
+
+```json
+{ "colony": "1f4f7a52-…", "order": 41 }
+```
+
+Both order actions follow the rules of the trade actions: owner or Chief, and online. Refusals: `NOT_OWNER`,
+`PLAYER_OFFLINE_REQUIRED`, `ACTION_DISABLED` when the server has turned orders off, and `VALIDATION` with a reason for the
+rest: an item the colony cannot make, a count that is too large, too many orders, or an unknown order number.
+
 ## Why so few actions
 
 Everything else a companion client might want to do to a colony — founding one, dissolving one,
@@ -674,7 +938,7 @@ The actions that are here are settings. Flipping where a job's output goes chang
 anything and is reversible with the same tap. Prioritising a need moves nothing and spends nothing;
 it tells the colony's own gatherers what to work on first. Sharing the cache is the owner's own
 switch and adds nobody to the colony. The trade actions change a standing order or send out a party under exactly
-the rules the dock itself applies, and only while you are in the game.
+the rules the dock itself applies, and only while you are in the game. The order actions write or strike a line on the Order Board in the same way.
 
 **`set_job_priority` is deliberately absent.** The job board has no priority model in 0.1.0 — slots
 are allocated first-fit in a stable order — so an action by that name would either do nothing or

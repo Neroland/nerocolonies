@@ -17,7 +17,75 @@
   stay `*Colonist*`, so existing worlds and configs load. Never rename any of them.
 - Mod id: **`nerocolonies`** (matches the registry namespace + every loader manifest). Package root:
   `za.co.neroland.nerocolonies`. Author: **Neroland**.
-- Version: **1.12.0** (`mod_version`; 1.12.0 spares living trees: ask `Construction.offLimits(state)` (block tags `protected` and
+- Version: **2.0.0** (`mod_version`), the release of the ten big features. New state of a feature goes in its own package and side store.
+- **Visitors and the Inn (2.0.0)**, in `colony/visitors/`. The side store `ColonyVisitors` is the truth: each `Guest` has an id, a kind and
+  joy, and `entity/VisitorEntity` is only its body (same id, never saved, can't be hurt, never a Neran: nothing that counts people may count it).
+  `VisitorCycle` is the one place a visit counts, by the body (`VisitorGoal`) or by the colony cycle after a grace time, never both; numbers are in
+  the pure `VisitorRules`. What guests leave goes to `till` and is settled by `VisitorTakings`: coins on the path of `ExportBuffer.sell`, or a
+  parcel of goods, within `visitorDailyCoins`. `InnDesk` checks and changes everything for a player. What they visit is data
+  (`data/<ns>/nerocolonies/attractions/`, `AttractionDefinition`): a building's id, never a class or a dependency. An Inn is the blueprint role `inn`.
+- **The colony tour (2.0.0)** is in `colony/tour/`. `TourPlaces` reads what a colony has to show, the pure `TourRules` picks and orders the stops, and
+  `Tours` runs them: one guest, one guide, all of it session memory with an erasure hook. `TourDesk` checks everything for a player; what needs
+  attention is for members only. The guide (`entity/ai/TourGoal`) is never taken from a child or a Guard, and the colony cycle does its work.
+  Lines are data (`tour/`, `content/TourDefinition`): a new building, role or trade needs one (`TourFilesTest`), and a feature that is no
+  building gets its stop in `TourPlaces`. Text goes out as keys (`Words`), never a player's name or place. `entity/TourMarkerEntity` is only a
+  picture, seen by its guest alone. The tour also runs in the two sandbox colonies.
+- **School and masters (2.0.0)**, in `colony/school/`. `SchoolCycle` is the one place a day's lesson or visit counts (in class through
+  `LearnGoal` and `TeachWork`, else by the colony cycle at noon and evening, never twice), pairs apprentices and makes masters; numbers are in the
+  pure `SchoolRules`. A classroom is a School Board and the stairs that face it (`SchoolSites`, blueprint role `school`). `SchoolDesk` checks and
+  changes everything for a player. Side store `ColonySchool` holds a `Pupil` for each Neran entity id: never a player, and `name` only when it is
+  one of the mod's own name keys (`Pupil.generated`), never a name tag's text. Nobody loses what they know: change a trade through
+  `ColonistEntity.setProfession` only. `Signature` signs what a master makes in `OrderCycle.stepFinished`: only items that wear out and never stack.
+- **The Deep Mine (2.0.0)** is dug under the Mine Head, in `colony/mine/`. `MineLayout` and `MineRules` are pure and see the world only through
+  `MineWorld` (`ServerMineWorld` live, a fake in tests): a cell is opened only once all its sides are closed, so water, lava and caves never
+  get in. `MineCycle.dig` is the one place a block is dug, for a Miner (`MineWork`) and for the colony cycle alike, so nothing is paid twice.
+  `MineDesk` checks and changes everything for a player; side store `ColonyMines`, no player in it. The lift (`entity/MineLiftEntity`, saved)
+  carries players and Nerans; nobody may ever be lost in it: whatever ends it puts riders down at a stop. `OreCartEntity` is only a picture.
+  Ores are data (`mine_ores/`), drills are tagged machines in `nerocolonies:mine_drills`. Nothing off the server tells where a mine or find is.
+- **Own buildings (2.0.0)** let players design buildings, in `colony/designs/`. The Design Book (`item/DesignBookItem`, through
+  `ServerPlayerGameModeMixin`) marks a house, Core's `plan` package reads it (never write a plan or code format here), and a `Design`
+  (one to three immutable plans, facing south) goes into the side store `ColonyDesigns`. `DesignBlueprints` turns each level into an
+  ordinary `Blueprint` with the id `nerocolonies:own/<number>/<level>`, which `ColonyDefinitions` adds to what the pack brings: ask
+  `blueprint...` lookups as always, and `packBlueprints` only where a player's design must not count (the colony's own choice of what
+  to build). `DesignDesk` is the one place that checks and changes a design for a player; `DesignRules` and `DesignLevels` are pure.
+  A design pays for each block as it is laid, for what `DesignCosts` says (`PlanBlocks.materials`): what a block gives when broken
+  must never be worth more than it cost. Codes and files are hostile input: cap before decoding, and check them like a marked
+  house. A deleted design in use is only retired, and its blueprints stay until the last building is gone.
+- **Building jobs (2.0.0)** give buildings of other mods a real job, in `colony/duty/`. A duty file
+  (`data/<ns>/nerocolonies/duties/`, `content/DutyDefinition`, pure `DutyRules`) names buildings and one kind of `Duty`; loading adds
+  the trade to their `unlocks`. `Duties` keeps when each is due and `Duties.perform` is the one place a job is done, by `DutyWork`
+  (behaviour `nerocolonies:duty`) or, two cycles later, by the colony cycle. A sibling is reached by data, Core or an item's own saved
+  data (`ForeignData`), never a class. Whatever concerns a player (trophies, standing) is for the owner only, read when used, never kept.
+  `JobDesk` checks and changes everything for a player.
+- **Tagged machines (2.0.0)** let the colony look after machines players built, in `colony/machines/`: a
+  Machine Tag (`item/MachineTagItem`, through `ServerPlayerGameModeMixin`) puts a `TaggedMachine` into the side store `MachineTags`
+  (`nerocolonies:machines`, no player in it). `MachineDesk` is the one place that checks and changes one for a player: the screen,
+  `MachineCommands` and the tag all go through it; `MachineView` is what screen, commands and the link section `machines` show;
+  `MachineRules` is pure. The items are moved by `MachineTending` and `TendWork` like those of mod buildings. Suggested settings are
+  data (`content/MachinePreset`, `machine_presets/`). Ask `ClaimChecks` and the container itself before tagging; never reach into
+  storage blocks (`nerocolonies:not_machines`). `entity/MachineTagEntity` is only a picture, kept by `MachineLabels`.
+- **Colony orders (2.0.0)** live in `colony/orders/`: an Order Board takes "make N once" or "keep
+  N in stock", and a Pickup Counter hands out what is done. Making files (`data/<ns>/nerocolonies/making/`, `MakingDefinition`,
+  pure `MakingRules`) say what a building's trade can make, `RecipeBook` turns them into `MakingRecipe`s from the server's own
+  recipes, the pure `OrderPlanner` splits orders into steps (stock first, minus `OrderReserves`), and `OrderCycle` hands out
+  batches to `OrderWork` or does them itself once a trade's Nerans had their turn. `OrderDesk` is the one place that checks and
+  changes orders for a player. `OrderCycle.stepFinished` is the one moment a step is done: anything about who made what
+  belongs there. A tool a Neran works with is made by the colony cycle only.
+- **Streets, bridges and trams (2.0.0)** live in `colony/streets/`. `Footfall` (memory) counts steps, `Streets` is the colony cycle
+  and the one place Builders ask for work, and everything that stands is a `Piece` of a `StreetPart` in the side store `ColonyStreets`.
+  `StreetWork` lays one piece (price, land rules, goods out of storage), and a dug-up piece goes back into the queue. Pure rules:
+  `StreetRules`, `Crossings` (bridges and steps), `TramRules`, `TrackShape`. `StreetDesk` is the one place that checks and changes
+  streets for a player: Planner (`StreetPlanner`) and `StreetCommands` both go through it. `Trams` drives one unsaved `entity/TramEntity`
+  a colony over the line of `TramLines`: riders are vanilla passengers, never cargo, and whatever ends a ride sets them down beside
+  the track. A handcart is a picture of what a Porter holds (`CarryRules`). Foreign stations are block tags (`tram_connections/`).
+- **Walls, gates and the alarm bell (2.0.0)** live in `colony/walls/`. A `Wall` is a line, a grade and gates in the side store `ColonyWalls`; the
+  pure `WallLayout` turns it into `WallPiece`s (`WallLayoutTest` walks it in 3D: nobody gets in, every tower can be climbed), `Walls` is
+  the colony cycle and what Builders ask for work, and `WallWork` is the one write path. `WallDesk` checks and changes everything for a player
+  (`WallPlanner`, `WallCommands`, the bell). A wall must never cut a Neran off: `Walls.routeNeeded` and the cut-off check add gates. `Gates` opens
+  and shuts them: a member can open any, a visitor can always get out, and `nerocolonies:neran_doors` lets Nerans plan through. `Alarm` is
+  session memory (pure `AlarmRules`): every alarm ends by itself, attacks nobody and names nobody; `ColonyDefence.isValidTarget` stays the one
+  rule. Goals: `TakeCoverGoal`, `ManWallGoal`.
+- **Older releases** (1.12.0 spares living trees: ask `Construction.offLimits(state)` (block tags `protected` and
   `living_trees`) before anything the colony breaks or replaces, never the `PROTECTED` tag alone (`LivingTreesTest`). 1.11.0 finishes the block textures with the Neroland block style (`tools/neroland_style.py`).
   1.10.1 files claims per world in `colony/ClaimIndex`: colonies on two worlds may stand at the
   same coordinates, so never key anything by position or chunk alone. 1.10.0 adds trade lanes and expeditions in `colony/trade/`, and the Trade Dock
@@ -128,12 +196,12 @@
   sandbox; `Morale.target` adds it next to the research bonus (still clamped); `/nerocolonies colony info`
   reports it. NeroDecor's Promenade is the first morale building.
   All of 1.0.0 is verified by the cell builds (the 26.3 cells and NeoForge 1.21.1), `ecjCheck` and the JUnit
-  suite; not run in a game client. **Nothing has been run in a game client**, so never write that it was.
+  suite. Since then the `check*` client game tests play each feature in a real client (see "Build & verify").
 - Targets **MC 1.20 through 26.4.1** (`mc_versions`) on **NeoForge (1.20.2+), MinecraftForge/Forge (all but 1.20.5, which
   Forge has not released), and Fabric** → **60 cells**, the same matrix as Neroland Core (old-version code lives in `//?` blocks and the rename list in
   `stonecutter.gradle.kts`; the source stays in the 26.x state).
   **Java 25.** Mappings = official Mojang names (26.x ships de-obfuscated; no Parchment).
-- **Neroland Core is the only hard dependency** (floor 1.40.0, the `nerolandcore_version` pin). Nerospace, NeroAgriculture,
+- **Neroland Core is the only hard dependency** (floor 1.44.0, the `nerolandcore_version` pin). Nerospace, NeroAgriculture,
   NeroLogistics, NeroEconomy and Energized Power are optional, detected once at init, and interop
   runs through tags and capabilities. No third-party mod is a dependency in any build script.
 - **NeroQuests is never a dependency, in any form** — no import, no manifest entry, no `compileOnly`.
@@ -189,14 +257,19 @@
   `ColonyConstruction` (builds, finished structures, plans), `ColonyRoles` (Chiefs and Enemies),
   `ColonyLife` (stage, counters, Gratitude Cache, prioritised need, sandbox flag), `ColonyPaths`
   (routed buildings, queued path cells), `ColonyWorkSites` (work sites), `ColonyWonders`
-  (wonders) and `trade/ColonyTrade` (`nerocolonies:trade`: sister colonies, lanes, loads, parcels, expeditions). Machine tending, colony power, colony crops, export sales and building morale add no store: `MachineTending`, `ColonyPower`, `ColonyCrops`, `ExportAutoSale` and `ColonyMoraleBonus` are session memory. Every dissolve
+  (wonders) and `trade/ColonyTrade` (`nerocolonies:trade`: sister colonies, lanes, loads, parcels, expeditions), `orders/ColonyOrders` (`nerocolonies:orders`: orders, goods at the counter, counter
+  positions; never who ordered), `machines/MachineTags` (`nerocolonies:machines`: tagged machines) and `duty/ColonyJobs`
+  (`nerocolonies:jobs`: faction, today's deliveries and notices, switches; never who), `streets/ColonyStreets` (`nerocolonies:streets`: streets,
+  bridges, tram line), `walls/ColonyWalls` (`nerocolonies:walls`: walls, gates, bells), `designs/ColonyDesigns`
+  (`nerocolonies:designs`: players' building plans; never who drew one or where), `mine/ColonyMines` (`nerocolonies:mines`: Deep Mines) `school/ColonySchool` (`nerocolonies:school`: what Nerans learned) and `visitors/ColonyVisitors` (`nerocolonies:visitors`: fame, guests and sums of an Inn). Machine tending, colony power, colony crops, export sales and building morale add no store: `MachineTending`, `ColonyPower`, `ColonyCrops`, `ExportAutoSale` and `ColonyMoraleBonus` are session memory. Every dissolve
   path, erasure under the `dissolve` policy included, must forget all of them at once:
   `Construction.forget` drops the build record, the role lists, the life record, the path
-  network, the work sites, the wonders (rolling their overlays back) and trade (`TradeCycle.forget`), and the goods
-  go through `ColonyStores`. Where a colony is given up in play, `TradeCycle.goodsHome` runs first, so goods on the dock
+  network, the work sites, the wonders (rolling their overlays back) trade (`TradeCycle.forget`) and orders (`OrderCycle.forget`), and the goods
+  go through `ColonyStores`. Where a colony is given up in play, `TradeCycle.goodsHome` runs first, and `OrderCycle.goodsHome`, so goods on the dock
   come back with the rest.
 - **Goods are in exactly one place.** A traded item is in colony storage, in a Porter's hands, on a lane as waiting
-  cargo, in a carrier's care, or in a parcel on the receiving dock. Move it, never copy it, and take it out before
+  cargo, in a carrier's care, or in a parcel on the receiving dock. The parts of an order are in storage, in a Neran's hands
+  or done and on the counter. Move it, never copy it, and take it out before
   putting it down. Carriers are reached only through Core's `Freight`; `CaravanFreight` is NeroColonies' own carrier, and
   `entity/TradeCartEntity` is only its picture: it holds no goods, and only a cart told to `standStill()` is saved.
 - **Expeditions always come home.** The Nerans who are away live in the trade store and count as residents; nothing
@@ -241,7 +314,8 @@
 - **No Core gate is ever required.** `progression/ColonyGates` *writes* gates for other mods to
   read and never reads one for access. The two soft gates (`established`, `self_sufficient`) honour
   their `requires` (`tryOpen`, or the offline UUID path that checks `GateDefinitions` first); the
-  **record gates** (`stage_*`, `life_support_online`, `food_secure`, `first_trade`, `first_expedition`, `first_research`,
+  **record gates** (`stage_*`, `life_support_online`, `food_secure`, `first_trade`, `first_expedition`, `first_order`, `first_master`, `first_guest`, `first_tour`,
+  `first_research`,
   `first_export`, `first_outpost`) have no `requires` and go through `ColonyGates.record`. Only
   gates that ship a file under `data/nerocolonies/neroland_gates/` may ever be written: Core resolves
   an undefined gate to server scope. Colony stages are the mod's own progression: they live in
@@ -269,7 +343,7 @@
   work sites, path routes and repairs go, Nerans only lose a trade, blocks are never touched, and a
   `nerocolonies:` id or a failed load is never orphaned.
 - **The link module is registered LAST in `NeroColoniesCommon.init()`, wholly inside a `try/catch`.**
-  Bump `ColonyLinkModule.SCHEMA_VERSION` (now 4) whenever a section's shape changes.
+  Bump `ColonyLinkModule.SCHEMA_VERSION` (now 5) whenever a section's shape changes.
 
 ## Build & verify
 
@@ -279,12 +353,47 @@
 - Static analysis: `./gradlew :fabric:26.4:ecjCheck` (the VS Code Problems panel, via `tools/ecj.prefs`).
   The task only FAILS on errors.
 - Tests: `./gradlew :neoforge:26.2:test` runs the pure-JVM JUnit suite in `common/src/test/java`
-  (562 tests in 95 classes; also part of every `:neoforge:<mc>:build`). `common` is source-only, so
+  (about 790 tests in 154 classes; also part of every `:neoforge:<mc>:build`). `common` is source-only, so
   the NeoForge nodes own test execution. Model tests only: no server or client is started. Put the
   pure half of new logic where a test can reach it.
 - Trade check: `./gradlew :fabric:26.4.1:checkTrade` opens the game, founds two colonies, runs one lane and one
   expedition (`TradeClientGameTest`) and fails if an item or a Neran goes missing. Run it after a change in `colony/trade/`;
   its pictures are the source of `art/trade/`.
+- Order check: `./gradlew :fabric:26.4.1:checkOrders` has a colony make tools, keep planks in stock and work with an empty forge
+  (`OrderClientGameTest`), counting every item. Run it after a change in `colony/orders/`; its pictures are the source of
+  `art/orders/`.
+- Job check: `./gradlew :fabric:26.4.1:checkJobs -PjobMods=<folder>` plays all ten building jobs in a real game, first by the colony
+  alone and then by a Neran, with the released jars of the sibling mods in that folder. Run it after a change in `colony/duty/`; its
+  pictures are the source of `art/jobs/`.
+- Machine check: `./gradlew :fabric:26.4.1:checkMachines` tags a furnace, a smoker and a brewing stand in a real game, lets the
+  colony and then an Engineer work them (`MachinesClientGameTest`) and fails if an item goes missing. Run it after a change to
+  tending or `colony/machines/`; its pictures are the source of `art/machines/`.
+- Design check: `./gradlew :fabric:26.4.1:checkDesigns` marks a house in a real game, has the colony build, live in, repair and upgrade it, and
+  shares it by code and file (`DesignsClientGameTest`), counting every block and item. `DesignBlockChecks` lays and breaks every block a design
+  may hold and fails when one gives more than it costs. Run it after a change in `colony/designs/`, `Construction` or repairs; its
+  pictures are the source of `art/designs/`.
+- Street check: `./gradlew :fabric:26.4.1:checkStreets` grows streets, a bridge, steps and a tram line in a real game, rides along and
+  counts a Porter's cartload (`StreetsClientGameTest`). Run it after a change in `colony/streets/`, paths or Neran walking; its
+  pictures are the source of `art/streets/`.
+- Wall check: `./gradlew :fabric:26.4.1:checkWalls` has a colony wall itself in, upgrade the wall and take it down in a real game, shuts the gates
+  at night and rings the bell (`WallsClientGameTest`). Run it after a change in `colony/walls/` or to Neran walking; its pictures are the
+  source of `art/walls/`.
+- Height check: `./gradlew :fabric:26.4.1:checkHeights` has a colony on a hill build in the valley and one below a cliff build on top of it
+  (`HeightsClientGameTest`). `SiteHeights` says how far up and down a site may be and which sites need a way to the beacon. Run it after a
+  change to `Construction`'s search for a site or to `LongWay` (how a Neran who sees no way finds the stairway); its pictures are the source of `art/heights/`.
+- Beacon check: `./gradlew :fabric:26.4.1:checkBeacon` shows every stage and light of the beacon and clicks the border button in a real
+  game (`BeaconClientGameTest`). The pure `block/BeaconLight` and `colony/BorderLayout` hold the rules, `colony/ClaimBorder` is session memory.
+  The models come from `tools/gen_beacon_models.py` (`--check`; edit the Python, never the JSON); its pictures are the source of `art/beacon/`.
+- Mine check: `./gradlew :fabric:26.4.1:checkMine` has a colony dig a shaft and a whole level in a real game, rides the lift, opens the finds,
+  stops and closes the mine (`MineClientGameTest`), counting every block. Run it after a change in `colony/mine/` or to the lift; its pictures
+  are the source of `art/mine/`.
+- Inn check: `./gradlew :fabric:26.4.1:checkInn` has Nerans build an Inn and visitors come, look round, shelter, sleep, move in and go home, and
+  the same by the colony cycle alone (`InnClientGameTest`). Run it after a change in `colony/visitors/`; its pictures are the source of `art/inn/`.
+- School check: `./gradlew :fabric:26.4.1:checkSchool` plays a school day in a real game: a class, visits, a new trade, talents, a master, signed
+  tools, and the same by the colony cycle alone (`SchoolClientGameTest`). Run it after a change in `colony/school/`, `Professions` or
+  `OrderCycle.stepFinished`; its pictures are the source of `art/school/`.
+- Tour check: `./gradlew :fabric:26.4.1:checkTour` takes the whole tour, a trade's and a mod's in a real game, with a guide, without one and in the
+  gallery (`TourClientGameTest`). Run it after a change in `colony/tour/` or to Neran walking; its pictures are the source of `art/tour/`.
 - Carrier check: `./gradlew :fabric:26.4.1:checkCarriers -PwithCarriers` trades by caravan, ship, rocket and train, and with a
   colony on Luna, with NeroLogistics, NeroShips and Nerospace in one game (`fabric/src/gametestCarriers`;
   `-PcarrierTrips=ship,luna` runs only those trips). Run it after a change in `colony/trade/` or to Core's freight contract.
@@ -341,38 +450,64 @@ za.co.neroland.nerocolonies
 │                                 session only), ColonyCrops (colony crops; session only),
 │                                 ExportAutoSale (export sales; session only),
 │                                 ColonyMoraleBonus (building morale; session only)
-│   └── trade/                    TradeRules + ExpeditionRules (pure), TradeLane, Load, Parcel, Expedition,
+│   ├── trade/                    TradeRules + ExpeditionRules (pure), TradeLane, Load, Parcel, Expedition,
 │                                 ColonyTrade (side store), TradeCycle (planning, sending, arrivals),
 │                                 TradeDesk (every player change), TradeView (what screens and the app
 │                                 show), TradeDocks, CaravanFreight, TradeTraffic (the carts in the
 │                                 world), Expeditions + ExpeditionKind
+│   ├── orders/                   OrderPlanner + MakingRecipe + Order (pure), RecipeBook, OrderReserves,
+│                                 ColonyOrders (side store), OrderCycle (plan, batches, fallback),
+│                                 OrderDesk (every player change), OrderView
+│   ├── machines/                 MachineRules (pure), TaggedMachine, MachineTags (side store), TaggedMachines (reading
+│                                 and moving), MachineDesk (every player change), MachineView, MachineLabels
+│   ├── designs/                  Design, ColonyDesigns (side store), DesignBlueprints, DesignCosts, DesignRules + DesignLevels +
+│                                 DesignOrder (pure), DesignCheck, DesignFiles, DesignSessions, DesignDesk (every player
+│                                 change), DesignView, ExampleHouse
+│   ├── MakeRoom                  somebody on the spot of a block to lay steps aside
+│   ├── streets/                  StreetRules, Crossings, TramRules, TrackShape, Footfall (pure), ColonyStreets (side
+│                                 store), Streets, StreetWork, StreetGround, TramLines, Trams, StreetDesk, StreetPlanner
+│   ├── walls/                    WallRules, WallLayout, AlarmRules (pure), ColonyWalls (side store), Walls, WallWork, WallGround,
+│                                 Gates, Alarm, Shelter, WallDesk (every player change), WallPlanner, WallExhibit
+│   ├── mine/                     MineLayout + MineRules + LiftRules (pure), MineWorld, Mine, ColonyMines (side store),
+│                                 ServerMineWorld, MineSites, MineCycle, MineDesk (every player change), MineView, MineTraffic
+│   ├── visitors/                 VisitorRules (pure), Guest + ColonyVisitors (side store), Inn, VisitorCycle, VisitorTakings,
+│                                 InnDesk (every player change), InnView, InnExhibit
+│   ├── school/                   SchoolRules (pure), Pupil + ColonySchool (side store), SchoolSites, SchoolCycle, SchoolDesk
+│                                 (every player change), SchoolView, Signature, SchoolExhibit
+│   ├── tour/                     TourRules (pure), TourPlaces, Tours (session only), TourDesk, Words
+│   └── duty/                     Duty (the ten kinds), Duties (when and by whom), ColonyJobs (side store), JobRules (pure),
+│                                 one *Duty class a kind, JobDesk (every player change), Tune, ForeignData
 ├── content/                      ColonyDefinitions + the six datapack record types + effects;
 │                                 Blueprint, BlockStateText, StructureNbt, ProfessionDefinition,
 │                                 ModBuildingRules (pure) + ModBuildingValidator (mod buildings),
 │                                 WonderDefinition + WonderRules (pure) (wonders),
 │                                 TendingDefinition + TendingRules (pure) (machine tending),
+│                                 MachinePreset + MachinePresetRules (pure) (suggested settings),
 │                                 PowerRules (pure) (colony power sharing),
 │                                 CropDefinition + CropRules (pure) (colony crops),
 │                                 ExportSaleDefinition + ExportSaleRules (pure) (export sales),
-│                                 MoraleBonusDefinition + MoraleBonusRules (pure) (building morale)
+│                                 MoraleBonusDefinition + MoraleBonusRules (pure) (building morale),
+│                                 MakingDefinition + MakingRules (pure) (colony orders)
 ├── registry/ block/ item/ menu/  registration, blocks and block entities, menus (via MenuOpener)
 ├── entity/                       ColonistEntity (the Neran), NeranStatus
 │   │                             TradeCartEntity (the caravan's picture)
 │   └── ai/                       DayCycle, WalkToGoal + the walk goals, WorkGoal, GuardTargetGoal,
 │                                 nav/ (NeranNavigation, TargetResolver, StuckDetector,
 │                                 NeranNodeEvaluator: plans through nerocolonies:neran_doors),
-│                                 profession/ProfessionBehaviours (the nineteen behaviours),
+│                                 profession/ProfessionBehaviours (the twenty-two behaviours),
 │                                 profession/SiteDressing (work-site fences, gates and lights),
 │                                 profession/PenWork (the Beastkeeper's pen), profession/GoodsWork
 │                                 + CarryRules (pure) (goods on foot to a box), profession/
 │                                 FishWork + FishingRules (pure), RanchWork, WorkshopWork (Miller,
 │                                 Mason), LampWork, PorterWork, DockWork (the Porter
 │                                 loads the Trade Dock), RepairWork (Builder and Mason
-│                                 repairs), TendWork (the Engineer)
+│                                 repairs), TendWork (the Engineer), TeachWork (the Teacher; LearnGoal
+│                                 takes pupils to class)
 ├── client/                       client caches, screens, renderers
 ├── command/                      NeroColoniesCommands (the /nerocolonies tree, built once in
-│                                 common) + GalleryCommand, TradeCommands
-├── link/                         ColonyLinkModule/Snapshots/Sections/Trade/Actions/Events/Access
+│                                 common) + GalleryCommand, TradeCommands, OrderCommands, MachineCommands,
+│                                 DesignCommands, SchoolCommands, InnCommands, TourCommands
+├── link/                         ColonyLinkModule/Snapshots/Sections/Trade/Orders/Machines/School/Visitors/Actions/Events/Access
 ├── progression/                  ColonyGates (soft + record gates, written and never read),
 │                                 QuestHooks (the two mod_hook reward gates)
 └── compat/                       CompatRegistry, the NerospaceCompat façade, the compile-time

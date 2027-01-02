@@ -42,7 +42,7 @@ Minecraft 1.20.5 on NeoForge requires loader 20.5.21-beta.
 - [Progression](Progression.md) — the five stages, the Starter Works, the growth curve, births and
   children, and what to check when a colony has stopped growing.
 - [Nerans and professions](Nerans-and-Professions.md) — the Neran's day, status symbols, names,
-  doors and stuck recovery, and the nineteen trades.
+  doors and stuck recovery, and the thirty trades.
 - [Buildings](Buildings.md) — how a colony chooses and places buildings, the Colony Planner,
   upgrades, land clearing, and a reference table of every shipped building.
 - [Colony styles](Colony-Styles.md) — choosing how a colony's buildings look, and making your own
@@ -53,6 +53,10 @@ Minecraft 1.20.5 on NeoForge requires loader 20.5.21-beta.
   trodden and paved grades, and the Nerans' speed on them.
 - [Work sites](Work-Sites.md) — the quarries and fields that belong to a building, how they grow with
   it, the ground kept clear for them, and their fences and lights.
+- [Streets and trams](Streets-and-Trams.md): busy paths that become streets, drawing your own, bridges and steps,
+  handcarts, and the tram you can ride.
+- [Walls, gates and the alarm bell](Walls-and-Bell.md): a wall around your colony in wood, stone or alloy, gates that
+  shut at night, and a bell that calls Nerans indoors and Guards to the wall.
 - [Repairs](Repairs.md) — how a colony notices damage to its buildings, paths and work-site rings,
   and how its Builders and Masons put it right from storage.
 - [Roles and defence](Roles-and-Defence.md) — Owner, Chief, Ally and Enemy, who may do what, guards
@@ -67,6 +71,8 @@ Minecraft 1.20.5 on NeoForge requires loader 20.5.21-beta.
   selling for credits, the export tables, and planetary outposts.
 - [Trade lanes](Trade-Lanes.md) — sister colonies, the Trade Dock, standing orders, prices, and the
   caravans, trains, ships and rockets that carry the goods.
+- [Colony orders](Colony-Orders.md): the Order Board and the Pickup Counter, making things once or keeping
+  them in stock, what each building makes, and the making file for mod and pack authors.
 - [Expeditions](Expeditions.md) — sending Nerans out to forage, prospect and survey, what it takes and
   what they find.
 - [Planetary colonies](Planetary-Colonies.md) — the six colony types a colony founded on a planet
@@ -78,6 +84,17 @@ Minecraft 1.20.5 on NeoForge requires loader 20.5.21-beta.
   them, and the wonder file format.
 - [Machine tending](Machine-Tending.md) — machines inside mod buildings that a colony keeps fed, the
   Engineer, the fallback on the colony cycle, and the tending file format.
+- [Building jobs](Building-Jobs.md): concerts, tournaments, charts, relic trips and the other real jobs that
+  buildings of other mods give your Nerans, and the duty file format.
+- [Your own buildings](Your-Own-Buildings.md): the Design Book: build a house once, and the colony can build, upgrade
+  and repair it, and how to share a design.
+- [The Deep Mine](Deep-Mine.md): a shaft with a lift under the Mine Head, levels with tunnels, the ores to look for, caves
+  and crystal pockets, and the ore file format.
+- [School and master crafters](School-and-Masters.md): lessons, talents, apprentices, and masters who sign what they make.
+- [Visitors and the Inn](Visitors-and-the-Inn.md): guests, fame, what they leave behind, and letting somebody move in.
+- [The colony tour](Colony-Tour.md): a Neran shows you around and tells you what needs attention, and the tour file format.
+- [Your own machines](Your-Own-Machines.md) — the Machine Tag: let the colony fill, fuel and empty machines
+  you built yourself, and the preset file format.
 - [Colony power](Colony-Power.md) — power houses that share energy with a colony's other buildings and
   its oxygen generators, and the `power` field of a tending file.
 - [Colony crops](Colony-Crops.md) — crops another mod's buildings teach a colony's Farmers to grow in

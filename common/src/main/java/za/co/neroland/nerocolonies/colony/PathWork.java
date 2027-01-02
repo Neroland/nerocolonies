@@ -10,6 +10,7 @@ import java.util.Set;
 import java.util.UUID;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
@@ -141,7 +142,7 @@ public final class PathWork {
      * Whether this colony does path work now: paths on, not the gallery sandbox, Settled or later, work
      * not stopped, and nothing under construction.
      */
-    static boolean active(ServerLevel level, Colony colony) {
+    public static boolean active(ServerLevel level, Colony colony) {
         MinecraftServer server = level.getServer();
         if (server == null || !NeroColoniesConfig.PATHS_ENABLED.get()
                 || !level.dimension().equals(colony.dimension())
@@ -214,6 +215,10 @@ public final class PathWork {
         List<Paths.Column> route = Paths.route(ground, start.getX(), start.getZ(), beacon.getX(), beacon.getZ(),
                 beacon.getX() - radius, beacon.getZ() - radius, beacon.getX() + radius, beacon.getZ() + radius,
                 Paths.DEFAULT_NODE_CAP);
+        if (za.co.neroland.nerocolonies.colony.streets.Streets.planCrossing(level, colony, network, ground, route, start)) {
+            network.markRouted(origin); // over a bridge or up a stairway (2.0.0)
+            return true;
+        }
         if (route.isEmpty()) {
             if (ground.missingChunk) {
                 return changed; // part of the claim is away: plan again on a later cycle
@@ -238,6 +243,7 @@ public final class PathWork {
             network.addPending(cell);
         }
         network.markRouted(origin);
+        za.co.neroland.nerocolonies.colony.streets.Streets.planSteps(level, colony, ground, route);
         return true;
     }
 
@@ -245,7 +251,7 @@ public final class PathWork {
      * Where a building's route starts: the cell just outside the middle of its front face, or, for a
      * building on a reserved plot, of the plot's front edge (the plot is kept clear of paths).
      */
-    static BlockPos startOf(ColonyConstruction.Structure structure, Blueprint look) {
+    public static BlockPos startOf(ColonyConstruction.Structure structure, Blueprint look) {
         ColonyConstruction.PlotRect plot = structure.plotOrNull();
         if (plot != null) {
             BlockPos corner = new BlockPos(plot.origin().getX(), structure.origin().getY(), plot.origin().getZ());
@@ -256,7 +262,7 @@ public final class PathWork {
     }
 
     /** The world as {@link Paths.Ground}: every rule a path cell must pass, cached per column. */
-    private static final class LevelGround implements Paths.Ground {
+    public static final class LevelGround implements Paths.Ground {
 
         private final ServerLevel level;
         private final Colony colony;
@@ -265,15 +271,46 @@ public final class PathWork {
         private final long startColumn;
         private final Map<Long, Integer> heights = new HashMap<>();
         private final Set<Long> laidColumns = new HashSet<>();
-        boolean missingChunk;
+        private final Map<Long, Integer> streets;
+        private final Set<Long> streetWays;
+        private final Set<Long> walls;
+        private final Map<Long, Integer> underWalls;
+        private boolean walking;
+        private boolean wading;
+        private boolean missingChunk;
 
-        LevelGround(ServerLevel level, Colony colony, List<ColonyConstruction.PlotRect> areas,
+        public LevelGround(ServerLevel level, Colony colony, List<ColonyConstruction.PlotRect> areas,
                 Set<Long> pendingColumns, int startX, int startZ) {
             this.level = level;
             this.colony = colony;
             this.areas = areas;
             this.pendingColumns = pendingColumns;
             this.startColumn = Paths.pack(startX, startZ);
+            // Kerbs, stairs, bridges and track (2.0.0) are walked on at a height of their own.
+            za.co.neroland.nerocolonies.colony.streets.ColonyStreets.Account street =
+                    za.co.neroland.nerocolonies.colony.streets.ColonyStreets.get(level.getServer())
+                            .peek(colony.colonyId());
+            this.streets = street == null ? Map.of() : street.walk();
+            this.streetWays = street == null ? Set.of() : street.ways();
+            za.co.neroland.nerocolonies.colony.walls.ColonyWalls.Account wall =
+                    za.co.neroland.nerocolonies.colony.walls.Walls.of(level.getServer(), colony.colonyId());
+            this.walls = wall == null ? Set.of() : wall.blocked();
+            this.underWalls = wall == null ? Map.of() : wall.under();
+        }
+
+        /**
+         * Every column a Neran can walk over counts, also where the colony may not lay a path; with {@code wading},
+         * water does too. To be asked before the first height is read.
+         */
+        public LevelGround forWalking(boolean wading) {
+            this.walking = true;
+            this.wading = wading;
+            return this;
+        }
+
+        /** Whether some of the ground asked for lay in a chunk that is not loaded. */
+        public boolean missingChunk() {
+            return this.missingChunk;
         }
 
         @Override
@@ -300,9 +337,20 @@ public final class PathWork {
             if (key != this.startColumn && insideAreas(this.areas, x, z)) {
                 return Paths.UNUSABLE;
             }
-            int ground = Construction.groundAt(this.level, x, z);
+            if (this.walls.contains(key)) {
+                return Paths.UNUSABLE;
+            }
+            Integer street = this.streets.get(key);
+            if (street != null) {
+                if (this.streetWays.contains(key)) {
+                    this.laidColumns.add(key);
+                }
+                return street;
+            }
+            Integer under = this.underWalls.get(key); // below a wall walk, through a tower or a gate (2.0.0)
+            int ground = under != null ? under : Construction.groundAt(this.level, x, z);
             BlockPos cell = new BlockPos(x, ground - 1, z);
-            if (!layable(this.level, cell)) {
+            if (!layable(this.level, cell) && !(this.walking && walkable(this.level, cell, this.wading))) {
                 return Paths.UNUSABLE;
             }
             if (this.level.getBlockState(cell).is(PATHS)) {
@@ -351,11 +399,29 @@ public final class PathWork {
         for (int dy = 1; dy <= 2; dy++) {
             BlockPos pos = cell.above(dy);
             BlockState above = level.getBlockState(pos);
-            if (above.isAir()) {
+            if (above.isAir() || za.co.neroland.nerocolonies.colony.walls.Gates.is(above)) {
                 continue;
             }
             if (!above.is(Construction.VEGETATION) || above.is(BlockTags.LOGS) || Construction.offLimits(above)
                     || above.hasBlockEntity() || level.getBlockEntity(pos) != null) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** Whether a Neran can stand on {@code cell} without harm, or wade through it when it is water. */
+    private static boolean walkable(ServerLevel level, BlockPos cell, boolean wading) {
+        BlockState state = level.getBlockState(cell);
+        boolean water = level.getFluidState(cell).is(net.minecraft.tags.FluidTags.WATER);
+        if (water ? !wading : !state.isFaceSturdy(level, cell, Direction.UP) || state.is(Blocks.MAGMA_BLOCK)) {
+            return false;
+        }
+        for (int dy = 1; dy <= 2; dy++) {
+            BlockPos pos = cell.above(dy);
+            BlockState above = level.getBlockState(pos);
+            if (!above.getCollisionShape(level, pos).isEmpty() || !level.getFluidState(pos).isEmpty()
+                    || above.is(BlockTags.FIRE) || above.is(Blocks.SWEET_BERRY_BUSH) || above.is(Blocks.POWDER_SNOW)) {
                 return false;
             }
         }

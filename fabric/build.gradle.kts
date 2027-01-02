@@ -59,6 +59,8 @@ if (compatOn("nerospace_compat") && compatOn("nerospace_compat_fabric")) {
 if (nerolandNode.mc == "26.4.1") {
     val galleryBranchDir = project.parent!!.projectDir
     val withCarriers = project.hasProperty("withCarriers")
+    // checkJobs: a folder with the Fabric 26.4.1 jars of the mods whose buildings give Nerans a job.
+    val jobMods = node.prop("jobMods")
     (project.extensions.getByName("fabricApi") as FabricApiExtension).configureTests {
         createSourceSet.set(true)
         modId.set("nerocolonies_gallery")
@@ -73,6 +75,12 @@ if (nerolandNode.mc == "26.4.1") {
             java.srcDir("$galleryBranchDir/src/gametestCarriers/java")
         }
         resources.setSrcDirs(listOf("$galleryBranchDir/src/gametest/resources"))
+        if (jobMods != null) {
+            resources.srcDir("$galleryBranchDir/src/gametestJobs/resources")
+        }
+    }
+    if (jobMods != null) {
+        dependencies { add("gametestRuntimeOnly", rootProject.fileTree(jobMods) { include("*.jar") }) }
     }
     // checkCarriers trades through the sibling mods' own carriers, so it alone compiles against them and runs them.
     if (withCarriers) {
@@ -94,7 +102,8 @@ if (nerolandNode.mc == "26.4.1") {
         doLast {
             val cfgDir = file("$galleryRunDir/config")
             cfgDir.mkdirs()
-            listOf("nerocolonies", "nerolandcore", "nerologistics", "neroships", "nerospace").forEach { id ->
+            listOf("nerocolonies", "nerolandcore", "nerologistics", "neroships", "nerospace", "neronotes", "neromaps",
+                    "neroarcade", "neroevents", "nerofactions", "nerotrophies", "nerocompanion").forEach { id ->
                 val f = File(cfgDir, "$id.properties")
                 var text = if (f.exists()) f.readText(Charsets.UTF_8) else ""
                 text = if (text.contains("telemetryEnabled="))
@@ -158,6 +167,223 @@ if (nerolandNode.mc == "26.4.1") {
             tasks.named<JavaExec>("runClientGameTest").configure {
                 systemProperty("neroland.trade.check", "true")
                 systemProperty("neroland.trade.outDir", tradeOutDir.get().asFile.absolutePath)
+            }
+        }
+    }
+
+    // Orders in a real colony, from the board to the counter; same rules as captureGallery.
+    //   ./gradlew :fabric:26.4.1:checkOrders          (pictures go to build/order-check/)
+    val orderOutDir = layout.buildDirectory.dir("order-check")
+    tasks.register("checkOrders") {
+        group = "verification"
+        description = "Opens the game (Fabric 26.4.1) and lets a colony work through orders. Local only."
+        dependsOn(prepareGalleryRun, "runClientGameTest")
+    }
+    val checkOrdersPath = "${project.path}:checkOrders"
+    gradle.taskGraph.whenReady {
+        if (hasTask(checkOrdersPath)) {
+            tasks.named<JavaExec>("runClientGameTest").configure {
+                systemProperty("neroland.order.check", "true")
+                systemProperty("neroland.order.outDir", orderOutDir.get().asFile.absolutePath)
+            }
+        }
+    }
+
+    // A player's own design, from the marked house to the third time it stands; same rules as captureGallery.
+    //   ./gradlew :fabric:26.4.1:checkDesigns         (pictures go to build/design-check/)
+    val designOutDir = layout.buildDirectory.dir("design-check")
+    tasks.register("checkDesigns") {
+        group = "verification"
+        description = "Opens the game (Fabric 26.4.1) and has a colony build a player's own design. Local only."
+        dependsOn(prepareGalleryRun, "runClientGameTest")
+    }
+    val checkDesignsPath = "${project.path}:checkDesigns"
+    gradle.taskGraph.whenReady {
+        if (hasTask(checkDesignsPath)) {
+            tasks.named<JavaExec>("runClientGameTest").configure {
+                systemProperty("neroland.design.check", "true")
+                systemProperty("neroland.design.outDir", designOutDir.get().asFile.absolutePath)
+            }
+        }
+    }
+
+    // The Deep Mine with real Miners, from the shaft to the lid on it; same rules as captureGallery.
+    //   ./gradlew :fabric:26.4.1:checkMine            (pictures go to build/mine-check/)
+    val mineOutDir = layout.buildDirectory.dir("mine-check")
+    tasks.register("checkMine") {
+        group = "verification"
+        description = "Opens the game (Fabric 26.4.1) and has a colony dig a Deep Mine. Local only."
+        dependsOn(prepareGalleryRun, "runClientGameTest")
+    }
+    val checkMinePath = "${project.path}:checkMine"
+    gradle.taskGraph.whenReady {
+        if (hasTask(checkMinePath)) {
+            tasks.named<JavaExec>("runClientGameTest").configure {
+                systemProperty("neroland.mine.check", "true")
+                systemProperty("neroland.mine.outDir", mineOutDir.get().asFile.absolutePath)
+            }
+        }
+    }
+
+    // A school day with real Nerans, up to a master's signed tool; same rules as captureGallery.
+    //   ./gradlew :fabric:26.4.1:checkSchool            (pictures go to build/school-check/)
+    val schoolOutDir = layout.buildDirectory.dir("school-check")
+    tasks.register("checkSchool") {
+        group = "verification"
+        description = "Opens the game (Fabric 26.4.1) and has a colony hold school. Local only."
+        dependsOn(prepareGalleryRun, "runClientGameTest")
+    }
+    val checkSchoolPath = "${project.path}:checkSchool"
+    gradle.taskGraph.whenReady {
+        if (hasTask(checkSchoolPath)) {
+            tasks.named<JavaExec>("runClientGameTest").configure {
+                systemProperty("neroland.school.check", "true")
+                systemProperty("neroland.school.outDir", schoolOutDir.get().asFile.absolutePath)
+            }
+        }
+    }
+
+    // An Inn with real visitors, from their arrival to one who moves in; same rules as captureGallery.
+    //   ./gradlew :fabric:26.4.1:checkInn            (pictures go to build/inn-check/)
+    val innOutDir = layout.buildDirectory.dir("inn-check")
+    tasks.register("checkInn") {
+        group = "verification"
+        description = "Opens the game (Fabric 26.4.1) and has a colony take visitors in. Local only."
+        dependsOn(prepareGalleryRun, "runClientGameTest")
+    }
+    val checkInnPath = "${project.path}:checkInn"
+    gradle.taskGraph.whenReady {
+        if (hasTask(checkInnPath)) {
+            tasks.named<JavaExec>("runClientGameTest").configure {
+                systemProperty("neroland.inn.check", "true")
+                systemProperty("neroland.inn.outDir", innOutDir.get().asFile.absolutePath)
+            }
+        }
+    }
+
+    // A tour round a colony behind a real guide; same rules as captureGallery.
+    //   ./gradlew :fabric:26.4.1:checkTour              (pictures go to build/tour-check/)
+    val tourOutDir = layout.buildDirectory.dir("tour-check")
+    tasks.register("checkTour") {
+        group = "verification"
+        description = "Opens the game (Fabric 26.4.1) and takes a tour round a colony. Local only."
+        dependsOn(prepareGalleryRun, "runClientGameTest")
+    }
+    val checkTourPath = "${project.path}:checkTour"
+    gradle.taskGraph.whenReady {
+        if (hasTask(checkTourPath)) {
+            tasks.named<JavaExec>("runClientGameTest").configure {
+                systemProperty("neroland.tour.check", "true")
+                systemProperty("neroland.tour.outDir", tourOutDir.get().asFile.absolutePath)
+            }
+        }
+    }
+
+    // A player's own machines under the Machine Tag; same rules as captureGallery.
+    //   ./gradlew :fabric:26.4.1:checkMachines        (pictures go to build/machines-check/)
+    val machinesOutDir = layout.buildDirectory.dir("machines-check")
+    tasks.register("checkMachines") {
+        group = "verification"
+        description = "Opens the game (Fabric 26.4.1) and has a colony look after a player's furnaces. Local only."
+        dependsOn(prepareGalleryRun, "runClientGameTest")
+    }
+    val checkMachinesPath = "${project.path}:checkMachines"
+    gradle.taskGraph.whenReady {
+        if (hasTask(checkMachinesPath)) {
+            tasks.named<JavaExec>("runClientGameTest").configure {
+                systemProperty("neroland.machines.check", "true")
+                systemProperty("neroland.machines.outDir", machinesOutDir.get().asFile.absolutePath)
+            }
+        }
+    }
+
+    // The jobs of mod buildings, with the mods they come from in one game; same rules as captureGallery.
+    //   ./gradlew :fabric:26.4.1:checkJobs -PjobMods=<folder with their Fabric 26.4.1 jars>   (build/jobs-check/)
+    val jobsOutDir = layout.buildDirectory.dir("jobs-check")
+    tasks.register("checkJobs") {
+        group = "verification"
+        description = "Opens the game (Fabric 26.4.1) and has Nerans do every building job. Needs -PjobMods. Local only."
+        dependsOn(prepareGalleryRun, "runClientGameTest")
+    }
+    val checkJobsPath = "${project.path}:checkJobs"
+    gradle.taskGraph.whenReady {
+        if (hasTask(checkJobsPath)) {
+            check(jobMods != null) { "checkJobs needs -PjobMods=<folder with the jars>" }
+            tasks.named<JavaExec>("runClientGameTest").configure {
+                systemProperty("neroland.jobs.check", "true")
+                systemProperty("neroland.jobs.outDir", jobsOutDir.get().asFile.absolutePath)
+            }
+        }
+    }
+
+    // A colony with streets, a bridge, stairs, handcarts and a tram; same rules as captureGallery.
+    //   ./gradlew :fabric:26.4.1:checkStreets          (pictures go to build/streets-check/)
+    val streetsOutDir = layout.buildDirectory.dir("streets-check")
+    tasks.register("checkStreets") {
+        group = "verification"
+        description = "Opens the game (Fabric 26.4.1) and has a colony build streets, a bridge and a tram. Local only."
+        dependsOn(prepareGalleryRun, "runClientGameTest")
+    }
+    val checkStreetsPath = "${project.path}:checkStreets"
+    gradle.taskGraph.whenReady {
+        if (hasTask(checkStreetsPath)) {
+            tasks.named<JavaExec>("runClientGameTest").configure {
+                systemProperty("neroland.streets.check", "true")
+                systemProperty("neroland.streets.outDir", streetsOutDir.get().asFile.absolutePath)
+            }
+        }
+    }
+
+    // A colony on a hill and one below a cliff; same rules as captureGallery.
+    //   ./gradlew :fabric:26.4.1:checkHeights          (pictures go to build/heights-check/)
+    val heightsOutDir = layout.buildDirectory.dir("heights-check")
+    tasks.register("checkHeights") {
+        group = "verification"
+        description = "Opens the game (Fabric 26.4.1) and has colonies build down a hill and up a cliff. Local only."
+        dependsOn(prepareGalleryRun, "runClientGameTest")
+    }
+    val checkHeightsPath = "${project.path}:checkHeights"
+    gradle.taskGraph.whenReady {
+        if (hasTask(checkHeightsPath)) {
+            tasks.named<JavaExec>("runClientGameTest").configure {
+                systemProperty("neroland.heights.check", "true")
+                systemProperty("neroland.heights.outDir", heightsOutDir.get().asFile.absolutePath)
+            }
+        }
+    }
+
+    // The Colony Beacon at every stage, its lights and the claim border; same rules as captureGallery.
+    //   ./gradlew :fabric:26.4.1:checkBeacon          (pictures go to build/beacon-check/)
+    val beaconOutDir = layout.buildDirectory.dir("beacon-check")
+    tasks.register("checkBeacon") {
+        group = "verification"
+        description = "Opens the game (Fabric 26.4.1) and has a Colony Beacon grow, call for help and show its claim. Local only."
+        dependsOn(prepareGalleryRun, "runClientGameTest")
+    }
+    val checkBeaconPath = "${project.path}:checkBeacon"
+    gradle.taskGraph.whenReady {
+        if (hasTask(checkBeaconPath)) {
+            tasks.named<JavaExec>("runClientGameTest").configure {
+                systemProperty("neroland.beacon.check", "true")
+                systemProperty("neroland.beacon.outDir", beaconOutDir.get().asFile.absolutePath)
+            }
+        }
+    }
+
+    // A colony with walls, gates and an alarm bell; same rules as captureGallery.
+    //   ./gradlew :fabric:26.4.1:checkWalls          (pictures go to build/walls-check/)
+    val wallsOutDir = layout.buildDirectory.dir("walls-check")
+    tasks.register("checkWalls") {
+        group = "verification"
+        description = "Opens the game (Fabric 26.4.1) and has a colony build a wall, shut its gates and ring the alarm. Local only."
+        dependsOn(prepareGalleryRun, "runClientGameTest")
+    }
+    val checkWallsPath = "${project.path}:checkWalls"
+    gradle.taskGraph.whenReady {
+        if (hasTask(checkWallsPath)) {
+            tasks.named<JavaExec>("runClientGameTest").configure {
+                systemProperty("neroland.walls.check", "true")
+                systemProperty("neroland.walls.outDir", wallsOutDir.get().asFile.absolutePath)
             }
         }
     }

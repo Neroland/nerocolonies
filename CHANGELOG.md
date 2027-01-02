@@ -7,9 +7,175 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.0] - 2027-01-02
+
+### Added
+
+- **Colony orders.** Ask your colony to make things at the new **Order Board**: a number once, or a number to keep in stock.
+  The colony works out every step, Nerans of the right trades fetch the parts and make them, and finished goods wait at the
+  new **Pickup Counter**, which shows what is on it. What is missing goes on the needs list, and orders go on when nobody
+  is nearby.
+- Nine kinds of workshop make things for orders, from the Mill and the Lumber Yard to the Toolsmith's Forge. They read the
+  server's own recipes, so changed recipes work too.
+- Commands under `/nerocolonies orders`.
+- Settings `colonyOrders`, `ordersPerColony` and `orderMaxCount`.
+- For mod and pack authors: a **making file** (`data/<namespace>/nerocolonies/making/`) says what a building can make,
+  including machine recipes that use the colony's power. The record gate `nerocolonies:first_order` is there for quests.
+- The gallery and the demo world show the new blocks.
+- **Your own machines.** Put a **Machine Tag** on a machine you built inside the claim, and the colony keeps it supplied,
+  fuelled and emptied. Choose what to keep in it, how much stays in storage, which side is used, whether its
+  products are carried away and whether colony power feeds it.
+- Suggested settings for Minecraft's furnaces and brewing stand, and for machines of NeroTech, NeroPower, NeroAgriculture
+  and Nerospace. Any other machine that holds items can be set up by hand.
+- A small tag turns above every tagged machine near you while you hold a Machine Tag. Its light shows whether the
+  machine has what it needs.
+- The Planning Hall opens places for Engineers, one for every eight tagged machines. Without an Engineer the colony
+  does the work by itself.
+- `/nerocolonies machines` for everything the tag does.
+- Settings `playerMachines` and `maxTaggedMachines`.
+- For mod and pack makers: machine presets in `data/<namespace>/nerocolonies/machine_presets/`, the block tag
+  `nerocolonies:not_machines`, and the item tags `nerocolonies:raw_ores` and `nerocolonies:raw_food`.
+- The gallery and the demo world show tagged machines at work.
+- **Real jobs in the buildings of other Nero mods.** Nerans do them where you can watch, and the colony does them by itself
+  when nobody has the trade yet:
+  - the NeroNotes Bandstand plays the disks in colony storage;
+  - the NeroArcade Arcade Hall holds tournaments between Nerans;
+  - the NeroMaps Survey Office draws charts of the colony's ground for you to take away;
+  - the NeroLogistics Sorting Depot learns crafting recipes from the Pattern Cards in storage and makes them for orders.
+- Six more jobs, ready for buildings that other mods add: relic trips, a watch that warns before an event, daily notices
+  with rewards, deliveries to a faction, honouring the owner's trophies, and mending golems and companions.
+- Nine trades: Scout, Lookout, Clerk, Cartographer, Musician, Envoy, Curator, Host and Mechanic.
+- `/nerocolonies jobs` shows how every job is going and what it lacks, and switches jobs off and on. What a job lacks is on
+  the needs list too.
+- Settings `neranJobs`, `jobMoraleCap`, `relicAutoTrips` and one for each kind of job.
+- For mod and pack makers: duty files in `data/<namespace>/nerocolonies/duties/` and the entity type tag
+  `nerocolonies:repairable`.
+- The gallery shows the nine new trades at work.
+- **Your own buildings.** Build a house once, mark two corners and the front door with the new **Design Book**, and say what it
+  is for: a home, a workplace for a trade, or a meeting place. The colony checks it, lists its materials and adds it to the Colony
+  Planner. Nerans live or work in it, repair it and upgrade it like any other building.
+- Up to three levels for a design. The colony upgrades from one to the next; what stays costs nothing, and what is taken
+  out goes back to storage.
+- Share a design as a code, or save it as a file on the server. Both hold blocks, a name and a use: never what was in a
+  chest, who made it or where it stood.
+- `/nerocolonies designs` for everything the book does.
+- Settings `ownDesigns`, `designsPerColony` and `designMaxSize`.
+- For pack makers: the block tag `nerocolonies:never_in_designs`.
+- The gallery shows a design and its second level.
+- **Streets.** Paths that many Nerans walk get wider, and then get kerbs, lamps and signs that name the building they lead to.
+  The owner and Chiefs can draw a street with the Colony Planner.
+- **Bridges and steps.** Nerans build bridges over water and gaps, and steps up steep hills, when a path needs them. Boats still
+  pass under the longer ones.
+- **Handcarts.** In a colony with streets, Porters push a handcart and carry up to 128 items on one trip.
+- **A tram.** A Thriving colony lays a tram line along its streets, or you choose the stops yourself with the new **Tram Stop**.
+  Nerans take the tram when it is quicker, and you can ride it too. Stops like to stand beside a train station of NeroLogistics, a
+  berth of NeroShips or a cargo pad of Nerospace.
+- `/nerocolonies streets` and `/nerocolonies tram`.
+- Settings `streetsEnabled`, `busyPathSteps`, `streetBlocksPerCycle`, `bridgesEnabled`, `maxBridgeLength`, `handcartsEnabled` and
+  `tramsEnabled`.
+- For mod and pack makers: the block tags `nerocolonies:tram_connections/train_stations`, `harbours` and `spaceports`.
+- The gallery shows a street, a bridge and a tram.
+- **The Deep Mine.** Miners dig a shaft under the Mine Head and open levels with tunnels, supports, lamps and track. A working
+  lift takes you and the Nerans down, and ore carts roll below. Choose the depth and the ore at the new **Mine Desk**.
+- The mine closes off water, lava, caves and crystal pockets before anything gets in. It tells you about the ones
+  worth seeing, and opens one when you ask for it.
+- On other worlds the mine finds that world's own ores. Tagged drills from NeroTech and Nerospace near the shaft make it faster.
+- The **Mine Support**, a timber post, beam and railing for mines and for your own builds.
+- `/nerocolonies mine` for everything the desk does.
+- Settings `deepMine`, `deepMineBlocksPerCycle` and `deepMineMaxDepth`.
+- For pack makers: ore files in `data/<namespace>/nerocolonies/mine_ores/` and block and item tags for the mine.
+- The gallery and the demo world show the headframe.
+- **School and master crafters.** Children go to class in the new **School**, visit Nerans at work and grow up with a talent for a
+  trade. Grown-ups can learn another trade in the morning class. The School has three levels, and the Teacher is a new trade.
+- **Apprentices.** Beginners learn faster beside a skilled Neran of their trade, and fastest beside a master.
+- **Masters.** The best of a trade sign the tools, weapons and armour they make for your orders, and a signed item lasts longer.
+- The **School Board** shows everybody's trade, talent and progress, and lets the Owner and Chiefs choose what a Neran learns.
+- `/nerocolonies school` for everything the board does.
+- Settings `school`, `masteryPracticePercent` and `signedBonusPercent`, and the record gate `nerocolonies:first_master`.
+- The gallery and the demo world show a class.
+- **Walls and gates.** Draw a wall with the Colony Planner, or let it go all the way around the colony. Nerans build it block by
+  block over hills and dips, with towers, steps and a walk along the top. Wood, stone or alloy, in your colony's style, and old blocks
+  go back to storage when you upgrade.
+- Gates stand wherever a street, a path or a tram line crosses the wall, and wherever Nerans need one. They shut at night and open for
+  Nerans, members and carts. Nobody is ever locked in.
+- **The Alarm Bell.** It rings by itself when hostile mobs, raiders, a titan or an enemy of the colony comes close, or when you
+  ring it. Nerans go indoors, Guards go up on the wall, the gates shut, and then comes the all clear.
+- New blocks: **Alarm Bell**, **Colony Gate** and **Alloy Wall**. The gallery shows all three walls.
+- `/nerocolonies walls` and `/nerocolonies bell`, and the settings `wallsEnabled`, `wallBlocksPerCycle`, `gatesClose`, `bellRingsByItself`,
+  `bellMobs` and `bellLongestTicks`.
+- For mod and pack makers: the entity type tag `nerocolonies:alarm` says which creatures ring the bell.
+- **Visitors and the Inn.** A colony with the new **Inn** gets guests. They come on foot, with a cart, by tram or with your traders, look
+  round, eat, shop, sleep in the Inn and go home after a few days. They leave coins with NeroEconomy, or goods without it.
+- **Fame.** Happy visitors tell others. A famous colony gets more of them, and merchants, scholars and artisans too.
+- **Moving in.** A happy visitor may ask to stay. It brings its trade and years of experience, and you decide at the **Reception Desk**.
+- The Inn has three levels, and the **Innkeeper** is a new trade that makes every stay better.
+- Visitors like what other mods build in a colony: a meal from NeroAgriculture, the rides of NeroCoasters, the arcade of NeroArcade, the
+  animals of NeroCreatures and more. None of them is needed.
+- `/nerocolonies inn` for everything the desk does, the settings `visitors`, `visitorInterval`, `visitorDailyCoins` and `visitorsMoveIn`, and
+  the record gate `nerocolonies:first_guest`.
+- For mod and pack makers: attraction files in `data/<namespace>/nerocolonies/attractions/` say what visitors do in a building.
+- The gallery and the demo world show the front desk of an Inn.
+- The companion app gets `orders`, `machines`, `building_jobs`, `streets`, `walls`, `mine`, `school` and `visitors` sections, two actions for orders and two for the
+  mine (link schema 5).
+- **The colony tour.** Ask at the Colony Beacon, and a Neran shows you around: the whole colony, one trade or one mod. Your
+  guide walks ahead, waits for you and tells you at every building what it does, who works there and what needs attention.
+- Players who are not members can take the tour too. They never see what needs attention.
+- `/nerocolonies tour`, a key for the next stop (H), and the settings `tour` and `tourVisitors`.
+- The tour also runs in the gallery and in the demo world.
+- For mod and pack authors: **tour files** (`data/<namespace>/nerocolonies/tour/`) give a building its own line, and the record
+  gate `nerocolonies:first_tour` is there for quests.
+- **Colonies build up hills and down into valleys.** A building's ground may now lie up to 32 blocks above or below the Colony
+  Beacon; before it was 4. The colony looks near the beacon's height first, and goes further up or down only where its Nerans
+  can walk, along a path or up a stairway they build. The Colony Planner follows the same limits.
+- A Neran who sees no way to where they want to go, such as their bed on top of a cliff, now looks for the long way round over the
+  colony's ground, up its stairways and across its bridges. Before, they stood below and waited.
+- Settings `buildHeightAbove` and `buildHeightBelow`.
+- **The Colony Beacon grows with its colony.** It has a new model for each of the five stages, from a small lamp on a foot to a
+  gold-trimmed lantern, and shines brighter at each one. Existing beacons take their new look by themselves.
+- The beacon's light says how the colony is doing: blue when all is well, amber when it is out of food, short of air or has
+  stopped working, and red while the alarm rings.
+- **Show border**, a button on the beacon's Colony tab, marks the edge of the claim with lights for a minute. Only you see them.
+
+### Changed
+
+- The Colony Planner says exactly why a building doesn't fit: the heights and places of uneven ground, the block in the way, the
+  building that is too close, or where the claim ends.
+- The Chief's Planning Table and `/nerocolonies colony plan list` also name the buildings that aren't available yet, and the
+  stage or research each one needs.
+- A planned building that waits for its materials, like a Spaceport, now says so. The planner, the Planning Table and
+  `/nerocolonies colony plan list` name what is still missing, and it is on the needs list too.
+- Built against NeroEconomy 0.17.0 and Nerospace 2.26.0, and tested with NeroShips 0.5.0.
+- Updated NeoForge and Forge for the newest Minecraft versions.
+- Requires Neroland Core 1.44.0.
+
 ### Fixed
 
+- A Neran who took a tool from storage got a new one instead: wear, enchantments and a name on it were lost. It now takes
+  the very tool that lay there.
+- On Minecraft 26.1 and newer, Foresters felled no trees that stand on grass and replanted none, because Minecraft no longer counts
+  grass as dirt. The new block tag `nerocolonies:tree_soil` says what trees grow on.
+- On Minecraft 26.1 and newer, Miners dug no grass block on top of a quarry.
+- Nerans who break blocks far from their workplace, like Miners with a quarry more than 13 blocks away, were called back
+  before the block broke and began again, without end.
+- Builders who laid a path or a street far from their workplace were called back every few seconds too. They now stay until it is done.
+- A Neran bringing goods from far storage to its own workplace (tools and food for others, goods for the Trade Dock)
+  could turn back halfway, put them down and begin again, without end.
 - For contributors: `tools/launch.py`, which the Run, Debug and Server tasks use, also starts on Python 3.8.
+- Engineers no longer stand idle beside a machine that the colony also supplies by itself. In some colonies they were
+  almost never allowed to take it over.
+- Repairing a double slab, several candles or another block that holds more than one of its item costs as many as it gives
+  back. It used to cost one.
+- A broken door or bed is repaired whole and paid for once.
+- A long list of repairs that wait for materials no longer hides a repair that could be done now.
+- A Neran no longer stands in the very gap it has to close, such as a missing door, and waits for itself. The repair was then
+  never done.
+- Nerans without a tool keep walking to far work when `untooledWorkPace` is set above 3.
+- Blocks that change with time, like copper, are no longer replaced again and again.
+- Items that hold something, like a filled Shulker Box, are never used up as material for repairs, orders or jobs.
+- Porters no longer bring more goods to the Trade Dock than an order asks for when several of them carry for it at once.
+- A Neran that fell into water now climbs out, even when no player is near.
+- An animal or an idle Neran that stands where the colony wants to lay a block is made to step aside. Before, it could hold
+  up a building, a repair or a street for as long as it stayed there.
 
 ## [1.12.0] - 2026-12-29
 

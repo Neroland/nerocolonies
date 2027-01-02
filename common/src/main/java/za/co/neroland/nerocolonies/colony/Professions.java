@@ -16,11 +16,15 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
 
 import za.co.neroland.nerocolonies.NeroColoniesCommon;
+import za.co.neroland.nerocolonies.colony.machines.MachineRules;
+import za.co.neroland.nerocolonies.colony.machines.TaggedMachine;
+import za.co.neroland.nerocolonies.colony.machines.TaggedMachines;
 import za.co.neroland.nerocolonies.config.NeroColoniesConfig;
 import za.co.neroland.nerocolonies.content.ColonyDefinitions;
 import za.co.neroland.nerocolonies.content.ItemAmount;
 import za.co.neroland.nerocolonies.content.ItemTarget;
 import za.co.neroland.nerocolonies.content.ProfessionDefinition;
+import za.co.neroland.nerocolonies.content.TendingRules;
 import za.co.neroland.nerocolonies.entity.ColonistEntity;
 import za.co.neroland.nerocolonies.entity.ai.DayCycle;
 import za.co.neroland.nerocolonies.entity.ai.profession.ToolWork;
@@ -94,10 +98,21 @@ public final class Professions {
     public static Map<Identifier, Integer> places(ServerLevel level, Colony colony) {
         Map<Identifier, ProfessionDefinition> trades = ColonyDefinitions.professionsForServer(level.getServer());
         Map<Identifier, Integer> places = new HashMap<>();
+        int tagEngineers = MachineRules.engineers(
+                (int) TaggedMachines.active(level.getServer(), colony.colonyId()).stream()
+                        .filter(TaggedMachine::tended).count());
         for (ColonyBuildings.Placed placed : ColonyBuildings.placed(level, colony)) {
             for (Identifier unlock : placed.blueprint().unlocks()) {
                 ProfessionDefinition trade = trades.get(unlock);
-                if (trade != null) {
+                if (trade == null) {
+                    continue;
+                }
+                if (TendingRules.ENGINEER.equals(unlock)
+                        && ColonyDefinitions.tendingFor(placed.structure().blueprint()).isEmpty()) {
+                    // Nothing of its own to tend (the Planning Hall): the machines players tagged give the work.
+                    places.merge(unlock, tagEngineers, Integer::sum);
+                    tagEngineers = 0;
+                } else {
                     places.merge(unlock, trade.perBuilding(), Integer::sum);
                 }
             }
@@ -140,6 +155,7 @@ public final class Professions {
         List<ProfessionDefinition> byPriority = new ArrayList<>(trades.values());
         byPriority.sort(Comparator.comparingInt(ProfessionDefinition::priority)
                 .thenComparing(p -> p.id().toString()));
+        learnedTrades(level, colony, adults, unplaced, open, trades);
         for (ColonistEntity neran : unplaced) {
             for (ProfessionDefinition trade : byPriority) {
                 int left = open.getOrDefault(trade.id(), 0);
@@ -169,6 +185,45 @@ public final class Professions {
             if (best != null) {
                 neran.setJobStationPos(best);
                 neran.setJobId(trade);
+            }
+        }
+    }
+
+    /**
+     * What the School is for (2.0.0): whoever has had lessons in the trade it is to learn changes to it, and
+     * somebody without a trade gets the one it was told to learn or has a talent for, before the open places are
+     * filled by priority. With every place taken, a learner changes places with the least practised Neran there.
+     * Placed Nerans are taken out of {@code unplaced}.
+     */
+    private static void learnedTrades(ServerLevel level, Colony colony, List<ColonistEntity> adults,
+            List<ColonistEntity> unplaced, Map<Identifier, Integer> open,
+            Map<Identifier, ProfessionDefinition> trades) {
+        for (ColonistEntity neran : adults) {
+            Identifier now = neran.professionId();
+            for (Identifier trade : za.co.neroland.nerocolonies.colony.school.SchoolCycle.preferred(level, colony, neran)) {
+                int left = open.getOrDefault(trade, 0);
+                if (!trades.containsKey(trade) || trade.equals(now)
+                        || (now != null && !za.co.neroland.nerocolonies.colony.school.SchoolCycle.readyFor(level,
+                                neran, trade))) {
+                    continue;
+                }
+                if (left <= 0) {
+                    ColonistEntity other = now == null ? null
+                            : za.co.neroland.nerocolonies.colony.school.SchoolCycle.changesPlaces(level, adults, trade);
+                    if (other == null) {
+                        continue;
+                    }
+                    other.setProfession(now); // the two change places; each keeps what it knows of its old trade
+                    neran.setProfession(trade);
+                    break;
+                }
+                open.put(trade, left - 1);
+                if (now != null) {
+                    open.merge(now, 1, Integer::sum);
+                }
+                neran.setProfession(trade);
+                unplaced.remove(neran);
+                break;
             }
         }
     }
@@ -216,7 +271,7 @@ public final class Professions {
             if (!daylight || Morale.workStopped(colony)) {
                 continue;
             }
-            neran.addProfessionXp(1);
+            neran.addProfessionXp(za.co.neroland.nerocolonies.colony.school.SchoolCycle.gain(neran, 1, false));
             if (physicalGatherer(trade.behaviour())) {
                 // Miner, Farmer and Forester put goods in storage by breaking blocks. A roll as well
                 // is a second copy of the same output, and it is what filled storage while they stood.
@@ -293,9 +348,10 @@ public final class Professions {
         }
         Identifier toolId = BuiltInRegistries.ITEM.getKey(trade.toolItem());
         ItemTarget stored = new ItemTarget(Optional.of(toolId), Optional.empty(), 1);
-        boolean got = (fromStorage && ColonyStorage.consume(server, colony.colonyId(), List.of(stored)))
-                || (toolsmith && ColonyStorage.consume(server, colony.colonyId(), toolCost(trade.toolItem())));
-        if (got) {
+        ItemStack tool = fromStorage ? ColonyStorage.take(server, colony.colonyId(), stored, 1) : ItemStack.EMPTY;
+        if (!tool.isEmpty()) {
+            neran.inventory().addItem(tool); // the very one that lay there, with its wear and its signature
+        } else if (toolsmith && ColonyStorage.consume(server, colony.colonyId(), toolCost(trade.toolItem()))) {
             neran.inventory().addItem(trade.toolStack());
         }
         neran.updateHeldTool();

@@ -14,6 +14,7 @@ import za.co.neroland.nerocolonies.menu.JobStationMenu;
 import za.co.neroland.nerocolonies.menu.OutpostMenu;
 import za.co.neroland.nerocolonies.menu.OxygenGeneratorMenu;
 import za.co.neroland.nerocolonies.menu.ResearchMenu;
+import za.co.neroland.nerocolonies.menu.OrderBoardMenu;
 import za.co.neroland.nerocolonies.menu.TradeDockMenu;
 
 /** Menu types, through Neroland Core's {@link RegistrationProvider} over the vanilla MENU registry. */
@@ -50,6 +51,47 @@ public final class NeroColoniesMenus {
     public static final RegistryEntry<MenuType<TradeDockMenu>> TRADE_DOCK =
             MENUS.register("trade_dock",
                     key -> new MenuType<>(TradeDockMenu::new, FeatureFlags.VANILLA_SET));
+
+    /** Since 1.13.0. */
+    public static final RegistryEntry<MenuType<OrderBoardMenu>> ORDER_BOARD =
+            MENUS.register("order_board",
+                    key -> new MenuType<>(OrderBoardMenu::new, FeatureFlags.VANILLA_SET));
+
+    /** Since 2.0.0. */
+    public static final RegistryEntry<MenuType<za.co.neroland.nerocolonies.menu.MineDeskMenu>> MINE_DESK =
+            MENUS.register("mine_desk",
+                    key -> new MenuType<>(za.co.neroland.nerocolonies.menu.MineDeskMenu::new,
+                            FeatureFlags.VANILLA_SET));
+
+    /** Since 2.0.0. */
+    public static final RegistryEntry<MenuType<za.co.neroland.nerocolonies.menu.SchoolBoardMenu>> SCHOOL_BOARD =
+            MENUS.register("school_board",
+                    key -> new MenuType<>(za.co.neroland.nerocolonies.menu.SchoolBoardMenu::new,
+                            FeatureFlags.VANILLA_SET));
+
+    /** The Reception Desk (since 2.0.0). */
+    public static final RegistryEntry<MenuType<za.co.neroland.nerocolonies.menu.ReceptionDeskMenu>> RECEPTION_DESK =
+            MENUS.register("reception_desk",
+                    key -> new MenuType<>(za.co.neroland.nerocolonies.menu.ReceptionDeskMenu::new,
+                            FeatureFlags.VANILLA_SET));
+
+    /** Asking for a tour at the beacon (since 2.0.0). */
+    public static final RegistryEntry<MenuType<za.co.neroland.nerocolonies.menu.TourMenu>> TOUR =
+            MENUS.register("tour",
+                    key -> new MenuType<>(za.co.neroland.nerocolonies.menu.TourMenu::new,
+                            FeatureFlags.VANILLA_SET));
+
+    /** Since 1.14.0. */
+    public static final RegistryEntry<MenuType<za.co.neroland.nerocolonies.menu.MachineTagMenu>> MACHINE_TAG =
+            MENUS.register("machine_tag",
+                    key -> new MenuType<>(za.co.neroland.nerocolonies.menu.MachineTagMenu::new,
+                            FeatureFlags.VANILLA_SET));
+
+    /** Since 1.16.0. */
+    public static final RegistryEntry<MenuType<za.co.neroland.nerocolonies.menu.DesignBookMenu>> DESIGN_BOOK =
+            MENUS.register("design_book",
+                    key -> new MenuType<>(za.co.neroland.nerocolonies.menu.DesignBookMenu::new,
+                            FeatureFlags.VANILLA_SET));
 
     private NeroColoniesMenus() {
     }

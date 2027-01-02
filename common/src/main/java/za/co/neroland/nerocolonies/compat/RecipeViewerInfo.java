@@ -41,6 +41,19 @@ public final class RecipeViewerInfo {
                 new Page(NeroColoniesItems.GRATITUDE_CACHE::get, "info.nerocolonies.gratitude_cache"),
                 new Page(NeroColoniesItems.PLANNING_TABLE::get, "info.nerocolonies.planning_table"),
                 new Page(NeroColoniesItems.TRADE_DOCK::get, "info.nerocolonies.trade_dock"),
-                new Page(NeroColoniesItems.COLONY_PLANNER::get, "info.nerocolonies.colony_planner"));
+                new Page(NeroColoniesItems.ORDER_BOARD::get, "info.nerocolonies.order_board"),
+                new Page(NeroColoniesItems.PICKUP_COUNTER::get, "info.nerocolonies.pickup_counter"),
+                new Page(NeroColoniesItems.MINE_DESK::get, "info.nerocolonies.mine_desk"),
+                new Page(NeroColoniesItems.MINE_SUPPORT::get, "info.nerocolonies.mine_support"),
+                new Page(NeroColoniesItems.SCHOOL_BOARD::get, "info.nerocolonies.school_board"),
+                new Page(NeroColoniesItems.RECEPTION_DESK::get, "info.nerocolonies.reception_desk"),
+                new Page(NeroColoniesItems.COLONY_PLANNER::get, "info.nerocolonies.colony_planner"),
+                new Page(NeroColoniesItems.MACHINE_TAG::get, "info.nerocolonies.machine_tag"),
+                new Page(NeroColoniesItems.DESIGN_BOOK::get, "info.nerocolonies.design_book"),
+                new Page(NeroColoniesItems.TRAM_STOP::get, "info.nerocolonies.tram_stop"),
+                new Page(NeroColoniesItems.TRAM_TRACK::get, "info.nerocolonies.tram_track"),
+                new Page(NeroColoniesItems.COLONY_GATE::get, "info.nerocolonies.colony_gate"),
+                new Page(NeroColoniesItems.ALARM_BELL::get, "info.nerocolonies.alarm_bell"),
+                new Page(NeroColoniesItems.ALLOY_WALL::get, "info.nerocolonies.alloy_wall"));
     }
 }

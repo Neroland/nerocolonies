@@ -23,6 +23,8 @@ class CarryRulesTest {
         assertTrue(CarryRules.deposit(CarryRules.LOAD, true, false), "a full load");
         assertFalse(CarryRules.deposit(CarryRules.LOAD - 1, true, false));
         assertTrue(CarryRules.deposit(1, true, true), "the round is over");
+        assertFalse(CarryRules.deposit(CarryRules.LOAD, true, false, CarryRules.CART_LOAD), "a handcart holds more");
+        assertTrue(CarryRules.deposit(CarryRules.CART_LOAD, true, false, CarryRules.CART_LOAD));
     }
 
     @Test

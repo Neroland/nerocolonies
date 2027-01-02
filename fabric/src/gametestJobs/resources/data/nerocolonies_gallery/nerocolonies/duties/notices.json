@@ -1,0 +1,9 @@
+{
+  "buildings": ["nerocolonies:needs_board_pavilion"],
+  "kind": "notices",
+  "jobs": [
+    { "item": "minecraft:oak_log", "count": 32, "reward": [{ "item": "minecraft:emerald", "count": 2 }] },
+    { "tag": "minecraft:wool", "count": 16, "reward": [{ "item": "minecraft:gold_ingot", "count": 3 }], "weight": 2 },
+    { "item": "minecraft:bread", "count": 12, "reward": [{ "item": "minecraft:experience_bottle", "count": 4 }] }
+  ]
+}

@@ -409,7 +409,13 @@ public record Blueprint(
     @Nullable
     public BlockState stateAt(int x, int y, int z, Rotation rotation) {
         BlockState state = stateAt(x, y, z);
-        return state == null || rotation == Rotation.NONE ? state : state.rotate(rotation);
+        if (state == null || rotation == Rotation.NONE) {
+            return state;
+        }
+        // A design may hold any block, also one that does not know how to turn.
+        return za.co.neroland.nerocolonies.colony.designs.DesignBlueprints.isOwn(this.id)
+                ? za.co.neroland.nerolandcore.plan.PlanBlocks.turned(state, rotation.ordinal())
+                : state.rotate(rotation);
     }
 
     /** Whether a cell is a clear cell (natural blocks there are removed before building). */
@@ -427,7 +433,10 @@ public record Blueprint(
         return CLEAR.equals(id) || "air".equals(id);
     }
 
-    /** Every cell that receives a block, bottom layer first, in unrotated blueprint coordinates. */
+    /**
+     * Every cell that receives a block, in the order they are laid: bottom layer first, in unrotated blueprint
+     * coordinates. In a colony's own design (since 2.0.0) what leans on other blocks comes after them.
+     */
     public List<BlockPos> buildOrder() {
         List<BlockPos> cells = new ArrayList<>();
         for (int y = 0; y < this.height; y++) {
@@ -439,7 +448,8 @@ public record Blueprint(
                 }
             }
         }
-        return cells;
+        return za.co.neroland.nerocolonies.colony.designs.DesignBlueprints.isOwn(this.id)
+                ? za.co.neroland.nerocolonies.colony.designs.DesignOrder.of(this, cells) : cells;
     }
 
     /**

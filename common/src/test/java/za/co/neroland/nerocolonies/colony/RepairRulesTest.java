@@ -1,6 +1,8 @@
 package za.co.neroland.nerocolonies.colony;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -103,5 +105,20 @@ class RepairRulesTest {
         assertEquals(RepairRules.PathVerdict.DROP, RepairRules.pathVerdict(false, true, 1, true), "built on");
         assertEquals(RepairRules.PathVerdict.DROP, RepairRules.pathVerdict(false, true, -2, true), "a pit");
         assertEquals(RepairRules.PathVerdict.DROP, RepairRules.pathVerdict(false, true, 0, false), "not ground");
+    }
+
+    @Test
+    void blocksThatOnlyGrewOlderAreLeftAlone() {
+        assertTrue(RepairRules.aged("weathered_cut_copper", "cut_copper"));
+        assertTrue(RepairRules.aged("exposed_copper", "copper_block"));
+        assertTrue(RepairRules.aged("oxidized_copper_door", "weathered_copper_door"));
+        assertTrue(RepairRules.aged("dirt", "grass_block"));
+        assertTrue(RepairRules.aged("red_concrete", "red_concrete_powder"));
+        assertTrue(RepairRules.aged("dead_tube_coral_block", "tube_coral_block"));
+        assertFalse(RepairRules.aged("cut_copper", "weathered_cut_copper"));
+        assertFalse(RepairRules.aged("weathered_cut_copper", "waxed_cut_copper"));
+        assertFalse(RepairRules.aged("weathered_copper_door", "copper_trapdoor"));
+        assertFalse(RepairRules.aged("blue_concrete", "red_concrete_powder"));
+        assertFalse(RepairRules.aged("stone", "dirt"));
     }
 }

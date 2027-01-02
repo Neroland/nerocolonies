@@ -175,8 +175,8 @@ of its Starter Works. The beacon's Needs tab lists them. See
 on [Progression](Progression.md#colony-tab-why-nothing-is-being-built). In order: is
 `constructionEnabled` on; has morale stopped work or life support failed; is the roster empty
 (`constructionRequiresColonist`); is it Founding and unsupplied; has it reached the structure cap for
-its stage or every blueprint's own `max`; and is there anywhere level, loaded and close to the
-beacon's height left inside the claim? `/nerocolonies reload-check` says whether any blueprints
+its stage or every blueprint's own `max`; and is there anywhere level, loaded and within
+`buildHeightAbove` and `buildHeightBelow` of the beacon left inside the claim? `/nerocolonies reload-check` says whether any blueprints
 loaded at all. See [Buildings](Buildings.md).
 
 **A colony is building extremely slowly.** It has no materials and is fabricating from scrap at

@@ -1,0 +1,6 @@
+{
+  "icon": "nerolandcore:hematite_ore",
+  "blocks": [
+    "#c:ores/hematite"
+  ]
+}

@@ -7,10 +7,12 @@ import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -23,6 +25,7 @@ import net.minecraft.world.phys.AABB;
 
 import org.jetbrains.annotations.Nullable;
 
+import za.co.neroland.nerocolonies.NeroColoniesCommon;
 import za.co.neroland.nerocolonies.colony.Colony;
 import za.co.neroland.nerocolonies.colony.ColonyLife;
 import za.co.neroland.nerocolonies.colony.ColonyStorage;
@@ -43,6 +46,10 @@ import za.co.neroland.nerocolonies.entity.ColonistEntity;
  * player-placed leaves, or bigger than the cap, is somebody's build and is left alone.
  */
 final class ForestWork {
+
+    /** Ground a tree grows on. Minecraft 26 took grass out of its own dirt tag, so this names all of it. */
+    private static final TagKey<Block> TREE_SOIL = TagKey.create(Registries.BLOCK,
+            Identifier.fromNamespaceAndPath(NeroColoniesCommon.MOD_ID, "tree_soil"));
 
     /** How far from the workplace a Forester looks for trees when {@code jobWorkRadius} is 0. */
     private static final int SEARCH_RADIUS = 20;
@@ -194,6 +201,7 @@ final class ForestWork {
 
     private static boolean fellable(ServerLevel level, Colony colony, BlockPos pos, BlockState state) {
         return state.is(BlockTags.LOGS) && WorkSupport.mayBreak(level, colony, pos, state)
+                && !za.co.neroland.nerocolonies.colony.walls.Walls.standsIn(level.getServer(), colony.colonyId(), pos)
                 && !WorkSupport.builtUp(level, colony, pos, 0);
     }
 
@@ -224,7 +232,7 @@ final class ForestWork {
                     continue;
                 }
                 BlockState state = level.getBlockState(pos);
-                if (!state.is(BlockTags.LOGS) || !level.getBlockState(pos.below()).is(BlockTags.DIRT)
+                if (!state.is(BlockTags.LOGS) || !level.getBlockState(pos.below()).is(TREE_SOIL)
                         || !fellable(level, colony, pos, state)) {
                     continue;
                 }
@@ -238,7 +246,7 @@ final class ForestWork {
                 memory.tree.addAll(logs);
                 memory.stumps.clear();
                 for (BlockPos log : logs) {
-                    if (level.getBlockState(log.below()).is(BlockTags.DIRT)) {
+                    if (level.getBlockState(log.below()).is(TREE_SOIL)) {
                         memory.stumps.add(log);
                     }
                 }
@@ -276,7 +284,7 @@ final class ForestWork {
     // --- replanting and gathering -----------------------------------------------------
 
     private static void replant(ServerLevel level, Colony colony, BlockPos pos, @Nullable String preferred) {
-        if (!level.getBlockState(pos).isAir() || !level.getBlockState(pos.below()).is(BlockTags.DIRT)
+        if (!level.getBlockState(pos).isAir() || !level.getBlockState(pos.below()).is(TREE_SOIL)
                 || !WorkSupport.mayPlace(level, colony, pos)) {
             return;
         }

@@ -276,6 +276,16 @@ public final class NeroColoniesConfig {
             "Structures a Settled colony may build for itself; each stage after Settled adds the same "
                     + "again. Each blueprint also carries its own smaller cap.");
 
+    public static final ConfigValue<Integer> BUILD_HEIGHT_ABOVE = SCHEMA.intRange(
+            "buildHeightAbove", 32, 4, 128, true,
+            "How many blocks above the Colony Beacon a colony may build. Where the world has a ceiling, as in the "
+                    + "Nether, it is never more than 4.");
+
+    public static final ConfigValue<Integer> BUILD_HEIGHT_BELOW = SCHEMA.intRange(
+            "buildHeightBelow", 32, 4, 128, true,
+            "How many blocks below the Colony Beacon a colony may build. Where the world has a ceiling, as in the "
+                    + "Nether, it is never more than 4.");
+
     public static final ConfigValue<Integer> MAX_CONCURRENT_BUILDS = SCHEMA.intRange(
             "maxConcurrentBuilds", 3, 1, 8, true,
             "Buildings a colony may build at once. A colony keeps one site going per professional Builder, "
@@ -410,6 +420,19 @@ public final class NeroColoniesConfig {
             "maxBlueprintHeight", 40, 4, 64, true,
             "Tallest blueprint the colony will build. Taller ones are skipped.");
 
+    public static final ConfigValue<Boolean> OWN_DESIGNS = SCHEMA.bool(
+            "ownDesigns", true, true,
+            "Whether owners and Chiefs can add their own buildings to the colony's catalogue with a Design Book. "
+                    + "Buildings that already stand keep working when this is off.");
+
+    public static final ConfigValue<Integer> DESIGNS_PER_COLONY = SCHEMA.intRange(
+            "designsPerColony", 16, 1, 64, true,
+            "Most own designs a colony can have.");
+
+    public static final ConfigValue<Integer> DESIGN_MAX_SIZE = SCHEMA.intRange(
+            "designMaxSize", 24, 5, 48, true,
+            "Longest side of an own design, in blocks. maxBlueprintFootprint and maxBlueprintHeight count as well.");
+
     public static final ConfigValue<Boolean> LAND_CLEARING_ENABLED = SCHEMA.bool(
             "landClearingEnabled", true, true,
             "Whether Nerans clear natural blocks (tag nerocolonies:clearable) from a building site. "
@@ -444,6 +467,67 @@ public final class NeroColoniesConfig {
             "pathSpeedBonusPercent", 20, 0, 50, true,
             "How much faster (percent) a Neran walks on a colony path inside its own claim. Never "
                     + "applies to players. 0 turns the bonus off.");
+
+    // --- Streets, bridges and trams (since 2.0.0, server-authoritative) -------------
+
+    public static final ConfigValue<Boolean> STREETS_ENABLED = SCHEMA.bool(
+            "streetsEnabled", true, true,
+            "Whether busy colony paths become wide streets with kerbs, lamps and signs. false stops new "
+                    + "streets, drawn ones too; streets that stand or are planned stay.");
+
+    public static final ConfigValue<Integer> BUSY_PATH_STEPS = SCHEMA.intRange(
+            "busyPathSteps", 24, 4, 1000, true,
+            "How many steps Nerans must take on a path cell (counted about a day back) before it is widened. "
+                    + "Three times as many make it a full street.");
+
+    public static final ConfigValue<Integer> STREET_BLOCKS_PER_CYCLE = SCHEMA.intRange(
+            "streetBlocksPerCycle", 12, 0, 64, true,
+            "Blocks of streets, bridges and tram lines the colony lays per colony tick when no Builder laid "
+                    + "one during that tick. 0 leaves them all to the Builders.");
+
+    public static final ConfigValue<Boolean> BRIDGES_ENABLED = SCHEMA.bool(
+            "bridgesEnabled", true, true,
+            "Whether colonies build bridges over water and gaps, and stairs up slopes, where a path needs them.");
+
+    public static final ConfigValue<Integer> MAX_BRIDGE_LENGTH = SCHEMA.intRange(
+            "maxBridgeLength", 24, 2, 48, true,
+            "The longest bridge or stairway a colony builds, in blocks.");
+
+    public static final ConfigValue<Boolean> HANDCARTS_ENABLED = SCHEMA.bool(
+            "handcartsEnabled", true, true,
+            "Whether Porters push a handcart and carry more per trip once the colony has streets.");
+
+    public static final ConfigValue<Boolean> TRAMS_ENABLED = SCHEMA.bool(
+            "tramsEnabled", true, true,
+            "Whether colonies build tram lines and run a tram. false stops the cars and lets everybody off; "
+                    + "track and stops stay.");
+
+    // --- Living colony: walls, gates and the alarm bell (server-authoritative) ---------
+
+    public static final ConfigValue<Boolean> WALLS_ENABLED = SCHEMA.bool(
+            "wallsEnabled", true, true,
+            "Whether colonies build and repair walls and answer the alarm bell. false leaves standing walls alone "
+                    + "and their gates open.");
+
+    public static final ConfigValue<Integer> WALL_BLOCKS_PER_CYCLE = SCHEMA.intRange(
+            "wallBlocksPerCycle", 12, 0, 64, true,
+            "How many wall blocks a colony lays or takes down per colony cycle when no Builder got to them.");
+
+    public static final ConfigValue<Boolean> GATES_CLOSE = SCHEMA.bool(
+            "gatesClose", true, true,
+            "Whether colony gates shut at night and while the alarm bell rings.");
+
+    public static final ConfigValue<Boolean> BELL_RINGS_BY_ITSELF = SCHEMA.bool(
+            "bellRingsByItself", true, true,
+            "Whether the alarm bell rings by itself when danger comes near. Members can always ring it by hand.");
+
+    public static final ConfigValue<Integer> BELL_MOBS = SCHEMA.intRange(
+            "bellMobs", 3, 1, 64, true,
+            "How many hostile mobs near the colony's buildings make the alarm bell ring.");
+
+    public static final ConfigValue<Integer> BELL_LONGEST_TICKS = SCHEMA.intRange(
+            "bellLongestTicks", 6000, 600, 72000, true,
+            "The longest an alarm may last, in ticks. After that the all clear comes by itself.");
 
     // --- Living colony: work sites (server-authoritative) ---------------------------
 
@@ -598,6 +682,17 @@ public final class NeroColoniesConfig {
                     + "that touch one of its Storage Crates or Colony Depots, once its own storage runs out. "
                     + "false makes it use its own storage only.");
 
+    // --- Tagged machines (server-authoritative, since 2.0.0) --------------------
+
+    public static final ConfigValue<Boolean> PLAYER_MACHINES = SCHEMA.bool(
+            "playerMachines", true, true,
+            "Whether a colony looks after machines that players built inside the claim and put a Machine Tag on. "
+                    + "false leaves every tag in place but moves nothing in or out of those machines.");
+
+    public static final ConfigValue<Integer> MAX_TAGGED_MACHINES = SCHEMA.intRange(
+            "maxTaggedMachines", 32, 1, 256, true,
+            "The most machines players may tag in one colony. Lowering it takes no tag off.");
+
     // --- Living colony: defence and gratitude (server-authoritative) -------------
 
     public static final ConfigValue<Boolean> GUARDS_ATTACK_ENEMY_PLAYERS = SCHEMA.bool(
@@ -622,6 +717,87 @@ public final class NeroColoniesConfig {
     public static final ConfigValue<Boolean> NERAN_NAMES_ENABLED = SCHEMA.bool(
             "neranNamesEnabled", true, true,
             "Whether new Nerans get a generated display name from the language file's name pool.");
+
+    // --- colony orders (2.0.0) ------------------------------------------------
+
+    public static final ConfigValue<Boolean> COLONY_ORDERS = SCHEMA.bool(
+            "colonyOrders", true, true,
+            "Whether colonies make things to order. false stops all work on orders; goods waiting at a Pickup Counter "
+                    + "can still be collected.");
+
+    public static final ConfigValue<Integer> ORDERS_PER_COLONY = SCHEMA.intRange(
+            "ordersPerColony", 16, 1, 64, true,
+            "The most orders one colony may have at a time.");
+
+    /** The most any server can allow for one order. */
+    public static final int LARGEST_ORDER = 100_000;
+
+    public static final ConfigValue<Integer> ORDER_MAX_COUNT = SCHEMA.intRange(
+            "orderMaxCount", 1024, 1, LARGEST_ORDER, true,
+            "The most items one order may ask for or keep in stock.");
+
+    // --- the Deep Mine (2.0.0) -------------------------------------------------
+
+    public static final ConfigValue<Boolean> DEEP_MINE = SCHEMA.bool(
+            "deepMine", true, true,
+            "Whether a colony with a Mine Head can dig a Deep Mine. false stops all digging in it and Miners use their "
+                    + "quarries again; the lift keeps running.");
+
+    public static final ConfigValue<Integer> DEEP_MINE_BLOCKS = SCHEMA.intRange(
+            "deepMineBlocksPerCycle", 48, 1, 256, true,
+            "The most blocks one Deep Mine digs in a colony cycle, all its Miners together.");
+
+    public static final ConfigValue<Integer> DEEP_MINE_MAX_DEPTH = SCHEMA.intRange(
+            "deepMineMaxDepth", 160, 16, 320, true,
+            "The deepest level any Deep Mine may open, in blocks below the ground. A Mine Head allows 48, 96 or 160 by "
+                    + "its level, never more than this.");
+
+    // --- the School and master crafters (2.0.0) --------------------------------
+
+    public static final ConfigValue<Boolean> SCHOOL = SCHEMA.bool(
+            "school", true, true,
+            "Whether Nerans have lessons, learn beside each other and become masters. false stops all of it; what they "
+                    + "have learned is kept.");
+
+    public static final ConfigValue<Integer> MASTERY_PRACTICE = SCHEMA.intRange(
+            "masteryPracticePercent", 300, 100, 2000, true,
+            "How much experience makes a master, in percent of what the highest level of its trade takes.");
+
+    public static final ConfigValue<Integer> SIGNED_BONUS = SCHEMA.intRange(
+            "signedBonusPercent", 25, 0, 200, true,
+            "How much longer an item signed by a master lasts, in percent. Before Minecraft 1.20.5 anything above 0 is "
+                    + "Unbreaking I instead. 0 leaves only the signature.");
+
+    // --- visitors and the Inn (2.0.0) -------------------------------------------
+
+    public static final ConfigValue<Boolean> VISITORS = SCHEMA.bool(
+            "visitors", true, true,
+            "Whether visitors come to a colony with an Inn. false sends the guests home and keeps the fame.");
+
+    public static final ConfigValue<Integer> VISITOR_INTERVAL = SCHEMA.intRange(
+            "visitorInterval", 12000, 600, 240000, true,
+            "Ticks between two visitors for a colony nobody has heard of. The most famous one gets them three times as "
+                    + "often. An Inn takes 3, 5 or 8 guests by its level.");
+
+    public static final ConfigValue<Integer> VISITOR_DAILY_COINS = SCHEMA.intRange(
+            "visitorDailyCoins", 200, 0, 100000, true,
+            "The most coins all visitors of one colony leave in one day, paid to the owner through NeroEconomy or left "
+                    + "as goods without it. 0 means visitors pay nothing.");
+
+    public static final ConfigValue<Boolean> VISITORS_MOVE_IN = SCHEMA.bool(
+            "visitorsMoveIn", true, true,
+            "Whether a happy visitor may ask to stay for good. Each Inn also has its own switch.");
+
+    // --- the colony tour (2.0.0) -------------------------------------------------
+
+    public static final ConfigValue<Boolean> TOUR = SCHEMA.bool(
+            "tour", true, true,
+            "Whether players can be shown around a colony by a guide.");
+
+    public static final ConfigValue<Boolean> TOUR_VISITORS = SCHEMA.bool(
+            "tourVisitors", true, true,
+            "Whether players who do not belong to a colony can take its tour too. They never see what needs attention. "
+                    + "Enemies of the colony can never take it.");
 
     // --- trade lanes and expeditions (1.10.0) ---------------------------------
 
@@ -650,6 +826,52 @@ public final class NeroColoniesConfig {
             "expeditionLengthPercent", 100, 5, 1000, true,
             "How long expeditions take: 100 is half a day for foraging, three quarters for prospecting and a day for a "
                     + "survey.");
+
+    public static final ConfigValue<Boolean> NERAN_JOBS = SCHEMA.bool(
+            "neranJobs", true, true,
+            "Whether buildings with a job (an expedition hall, a watch post, a bandstand and so on) do it. Each kind "
+                    + "has its own setting below; this one turns all of them off.");
+
+    public static final ConfigValue<Integer> JOB_MORALE_CAP = SCHEMA.intRange(
+            "jobMoraleCap", 8, 0, 50, true,
+            "The most morale points all jobs (music, tournaments, trophies) give a colony together.");
+
+    public static final ConfigValue<Boolean> JOB_RELICS = SCHEMA.bool(
+            "jobRelics", true, true, "Whether a building with the relics job sends Nerans out to find relics.");
+
+    public static final ConfigValue<Boolean> RELIC_AUTO_TRIPS = SCHEMA.bool(
+            "relicAutoTrips", true, true,
+            "Whether such a building sends a small party by itself when there is plenty of food. Off means only when "
+                    + "the owner or a Chief says so.");
+
+    public static final ConfigValue<Boolean> JOB_WATCH = SCHEMA.bool(
+            "jobWatch", true, true, "Whether a building with the watch job warns members before an event.");
+
+    public static final ConfigValue<Boolean> JOB_NOTICES = SCHEMA.bool(
+            "jobNotices", true, true, "Whether a building with the notices job asks for a few things each day.");
+
+    public static final ConfigValue<Boolean> JOB_PATTERNS = SCHEMA.bool(
+            "jobPatterns", true, true,
+            "Whether a building with the patterns job lets colony orders craft what Pattern Cards in storage show.");
+
+    public static final ConfigValue<Boolean> JOB_CHARTS = SCHEMA.bool(
+            "jobCharts", true, true, "Whether a building with the charts job draws charts of the colony from paper.");
+
+    public static final ConfigValue<Boolean> JOB_MUSIC = SCHEMA.bool(
+            "jobMusic", true, true, "Whether a building with the music job gives concerts.");
+
+    public static final ConfigValue<Boolean> JOB_DELIVERIES = SCHEMA.bool(
+            "jobDeliveries", true, true,
+            "Whether a building with the deliveries job sends goods to the faction the colony's owner chose.");
+
+    public static final ConfigValue<Boolean> JOB_TROPHIES = SCHEMA.bool(
+            "jobTrophies", true, true, "Whether a building with the trophies job lifts morale by the owner's trophies.");
+
+    public static final ConfigValue<Boolean> JOB_GAMES = SCHEMA.bool(
+            "jobGames", true, true, "Whether a building with the games job holds tournaments between Nerans.");
+
+    public static final ConfigValue<Boolean> JOB_ROBOTS = SCHEMA.bool(
+            "jobRobots", true, true, "Whether a building with the robots job mends damaged robots near it.");
 
     private NeroColoniesConfig() {
     }

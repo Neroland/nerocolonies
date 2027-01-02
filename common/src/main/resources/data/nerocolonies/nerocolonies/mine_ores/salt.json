@@ -1,0 +1,6 @@
+{
+  "icon": "nerolandcore:brine_salt_ore",
+  "blocks": [
+    "#c:ores/salt"
+  ]
+}

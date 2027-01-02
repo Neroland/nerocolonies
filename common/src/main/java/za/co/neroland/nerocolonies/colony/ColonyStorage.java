@@ -321,6 +321,12 @@ public final class ColonyStorage {
      * machine tending). Exact: what is returned left storage, and nothing else did. Empty when storage holds none.
      */
     public static ItemStack take(MinecraftServer server, UUID colonyId, ItemTarget target, int max) {
+        return take(server, colonyId, target::matches, max);
+    }
+
+    /** {@link #take(MinecraftServer, UUID, ItemTarget, int)} for any test of a stack (since 2.0.0). */
+    public static ItemStack take(MinecraftServer server, UUID colonyId,
+            java.util.function.Predicate<ItemStack> test, int max) {
         if (max <= 0) {
             return ItemStack.EMPTY;
         }
@@ -330,7 +336,7 @@ public final class ColonyStorage {
         int cap = max;
         for (int slot = 0; slot < items.size() && out.getCount() < cap; slot++) {
             ItemStack stack = items.get(slot);
-            if (!target.matches(stack)) {
+            if (stack.isEmpty() || !test.test(stack)) {
                 continue;
             }
             if (!out.isEmpty() && !ItemStack.isSameItemSameComponents(out, stack)) {
@@ -354,7 +360,7 @@ public final class ColonyStorage {
         if (out.getCount() < cap) {
             for (LinkedCrates.Slot slot : LinkedCrates.slots(server, colonyId)) {
                 ItemStack stack = slot.stack();
-                if (!target.matches(stack) || (!out.isEmpty() && !ItemStack.isSameItemSameComponents(out, stack))) {
+                if (stack.isEmpty() || !test.test(stack) || (!out.isEmpty() && !ItemStack.isSameItemSameComponents(out, stack))) {
                     continue;
                 }
                 cap = Math.min(max, stack.getMaxStackSize());

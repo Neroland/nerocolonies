@@ -16,6 +16,9 @@ data/<namespace>/nerocolonies/professions/<path>.json
 data/<namespace>/nerocolonies/styles/<path>.json
 data/<namespace>/nerocolonies/wonders/<path>.json
 data/<namespace>/nerocolonies/tending/<path>.json
+data/<namespace>/nerocolonies/making/<path>.json
+data/<namespace>/nerocolonies/machine_presets/<path>.json
+data/<namespace>/nerocolonies/tour/<path>.json
 ```
 
 **The id is the file path.** `data/mypack/nerocolonies/research/mining/drills.json` is the node
@@ -37,6 +40,16 @@ Building styles, which give a colony's buildings a different look, have their ow
 [Colony styles](Colony-Styles.md). So do wonders, great buildings raised in phases (since 1.0.0):
 [Wonders](Wonders.md#the-wonder-file). So does machine tending, which tells a colony how to keep the
 machines inside a mod building fed (since 1.0.0): [Machine tending](Machine-Tending.md#the-tending-file).
+Since 2.0.0 a making file says what a building can make for a colony's orders:
+[Colony orders](Colony-Orders.md#the-making-file).
+
+Since 2.0.0 a duty file gives the buildings of a mod a real job for Nerans:
+[Building jobs](Building-Jobs.md#the-duty-file).
+
+Since 2.0.0 a machine preset file gives the usual settings of a machine players tag themselves:
+[Your own machines](Your-Own-Machines.md#the-preset-file).
+Since 2.0.0 a tour file says what the guide of a colony tour tells about a building:
+[The colony tour](Colony-Tour.md#for-mod-and-pack-authors).
 Since 1.0.0 a tending rule may carry a `power` field that makes its block a power source:
 [Colony power](Colony-Power.md#marking-a-power-source).
 Since 1.0.0 a crops file names a mod's buildings and the crops they teach a colony's Farmers:
@@ -45,6 +58,9 @@ Since 1.0.0 an export sales file names a mod's buildings that sell a colony's ex
 [Export sales](Export-Sales.md#the-export-sales-file).
 Since 1.0.0 a building morale file names a mod's buildings that raise a colony's morale:
 [Building morale](Building-Morale.md#the-building-morale-file).
+
+Since 2.0.0 an attraction file says what visitors do in a building and how much they like it:
+[Attraction files](Visitors-and-the-Inn.md#attraction-files).
 
 Three more things a pack can change live in vanilla locations rather than here: the block tags that
 govern land clearing ([Buildings](Buildings.md#land-clearing)), the item tags that define colony
@@ -492,15 +508,16 @@ A profession is a Neran trade. The shipped `nerocolonies:farmer`:
 | `outputs` | list of item amounts | `[]` | — | what one Neran gathers on a successful roll; a Neran that gathered for real in the last two colony cycles does not roll |
 | `output_chance` | double | `1.0` | 0–64 | chance of that per daytime colony cycle; above 1 means whole extra batches |
 
-**Numbers and bindings are data; behaviours are code.** `behaviour` names one of the nineteen
+**Numbers and bindings are data; behaviours are code.** `behaviour` names one of the twenty-two
 behaviours compiled into the mod: `nerocolonies:farmer`, `forester`, `miner`, `builder`, `hauler`,
 `cook`, `toolsmith`, `guard`, `beastkeeper`, `researcher`, `quartermaster`, `medic`, `fisher`,
-`rancher`, `miller`, `mason`, `lamplighter`, `porter` and `engineer`. An unknown id
+`rancher`, `miller`, `mason`, `lamplighter`, `porter`, `engineer`, `teacher`, `innkeeper` and `duty` (the [job of a building](Building-Jobs.md)). An unknown id
 falls back to standing at the workplace.
 
 A profession is opened by any blueprint that lists it in `unlocks`. One that no blueprint unlocks
-loads, is reported, and is never assigned. The one exception is `nerocolonies:engineer`, which
-[tending files](Machine-Tending.md) open rather than a blueprint's own `unlocks`.
+loads, is reported, and is never assigned. The exceptions are `nerocolonies:engineer`, which
+[tending files](Machine-Tending.md) open rather than a blueprint's own `unlocks`, and since 2.0.0 the
+nine trades that [duty files](Building-Jobs.md#the-duty-file) open.
 
 **The special trades are tied to the profession's id, not to its behaviour.** Fighting belongs to
 `nerocolonies:guard`; the site speed bonus to `nerocolonies:builder`; meals, tool-making, the morale
@@ -553,6 +570,8 @@ ids and codec messages only, and never a filesystem path.
 | Profession | An output is not a registered item | IGNORED — that output is skipped |
 | Profession | No blueprint unlocks it | IGNORED — it can never be assigned |
 | Tending | In the `minecraft` namespace, or any rule on [Machine tending](Machine-Tending.md#what-is-checked) broken | DROPPED |
+| Making | In the `minecraft` namespace, or any rule on [Colony orders](Colony-Orders.md#the-making-file) broken | DROPPED |
+| Making | A building it names is not loaded | That building is left out; with none left, DROPPED |
 | Tending | A `budget` outside 1 to 256 | IGNORED — the budget is clamped |
 
 The report also gives the number of definitions of each kind that loaded. Content is validated in

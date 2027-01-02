@@ -49,8 +49,8 @@ import za.co.neroland.nerocolonies.colony.WorkAccounting;
  * <h2>Who moves them</h2>
  *
  * <p>An Engineer that tended a machine within {@link WorkAccounting#WINDOW_CYCLES} colony cycles keeps the colony
- * cycle's hands off it ({@link #fallbackDue}); a machine the fallback served this cycle is left to it until the
- * next ({@link #engineerMay}). So the same machine is never served twice by both in one window.
+ * cycle's hands off it ({@link #fallbackDue}). An Engineer may always take a machine over from the cycle: both
+ * only move items, against one budget, so nothing is made twice.
  *
  * <p><b>Privacy (POPIA/GDPR):</b> nothing player-shaped.
  */
@@ -71,6 +71,8 @@ public final class TendingRules {
     public static final String UP = "up";
     public static final String DOWN = "down";
     public static final String SIDE = "side";
+    /** Every side of the machine, in turn (since 2.0.0): for machines that sort items by themselves. */
+    public static final String ANY = "any";
 
     public static final String DEFAULT_INPUT_FACE = UP;
     public static final String DEFAULT_FUEL_FACE = SIDE;
@@ -89,14 +91,17 @@ public final class TendingRules {
         return WonderRules.namespaceLoads(namespace, modLoaded);
     }
 
-    /** A face name normalised to {@code up}, {@code down} or {@code side}, or null when it is none of those. */
+    /** Every face a machine may be used through. */
+    public static final java.util.List<String> FACES = java.util.List.of(ANY, UP, SIDE, DOWN);
+
+    /** A face name normalised to {@code up}, {@code down}, {@code side} or {@code any}, or null when it is none. */
     @Nullable
     public static String face(@Nullable String text) {
         if (text == null) {
             return null;
         }
         String face = text.trim().toLowerCase(Locale.ROOT);
-        return UP.equals(face) || DOWN.equals(face) || SIDE.equals(face) ? face : null;
+        return UP.equals(face) || DOWN.equals(face) || SIDE.equals(face) || ANY.equals(face) ? face : null;
     }
 
     /** A budget clamped to {@code 1..}{@value #MAX_BUDGET}. */
@@ -260,11 +265,6 @@ public final class TendingRules {
     /** Whether the colony cycle should serve a machine: no Engineer tended it within the window. */
     public static boolean fallbackDue(long lastNeran, long now, long window) {
         return !WorkAccounting.recent(lastNeran, now, window);
-    }
-
-    /** Whether an Engineer may serve a machine now: the fallback did not serve it this cycle. */
-    public static boolean engineerMay(long fallbackCycle, long nowCycle) {
-        return fallbackCycle != nowCycle;
     }
 
     // --- the guard ---------------------------------------------------------------------
