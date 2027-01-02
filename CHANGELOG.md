@@ -150,11 +150,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- School II and School III could never be built: they asked for potted plants, which are no items. They ask for flower pots now.
-- Nerans tried to walk straight through a Mine Desk or a Pickup Counter that stood in their way. They walk round it now.
 - A Neran who took a tool from storage got a new one instead: wear, enchantments and a name on it were lost. It now takes
   the very tool that lay there.
-- On Minecraft 1.20.4 and older, an order that keeps tools in stock never counted the tools it had made and went on making more.
 - On Minecraft 26.1 and newer, Foresters felled no trees that stand on grass and replanted none, because Minecraft no longer counts
   grass as dirt. The new block tag `nerocolonies:tree_soil` says what trees grow on.
 - On Minecraft 26.1 and newer, Miners dug no grass block on top of a quarry.

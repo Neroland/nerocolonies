@@ -8,10 +8,10 @@ Your people are called Nerans. They have names, jobs, homes and a daily routine.
 
 ## Why you'll want it
 
-- 🏗️ **A town that builds itself.** After the starter buildings, the colony chooses and builds its own. Bring materials and it works about four times faster.
+- 🏗️ **A town that builds itself.** After the starter buildings, the colony chooses and builds its own. Bring materials and it works about four times faster. It climbs hills and goes down into valleys, with stairways between.
 - 👷 **Thirty trades, really worked.** Farmers till fields, Miners dig quarries, Fishers fish, Ranchers shear sheep, and the goods are carried to storage on foot.
 - 🎁 **They say thank you.** A happy colony fills its Gratitude Cache with gifts for you. The bigger the colony, the better the gifts.
-- 🌆 **From campsite to Metropolis.** Grow through five stages with 69 building plans, including upgrades, in the standard, sandstone or deepslate look.
+- 🌆 **From campsite to Metropolis.** Grow through five stages with 69 building plans, including upgrades, in the standard, sandstone or deepslate look. Your beacon grows too, and its light tells you how the colony is doing.
 - 🔨 **Made to order.** Ask for 16 pickaxes, or keep 64 planks in stock. The colony works out the steps, its workshops make the parts, and the goods wait for you on the counter.
 - 🐎 **Colonies that trade.** Link two colonies and they keep each other stocked. Caravans walk the goods over, and trains, ships and rockets from other Nero mods can carry them too.
 - ⛏️ **The Deep Mine.** Miners dig a shaft under the Mine Head, with a lift you can ride and tunnels full of supports, lamps and track. Choose the depth and the ore, and explore the caves they find.

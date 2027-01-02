@@ -2,7 +2,7 @@
 
 > Part of the Neroland sci-fi Minecraft mod ecosystem, built on **Neroland Core**.
 
-**Version `1.10.0`.** What each release added is in the [changelog](CHANGELOG.md).
+What each release added is in the [changelog](CHANGELOG.md).
 
 NeroColonies turns a place into a colony. You plant a **colony beacon**, it claims the ground around
 it, and two founders arrive. You supply the first four buildings; after that the colony grows on its
@@ -67,6 +67,14 @@ Minecraft 1.20.5 on NeoForge requires loader 20.5.21-beta.
   when the bell rings, Nerans go indoors and Guards man the wall.
 - **Colony orders**: ask for something at an **Order Board**, once or to keep in stock. The colony works out the steps,
   Nerans make the parts, and finished goods wait at a **Pickup Counter**.
+- **Your own machines**: put a **Machine Tag** on a machine you built, and Engineers keep it supplied, fuelled and emptied.
+- **Your own buildings**: mark a house you built with the **Design Book**, and the colony builds, repairs and upgrades it.
+- **Jobs in the buildings of other Nero mods**: music, tournaments, charts, recipes and more, done by Nerans of nine trades.
+- **The Deep Mine**: a shaft with a working lift, tunnels and ore carts, run from the **Mine Desk**.
+- **School, apprentices and masters**: children grow up with a talent, and masters sign the tools they make.
+- **Visitors and the Inn**: guests come to stay, spend and tell others, and some ask to move in.
+- **Hills and valleys**: buildings go up to 32 blocks above or below the beacon, reached by stairways the Nerans build.
+- **A beacon that shows the colony**: a look for each stage, a light for how it is doing, and a button that shows the border.
 - **The colony tour**: a Neran shows you around, building by building, and tells you what needs attention.
 - **Expeditions** — send a few Nerans out to forage, prospect or survey. They always come home.
 - **Offline catch-up** — colonies tick only while loaded; on return, elapsed time is applied at a

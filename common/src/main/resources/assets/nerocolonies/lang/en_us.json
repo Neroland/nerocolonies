@@ -1237,7 +1237,6 @@
   "freight.nerocolonies.caravan": "Caravan",
   "gui.nerocolonies.value.slots": "%s / %s slots",
   "gui.nerocolonies.value.of_hundred": "%s / 100",
-  "gui.nerocolonies.value.blocks": "%s blocks",
   "gui.nerocolonies.value.built": "%s built",
   "gui.nerocolonies.value.housed": "%s (housing for %s)",
   "gui.nerocolonies.value.life_ok": "OK",

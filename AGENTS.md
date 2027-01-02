@@ -196,7 +196,7 @@
   sandbox; `Morale.target` adds it next to the research bonus (still clamped); `/nerocolonies colony info`
   reports it. NeroDecor's Promenade is the first morale building.
   All of 1.0.0 is verified by the cell builds (the 26.3 cells and NeoForge 1.21.1), `ecjCheck` and the JUnit
-  suite; not run in a game client. **Nothing has been run in a game client**, so never write that it was.
+  suite. Since then the `check*` client game tests play each feature in a real client (see "Build & verify").
 - Targets **MC 1.20 through 26.4.1** (`mc_versions`) on **NeoForge (1.20.2+), MinecraftForge/Forge (all but 1.20.5, which
   Forge has not released), and Fabric** → **60 cells**, the same matrix as Neroland Core (old-version code lives in `//?` blocks and the rename list in
   `stonecutter.gradle.kts`; the source stays in the 26.x state).
@@ -353,7 +353,7 @@
 - Static analysis: `./gradlew :fabric:26.4:ecjCheck` (the VS Code Problems panel, via `tools/ecj.prefs`).
   The task only FAILS on errors.
 - Tests: `./gradlew :neoforge:26.2:test` runs the pure-JVM JUnit suite in `common/src/test/java`
-  (778 tests in 150 classes; also part of every `:neoforge:<mc>:build`). `common` is source-only, so
+  (about 790 tests in 154 classes; also part of every `:neoforge:<mc>:build`). `common` is source-only, so
   the NeoForge nodes own test execution. Model tests only: no server or client is started. Put the
   pure half of new logic where a test can reach it.
 - Trade check: `./gradlew :fabric:26.4.1:checkTrade` opens the game, founds two colonies, runs one lane and one
